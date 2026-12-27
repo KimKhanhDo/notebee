@@ -1,0 +1,357 @@
+/* The Notebee look (docs/screens.md, build order step 8): "School notebook, calm blue".
+   Ruled paper, calm ballpoint blue for actions, red pen only for marks, yellow highlighter on vocabulary.
+   Every colour, size and font the screens use comes from here, in light and dark. */
+@import "@fontsource-variable/nunito";
+@import "@fontsource/itim";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+
+/* Sizes include padding and borders, so a button's min-height is its real height. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Paper */
+  --ground: #eef1f5; /* the desk the pages sit on */
+  --paper: #fbfbf8; /* blocks, cards, the sidebar */
+  --paper-hover: #f4eedd; /* a row under the pointer: warm paper */
+  --rule: #dce3f0; /* ruled lines, borders */
+  --rule-soft: #e9edf5;
+  --margin-line: #e8a3a0; /* the red margin line of an exercise book */
+
+  /* Ink */
+  --ink: #1f2a44; /* text */
+  --ink-soft: #5d6781; /* secondary text, at least 4.5:1 on paper and ground */
+  --blue: #4c70b0; /* ballpoint blue: buttons, progress, current item */
+  --blue-hover: #3f619e;
+  --blue-tint: #e5ebf5; /* selected item, tags */
+  --blue-ink: #34558f; /* blue text on blue-tint, at least 4.5:1 */
+  --blue-light: #c8d5ec; /* chart bars that are not today */
+  --on-blue: #ffffff;
+  --on-blue-soft: #dce5f5;
+  --slate: #7489ab; /* grey-blue: the bar and band beside a vocabulary group's name */
+  --slate-ink: #46597a; /* a vocabulary group's name, at least 4.5:1 on paper */
+
+  /* Marks */
+  --red-pen: #d2302c; /* only marks: streak circle, mistakes, wrong answers */
+  --red-tint: #fbe9e8;
+  --green-tick: #2f7d52; /* right answers */
+  --green-tint: #e4f2ea;
+  --highlighter: #ffe45c; /* vocabulary */
+  --grammar-marker: #cfe4ff; /* grammar patterns */
+  --on-highlighter: #1f2a44;
+
+  /* Type */
+  --font: "Nunito Variable", "Nunito", system-ui, sans-serif;
+  --font-hand: "Itim", "Nunito Variable", cursive;
+  --font-read: "Be Vietnam Pro", "Nunito Variable", system-ui, sans-serif; /* the English text being learned */
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.75rem;
+  --text-3xl: 4rem;
+
+  /* Shape and space */
+  --radius: 22px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+  --gap: 24px;
+  --pad: 24px;
+  --shadow: 0 1px 2px rgb(31 42 68 / 0.06), 0 6px 18px -10px rgb(31 42 68 / 0.18);
+  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue); /* a solid ring with a paper gap, at least 3:1 */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Evening study at the desk: the same notebook in warm pencil graphite, dark but never near black
+   (chosen on 26/12, option C2). data-theme on <html> comes from the learner's choice, or from the
+   device for "Same as device" (lib/theme.ts). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #292927;
+  --paper: #353532;
+  --paper-hover: #3e3e3a;
+  --rule: #4c4c46;
+  --rule-soft: #41413c;
+  --margin-line: #a85c56;
+
+  --ink: #f0efe9;
+  --ink-soft: #bbb9b0;
+  --blue: #91aee8;
+  --blue-hover: #aac1ee;
+  --blue-tint: #3a4152;
+  --blue-ink: #adc3f0;
+  --blue-light: #56627c;
+  --on-blue: #161615;
+  --on-blue-soft: #3a4152;
+  --slate: #8f9fbd;
+  --slate-ink: #bdc8dc;
+
+  --red-pen: #f2877e;
+  --red-tint: #4b2f2f;
+  --green-tick: #8ccfa2;
+  --green-tint: #2c3c30;
+  --highlighter: #eed34c;
+  --grammar-marker: #3a5783;
+  --on-highlighter: #20201c;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 22px -12px rgb(0 0 0 / 0.6);
+  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue);
+}
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 100%;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--blue);
+  caret-color: var(--blue);
+}
+
+::selection {
+  background: var(--highlighter);
+  color: var(--on-highlighter);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* No single word left alone on the last line of a paragraph. */
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+
+/* "Skip to content": out of sight until the keyboard reaches it, first on every page. */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--blue);
+  color: var(--on-blue);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* The page itself takes the focus from "Skip to content" without a ring. */
+main:focus-visible {
+  box-shadow: none;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 6px;
+}
+
+/* Buttons: one shape everywhere. A link styled as .button behaves the same. */
+.button,
+button.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 20px;
+  line-height: 1.2;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--blue);
+  color: var(--on-blue);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .button:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--blue-hover);
+  }
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Quiet button: paper with a thin outline, for the second action beside a blue one. */
+.button--quiet,
+button.button--quiet {
+  background: var(--paper);
+  color: var(--blue-ink);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+
+@media (hover: hover) {
+  .button--quiet:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--blue-tint);
+  }
+}
+
+.button--small,
+button.button--small {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-size: var(--text-sm);
+}
+
+/* Deleting: a quiet button that reddens under the pointer, or a red button to confirm.
+   A Delete repeated on every row stays grey, so the list is not a column of red. */
+.button--danger-quiet,
+button.button--danger-quiet {
+  color: var(--ink-soft);
+}
+
+@media (hover: hover) {
+  .button--danger-quiet:hover:not(:disabled) {
+    color: var(--red-pen);
+  }
+}
+
+.button--danger,
+button.button--danger {
+  background: var(--red-pen);
+  color: var(--on-blue);
+}
+
+@media (hover: hover) {
+  .button--danger:hover:not(:disabled) {
+    background: var(--red-pen);
+    filter: brightness(0.92);
+  }
+}
+
+.button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+/* Something is on its way: a ring turning in ballpoint blue. */
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid var(--blue-light);
+  border-top-color: var(--blue);
+  animation: spin 0.9s linear infinite;
+}
+
+.spinner--on-blue {
+  border-color: rgb(255 255 255 / 0.4);
+  border-top-color: var(--on-blue);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A block of the page: paper on the desk. */
+.block {
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: var(--pad);
+  box-shadow: var(--shadow);
+}
+
+/* Red pen: short handwritten marks only. */
+.pen {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  color: var(--red-pen);
+}
+
+/* Highlighter on a word: covers the whole word, hugs it, softly rounded. Yellow at 70% so a
+   paragraph with many words stays calm; other markers set --marker. */
+.highlight,
+.marker {
+  padding: 0 0.12em;
+  border-radius: 0.3em 0.15em;
+  background: linear-gradient(transparent 10%, var(--marker) 10% 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.highlight {
+  --marker: color-mix(in srgb, var(--highlighter) 70%, transparent);
+}
+
+/* Full strength on dark paper, with dark ink on it, so the word stays readable. */
+:root[data-theme="dark"] .highlight {
+  --marker: var(--highlighter);
+  color: var(--on-highlighter);
+}
+
+/* The Notebee name: a stroke of highlighter under "bee", a little tilted, as if drawn by hand. */
+.brand-bee {
+  position: relative;
+  isolation: isolate;
+}
+
+.brand-bee::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 50% -0.1em 2% -0.06em;
+  border-radius: 0.35em 0.2em;
+  background: color-mix(in srgb, var(--highlighter) 85%, transparent);
+  transform: rotate(-1.5deg);
+}
+
+/* On dark paper a see-through stroke turns muddy, so it becomes a full-strength stroke under the
+   letters instead, leaving the light blue letters clear (chosen on 26/12). */
+:root[data-theme="dark"] .brand-bee::before {
+  inset: 78% -0.08em -4% -0.04em;
+  border-radius: 0.3em 0.15em;
+  background: var(--highlighter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

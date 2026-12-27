@@ -1,0 +1,6 @@
+dist
+node_modules
+package-lock.json
+src/mocks/data
+src/mocks/raw
+*.md

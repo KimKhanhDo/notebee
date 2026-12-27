@@ -1,0 +1,461 @@
+// @vitest-environment jsdom
+// S3 edit mode (screens.md, "S3 - Lesson detail", S3-AC3 and S3-AC5 to S3-AC13).
+import { screen, waitFor, within } from "@testing-library/react";
+import { http, HttpResponse, type RequestHandler } from "msw";
+import { describe, expect, it } from "vitest";
+import { createDb, type MockDb } from "../../mocks/db";
+import { origin, renderRoutes } from "../../test/render";
+import { AddLessonPage } from "../lesson-form/AddLessonPage";
+import { LessonDetailPage } from "./LessonDetailPage";
+
+const routes = [
+  { path: "/lessons/new", element: <AddLessonPage /> },
+  { path: "/lessons/:id", element: <LessonDetailPage /> },
+  { path: "/lessons/:id/quiz", element: <p>Quiz page</p> },
+];
+
+const DIALOGUE = "/lessons/les_001"; // READY, every word has questions
+const READING = "/lessons/les_002"; // FAILED, no questions
+const NO_TRANSCRIPT = "/lessons/les_003"; // READY, "put off" has stale questions
+const GENERATING = { timeout: 3000 }; // the mock AI call takes 1.2 s
+
+type User = ReturnType<typeof renderRoutes>["user"];
+
+async function openEdit(url: string, db: MockDb = createDb(), overrides: RequestHandler[] = []) {
+  const r = renderRoutes(routes, { url, db, overrides });
+  await r.user.click(await screen.findByRole("button", { name: "Edit" }));
+  await screen.findByRole("heading", { level: 1, name: "Edit lesson" });
+  return r;
+}
+
+const openTab = (user: User, name: RegExp) => user.click(screen.getByRole("tab", { name }));
+const field = (name: string | RegExp) => screen.getByRole<HTMLInputElement>("textbox", { name });
+const done = (user: User) => user.click(screen.getByRole("button", { name: "Done" }));
+const readMode = (title: string) => screen.findByRole("heading", { level: 1, name: title });
+const row = (term: string) => screen.getByRole("rowheader", { name: new RegExp(`^${term}`) }).closest("tr")!;
+const lessonIn = (db: MockDb, id: string) => db.lessons.find((l) => l.id === id)!;
+const freshQuestions = (db: MockDb, vocabId: string) => db.questions.filter((q) => q.vocabId === vocabId && !q.stale);
+
+async function editWord(user: User, term: string, meaning: string) {
+  await openTab(user, /^Words/);
+  await user.click(screen.getByRole("button", { name: `Edit ${term}` }));
+  const form = screen.getByRole("form", { name: `Edit ${term}` });
+  const box = within(form).getByRole("textbox", { name: "Meaning" });
+  await user.clear(box);
+  await user.type(box, meaning);
+  await user.click(within(form).getByRole("button", { name: "Save word" }));
+  await waitFor(() => expect(screen.queryByRole("form", { name: `Edit ${term}` })).toBeNull());
+}
+
+describe("S3 edit mode: lesson info", () => {
+  it("Cancel with nothing changed leaves edit mode straight away (S3-AC16)", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await readMode("A garden for all ages");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("Cancel after a change asks first; Keep editing keeps it, Discard drops it unsaved (S3-AC16)", async () => {
+    const db = createDb();
+    const before = lessonIn(db, "les_001").updatedAt;
+    const { user } = await openEdit(DIALOGUE, db);
+    await user.clear(field("Title"));
+    await user.type(field("Title"), "Old and young together");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    const ask = screen.getByRole("alertdialog", { name: "Discard your changes?" });
+    expect(ask.textContent).toContain("Changes to Lesson info and Notes will be lost.");
+    expect(document.activeElement).toBe(within(ask).getByRole("button", { name: "Keep editing" }));
+    await user.click(within(ask).getByRole("button", { name: "Keep editing" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(field("Title").value).toBe("Old and young together");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.keyboard("{Escape}"); // Escape keeps editing too
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" }));
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    await readMode("A garden for all ages");
+    expect(lessonIn(db, "les_001").updatedAt).toBe(before);
+  });
+
+  it("Cancel with lesson info changed and a word form open names both", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    await user.type(field("Title"), "!");
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Edit generation" }));
+    await user.click(screen.getAllByRole("button", { name: "Cancel" })[0]);
+    const ask = screen.getByRole("alertdialog", { name: "Discard your changes?" });
+    expect(ask.textContent).toContain("Changes to Lesson info, Notes and the word you are editing will be lost.");
+  });
+
+  it("Cancel waits while a word is being saved, so its new questions are made (S3-AC16)", async () => {
+    const db = createDb();
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    // Holds the word save, then lets the mock API's own handler answer it.
+    const slow = http.patch(`${origin}/api/vocab/:id`, async () => {
+      await gate;
+    });
+    const { user } = await openEdit(DIALOGUE, db, [slow]);
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Edit fill a void" }));
+    const form = screen.getByRole("form", { name: "Edit fill a void" });
+    const box = within(form).getByRole("textbox", { name: "Meaning" });
+    await user.clear(box);
+    await user.type(box, "lấp chỗ trống");
+    await user.click(within(form).getByRole("button", { name: "Save word" }));
+    const cancel = () => screen.getAllByRole<HTMLButtonElement>("button", { name: "Cancel" })[0];
+    await waitFor(() => expect(cancel().disabled).toBe(true));
+    release();
+    await waitFor(() => expect(screen.queryByRole("form", { name: "Edit fill a void" })).toBeNull());
+    expect(cancel().disabled).toBe(false);
+    await user.click(cancel());
+    await readMode("A garden for all ages");
+    const word = lessonIn(db, "les_001").vocab.find((v) => v.term === "fill a void")!;
+    await waitFor(() => expect(freshQuestions(db, word.id).length).toBeGreaterThan(0), GENERATING);
+  });
+
+  it("Cancel keeps a word saved in edit mode, and makes its new questions like Done (S3-AC16)", async () => {
+    const db = createDb();
+    const { user } = await openEdit(DIALOGUE, db);
+    await editWord(user, "fill a void", "lấp chỗ trống");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await readMode("A garden for all ages");
+    const word = lessonIn(db, "les_001").vocab.find((v) => v.term === "fill a void")!;
+    expect(word.meaning).toBe("lấp chỗ trống");
+    await waitFor(() => expect(freshQuestions(db, word.id).length).toBeGreaterThan(0), GENERATING);
+  });
+
+  it("after Cancel with a word form open, the next edit can be saved with Done", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Edit generation" }));
+    const cancels = screen.getAllByRole("button", { name: "Cancel" });
+    await user.click(cancels[0]); // the edit mode's, in the header, comes first
+    const ask = screen.getByRole("alertdialog", { name: "Discard your changes?" });
+    expect(ask.textContent).toContain("The word you are editing will be lost.");
+    expect(ask.textContent).not.toContain("Lesson info");
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    await user.click(await screen.findByRole("button", { name: "Edit" }));
+    await screen.findByRole("heading", { level: 1, name: "Edit lesson" });
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Done" }).disabled).toBe(false);
+  });
+
+  it("Done with no changes saves nothing and goes back to read mode", async () => {
+    const db = createDb();
+    const before = lessonIn(db, "les_001").updatedAt;
+    const { user } = await openEdit(DIALOGUE, db);
+    await done(user);
+    await readMode("A garden for all ages");
+    expect(lessonIn(db, "les_001").updatedAt).toBe(before);
+  });
+
+  it("saves title, level, topics, series and source on Done", async () => {
+    const db = createDb();
+    const { user } = await openEdit(DIALOGUE, db);
+    await user.clear(field("Title"));
+    await user.type(field("Title"), "Old and young together");
+    await user.click(screen.getByRole("radio", { name: "Hard" }));
+    await user.click(await screen.findByRole("checkbox", { name: "Science" }));
+    await user.click(screen.getByRole("button", { name: "New topic" }));
+    await user.type(screen.getByRole("textbox", { name: "New topic" }), "Health{Enter}");
+    await user.clear(screen.getByRole("combobox", { name: /^Series/ }));
+    await user.clear(field(/^Source/));
+    await user.type(field(/^Source/), "BBC Learning English");
+    await done(user);
+
+    await readMode("Old and young together");
+    const info = screen.getByRole("list", { name: "Lesson info" });
+    expect(
+      within(info)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Hard", "Family", "Society", "Science", "Health", "BBC Learning English"]);
+    expect(lessonIn(db, "les_001")).toMatchObject({
+      title: "Old and young together",
+      level: "HARD",
+      source: "BBC Learning English",
+    });
+    expect(lessonIn(db, "les_001").series).toBeUndefined();
+  });
+
+  it("needs a title and stays in edit mode without one", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    await user.clear(field("Title"));
+    await done(user);
+    expect(screen.getByText("Title is required.")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Edit lesson" })).toBeTruthy();
+  });
+
+  it("allows at most 5 topics: then the other boxes are disabled", async () => {
+    const { user } = await openEdit(DIALOGUE); // Family and Society ticked
+    await user.click(screen.getByRole("button", { name: "New topic" }));
+    const newTopic = screen.getByRole("textbox", { name: "New topic" });
+    for (const t of ["A", "B", "C"]) await user.type(newTopic, `${t}{Enter}`);
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "C" }).checked).toBe(true);
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Science" }).disabled).toBe(true);
+    expect(newTopic).toHaveProperty("disabled", true);
+    await user.click(screen.getByRole("checkbox", { name: "A" })); // untick one
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Science" }).disabled).toBe(false);
+  });
+});
+
+describe("S3 edit mode: tabs", () => {
+  it("shows one part at a time in three tabs; Words shows how many words", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
+    expect(tabs).toEqual(["Lesson info", "Notes", "Words (10)"]);
+    expect(screen.getByRole("textbox", { name: "Title" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Summary" })).toBeNull();
+    await openTab(user, /^Notes/);
+    expect(screen.getByRole("textbox", { name: "Summary" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Title" })).toBeNull();
+  });
+
+  it("moves between the tabs with the arrow keys", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    screen.getByRole("tab", { name: "Lesson info" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Notes" }).getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Notes" }));
+    await user.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(screen.getByRole("tab", { name: /^Words/ }).getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("keeps what was typed and an open word form when the owner looks at another tab", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    await user.type(field("Title"), "!");
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Edit generation" }));
+    await openTab(user, /^Lesson info/);
+    expect(field("Title").value).toBe("A garden for all ages!");
+    await openTab(user, /^Words/);
+    expect(screen.getByRole("form", { name: "Edit generation" })).toBeTruthy();
+  });
+
+  it("Done with a missing title opens the Lesson info tab to show why", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    await user.clear(field("Title"));
+    await openTab(user, /^Notes/);
+    await done(user);
+    expect(screen.getByRole("tab", { name: "Lesson info" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByText("Title is required.")).toBeTruthy();
+  });
+});
+
+describe("S3 edit mode: words", () => {
+  it("an edited word gets new questions on Done, and the quiz can start at once", async () => {
+    const db = createDb();
+    const { user } = await openEdit(DIALOGUE, db);
+    await editWord(user, "generation", "thế hệ (nhóm người cùng độ tuổi)");
+    expect(within(row("generation")).getByText("Not in quiz yet")).toBeTruthy();
+    expect(freshQuestions(db, "voc_001_01")).toHaveLength(0); // hidden from quizzes until then
+
+    await done(user);
+    await readMode("A garden for all ages");
+    expect(screen.getByRole("link", { name: "Start quiz" })).toBeTruthy(); // usable while generating
+    await waitFor(() => expect(freshQuestions(db, "voc_001_01")).toHaveLength(8), GENERATING);
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+    // Only the edited word was regenerated.
+    expect(db.questions.filter((q) => q.id.startsWith("q_001_02"))).toHaveLength(8);
+  });
+
+  it("saving a word with no changes keeps its questions", async () => {
+    const db = createDb();
+    const { user } = await openEdit(DIALOGUE, db);
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Edit generation" }));
+    await user.click(screen.getByRole("button", { name: "Save word" }));
+    await waitFor(() => expect(screen.queryByRole("form")).toBeNull());
+    expect(freshQuestions(db, "voc_001_01")).toHaveLength(8);
+  });
+
+  it("adds a word, which gets questions on Done", async () => {
+    const db = createDb();
+    const { user } = await openEdit(DIALOGUE, db);
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Add word" }));
+    const form = screen.getByRole("form", { name: "New word" });
+    await user.type(within(form).getByRole("textbox", { name: "Word / phrase" }), "bridge the gap");
+    await user.selectOptions(within(form).getByRole("combobox", { name: "Word type" }), "Idiom");
+    await user.type(within(form).getByRole("textbox", { name: "Meaning" }), "thu hẹp khoảng cách");
+    await user.type(
+      within(form).getByRole("textbox", { name: "Extra example" }),
+      "Music can bridge the gap between generations.",
+    );
+    await user.click(within(form).getByRole("button", { name: "Add word" }));
+
+    await waitFor(() => expect(within(row("bridge the gap")).getByText("Not in quiz yet")).toBeTruthy());
+    const word = lessonIn(db, "les_001").vocab.find((v) => v.term === "bridge the gap")!;
+    expect(word).toMatchObject({ partOfSpeech: "IDIOM", groupName: "Energy & Taking Part" });
+
+    await done(user);
+    await waitFor(() => expect(freshQuestions(db, word.id)).toHaveLength(8), GENERATING);
+  });
+
+  it("deletes a word after confirming; its past answers stay", async () => {
+    const db = createDb();
+    const { user } = await openEdit(DIALOGUE, db);
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Delete generation" }));
+    await user.click(
+      within(screen.getByRole("group", { name: "Delete generation?" })).getByRole("button", { name: "Delete" }),
+    );
+
+    await waitFor(() => expect(screen.queryByRole("rowheader", { name: /^generation/ })).toBeNull());
+    expect(db.questions.some((q) => q.vocabId === "voc_001_01")).toBe(false);
+    expect(db.attempts.some((a) => a.questionId === "q_001_01_fill")).toBe(true);
+  });
+
+  it("bold words follow the word list: a deleted word loses its bold, a new word gets it", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Delete generation" }));
+    await user.click(
+      within(screen.getByRole("group", { name: "Delete generation?" })).getByRole("button", { name: "Delete" }),
+    );
+    await waitFor(() => expect(screen.queryByRole("rowheader", { name: /^generation/ })).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Add word" }));
+    const form = screen.getByRole("form", { name: "New word" });
+    await user.type(within(form).getByRole("textbox", { name: "Word / phrase" }), "nursery");
+    await user.type(within(form).getByRole("textbox", { name: "Meaning" }), "nhà trẻ");
+    await user.type(within(form).getByRole("textbox", { name: "Extra example" }), "The nursery opens at eight.");
+    await user.click(within(form).getByRole("button", { name: "Add word" }));
+    await waitFor(() => expect(row("nursery")).toBeTruthy());
+    await done(user);
+
+    await readMode("A garden for all ages");
+    const bold = (section: string) =>
+      [...screen.getByRole("region", { name: section }).querySelectorAll("strong")].map((s) =>
+        s.textContent?.toLowerCase(),
+      );
+    expect(bold("Summary")).not.toContain("generations");
+    expect(bold("Transcript")).not.toContain("generation");
+    expect(bold("Transcript")).toContain("nursery");
+  });
+
+  it("edits the summary, grammar points and study tips; Done saves them and no question goes stale", async () => {
+    const db = createDb();
+    const { user } = await openEdit(DIALOGUE, db);
+    await openTab(user, /^Notes/);
+    const summary = screen.getByRole("textbox", { name: "Summary" });
+    await user.clear(summary);
+    await user.type(summary, "A nursery opens in a retirement village.");
+
+    await user.click(screen.getByRole("button", { name: "Delete grammar point 2" }));
+    await user.click(screen.getByRole("button", { name: "Add grammar point" }));
+    const points = screen.getAllByRole("group", { name: /^Grammar point/ });
+    const added = points[points.length - 1];
+    await user.type(within(added).getByRole("textbox", { name: "Structure" }), "used to + verb");
+    await user.type(within(added).getByRole("textbox", { name: "Usage" }), "thói quen trong quá khứ");
+    await user.type(within(added).getByRole("textbox", { name: "Example" }), "I used to play outside.");
+
+    const tips = screen.getByRole("textbox", { name: "Study tips, one per line" });
+    await user.clear(tips);
+    await user.type(tips, "Mẹo một.{enter}{enter}Mẹo hai.");
+    await done(user);
+
+    await readMode("A garden for all ages");
+    expect(screen.getByRole("region", { name: "Summary" }).textContent).toContain(
+      "A nursery opens in a retirement village.",
+    );
+    const grammar = screen.getByRole("region", { name: "Grammar" }).textContent;
+    expect(grammar).toContain("used to + verb");
+    expect(grammar).not.toContain("whereas");
+    expect(
+      within(screen.getByRole("region", { name: "Study tips" }))
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Mẹo một.", "Mẹo hai."]);
+    expect(lessonIn(db, "les_001").vocab.every((v) => freshQuestions(db, v.id).length > 0)).toBe(true);
+  });
+
+  it("waits for an open word form before Done", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Edit generation" }));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Done" }).disabled).toBe(true);
+    const form = screen.getByRole("form", { name: "Edit generation" });
+    await user.click(within(form).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Done" }).disabled).toBe(false);
+  });
+});
+
+describe("S3: words not in the quiz yet", () => {
+  it("a failed Done call names the words not in the quiz yet, and Try again makes their questions", async () => {
+    const db = createDb();
+    const fail = http.post(
+      `${origin}/api/lessons/:id/quiz/generate`,
+      () => HttpResponse.json({ message: "AI is busy" }, { status: 503 }),
+      {
+        once: true,
+      },
+    );
+    const { user } = await openEdit(DIALOGUE, db, [fail]);
+    await editWord(user, "generation", "thế hệ mới");
+    await done(user);
+
+    const notice = await screen.findByRole("status");
+    await waitFor(() =>
+      expect(notice.textContent).toContain('"generation" is not in the quiz yet. Could not make them: AI is busy'),
+    );
+    await user.click(within(notice).getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull(), GENERATING);
+    expect(freshQuestions(db, "voc_001_01")).toHaveLength(8);
+  });
+
+  it("shows the notice for a lesson that already has stale words", async () => {
+    const db = createDb();
+    const { user } = renderRoutes(routes, { url: NO_TRANSCRIPT, db });
+    const notice = await screen.findByRole("status");
+    expect(notice.textContent).toContain('"put off" is not in the quiz yet.');
+    await user.click(within(notice).getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull(), GENERATING);
+    expect(freshQuestions(db, "voc_003_04")).toHaveLength(8);
+  });
+
+  it("a lesson whose quiz is being made waits, then shows Start quiz", async () => {
+    const db = createDb();
+    const lesson = lessonIn(db, "les_002");
+    lesson.status = "GENERATING_QUIZ";
+    renderRoutes(routes, { url: READING, db });
+    const button = await screen.findByRole<HTMLButtonElement>("button", { name: "Creating quiz..." });
+    expect(button.disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Edit" }).disabled).toBe(true);
+    lesson.status = "READY"; // the server finishes
+    expect(await screen.findByRole("link", { name: "Start quiz" }, { timeout: 4000 })).toBeTruthy();
+  });
+
+  it("a lesson whose first quiz failed says Quiz failed, and Create quiz makes the questions", async () => {
+    const db = createDb();
+    const { user } = renderRoutes(routes, { url: READING, db });
+    expect((await screen.findByRole("alert")).textContent).toContain("Quiz failed");
+    expect(screen.queryByRole("status")).toBeNull(); // no "not in the quiz yet" notice
+    await user.click(screen.getByRole("button", { name: "Create quiz" }));
+    expect(await screen.findByRole("link", { name: "Start quiz" }, GENERATING)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(lessonIn(db, "les_002").status).toBe("READY");
+    expect(lessonIn(db, "les_002").vocab.every((v) => freshQuestions(db, v.id).length > 0)).toBe(true);
+  });
+});
+
+describe("S3: notes and quiz in one step", () => {
+  it("a lesson created on S2 shows Creating quiz..., then Start quiz without pressing anything", async () => {
+    const db = createDb();
+    const { user } = renderRoutes(routes, { url: "/lessons/new", db });
+    await user.click(await screen.findByRole("tab", { name: "Word list" }));
+    await user.type(screen.getByRole("textbox", { name: "Title" }), "My words");
+    await user.click(screen.getByRole("radio", { name: "Easy" }));
+    await user.type(screen.getByRole("textbox", { name: "Words, one per line" }), "look forward to{enter}get along");
+    await user.click(screen.getByRole("button", { name: "Create lesson" }));
+
+    await readMode("My words");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Creating quiz..." }).disabled).toBe(true);
+    expect(await screen.findByRole("link", { name: "Start quiz" }, { timeout: 4000 })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Create quiz" })).toBeNull();
+  });
+});

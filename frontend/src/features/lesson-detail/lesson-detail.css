@@ -1,0 +1,1547 @@
+/* S3 Lesson detail in the Notebee look (screens.md, S3 "Layout"). Read mode: one lesson card with
+   the info, the media and "Jump to"; a slim bar that stays on top once the card has gone; then each
+   part on its own paper block, Grammar and Study tips side by side on a wide screen. Edit mode:
+   "Edit lesson" with Done, and three tabs like the dividers of a ring binder. */
+
+body:has(.lesson-detail) main {
+  max-width: 60rem;
+}
+
+.lesson-detail {
+  /* The slim bar's height, from its own sizes (a link: 0.9rem text at line height 1.5 and 6px
+     padding; the bar: 7px padding), so it grows with the browser's text size. */
+  --bar-link-h: calc(0.9rem * 1.5 + 12px);
+  --bar-h: calc(var(--bar-link-h) + 14px);
+  /* where a part's top edge stays while it scrolls: 16px under the slim bar, which sits 12px down */
+  --cap-top: calc(12px + var(--bar-h) + 16px);
+  --section-pad: var(--pad);
+  --section-pad-x: calc(2 * var(--pad)); /* the parts' text lines up with the lesson card's */
+  --section-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lesson-detail:has(.jump-bar .play-button) {
+  --bar-h: calc(max(var(--bar-link-h), 48px) + 14px); /* the 48px play button makes the bar taller */
+}
+
+.lesson-detail h1 {
+  margin: 0;
+  font-weight: 900;
+}
+
+/* ---------- The lesson card ---------- */
+
+.lesson-card {
+  padding: 0;
+}
+
+.lesson-card__top {
+  padding: var(--pad) var(--pad) 12px;
+}
+
+.lesson-card__head {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.lesson-card__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.lesson-card h1 {
+  margin: 28px 0 8px; /* room between the info line and the title */
+  color: var(--blue-ink); /* the same deep blue as the other screens' titles */
+  font-size: var(--text-xl);
+}
+
+.lesson-card__description {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-soft);
+}
+
+.lesson-card__actions {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+
+/* Edit and Create quiz: smaller than the page's main buttons, so they do not crowd the title. */
+.lesson-card__actions .button {
+  gap: 6px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 0.88rem;
+}
+
+.lesson-card__actions .button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.lesson-card__media {
+  margin: 0 var(--pad);
+}
+
+.lesson-card__media--audio {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--blue-tint);
+  font-size: 0.84rem;
+}
+
+/* When the audio cannot play, the box is only as wide as its message. */
+.lesson-card__media--audio:has(.audio-player__failed) {
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--pad));
+}
+
+/* Level, topics, series and source on one line. */
+.lesson-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.lesson-info__topic {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  font-weight: 700;
+}
+
+/* The level and topic pills: smaller text, same padding. */
+.lesson-info .level-tag,
+.lesson-info__topic {
+  font-size: 0.78rem;
+}
+
+.lesson-info__text {
+  color: var(--ink-soft);
+}
+
+.lesson-info__text::before {
+  content: "·";
+  margin: 0 6px 0 2px;
+}
+
+.lesson-info__break {
+  display: none;
+}
+
+.lesson-info a {
+  font-weight: 700;
+}
+
+/* ---------- Notices inside the card ---------- */
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 12px 14px;
+  margin: 18px 0 0;
+  padding: 12px 14px 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.notice .button {
+  margin-left: auto;
+}
+
+.notice--error {
+  background: var(--red-tint);
+  color: var(--red-pen);
+}
+
+.notice--wait {
+  background: var(--rule-soft);
+  color: var(--ink-soft);
+}
+
+/* A notice under the title: small, and only as wide as its message. */
+.lesson-card__top .notice {
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 22px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+}
+
+.lesson-card__top .notice > svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Players ---------- */
+
+.audio-player {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.audio-player__time,
+.jump-bar__time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--blue-ink);
+  white-space: nowrap;
+}
+
+.audio-player__failed {
+  margin: 0;
+  color: var(--blue-ink);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.play-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--on-blue);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .play-button:hover:not(:disabled) {
+    background: var(--blue-hover);
+  }
+}
+
+.play-button:active {
+  transform: scale(0.95);
+}
+
+.play-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.play-button:focus-visible {
+  border-radius: 50%;
+}
+
+.play-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.play-button--small {
+  width: 38px;
+  height: 38px;
+}
+
+.play-button--small svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* The bar to drag: filled blue up to where the audio is. */
+.audio-player__bar {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.audio-player__bar:disabled {
+  cursor: default;
+}
+
+.audio-player__bar::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--blue) var(--progress, 0%), var(--paper) var(--progress, 0%));
+}
+
+.audio-player__bar::-moz-range-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--blue) var(--progress, 0%), var(--paper) var(--progress, 0%));
+}
+
+.audio-player__bar::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--blue);
+}
+
+.audio-player__bar::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--blue);
+}
+
+.audio-player__bar:focus-visible {
+  box-shadow: none;
+}
+
+.audio-player__bar:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 3px var(--blue),
+    0 0 0 7px rgb(76 112 176 / 0.3);
+}
+
+.video-player iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+}
+
+/* ---------- Jump to ---------- */
+
+.jump-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 22px;
+  padding: 24px var(--pad) 0; /* the row sits in the middle between the dashed line and the card's bottom */
+  border-top: 1.5px dashed var(--rule);
+}
+
+.jump-row__label {
+  margin-right: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.jump__link {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  color: var(--blue-ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 260ms ease-out,
+    color 260ms ease-out;
+}
+
+@media (hover: hover) {
+  .jump__link:hover {
+    background: var(--blue-tint);
+  }
+}
+
+.jump__link:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.jump__link[aria-current="location"] {
+  background: var(--blue);
+  color: var(--on-blue);
+}
+
+/* The slim bar: takes no room in the page; stays at the top while the parts scroll under it.
+   Its one movement: it drops in when the card's own row has scrolled away. */
+.jump-bar-slot {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  height: 0;
+  margin-bottom: -18px; /* the flex gap of the page, so the slot adds no space */
+}
+
+/* A band in the desk colour from the top of the window to a part's top edge (below), as on S1: the
+   parts scroll behind it, so no text shows around the bar. It reaches 24px past each side too, so
+   the parts' shadows do not peek out beside it. */
+.jump-bar-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--cap-top);
+  background: var(--ground);
+  box-shadow:
+    -24px 0 0 var(--ground),
+    24px 0 0 var(--ground);
+  opacity: 0;
+  transition: opacity 180ms var(--ease);
+  pointer-events: none;
+}
+
+.jump-bar-slot:has(.jump-bar--shown)::before {
+  opacity: 1;
+}
+
+.jump-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow:
+    0 1px 2px rgb(31 42 68 / 0.06),
+    0 10px 24px -12px rgb(31 42 68 / 0.35);
+  position: relative;
+  top: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition:
+    opacity 180ms var(--ease),
+    transform 220ms var(--ease),
+    visibility 0s linear 220ms;
+}
+
+.jump-bar:has(.play-button) {
+  padding-left: 7px;
+}
+
+.jump-bar--shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 180ms var(--ease),
+    transform 220ms var(--ease);
+}
+
+.jump-bar__time {
+  margin: 0 6px 0 6px;
+  font-size: 0.85rem;
+}
+
+.jump-bar__line {
+  flex: none;
+  width: 1.5px;
+  height: 22px;
+  margin-right: 6px;
+  background: var(--rule);
+}
+
+/* ---------- The parts ---------- */
+
+.lesson-parts {
+  display: grid;
+  gap: 18px;
+}
+
+.lesson-parts__side {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 56rem) {
+  /* Grammar and Study tips side by side: as tall as each other, and a little less room at the sides. */
+  .lesson-parts__side:has(> :nth-child(2)) {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+
+  .lesson-parts__side:has(> :nth-child(2)) > .lesson-section {
+    --section-pad-x: 40px;
+  }
+}
+
+.lesson-section {
+  min-width: 0;
+}
+
+/* .block too, to win over the plain .block padding */
+.block.lesson-section {
+  padding: var(--section-pad) var(--section-pad-x) 0;
+  border-radius: var(--section-radius);
+}
+
+/* The bottom padding, as a box: a sticky top edge (below) can then ride down to the part's very
+   bottom, so no cut text shows under the band as the part leaves. */
+.lesson-section::after {
+  content: "";
+  display: block;
+  height: var(--section-pad);
+}
+
+/* A part's top edge, as on S1: once the slim bar is showing, it stays under the bar while the part
+   scrolls, and the text slides under it. When the part's bottom comes up, it is pushed up behind the
+   band and the bar. */
+.lesson-section::before {
+  content: "";
+  display: block;
+  height: var(--section-radius);
+  margin: calc(-1 * var(--section-pad)) calc(-1 * var(--section-pad-x)) calc(var(--section-pad) - var(--section-radius));
+  border-radius: var(--section-radius) var(--section-radius) 0 0;
+  background: var(--paper);
+}
+
+.lesson-detail:has(.jump-bar--shown) .lesson-section::before {
+  position: sticky;
+  top: var(--cap-top);
+  z-index: 5; /* under the band and the bar */
+  /* The desk colour around the rounded corners hides the part's text there. It is moved up so it
+     ends just inside the edge's bottom: below the edge it would leave a thin line. 9px to each side,
+     half the gap between two parts side by side, hides the part's shadow beside it. */
+  box-shadow: 0 calc(-1 * var(--section-radius) - 1px) 0 var(--section-radius) var(--ground);
+  clip-path: inset(0 -9px);
+}
+
+.lesson-section h2 {
+  scroll-margin-top: calc(var(--cap-top) + var(--section-pad)); /* lands just under the part's top edge */
+  margin: 0 0 14px;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--blue-ink);
+}
+
+/* The English text being learned reads in its own face; meanings, speakers, headings and buttons stay Nunito. */
+.lesson-summary,
+.transcript__turn dd,
+.transcript--reading li,
+.vocab-word,
+.vocab-examples,
+.grammar__structure,
+.grammar__example {
+  font-family: var(--font-read);
+}
+
+/* Grammar and Study tips: the heading stays put at the top of its part, under the part's top edge,
+   while the list scrolls under it. Its box reaches from the edge to the list and across the whole
+   part, so no text shows around it. */
+:is(.lesson-section--grammar, .lesson-section--tips) h2 {
+  scroll-margin-top: calc(var(--cap-top) + var(--section-radius));
+  margin: calc(var(--section-radius) - var(--section-pad)) calc(-1 * var(--section-pad-x)) 0;
+  padding: calc(var(--section-pad) - var(--section-radius)) var(--section-pad-x) 14px;
+  background: var(--paper);
+}
+
+.lesson-detail:has(.jump-bar--shown) :is(.lesson-section--grammar, .lesson-section--tips) h2 {
+  position: sticky;
+  top: calc(var(--cap-top) + var(--section-radius));
+  z-index: 5;
+}
+
+.lesson-section h2:focus-visible {
+  box-shadow: none;
+  text-decoration: underline 2px var(--blue);
+  text-underline-offset: 6px;
+}
+
+.lesson-summary {
+  margin: 0;
+  font-size: 1rem; /* the transcript's size */
+  line-height: 1.9;
+}
+
+/* The transcript: ruled paper in its own scroll box. */
+.transcript {
+  max-height: 440px;
+  margin: 0;
+  padding: 6px 16px;
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1.5px var(--rule-soft);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule-soft) 31px 32px) local,
+    var(--paper);
+  line-height: 32px;
+}
+
+.transcript:focus-visible {
+  box-shadow: var(--focus);
+}
+
+.transcript__turn {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 10px;
+}
+
+.transcript__turn dt {
+  font-weight: 800;
+  color: var(--blue-ink);
+}
+
+.transcript__turn dd {
+  margin: 0;
+}
+
+/* A reading: paragraph numbers in the red margin, like a numbered exercise. */
+.transcript--reading {
+  list-style: none;
+  counter-reset: para;
+}
+
+.transcript--reading li {
+  counter-increment: para;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.transcript--reading li:last-child {
+  margin-bottom: 0;
+}
+
+.transcript--reading li::before {
+  content: counter(para);
+  padding-right: 8px;
+  border-right: 2px solid var(--margin-line);
+  color: var(--red-pen);
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+/* Vocabulary: one table per group. */
+.vocab-group + .vocab-group,
+.vocab-group + .add-line {
+  margin-top: 40px;
+}
+
+/* The first group sits a little further from the "Vocabulary" heading. */
+.lesson-section--vocabulary h2 + .vocab-group {
+  margin-top: 24px;
+}
+
+/* A group's name: a thin grey-blue bar with a faint band fading out to the right. */
+.vocab-group__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 4px 14px;
+  border-left: 2px solid var(--slate);
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--slate) 7%, var(--paper)), transparent 70%);
+}
+
+.vocab-group__head h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 800;
+  color: var(--slate-ink);
+}
+
+.vocab-group__count {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.vocab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.vocab-table thead th {
+  padding: 8px 10px;
+  border-bottom: 1.5px solid var(--rule);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.vocab-table thead th:nth-child(1) {
+  width: 24%;
+}
+
+.vocab-table thead th:nth-child(2) {
+  width: 14%;
+}
+
+.vocab-table thead th:nth-child(3) {
+  width: 20%;
+}
+
+.vocab-table tbody th,
+.vocab-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: top;
+  text-align: left;
+  font-weight: 400;
+}
+
+.vocab-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.vocab-table__type {
+  color: var(--ink-soft);
+}
+
+.vocab-word {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vocab-word strong {
+  font-weight: 800;
+}
+
+.vocab-word .speak-button {
+  order: -1; /* drawn before the word, read after it */
+}
+
+.speak-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--blue);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+
+/* Only the speaker shows; the hit area reaches 8px past it, so a finger still finds it. */
+.speak-button::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+/* The tint shows under the pointer, and flashes under a finger as it taps. */
+.speak-button:active {
+  background: var(--blue-tint);
+}
+
+@media (hover: hover) {
+  .speak-button:hover {
+    background: var(--blue-tint);
+  }
+}
+
+.speak-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vocab-examples {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vocab-examples__extra {
+  color: var(--ink-soft);
+}
+
+.vocab-examples__extra::before {
+  content: "+ ";
+  font-weight: 800;
+  color: var(--blue);
+}
+
+.grammar-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grammar-list li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.grammar-list li:first-child {
+  padding-top: 0;
+}
+
+.grammar-list li:last-child {
+  padding-bottom: 0;
+  border: 0;
+}
+
+.grammar-list p {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+}
+
+.grammar-list .grammar__structure {
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+.grammar-list .grammar__example {
+  margin: 0;
+  padding-left: 12px;
+  color: var(--ink);
+}
+
+/* The pattern in blue highlighter, the same shape as the yellow one: yellow stays for vocabulary only. */
+.grammar__structure .marker {
+  --marker: var(--grammar-marker);
+}
+
+.grammar__example::before {
+  content: "→ ";
+  font-weight: 800;
+  color: var(--blue);
+}
+
+.tips-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: tip;
+}
+
+/* About four grammar points show; more scroll inside the list, and Study tips the same. The list
+   reaches into the part's right padding, so its scroll bar sits 10px from the part's edge. */
+.grammar-list,
+.tips-list {
+  max-height: 540px;
+  margin-right: calc(10px - var(--section-pad-x));
+  padding-right: max(20px, calc(var(--section-pad-x) - 16px)); /* the text ends as far in as it starts */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The scroll bars of the transcript, the grammar and the study tips: thin, light blue, rounded, and
+   short of each end. The see-through ends of the thumb make it look shorter but keep it easy to grab. */
+.transcript::-webkit-scrollbar,
+.grammar-list::-webkit-scrollbar,
+.tips-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.transcript::-webkit-scrollbar-track,
+.grammar-list::-webkit-scrollbar-track,
+.tips-list::-webkit-scrollbar-track {
+  margin-block: 60px;
+  background: transparent;
+}
+
+.transcript::-webkit-scrollbar-thumb,
+.grammar-list::-webkit-scrollbar-thumb,
+.tips-list::-webkit-scrollbar-thumb {
+  min-height: 100px;
+  border-block: 28px solid transparent;
+  border-radius: 3px / 31px; /* 31px tall = the see-through end + 3px, so the blue part is rounded */
+  background: var(--blue-light) padding-box;
+}
+
+/* Browsers without these (Firefox): a thin light blue bar. */
+@supports not selector(::-webkit-scrollbar) {
+  .transcript,
+  .grammar-list,
+  .tips-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--blue-light) transparent;
+  }
+}
+
+.tips-list li {
+  counter-increment: tip;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.tips-list li:first-child {
+  padding-top: 0;
+}
+
+.tips-list li:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+
+.tips-list li::before {
+  content: counter(tip);
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--blue);
+}
+
+/* ---------- Edit mode ---------- */
+
+.edit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.edit-head h1 {
+  font-size: var(--text-xl);
+}
+
+.edit-head__title {
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.edit-head__buttons {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* "Discard your changes?": a card over the dimmed page, in the middle on a wide screen and just
+   above the bottom bar on a phone, like "Sign out?". */
+.discard-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgb(31 42 68 / 0.3);
+  -webkit-backdrop-filter: blur(2.5px);
+  backdrop-filter: blur(2.5px);
+}
+
+.discard-ask {
+  position: fixed;
+  right: 16px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 21;
+  padding: 24px 28px;
+  border-radius: var(--radius);
+  text-align: center;
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1.5px var(--blue-light),
+    0 8px 28px -8px rgb(31 42 68 / 0.35);
+}
+
+@media (min-width: 48rem) {
+  .discard-ask {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: 23.75rem;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.discard-ask__picture {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 10px;
+}
+
+.discard-ask h2 {
+  margin: 0 0 6px;
+  font-size: var(--text-lg);
+}
+
+.discard-ask p {
+  max-width: 32ch;
+  margin: 0 auto 20px;
+  color: var(--ink-soft);
+}
+
+.discard-ask__buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Smaller buttons on a wide screen; on a phone they keep the full 44px for a finger. */
+@media (min-width: 48rem) {
+  .discard-ask__buttons .button {
+    min-height: 36px;
+    padding: 6px 16px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+  }
+}
+
+.edit-head__hint,
+.edit-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -6px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.edit-head__hint {
+  justify-content: flex-end;
+}
+
+.edit-head__hint svg,
+.edit-note svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.edit-note {
+  margin: 14px 0 0;
+}
+
+.edit-note--top {
+  margin: 0 0 18px;
+}
+
+/* Tabs like the dividers of a ring binder, sticking up from the paper. */
+.edit-tabs__list {
+  display: flex;
+  gap: 6px;
+  padding: 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.edit-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  padding: 10px 20px 12px;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--rule-soft);
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .edit-tabs__tab:hover:not([aria-selected="true"]) {
+    background: var(--rule);
+  }
+}
+
+.edit-tabs__tab:focus-visible {
+  border-radius: 14px 14px 0 0;
+}
+
+.edit-tabs__tab[aria-selected="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.edit-tabs__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  font-size: 0.78rem;
+}
+
+.edit-tabs__tab[aria-selected="true"] .edit-tabs__count {
+  background: var(--blue);
+  color: var(--on-blue);
+}
+
+.edit-tabs__panel {
+  border-top-left-radius: var(--radius);
+}
+
+.edit-tabs__panel[hidden] {
+  display: none;
+}
+
+/* Notes tab */
+.notes-fields {
+  display: grid;
+  gap: 26px;
+}
+
+.lesson-detail .notes-fields > * + * {
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+}
+
+.notes-field__label,
+.grammar-fields > legend {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.notes-field__hint {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.grammar-fields {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grammar-fields > legend {
+  float: left; /* a floated legend sits inside the box, under the divider, not on it */
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 0;
+}
+
+.grammar-fields > :is(.grammar-fields__point, .add-line) {
+  clear: both;
+}
+
+.grammar-fields > * + :is(.grammar-fields__point, .add-line) {
+  margin-top: 12px;
+}
+
+.grammar-fields__point {
+  position: relative;
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+}
+
+.grammar-fields__point legend {
+  float: left; /* keeps the legend inside the card's outline */
+  margin-bottom: 12px;
+  padding: 0;
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  color: var(--blue);
+}
+
+.grammar-fields__delete {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+}
+
+.grammar-fields__grid {
+  clear: both;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+
+.grammar-fields__usage {
+  grid-column: 1 / -1;
+}
+
+/* Words tab */
+.vocab-table--edit thead th:nth-child(1) {
+  width: 34%;
+}
+
+.vocab-table--edit thead th:nth-child(4) {
+  width: 11rem;
+}
+
+.vocab-table--edit tbody th,
+.vocab-table--edit td {
+  vertical-align: middle;
+}
+
+.vocab-word--edit {
+  flex-wrap: wrap;
+}
+
+.not-in-quiz {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--rule-soft);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.not-in-quiz svg {
+  width: 13px;
+  height: 13px;
+}
+
+.vocab-actions {
+  text-align: right;
+}
+
+.vocab-actions > .button + .button {
+  margin-left: 6px;
+}
+
+.vocab-actions__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.vocab-actions__confirm p {
+  flex-basis: 100%;
+  margin: 0 0 2px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* The word form, in place of its row, with a blue outline. */
+.word-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 14px;
+  margin: 8px 0 10px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 2px var(--blue),
+    0 8px 24px -14px rgb(31 42 68 / 0.35);
+}
+
+.vocab-table--edit td:has(.word-form) {
+  padding: 4px 0;
+}
+
+.word-form__title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 900;
+}
+
+.word-form__actions,
+.word-form [role="alert"] {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.word-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.word-form__note {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+/* "Add word", "Add grammar point": a dashed line to write on. */
+.add-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 16px;
+  border: 2px dashed var(--blue-light);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--blue-ink);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .add-line:hover:not(:disabled) {
+    background: var(--blue-tint);
+  }
+}
+
+.add-line:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.add-line svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 39.99rem) {
+  .lesson-card__top {
+    padding: 18px 18px 14px;
+  }
+
+  .lesson-card__head {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .lesson-card h1 {
+    font-size: 1.55rem;
+  }
+
+  .lesson-info__break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  /* The series and the source each on a line of their own, with no dot: the two rarely fit on one,
+     and a wrapped source began its line with a lone dot. */
+  .lesson-info__text {
+    flex-basis: 100%;
+  }
+
+  .lesson-info__text::before {
+    content: none;
+  }
+
+  .lesson-card__actions {
+    width: 100%;
+  }
+
+  .lesson-card__actions > * {
+    flex: 1;
+  }
+
+  .lesson-card__media {
+    margin: 0 14px;
+  }
+
+  .lesson-card__media--audio {
+    padding: 10px 14px;
+  }
+
+  .audio-player {
+    gap: 10px;
+  }
+
+  .audio-player .play-button {
+    width: 42px;
+    height: 42px;
+  }
+
+  .audio-player__time:first-of-type {
+    display: none; /* the time so far shows once, after the bar */
+  }
+
+  /* The row scrolls sideways; it fades out at the right edge, so a part cut off there reads as
+     "scroll for more". The extra right padding lets the last part scroll clear of the fade. */
+  .jump-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 10px 40px 10px 14px;
+    margin-top: 14px;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+
+  .jump-row__label {
+    display: none;
+  }
+
+  .jump-bar__time {
+    display: none;
+  }
+
+  .lesson-detail {
+    --section-pad: 18px;
+    --section-pad-x: 18px;
+    --section-radius: 18px;
+  }
+
+  .transcript {
+    max-height: 360px;
+  }
+
+  .transcript__turn {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-bottom: 4px;
+  }
+
+  /* Each word becomes a small entry: 🔊, the word and its type, then the meaning and examples. */
+  .vocab-table:not(.vocab-table--edit) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .vocab-table:not(.vocab-table--edit) tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .vocab-table:not(.vocab-table--edit) tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .vocab-table:not(.vocab-table--edit) :is(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  /* The speaker sits on the table's left edge here: widen the scroll box by its 8px hit area,
+     so the box does not clip it, and pad it back so the text stays in place. */
+  .table-scroll:has(> .vocab-table:not(.vocab-table--edit)) {
+    margin-inline: -8px;
+    padding-inline: 8px;
+  }
+
+  .vocab-table:not(.vocab-table--edit) .vocab-table__type {
+    align-self: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .vocab-table:not(.vocab-table--edit) :is(.vocab-table__meaning, .vocab-table__examples) {
+    grid-column: 1 / -1;
+  }
+
+  .vocab-table__meaning {
+    font-weight: 700;
+  }
+
+  .vocab-table__examples {
+    font-size: 0.9rem;
+  }
+
+  .edit-tabs__list {
+    padding: 0 6px;
+    gap: 4px;
+  }
+
+  .edit-tabs__tab {
+    padding: 9px 12px 10px;
+    font-size: 0.88rem;
+  }
+
+  .edit-tabs__panel {
+    padding: 18px;
+  }
+
+  .edit-head__hint {
+    justify-content: flex-start;
+  }
+
+  /* Words tab: the type and meaning under the word, the buttons as icons. */
+  .vocab-table--edit thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .vocab-table--edit tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .vocab-table.vocab-table--edit tbody :is(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .vocab-table--edit td.vocab-actions {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+
+  .vocab-table--edit td:has(.word-form) {
+    grid-column: 1 / -1;
+  }
+
+  .vocab-actions__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .grammar-fields__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .word-form__note {
+    margin-left: 0;
+  }
+}
+
+/* A table wider than a narrow screen scrolls on its own. */
+.table-scroll {
+  overflow-x: auto;
+}

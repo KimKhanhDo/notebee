@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+dist/
+*.tsbuildinfo
+.env.local
+
+# Internal decision log, kept local only
+docs/decisions.md

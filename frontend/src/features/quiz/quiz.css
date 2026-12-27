@@ -1,0 +1,1123 @@
+/* S4 Quiz and S6 review runs in the notebook look: questions as paper cards on the left, a panel that
+   stays in view on the right. A quiz looks like a page the teacher has just marked: green with a tick,
+   a wrong answer crossed out in red pen, the score circled in red pen. Honey for the hint. */
+:root {
+  --field: #ffffff; /* an option, an answer box, a square: white on the paper */
+  --honey-ink: #8a5a0b;
+  --honey-tint: #fdf1cf;
+  --honey-line: #efd28a;
+}
+
+:root[data-theme="dark"] {
+  --field: #3d3d39;
+  --honey-ink: #eac67a;
+  --honey-tint: #473d29;
+  --honey-line: #887036;
+}
+
+body:has(.quiz-run, .quiz--lesson, .quiz--review) main {
+  max-width: 64rem;
+}
+
+/* The quiz and review titles in the theme's deep blue, like every other page title. */
+.quiz-title h1 {
+  margin: 0 0 4px;
+  color: var(--blue-ink);
+  font-size: var(--text-xl);
+  font-weight: 900;
+}
+
+.quiz-title p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Two columns; on a phone the panel sits between the heading and the questions. */
+.quiz-run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "panel" "main";
+  gap: 16px;
+}
+
+.quiz-run__head {
+  grid-area: head;
+}
+
+.quiz-run__main {
+  grid-area: main;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+
+.quiz-panel {
+  grid-area: panel;
+}
+
+@media (min-width: 60rem) {
+  .quiz-run {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto 1fr; /* the heading row stays as short as the heading */
+    grid-template-areas: "head ." "main panel"; /* the panel's top lines up with the first question card */
+    column-gap: var(--gap);
+    row-gap: 20px;
+    align-items: start;
+  }
+
+  .quiz-panel {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+/* ---------- Questions ---------- */
+.question-list {
+  display: grid;
+  gap: 16px;
+}
+
+.block.question-card {
+  padding: 22px 24px;
+  scroll-margin-top: 72px;
+}
+
+.question-card p {
+  margin: 0;
+}
+
+.question-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px !important;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* In a review: the lesson the word comes from, on the right; hidden on a phone to save room. */
+.question-card__lesson {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 55%;
+  margin-left: auto;
+  font-size: 0.8rem;
+}
+
+.question-card__lesson svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.question-card__lesson > span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.question-card__number {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  font-size: 0.85rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.question-card__prompt {
+  margin-bottom: 16px !important;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+/* The word being asked about: blue ink, not a heavy black. */
+.question-card__prompt strong {
+  color: var(--blue-ink);
+  font-weight: 800;
+}
+
+/* The gap in a sentence: a line to write on, sitting on the baseline. */
+.question-card__prompt .blank,
+.hint__line .blank {
+  display: inline-block;
+  min-width: 74px;
+  margin: 0 3px;
+  border-bottom: 2px solid var(--ink-soft);
+}
+
+/* Hint: a honey pot and the word, level at the bottom; no capsule behind it. */
+.hint {
+  margin: -6px 0 16px;
+}
+
+.hint__button {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 3px 4px 3px 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--honey-ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hint__button img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  transform-origin: 50% 90%;
+  transition: transform 300ms var(--ease);
+}
+
+.hint__button span {
+  padding-bottom: 1px;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 200ms var(--ease);
+}
+
+/* Under the pointer the pot tips and a honey line shows; open, the line stays darker. */
+@media (hover: hover) {
+  .hint__button:hover img {
+    transform: rotate(-12deg);
+  }
+}
+
+@media (hover: hover) {
+  .hint__button:hover span {
+    text-decoration-color: var(--honey-line);
+  }
+}
+
+.hint__button[aria-expanded="true"] span {
+  text-decoration-color: var(--honey-ink);
+}
+
+.hint__box {
+  margin-top: 8px !important;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--honey-tint);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.hint__line {
+  display: block;
+}
+
+.hint__line--sentence {
+  margin-top: 4px;
+}
+
+/* Options: tap to answer. */
+.options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 36rem) {
+  .options {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* A whole sentence per option gets the full width. */
+  .options--long {
+    grid-template-columns: 1fr;
+  }
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+/* Under the pointer: a pale blue, about half of blue-tint, so it does not look already chosen. */
+@media (hover: hover) {
+  .option:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--blue-tint) 45%, var(--field));
+    box-shadow: inset 0 0 0 1px var(--blue-light);
+  }
+}
+
+.option:disabled {
+  cursor: default;
+}
+
+.option--correct {
+  background: var(--green-tint);
+  box-shadow: inset 0 0 0 1px var(--green-tick);
+  color: var(--green-tick);
+  font-weight: 700;
+}
+
+.option--wrong {
+  background: var(--red-tint);
+  box-shadow: inset 0 0 0 1px var(--red-pen);
+  color: var(--red-pen);
+}
+
+.option--wrong span {
+  text-decoration: line-through 1.5px;
+}
+
+.option--other {
+  opacity: 0.6;
+}
+
+/* The teacher's tick and cross. */
+.mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mark--right {
+  stroke: var(--green-tick);
+}
+
+.mark--wrong {
+  stroke: var(--red-pen);
+}
+
+/* Typed answer: the same height, text and marks as an option. */
+.typed-answer label {
+  display: block;
+}
+
+.typed-answer__label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.typed-answer__box {
+  position: relative;
+  display: block;
+}
+
+.typed-answer input {
+  width: 100%;
+  height: 42px;
+  padding: 0 120px 0 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+/* On a touch screen, under 16px makes iPhone Safari zoom the page in when the field is tapped. */
+@media (pointer: coarse) {
+  .typed-answer input {
+    font-size: 1rem;
+  }
+}
+
+/* The letter boxes: faded dashes, spaced so the letters can be counted; still at least 3:1. */
+.typed-answer input::placeholder {
+  color: color-mix(in srgb, var(--ink-soft) 85%, transparent);
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+
+.typed-answer input:focus,
+.typed-answer input:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.typed-answer input.typed-answer--correct {
+  background: var(--green-tint);
+  box-shadow: inset 0 0 0 1px var(--green-tick);
+  color: var(--green-tick);
+  font-weight: 700;
+}
+
+.typed-answer input.typed-answer--wrong {
+  background: var(--red-tint);
+  box-shadow: inset 0 0 0 1px var(--red-pen);
+  color: var(--red-pen);
+  text-decoration: line-through 1.5px;
+}
+
+.typed-answer__box .mark {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+}
+
+.typed-answer__enter {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.typed-answer__enter kbd {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  font: inherit;
+  font-weight: 800;
+}
+
+/* No Enter key to press on a phone keyboard's screen: no sign there. */
+@media (hover: none) and (pointer: coarse) {
+  .typed-answer__enter {
+    display: none;
+  }
+
+  .typed-answer input {
+    padding-right: 44px;
+  }
+}
+
+/* After an answer */
+.question-card__fix {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--red-tint);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.question-card__fix strong,
+.question-card__example b,
+.question-card__example strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.question-card__example {
+  margin-top: 4px !important;
+  font-weight: 500;
+}
+
+.question-card__unsaved {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px !important;
+  color: var(--red-pen);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.question-card__unsaved .link-button {
+  color: var(--blue-ink);
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+
+/* Under "Show answers": read-only and a little smaller. */
+.block.question-card--read {
+  padding: 18px 22px;
+}
+
+.question-card--read .question-card__prompt {
+  margin-bottom: 12px !important;
+  font-size: 1rem;
+}
+
+.question-card--read .option {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 0.92rem;
+}
+
+.quiz-answers__heading {
+  margin: 8px 0 12px;
+  color: var(--ink-soft);
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+.quiz-empty {
+  margin: 0;
+  padding: 28px 24px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.quiz-empty b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+/* ---------- The panel ---------- */
+.block.quiz-panel {
+  padding: 22px;
+}
+
+.quiz-panel__count {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-panel progress,
+.quiz-sticky progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--blue-tint);
+  overflow: hidden;
+  appearance: none;
+}
+
+.quiz-panel progress::-webkit-progress-bar,
+.quiz-sticky progress::-webkit-progress-bar {
+  background: var(--blue-tint);
+}
+
+.quiz-panel progress::-webkit-progress-value,
+.quiz-sticky progress::-webkit-progress-value {
+  background: var(--blue);
+  border-radius: var(--radius-pill);
+  transition: width 500ms var(--ease);
+}
+
+.quiz-panel progress::-moz-progress-bar,
+.quiz-sticky progress::-moz-progress-bar {
+  background: var(--blue);
+  border-radius: var(--radius-pill);
+}
+
+.quiz-squares {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 16px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-squares button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1.5px var(--rule);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+@media (hover: hover) {
+  .quiz-squares button:hover {
+    box-shadow: inset 0 0 0 1px var(--blue);
+  }
+}
+
+.quiz-squares button.quiz-squares--right {
+  background: var(--green-tint);
+  box-shadow: none;
+  color: var(--green-tick);
+}
+
+.quiz-squares button.quiz-squares--wrong {
+  background: var(--red-tint);
+  box-shadow: none;
+  color: var(--red-pen);
+}
+
+.quiz-squares button.quiz-squares--next {
+  background: var(--blue-tint);
+  box-shadow: none;
+  color: var(--blue-ink);
+}
+
+.quiz-panel__legend {
+  display: flex;
+  gap: 14px;
+  margin: -8px 0 18px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.quiz-panel__key::before {
+  content: "";
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 5px;
+  border-radius: 4px;
+  vertical-align: -1px;
+}
+
+.quiz-panel__key--right::before {
+  background: var(--green-tint);
+}
+
+.quiz-panel__key--wrong::before {
+  background: var(--red-tint);
+}
+
+/* Kind of questions: three choices side by side, as Level on S2 and S3. Radios underneath, so
+   the arrow keys move between them. */
+.kind-switch {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.kind-switch legend {
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.kind-switch__options {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-tint);
+}
+
+.kind-switch__option {
+  position: relative;
+  flex: 1;
+}
+
+.kind-switch__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kind-switch__option span {
+  display: block;
+  padding: 8px 4px;
+  border-radius: 9px;
+  color: var(--blue-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease),
+    box-shadow 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .kind-switch__option:hover span {
+    background: color-mix(in srgb, var(--paper) 50%, transparent);
+  }
+}
+
+.kind-switch__option input:checked + span {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.kind-switch__option input:focus-visible + span {
+  box-shadow: var(--focus);
+}
+
+.kind-switch:disabled {
+  opacity: 0.6;
+}
+
+.quiz-panel__actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+}
+
+/* Icon and words start at the left, so the three icons line up; a little smaller than the questions. */
+.quiz-panel__actions .button {
+  justify-content: flex-start;
+  font-size: 0.9rem;
+}
+
+.quiz-panel__actions .button[aria-pressed="true"] {
+  background: var(--blue-tint);
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+
+/* Phone: the slim bar with the count, once the panel has scrolled away. */
+.quiz-sticky {
+  display: none;
+}
+
+@media (max-width: 59.99rem) {
+  .quiz-sticky {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
+    border-bottom: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--ground) 94%, transparent);
+    backdrop-filter: blur(6px);
+    transform: translateY(-110%);
+    transition: transform 250ms var(--ease);
+  }
+
+  .quiz-sticky--on {
+    transform: none;
+  }
+
+  .quiz-sticky b {
+    font-size: 0.85rem;
+    font-weight: 900;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiz-sticky progress {
+    flex: 1;
+    height: 8px;
+  }
+
+  .block.quiz-panel {
+    padding: 16px;
+  }
+
+  /* The squares in one row that scrolls sideways. */
+  .quiz-squares {
+    display: flex;
+    gap: 6px;
+    margin: 12px 0 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* 40px, so a finger finds a square; about 7 show at once. */
+  .quiz-squares li {
+    flex: 0 0 40px;
+  }
+
+  .quiz-squares button {
+    height: 40px;
+    font-size: 0.85rem;
+  }
+
+  .quiz-panel__actions {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 12px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .quiz-panel__actions .button {
+    min-height: 40px;
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+
+  .quiz-panel__back {
+    grid-column: 1 / -1;
+  }
+
+  .block.question-card {
+    padding: 18px;
+  }
+
+  .question-card__prompt {
+    font-size: 1rem;
+  }
+
+  .option {
+    min-height: 44px;
+  }
+}
+
+/* ---------- End of quiz ---------- */
+.quiz-result {
+  display: grid;
+  gap: 16px;
+}
+
+.block.quiz-score {
+  padding: 0;
+}
+
+.quiz-score__top {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 26px 28px;
+}
+
+.quiz-score__trophy {
+  flex: none;
+  width: 112px;
+  height: 112px;
+}
+
+.quiz-score__circled {
+  position: relative;
+  display: inline-block;
+  padding: 6px 18px 6px 10px;
+}
+
+.quiz-score__percent {
+  font-size: 4.2rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The red-pen circle, drawn once as the screen opens. */
+.quiz-score__circled svg {
+  position: absolute;
+  inset: -14px -16px -12px -14px;
+  width: calc(100% + 30px);
+  height: calc(100% + 26px);
+  overflow: visible;
+}
+
+.quiz-score__circled path {
+  fill: none;
+  stroke: var(--red-pen);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 640;
+  stroke-dashoffset: 640;
+  animation: quiz-draw 900ms var(--ease) 250ms forwards;
+}
+
+@keyframes quiz-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-score__circled path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+.quiz-score__of {
+  margin: 18px 0 0;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.quiz-score__praise {
+  align-self: flex-start;
+  margin: 6px 0 0 auto;
+  font-size: 1.8rem;
+  white-space: nowrap;
+  transform: rotate(-5deg);
+}
+
+.quiz-score__note {
+  margin: 0 28px 18px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.quiz-score__note--alert {
+  color: var(--red-pen);
+}
+
+.quiz-score__note .link-button {
+  color: var(--blue-ink);
+  font-weight: 800;
+}
+
+/* The four buttons: pills sized to their word; "Back to lesson" leaves, so it is plain words on the right. */
+.quiz-score__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 28px 22px;
+  border-top: 1px dashed var(--rule);
+}
+
+.quiz-score__actions .button {
+  min-height: 38px;
+  padding: 6px 15px;
+  border-radius: var(--radius-pill);
+  font-size: 0.92rem;
+}
+
+.quiz-score__actions .button:not(.button--soft) {
+  padding: 6px 20px;
+  font-weight: 800;
+}
+
+.quiz-score__actions .button--soft {
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+}
+
+@media (hover: hover) {
+  .quiz-score__actions .button--soft:hover:not(:disabled) {
+    background: var(--blue-light);
+  }
+}
+
+.quiz-score__actions .button--soft[aria-expanded="true"] {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.quiz-score__back {
+  margin-left: auto;
+  padding: 6px 4px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  transition:
+    color 200ms var(--ease),
+    text-decoration-color 200ms var(--ease);
+}
+
+@media (hover: hover) {
+  .quiz-score__back:hover {
+    color: var(--blue-ink);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Words to study again, on ruled lines with the yellow highlighter. */
+.quiz-again h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: var(--text-md);
+  font-weight: 800;
+}
+
+.quiz-again__count {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 30px;
+  font-size: 1.25rem;
+}
+
+.quiz-again__count svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--red-pen);
+  stroke-width: 1.8;
+}
+
+.quiz-again ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quiz-again li {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.quiz-again li strong {
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.quiz-again li span[lang] {
+  font-weight: 600;
+}
+
+/* In a review: the word's lesson as a small grey line under its meaning. */
+.quiz-again:has(.quiz-again__lesson) li {
+  row-gap: 0;
+  padding: 8px 0;
+}
+
+.quiz-again li strong:has(+ span + .quiz-again__lesson) {
+  grid-row: span 2;
+}
+
+.quiz-again__lesson {
+  grid-column: 2;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+@media (max-width: 39.99rem) {
+  .quiz-score__top {
+    position: relative;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 18px;
+  }
+
+  .quiz-score__trophy {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .quiz-score__percent {
+    font-size: 3.2rem;
+  }
+
+  .quiz-score__of {
+    margin-top: 16px;
+  }
+
+  .quiz-score__praise {
+    position: absolute;
+    top: 92px;
+    right: 20px;
+    margin: 0;
+    font-size: 1.4rem;
+  }
+
+  .quiz-score__actions {
+    padding: 14px 18px 16px;
+    gap: 8px;
+  }
+
+  .quiz-score__actions .button {
+    flex: 1;
+  }
+
+  .quiz-score__actions .button:first-child {
+    flex-basis: 100%;
+  }
+
+  .quiz-score__back {
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+  }
+
+  .quiz-score__note {
+    margin: 0 18px 14px;
+  }
+
+  .quiz-again li {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 8px 0;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  /* On a phone the lesson name gets its own small line under the top line, lined up with the
+     question type after the number (28px number + 10px gap), so the whole name fits. */
+  .question-card__meta {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .question-card__lesson {
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 38px;
+  }
+
+  .quiz-again__lesson {
+    grid-column: 1;
+  }
+
+  .quiz-again li strong:has(+ span + .quiz-again__lesson) {
+    grid-row: auto;
+  }
+}

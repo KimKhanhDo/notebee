@@ -1,0 +1,614 @@
+/* S5 Dashboard in the Notebee look (screens.md, S5 "Layout"). Phone: one column in the order
+   Continue, streak, Next up, My progress. Medium: Next up moves under the main column. Wide: Next up
+   on the right, one card as tall as both rows beside it, so the top and the foot of every row line up. */
+
+body:has(.dashboard) main {
+  max-width: 76rem;
+}
+
+.dashboard h1 {
+  margin: 0 0 20px;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--blue-ink); /* the greeting in the theme's deep blue, like the current sidebar item */
+}
+
+.dashboard h2 {
+  margin: 0 0 12px;
+  font-size: var(--text-md);
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.dashboard__grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-areas: "top" "next" "progress";
+}
+
+.dashboard__top {
+  grid-area: top;
+  display: grid;
+  gap: var(--gap);
+}
+
+.dashboard__progress-block {
+  position: relative; /* holds the (i) card */
+  grid-area: progress;
+}
+
+/* "My progress" and its (i): the card opens under the heading, over the numbers. */
+.dashboard__progress-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.dashboard .dashboard__progress-head h2 {
+  margin: 0;
+}
+
+.progress-info__button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    color 150ms var(--ease);
+}
+
+.progress-info__button[aria-expanded="true"] {
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+}
+
+@media (hover: hover) {
+  .progress-info__button:hover {
+    background: var(--blue-tint);
+    color: var(--blue-ink);
+  }
+}
+
+.progress-info__button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* At its own size (24px) the 2px line falls on whole pixels and stays sharp (agreed on 26/12). */
+.progress-info__button svg {
+  width: 24px;
+  height: 24px;
+}
+
+.progress-info__card {
+  position: absolute;
+  top: 64px;
+  left: 16px;
+  z-index: 3;
+  width: min(380px, calc(100% - 32px));
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1.5px var(--blue-light),
+    0 8px 28px -8px rgb(31 42 68 / 0.35);
+}
+
+.progress-info__card[hidden] {
+  display: none;
+}
+
+.progress-info__card p {
+  margin: 0 0 10px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.progress-info__card p:last-child {
+  margin: 0;
+}
+
+.progress-info__card strong {
+  color: var(--blue-ink);
+}
+
+.dashboard__next {
+  grid-area: next;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 40rem) {
+  .dashboard__top {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  }
+
+  .dashboard__continue {
+    grid-column: span 1;
+  }
+}
+
+@media (min-width: 48rem) {
+  .dashboard__grid {
+    grid-template-areas: "top" "progress" "next";
+  }
+}
+
+@media (min-width: 72rem) {
+  .dashboard__grid {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-areas:
+      "top next"
+      "progress next";
+  }
+
+  .dashboard__top {
+    grid-template-columns: 1.35fr 1fr;
+  }
+
+  .dashboard__top:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The dashboard's buttons are smaller than the page-wide ones, to sit quietly in the blocks. */
+.dashboard .button {
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: var(--text-sm);
+}
+
+/* Fingers need a bigger target than a mouse. */
+@media (pointer: coarse) {
+  .dashboard .button {
+    min-height: 44px;
+  }
+}
+
+/* Continue */
+.dashboard__continue {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.dashboard__lesson {
+  margin: 0 0 10px;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.dashboard .tag {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.dashboard__progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 24px 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-tint);
+  overflow: hidden;
+}
+
+.dashboard__progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+}
+
+.dashboard__answered {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Start here" (new learner) and "Welcome back" (nothing to continue): one line on what to do, the button at the foot. */
+.dashboard__start-text {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.dashboard__start-foot {
+  display: flex;
+  justify-content: flex-start; /* under the text it acts on, on the same left edge */
+  padding-top: 20px;
+}
+
+/* The bar, then "3 of 12 questions" with the button on its right edge, at the block's foot. */
+.dashboard__continue-foot {
+  width: 100%;
+  margin-top: auto;
+}
+
+.dashboard__continue-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+/* Streak: today's mark in red pen, on squared paper. Two classes, so the plain paper of .block
+   (loaded later) does not cover the squares. */
+.dashboard .dashboard__streak {
+  --squares: color-mix(in srgb, var(--rule) 50%, var(--paper));
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(var(--squares) 1px, transparent 1px) 0 0 / 100% 22px,
+    linear-gradient(90deg, var(--squares) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--paper);
+}
+
+.dashboard__streak-text {
+  margin: auto 0;
+  padding: 8px 0;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+}
+
+/* The words sit beside the circled number as one unit: when they do not fit on one line they
+   break into two even lines next to it, never leaving a lone word under the number. */
+.dashboard__streak-text.pen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.dashboard__streak-words {
+  flex: 1 1 4.5em;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+/* At 0: the circled number and "days", with the hint right under them, together in the middle. */
+.dashboard__streak-zero {
+  margin: auto 0;
+}
+
+.dashboard__streak-zero .dashboard__streak-text {
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+.dashboard__streak-zero .dashboard__streak-words {
+  flex: none; /* one short word: it stays beside the number */
+}
+
+/* A new learner's 0: grey pencil and a dashed circle, a streak waiting for its first day. */
+.dashboard__streak-zero.is-new .pen {
+  color: var(--ink-soft);
+}
+
+.dashboard__streak-zero.is-new .dashboard__circled svg {
+  stroke-dasharray: 5 6;
+  opacity: 0.7;
+}
+
+.dashboard__streak-hint {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.dashboard__circled {
+  position: relative;
+  display: inline-block;
+  margin: 0 18px 8px 10px;
+  padding: 0 14px;
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+}
+
+.dashboard__circled svg {
+  position: absolute;
+  inset: -4px -12px -6px;
+  width: calc(100% + 24px);
+  height: calc(100% + 10px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* My progress */
+.dashboard__progress-body {
+  display: grid;
+  gap: var(--gap);
+}
+
+@media (min-width: 40rem) {
+  .dashboard__progress-body {
+    grid-template-columns: 13rem 1fr;
+    align-items: end;
+  }
+}
+
+.dashboard__stats {
+  margin: 0;
+}
+
+.dashboard__stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center; /* each number and its label centred in the column */
+  text-align: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* The last number ends on the chart's day labels, so both columns share one bottom line. */
+.dashboard__stats div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.dashboard__stats dt {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.dashboard__stats dd {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The chart's name sits centred under the day labels, like a caption; it stays first in the
+   page's order so a screen reader still hears it before the chart. */
+.dashboard__week {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard__week h3 {
+  order: 1;
+  margin: 12px 0 0;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.dashboard__chart {
+  display: flex;
+  gap: clamp(6px, 2vw, 18px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard__chart li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Each day is a column of fixed height: its count sits right on top of its bar, and every bar
+   grows up from the same baseline. The tallest bar leaves room for its count above it. */
+.dashboard__track {
+  --count-h: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 44px;
+  height: 9rem;
+}
+
+.dashboard__count {
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: var(--count-h);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard__bar {
+  flex: none;
+  width: 100%;
+  height: calc((9rem - var(--count-h) - 4px) * var(--percent) / 100);
+  min-height: 3px;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--blue-light);
+}
+
+.is-today .dashboard__bar {
+  background: var(--blue);
+}
+
+.dashboard__day {
+  order: 1;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.is-today .dashboard__day {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* Next up: the words of the mistake list, marked with a yellow highlighter */
+.dashboard {
+  --highlighter-deep: color-mix(in srgb, var(--highlighter) 78%, #e39b00);
+  --highlighter-edge: color-mix(in srgb, var(--highlighter-deep) 55%, transparent);
+}
+
+/* The words take the card's free height, so the review sits at its foot, and sit in the middle of it. */
+.dashboard__mistakes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard__mistakes p {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* the big number and its line centred, like the numbers in My progress */
+  margin: 0;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.dashboard__mistake-count {
+  font-size: var(--text-3xl);
+  line-height: 1.05;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.dashboard__mistake-count.pen {
+  font-weight: 400;
+}
+
+.dashboard__next-empty {
+  font-size: var(--text-base);
+}
+
+/* A new learner: three empty, pale highlighter strokes where the missed words will show up. */
+.dashboard__blank-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: auto 0;
+  padding: 16px 0 0;
+}
+
+.dashboard__blank-words span {
+  width: 6.5em;
+  height: 1.35em;
+  border-radius: 0.14em 0.32em 0.18em 0.4em / 0.45em 0.25em 0.5em 0.3em;
+  background: color-mix(in srgb, var(--highlighter) 38%, transparent);
+  font-size: var(--text-md);
+}
+
+.dashboard__blank-words span:nth-child(2) {
+  width: 9em;
+}
+
+.dashboard__blank-words span:nth-child(3) {
+  width: 7.5em;
+}
+
+/* One word per line, the most recently missed on top, centred under the number. */
+.dashboard__mistake-words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: auto 0;
+  padding: 16px 0 0;
+  list-style: none;
+}
+
+.dashboard__word {
+  position: relative;
+  isolation: isolate;
+  padding: 0 1px;
+  color: var(--on-highlighter);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+/* A real highlighter stroke: ragged rounded ends, a slight tilt, ink that starts light and
+   gets denser along the stroke, and a little more ink where the pen lands and lifts. */
+.dashboard__word::before {
+  content: "";
+  position: absolute;
+  inset: 0.08em -0.14em 0.02em -0.12em;
+  z-index: -1;
+  border-radius: 0.14em 0.32em 0.18em 0.4em / 0.45em 0.25em 0.5em 0.3em;
+  background:
+    linear-gradient(90deg, var(--highlighter-edge) 0, transparent 9%, transparent 90%, var(--highlighter-edge) 100%),
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--highlighter) 60%, transparent) 0%,
+      var(--highlighter) 45%,
+      var(--highlighter-deep) 100%
+    );
+  transform: rotate(-0.8deg) skewX(-6deg);
+}
+
+.dashboard__mistake-words li:nth-child(2n) .dashboard__word::before {
+  border-radius: 0.3em 0.12em 0.36em 0.16em / 0.3em 0.5em 0.25em 0.45em;
+  transform: rotate(0.6deg) skewX(-5deg);
+}
+
+.dashboard__mistake-words li:nth-child(3n) .dashboard__word::before {
+  inset: 0.1em -0.16em 0 -0.1em;
+  transform: rotate(-0.4deg) skewX(-7deg);
+}
+
+/* The card's foot: a thin line, what a review does for the words, and a full-width Review button. */
+.dashboard__review {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.dashboard__review .button {
+  min-height: 44px;
+  font-size: var(--text-base);
+  font-weight: 800;
+}
+
+.dashboard__review p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center; /* under the centred words above it */
+  text-wrap: balance;
+}
+
+/* On a phone the two numbers sit side by side, above the chart. */
+@media (max-width: 39.99rem) {
+  .dashboard__stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+  }
+
+  .dashboard__stats div {
+    border-bottom: 0;
+    padding: 0;
+  }
+}

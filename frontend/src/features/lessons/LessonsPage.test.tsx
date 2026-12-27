@@ -1,0 +1,417 @@
+// @vitest-environment jsdom
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+import { createDb, FRIEND } from "../../mocks/db";
+import { origin, renderRoutes } from "../../test/render";
+import { LessonsPage } from "./LessonsPage";
+
+const routes = [
+  { path: "/lessons", element: <LessonsPage /> },
+  { path: "/lessons/:id", element: <p>Lesson page</p> },
+  { path: "/lessons/new", element: <p>Add lesson page</p> },
+];
+
+const cardTitles = () => screen.getAllByRole("article").map((a) => within(a).getByRole("heading").textContent);
+const card = (title: string) => screen.getByRole("article", { name: title });
+const searchBox = () => screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
+const waitForTitles = (titles: string[]) => waitFor(() => expect(cardTitles()).toEqual(titles));
+type User = ReturnType<typeof renderRoutes>["user"];
+// Topic and series are drop-down lists: open one (if closed) and give its group.
+const openFilter = async (user: User, name: "Topic" | "Series") => {
+  const group = await screen.findByRole("group", { name });
+  const toggle = within(group).getByRole("button");
+  if (toggle.getAttribute("aria-expanded") !== "true") await user.click(toggle);
+  return group;
+};
+const choose = async (user: User, name: "Topic" | "Series", option: string) =>
+  user.click(await within(await openFilter(user, name)).findByRole("radio", { name: option }));
+
+const FACES = "Faces in everyday things";
+const VERBS = "Everyday phrasal verbs";
+const GARDEN = "A garden for all ages";
+
+describe("S1 Lessons", () => {
+  it("shows a row per lesson, newest first, with date and description", async () => {
+    renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(within(card(GARDEN)).getByText(/^20 Nov/)).toBeTruthy();
+    expect(within(card(GARDEN)).getByText(/What happens when students and their retired neighbours/)).toBeTruthy();
+  });
+
+  it("tags a lesson whose latest run is fully answered as Completed, with no score", async () => {
+    renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(within(card(GARDEN)).getByText("Completed")).toBeTruthy();
+    expect(within(card(GARDEN)).queryByText(/%/)).toBeNull();
+  });
+
+  it("shows no tag on a ready lesson never quizzed", async () => {
+    renderRoutes(routes, { url: "/lessons", as: FRIEND }); // Kim has a run of every READY fixture lesson
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(within(card(VERBS)).queryByText(/Completed|%|No quiz yet/)).toBeNull();
+  });
+
+  it("shows No quiz yet while the quiz is made and after it failed", async () => {
+    const db = createDb();
+    db.lessons.find((l) => l.id === "les_003")!.status = "GENERATING_QUIZ";
+    renderRoutes(routes, { url: "/lessons", db });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(within(card(FACES)).getByText("No quiz yet")).toBeTruthy(); // FAILED
+    expect(within(card(VERBS)).getByText("No quiz yet")).toBeTruthy(); // GENERATING_QUIZ
+    expect(within(card(GARDEN)).queryByText("No quiz yet")).toBeNull(); // READY
+    expect(screen.queryByText(/Creating quiz|Quiz failed/)).toBeNull(); // those are for S3
+  });
+
+  it("drops No quiz yet by itself once the quiz is ready", async () => {
+    const db = createDb();
+    const lesson = db.lessons.find((l) => l.id === "les_003")!;
+    lesson.status = "GENERATING_QUIZ";
+    renderRoutes(routes, { url: "/lessons", db });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(within(card(VERBS)).getByText("No quiz yet")).toBeTruthy();
+    lesson.status = "READY"; // the server finishes
+    await waitFor(() => expect(within(card(VERBS)).queryByText("No quiz yet")).toBeNull(), { timeout: 4000 });
+  });
+
+  it("shows the last score after a new run is left halfway", async () => {
+    const db = createDb();
+    const at = new Date().toISOString();
+    db.sessions.push({
+      id: "ses_new",
+      userId: "user_kim",
+      lessonId: "les_001",
+      mode: "MULTIPLE_CHOICE",
+      questionCount: 30,
+      questionIds: [], // not read here
+      startedAt: at,
+    });
+    db.attempts.push({
+      id: "att_new",
+      userId: "user_kim",
+      sessionId: "ses_new",
+      questionId: "q_001_01_fill",
+      vocabId: "voc_001_01",
+      questionType: "FILL_TYPING",
+      userAnswer: "x",
+      correct: false,
+      answeredAt: at,
+    });
+    renderRoutes(routes, { url: "/lessons", db });
+    await waitFor(() => expect(within(card(GARDEN)).getByText("Last score 0%")).toBeTruthy());
+  });
+
+  it("searches after typing pauses and keeps the search in the URL", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    await user.type(searchBox(), "faces");
+    await waitForTitles([FACES]);
+    expect(router.state.location.search).toBe("?q=faces");
+  });
+
+  it("does not search topics: they have their own filter", async () => {
+    const { user } = renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    await user.type(searchBox(), "brain"); // a topic of "Faces in everyday things"
+    expect(await screen.findByText(/^No lessons match/)).toBeTruthy();
+  });
+
+  it("does not search vocabulary", async () => {
+    const { user } = renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    await user.type(searchBox(), "put off"); // a word in "Everyday phrasal verbs"
+    expect(await screen.findByText(/^No lessons match/)).toBeTruthy();
+  });
+
+  it("a search that finds nothing names it, and Clear search brings the list back (S1-AC16)", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    await user.type(searchBox(), "zzzq");
+    const line = await screen.findByText(/^No lessons match/);
+    expect(line.textContent).toBe('No lessons match "zzzq". Clear search');
+    await user.click(within(line).getByRole("button", { name: "Clear search" }));
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(searchBox().value).toBe("");
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("with a filter on too, the line says so, and Clear search keeps the filter (S1-AC16)", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons?level=EASY" });
+    await waitForTitles([VERBS]);
+    await user.type(searchBox(), "zzzq");
+    const line = await screen.findByText(/^No lessons match/);
+    expect(line.textContent).toBe('No lessons match "zzzq" with these filters. Clear search');
+    await user.click(within(line).getByRole("button", { name: "Clear search" }));
+    await waitForTitles([VERBS]);
+    expect(router.state.location.search).toBe("?level=EASY");
+  });
+
+  it("filters alone that find nothing keep the old line, with no Clear search", async () => {
+    renderRoutes(routes, { url: "/lessons?topic=Science&series=6+Minute+English" });
+    expect(await screen.findByText("No lessons match these filters.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
+  });
+
+  it("filters by level, topic and series, and clears them", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+
+    await user.click(screen.getByRole("radio", { name: "Easy" }));
+    await waitForTitles([VERBS]);
+    await user.click(screen.getByRole("radio", { name: "All levels" }));
+
+    await choose(user, "Topic", "Science"); // loaded from /api/topics
+    await waitForTitles([FACES]);
+
+    await choose(user, "Series", "Two Cups of Tea");
+    await screen.findByText(/No lessons match/); // Science + Two Cups of Tea: nothing
+
+    await user.click(screen.getByRole("button", { name: "Clear filters" })); // only one such button
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "All levels" })); // focus stays in the filters
+    // The old empty result must not be read as an empty library while the new list loads.
+    expect(screen.queryByText(/No lessons yet/)).toBeNull();
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("swaps the list without flashing: the old rows or note stay until the new ones arrive", async () => {
+    const { user } = renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    const seen = new Set<string>();
+    const look = () => {
+      const text = document.body.textContent ?? "";
+      if (/Loading/.test(text)) seen.add("Loading");
+      if (/No lessons yet/.test(text)) seen.add("No lessons yet");
+      if (!screen.queryByRole("list", { name: "Lesson list" }) && !/No lessons match/.test(text)) seen.add("blank");
+    };
+    const watch = new MutationObserver(look);
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+
+    await user.click(screen.getByRole("radio", { name: "Easy" }));
+    await waitForTitles([VERBS]);
+    await choose(user, "Topic", "Science"); // Easy + Science: nothing
+    await screen.findByText(/No lessons match/);
+    await user.click(screen.getByRole("radio", { name: "All levels" })); // from nothing to a lesson
+    await waitForTitles([FACES]);
+    await user.click(screen.getByRole("radio", { name: "Easy" }));
+    await screen.findByText(/No lessons match/);
+    await user.click(screen.getByRole("button", { name: "Clear filters" })); // from nothing to every lesson
+    await waitForTitles([FACES, VERBS, GARDEN]);
+
+    watch.disconnect();
+    expect([...seen]).toEqual([]);
+  });
+
+  it("Clear filters also clears search text that has not been applied yet", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons?level=EASY" });
+    await waitForTitles([VERBS]);
+    const box = searchBox();
+    await user.type(box, "fa");
+    await user.click(screen.getByRole("button", { name: "Clear filters" })); // within the 300 ms
+    expect(box.value).toBe("");
+    await new Promise((r) => setTimeout(r, 400)); // past the search delay
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("Back after the first search returns to the full list", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    await user.type(searchBox(), "faces");
+    await waitForTitles([FACES]);
+    await router.navigate(-1);
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    // The cached full list shows at once; the box is cleared by an effect just after.
+    await waitFor(() => expect(searchBox().value).toBe(""));
+  });
+
+  it("matches a topic from the URL regardless of case, without a duplicate option", async () => {
+    const { user } = renderRoutes(routes, { url: "/lessons?topic=family" });
+    await waitForTitles([GARDEN]);
+    await within(await openFilter(user, "Topic")).findByRole("radio", { name: "Science" }); // suggestions loaded
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "Family" }).checked).toBe(true);
+    expect(screen.getAllByRole("radio", { name: /^family$/i })).toHaveLength(1);
+  });
+
+  it("restores filters from the URL, e.g. after Back or reload", async () => {
+    const { user } = renderRoutes(routes, { url: "/lessons?topic=Family" });
+    await waitForTitles([GARDEN]);
+    const topic = await openFilter(user, "Topic");
+    expect((await within(topic).findByRole<HTMLInputElement>("radio", { name: "Family" })).checked).toBe(true);
+  });
+
+  it("names each row link by its title and reads the date, status and description after it", async () => {
+    renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    const link = screen.getByRole("link", { name: GARDEN });
+    expect(
+      link
+        .getAttribute("aria-describedby")
+        ?.split(" ")
+        .map((id) => document.getElementById(id)?.textContent),
+    ).toEqual([
+      expect.stringMatching(/^\d+ \w+/),
+      "Completed",
+      expect.stringMatching(/^What happens when students and their retired neighbours/),
+    ]);
+  });
+
+  it("opens a lesson from its row", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    await user.click(screen.getByRole("link", { name: FACES }));
+    expect(router.state.location.pathname).toBe("/lessons/les_002");
+  });
+
+  it("invites adding a first lesson when the library is empty", async () => {
+    const db = createDb([]);
+    renderRoutes(routes, { url: "/lessons", db });
+    expect(await screen.findByText(/No lessons yet/)).toBeTruthy();
+    expect(await screen.findAllByRole("link", { name: "Add lesson" })).toHaveLength(2);
+  });
+
+  it("Add lesson opens S2", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons" });
+    await user.click(await screen.findByRole("link", { name: "Add lesson" }));
+    expect(router.state.location.pathname).toBe("/lessons/new");
+  });
+
+  it("shows an error with Try again when the list fails to load", async () => {
+    const fail = http.get(
+      `${origin}/api/lessons`,
+      () => HttpResponse.json({ message: "Server is down" }, { status: 500 }),
+      {
+        once: true,
+      },
+    );
+    const { user } = renderRoutes(routes, { url: "/lessons", overrides: [fail] });
+    expect((await screen.findByRole("alert")).textContent).toContain("Server is down");
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await waitForTitles([FACES, VERBS, GARDEN]);
+  });
+});
+
+describe("S1 Lessons, pages and the topic list", () => {
+  // 20 lessons: the 3 fixtures and 17 copies, each a day older than the one before.
+  function bigDb() {
+    const db = createDb();
+    const base = db.lessons[0];
+    for (let i = 1; i <= 17; i++) {
+      const day = String(i).padStart(2, "0");
+      db.lessons.push({
+        ...base,
+        id: `les_x${i}`,
+        title: `Extra lesson ${i}`,
+        createdAt: `2026-10-${day}T09:00:00+11:00`,
+      });
+    }
+    return db;
+  }
+  const rows = () => screen.getAllByRole("article");
+
+  it("shows 8 lessons a page, numbered on from page to page", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons", db: bigDb() });
+    await waitFor(() => expect(rows()).toHaveLength(8));
+    expect(screen.getByText("1-8 of 20 lessons")).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Previous page" }).disabled).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(router.state.location.search).toBe("?page=2");
+    expect(screen.getByText("9-16 of 20 lessons")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Page 2" }).getAttribute("aria-current")).toBe("page");
+
+    await user.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(screen.getByText("17-20 of 20 lessons")).toBeTruthy();
+    expect(rows()).toHaveLength(4);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(true);
+  });
+
+  it("goes back to page 1 when a filter changes", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons?page=2", db: bigDb() });
+    await waitFor(() => expect(screen.getByText("9-16 of 20 lessons")).toBeTruthy());
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+    await waitFor(() => expect(router.state.location.search).toBe("?level=MEDIUM"));
+  });
+
+  it("keeps an out-of-range page inside the list", async () => {
+    renderRoutes(routes, { url: "/lessons?page=9", db: bigDb() });
+    expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
+  });
+
+  it("shows no page buttons when everything fits on one page", async () => {
+    renderRoutes(routes, { url: "/lessons" });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(screen.getByText("1-3 of 3 lessons")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
+  });
+
+  it("lists every topic in a drop-down list that shows the choice and closes after it", async () => {
+    const { user } = renderRoutes(routes, { url: "/lessons" });
+    const topic = await screen.findByRole("group", { name: "Topic" });
+    expect(within(topic).queryByRole("radio")).toBeNull(); // closed
+    await openFilter(user, "Topic");
+    await within(topic).findByRole("radio", { name: "Society" });
+    expect(within(topic).getAllByRole("radio")).toHaveLength(6); // All topics and the 5 topics
+    await user.click(within(topic).getByRole("radio", { name: "Society" }));
+    expect(within(topic).queryByRole("radio")).toBeNull();
+    expect(within(topic).getByRole("button", { name: "Society" })).toBe(document.activeElement);
+  });
+
+  it("keeps the list open while the arrow keys move the choice, and closes it with Escape", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons" });
+    const series = await openFilter(user, "Series");
+    await within(series).findByRole("radio", { name: "Two Cups of Tea" });
+    expect(document.activeElement).toBe(within(series).getByRole("radio", { name: "All series" })); // the choice takes the focus
+    // An arrow key chooses the next radio with a click of detail 0 (user-event cannot walk radios in jsdom).
+    fireEvent.click(within(series).getByRole("radio", { name: "Two Cups of Tea" }), { detail: 0 });
+    await waitFor(() => expect(router.state.location.search).toBe("?series=Two+Cups+of+Tea"));
+    expect(within(series).getByRole("radio", { name: "Two Cups of Tea" })).toBeTruthy(); // still open
+    await user.keyboard("{Escape}");
+    expect(within(series).queryByRole("radio")).toBeNull();
+    expect(document.activeElement).toBe(within(series).getByRole("button", { name: "Two Cups of Tea" }));
+  });
+
+  it("shows a chosen topic from the address on the closed list, and checks it inside", async () => {
+    const { user } = renderRoutes(routes, { url: "/lessons?topic=Society" });
+    const topic = await screen.findByRole("group", { name: "Topic" });
+    await within(topic).findByRole("button", { name: "Society" });
+    await openFilter(user, "Topic");
+    expect(within(topic).getByRole<HTMLInputElement>("radio", { name: "Society" }).checked).toBe(true);
+  });
+});
+
+describe("S1 Lessons, as a second invited person", () => {
+  it("shows no Add lesson", async () => {
+    renderRoutes(routes, { url: "/lessons", as: FRIEND });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(screen.queryByRole("link", { name: "Add lesson" })).toBeNull();
+  });
+
+  it("shows no Add lesson when the library is empty", async () => {
+    renderRoutes(routes, { url: "/lessons", db: createDb([]), as: FRIEND });
+    expect(await screen.findByText("No lessons yet.")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Add lesson" })).toBeNull();
+  });
+
+  it("shows no status or score from Kim's runs", async () => {
+    renderRoutes(routes, { url: "/lessons", as: FRIEND });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(within(card(GARDEN)).queryByText(/Completed|%/)).toBeNull(); // Kim finished a run here
+  });
+
+  it("scores a lesson from their own run", async () => {
+    const db = createDb();
+    const at = new Date().toISOString();
+    const session = { ...db.sessions[0], id: "ses_friend", userId: FRIEND, startedAt: at };
+    db.sessions.push(session);
+    db.attempts.push({
+      ...db.attempts[0],
+      id: "att_friend",
+      sessionId: session.id,
+      userId: FRIEND,
+      correct: true,
+      answeredAt: at,
+    });
+    renderRoutes(routes, { url: "/lessons", db, as: FRIEND });
+    await waitFor(() => expect(within(card(GARDEN)).getByText("Last score 100%")).toBeTruthy());
+  });
+});

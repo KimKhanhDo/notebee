@@ -1,0 +1,574 @@
+{
+  "lesson": {
+    "id": "les_003",
+    "title": "Everyday phrasal verbs",
+    "description": "Four phrasal verbs for busy days: running late, catching up and changing plans.",
+    "level": "EASY",
+    "topics": [
+      {
+        "id": "top_daily",
+        "name": "Daily life"
+      }
+    ],
+    "nativeLanguage": "vi",
+    "status": "READY",
+    "transcriptSource": "NONE",
+    "transcript": [],
+    "vocab": [
+      {
+        "id": "voc_003_01",
+        "term": "run late",
+        "partOfSpeech": "VERB_PHRASE",
+        "meaning": "bị trễ, đến muộn hơn dự kiến",
+        "exampleExtra": "Sorry, I'm running late - the Route 96 tram is stuck in traffic.",
+        "groupName": "Everyday Phrasal Verbs",
+        "fromSource": false,
+        "order": 1,
+        "createdAt": "2026-11-22T21:00:00+11:00",
+        "updatedAt": "2026-11-22T21:00:00+11:00"
+      },
+      {
+        "id": "voc_003_02",
+        "term": "catch up",
+        "partOfSpeech": "PHRASAL_VERB",
+        "meaning": "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+        "exampleExtra": "Let's catch up for brunch when you're back from Hanoi.",
+        "groupName": "Everyday Phrasal Verbs",
+        "fromSource": false,
+        "order": 2,
+        "createdAt": "2026-11-22T21:00:00+11:00",
+        "updatedAt": "2026-11-22T21:00:00+11:00"
+      },
+      {
+        "id": "voc_003_03",
+        "term": "sort out",
+        "partOfSpeech": "PHRASAL_VERB",
+        "meaning": "giải quyết, thu xếp ổn thoả",
+        "exampleExtra": "I need to sort out my timetable before semester starts.",
+        "groupName": "Everyday Phrasal Verbs",
+        "fromSource": false,
+        "order": 3,
+        "createdAt": "2026-11-22T21:00:00+11:00",
+        "updatedAt": "2026-11-22T21:00:00+11:00"
+      },
+      {
+        "id": "voc_003_04",
+        "term": "put off",
+        "partOfSpeech": "PHRASAL_VERB",
+        "meaning": "hoãn lại, trì hoãn",
+        "exampleExtra": "We put off the barbecue because of the storm warning.",
+        "groupName": "Everyday Phrasal Verbs",
+        "fromSource": false,
+        "order": 4,
+        "createdAt": "2026-11-22T21:00:00+11:00",
+        "updatedAt": "2026-11-23T08:15:00+11:00"
+      }
+    ],
+    "grammar": [],
+    "tips": [
+      "Phrasal verb đổi nghĩa theo tiểu từ: put off (hoãn) khác hẳn put on (mặc vào).",
+      "\"sort out\" và \"put off\" tách ra được: sort out the problem / sort the problem out. Khi tân ngữ là đại từ thì đại từ phải đứng giữa: sort it out, put it off (không nói \"sort out it\").",
+      "\"run late\" gần như luôn dùng ở thì tiếp diễn: I'm running late, The train is running late."
+    ],
+    "createdAt": "2026-11-22T21:00:00+11:00",
+    "updatedAt": "2026-11-23T08:15:00+11:00"
+  },
+  "questions": [
+    {
+      "id": "q_003_01_fill",
+      "vocabId": "voc_003_01",
+      "type": "FILL_TYPING",
+      "prompt": "Sorry, the tram is stuck behind an accident. I'm ___, so start the meeting without me.",
+      "answer": "running late",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_01_nt",
+      "vocabId": "voc_003_01",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Bị trễ, đến muộn hơn dự kiến",
+      "prompt": "Text from Mai: 'My class finished late, so I'm ___. See you at 7:15 instead of 7?'",
+      "answer": "running late",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_01_mf",
+      "vocabId": "voc_003_01",
+      "type": "MCQ_FILL",
+      "prompt": "The doctor is ___ today, so please take a seat - it might be another 20 minutes.",
+      "options": [
+        "running late",
+        "catching up",
+        "sorting out",
+        "putting off"
+      ],
+      "answer": "running late",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_01_ms",
+      "vocabId": "voc_003_01",
+      "type": "MCQ_SITUATION",
+      "prompt": "You're texting a friend. Your train is delayed, so you'll arrive about ten minutes after the time you agreed. What would you say?",
+      "options": [
+        "The train's delayed, so I'm running about ten minutes late.",
+        "The train's delayed, so I'm catching up about ten minutes.",
+        "The train's delayed, so I'm sorting out about ten minutes.",
+        "The train's delayed, so I'm putting off about ten minutes."
+      ],
+      "answer": "The train's delayed, so I'm running about ten minutes late.",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_01_mu",
+      "vocabId": "voc_003_01",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"run late\" correctly?",
+      "options": [
+        "The lecture ran late, so I missed my bus home.",
+        "I ran late the whole marathon and won a medal.",
+        "Please run late the dishwasher after dinner.",
+        "She ran late her keys and couldn't get into the flat."
+      ],
+      "answer": "The lecture ran late, so I missed my bus home.",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_01_en",
+      "vocabId": "voc_003_01",
+      "type": "EN_TO_NATIVE",
+      "prompt": "run late",
+      "options": [
+        "bị trễ, đến muộn hơn dự kiến",
+        "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+        "giải quyết, thu xếp ổn thoả",
+        "hoãn lại, trì hoãn"
+      ],
+      "answer": "bị trễ, đến muộn hơn dự kiến",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_01_nc",
+      "vocabId": "voc_003_01",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Bị trễ, đến muộn hơn dự kiến",
+      "prompt": "Our flight to Hanoi is ___, so we've got time for a coffee at the airport.",
+      "options": [
+        "running late",
+        "catching up",
+        "sorting out",
+        "putting off"
+      ],
+      "answer": "running late",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_01_cm",
+      "vocabId": "voc_003_01",
+      "type": "CONTEXT_MEANING",
+      "prompt": "The concert **ran late**, so we didn't get home until after midnight.",
+      "options": [
+        "bị trễ, đến muộn hơn dự kiến",
+        "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+        "giải quyết, thu xếp ổn thoả",
+        "hoãn lại, trì hoãn"
+      ],
+      "answer": "bị trễ, đến muộn hơn dự kiến",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_02_fill",
+      "vocabId": "voc_003_02",
+      "type": "FILL_TYPING",
+      "prompt": "I haven't seen Linh since she moved to Sydney. We're going to ___ over dinner when she's back.",
+      "answer": "catch up",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_02_nt",
+      "vocabId": "voc_003_02",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+      "prompt": "It's been ages since our first-year group project! Let's ___ for coffee next week.",
+      "answer": "catch up",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_02_mf",
+      "vocabId": "voc_003_02",
+      "type": "MCQ_FILL",
+      "prompt": "My old flatmate is in town this weekend, so we're meeting at the market to ___.",
+      "options": [
+        "catch up",
+        "run late",
+        "sort out",
+        "put off"
+      ],
+      "answer": "catch up",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_02_ms",
+      "vocabId": "voc_003_02",
+      "type": "MCQ_SITUATION",
+      "prompt": "You bump into an old friend at the supermarket. You haven't seen each other for ages and you'd like to meet for a coffee and a chat another day. What would you say?",
+      "options": [
+        "It's so good to see you! We should catch up over coffee soon.",
+        "It's so good to see you! We should put off over coffee soon.",
+        "It's so good to see you! We should sort out over coffee soon.",
+        "It's so good to see you! We should run late over coffee soon."
+      ],
+      "answer": "It's so good to see you! We should catch up over coffee soon.",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_02_mu",
+      "vocabId": "voc_003_02",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"catch up\" correctly?",
+      "options": [
+        "I caught up with my cousins at Christmas - we talked for hours.",
+        "Please catch up the rubbish bins before the truck comes.",
+        "I'll catch up the tram if I run.",
+        "She caught up her phone in her bag."
+      ],
+      "answer": "I caught up with my cousins at Christmas - we talked for hours.",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_02_en",
+      "vocabId": "voc_003_02",
+      "type": "EN_TO_NATIVE",
+      "prompt": "catch up",
+      "options": [
+        "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+        "bị trễ, đến muộn hơn dự kiến",
+        "giải quyết, thu xếp ổn thoả",
+        "hoãn lại, trì hoãn"
+      ],
+      "answer": "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_02_nc",
+      "vocabId": "voc_003_02",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+      "prompt": "My parents are flying in from Da Nang next month, and I can't wait to ___ with them.",
+      "options": [
+        "catch up",
+        "sort out",
+        "put off",
+        "run late"
+      ],
+      "answer": "catch up",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_02_cm",
+      "vocabId": "voc_003_02",
+      "type": "CONTEXT_MEANING",
+      "prompt": "We **caught up** at the beach last Sunday after not seeing each other for a year.",
+      "options": [
+        "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+        "bị trễ, đến muộn hơn dự kiến",
+        "giải quyết, thu xếp ổn thoả",
+        "hoãn lại, trì hoãn"
+      ],
+      "answer": "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_03_fill",
+      "vocabId": "voc_003_03",
+      "type": "FILL_TYPING",
+      "prompt": "My timetable had a clash, so I went to the student office to get it ___.",
+      "answer": "sorted out",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_03_nt",
+      "vocabId": "voc_003_03",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Giải quyết, thu xếp ổn thoả",
+      "prompt": "The internet in our share house keeps dropping out. Can you call the provider and ___ the problem?",
+      "answer": "sort out",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_03_mf",
+      "vocabId": "voc_003_03",
+      "type": "MCQ_FILL",
+      "prompt": "Don't worry about the booking mistake - the hotel has already ___ it.",
+      "options": [
+        "sorted out",
+        "caught up",
+        "put off",
+        "run late"
+      ],
+      "answer": "sorted out",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_03_ms",
+      "vocabId": "voc_003_03",
+      "type": "MCQ_SITUATION",
+      "prompt": "A colleague is worried because a bill has a mistake on it. You tell them not to worry, because you'll deal with it. What would you say?",
+      "options": [
+        "Leave it with me - I'll sort it out.",
+        "Leave it with me - I'll put it off.",
+        "Leave it with me - I'll catch it up.",
+        "Leave it with me - I'll run it late."
+      ],
+      "answer": "Leave it with me - I'll sort it out.",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_03_mu",
+      "vocabId": "voc_003_03",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"sort out\" correctly?",
+      "options": [
+        "We finally sorted out who's paying for the Airbnb.",
+        "I sorted out late for my shift this morning.",
+        "Let's sort out at the cafe after class.",
+        "She sorted out her friend after not seeing him for months."
+      ],
+      "answer": "We finally sorted out who's paying for the Airbnb.",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_03_en",
+      "vocabId": "voc_003_03",
+      "type": "EN_TO_NATIVE",
+      "prompt": "sort out",
+      "options": [
+        "giải quyết, thu xếp ổn thoả",
+        "bị trễ, đến muộn hơn dự kiến",
+        "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+        "hoãn lại, trì hoãn"
+      ],
+      "answer": "giải quyết, thu xếp ổn thoả",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_03_nc",
+      "vocabId": "voc_003_03",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Giải quyết, thu xếp ổn thoả",
+      "prompt": "My tax return was confusing, but a friend helped me ___ everything.",
+      "options": [
+        "sort out",
+        "catch up",
+        "put off",
+        "run late"
+      ],
+      "answer": "sort out",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_03_cm",
+      "vocabId": "voc_003_03",
+      "type": "CONTEXT_MEANING",
+      "prompt": "Can you **sort out** the drinks for the party? I'll bring the food.",
+      "options": [
+        "giải quyết, thu xếp ổn thoả",
+        "bị trễ, đến muộn hơn dự kiến",
+        "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+        "hoãn lại, trì hoãn"
+      ],
+      "answer": "giải quyết, thu xếp ổn thoả",
+      "stale": false,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_04_fill",
+      "vocabId": "voc_003_04",
+      "type": "FILL_TYPING",
+      "prompt": "I keep ___ my assignment, and now it's due tomorrow!",
+      "answer": "putting off",
+      "stale": true,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_04_nt",
+      "vocabId": "voc_003_04",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Hoãn lại, trì hoãn",
+      "prompt": "It's raining heavily, so we've decided to ___ the picnic until next weekend.",
+      "answer": "put off",
+      "stale": true,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_04_mf",
+      "vocabId": "voc_003_04",
+      "type": "MCQ_FILL",
+      "prompt": "Stop ___ the dentist - you've had a toothache for weeks!",
+      "options": [
+        "putting off",
+        "catching up",
+        "sorting out",
+        "running late"
+      ],
+      "answer": "putting off",
+      "stale": true,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_04_ms",
+      "vocabId": "voc_003_04",
+      "type": "MCQ_SITUATION",
+      "prompt": "You tell your group that today's meeting has to move to Thursday because you're not feeling well. What would you say?",
+      "options": [
+        "Can we put off the meeting until Thursday? I'm not feeling well.",
+        "Can we catch up the meeting until Thursday? I'm not feeling well.",
+        "Can we sort out the meeting until Thursday? I'm not feeling well.",
+        "Can we run late the meeting until Thursday? I'm not feeling well."
+      ],
+      "answer": "Can we put off the meeting until Thursday? I'm not feeling well.",
+      "stale": true,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_04_mu",
+      "vocabId": "voc_003_04",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"put off\" correctly?",
+      "options": [
+        "We put off our trip to Tasmania because the flights were too expensive.",
+        "Please put off your shoes at the door.",
+        "I put off my friend at the station for a chat.",
+        "He put off late to class again."
+      ],
+      "answer": "We put off our trip to Tasmania because the flights were too expensive.",
+      "stale": true,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_04_en",
+      "vocabId": "voc_003_04",
+      "type": "EN_TO_NATIVE",
+      "prompt": "put off",
+      "options": [
+        "hoãn lại, trì hoãn",
+        "bị trễ, đến muộn hơn dự kiến",
+        "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+        "giải quyết, thu xếp ổn thoả"
+      ],
+      "answer": "hoãn lại, trì hoãn",
+      "stale": true,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_04_nc",
+      "vocabId": "voc_003_04",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Hoãn lại, trì hoãn",
+      "prompt": "Don't ___ booking your flights home - prices go up in December.",
+      "options": [
+        "put off",
+        "sort out",
+        "catch up",
+        "run late"
+      ],
+      "answer": "put off",
+      "stale": true,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    },
+    {
+      "id": "q_003_04_cm",
+      "vocabId": "voc_003_04",
+      "type": "CONTEXT_MEANING",
+      "prompt": "The council has **put off** the decision about the new skate park until next year.",
+      "options": [
+        "hoãn lại, trì hoãn",
+        "bị trễ, đến muộn hơn dự kiến",
+        "gặp gỡ, hàn huyên (sau một thời gian không gặp)",
+        "giải quyết, thu xếp ổn thoả"
+      ],
+      "answer": "hoãn lại, trì hoãn",
+      "stale": true,
+      "createdAt": "2026-11-22T21:02:00+11:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "ses_003_01",
+      "userId": "user_kim",
+      "lessonId": "les_003",
+      "mode": "MIXED",
+      "questionCount": 9,
+      "questionIds": [
+        "q_003_01_mf",
+        "q_003_02_fill",
+        "q_003_03_nc",
+        "q_003_01_nt",
+        "q_003_02_ms",
+        "q_003_03_mu",
+        "q_003_01_en",
+        "q_003_02_cm",
+        "q_003_03_fill"
+      ],
+      "startedAt": "2026-11-25T19:30:00+11:00"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "att_003_01",
+      "userId": "user_kim",
+      "sessionId": "ses_003_01",
+      "questionId": "q_003_01_mf",
+      "vocabId": "voc_003_01",
+      "questionType": "MCQ_FILL",
+      "userAnswer": "running late",
+      "correct": true,
+      "answeredAt": "2026-11-25T19:31:00+11:00"
+    },
+    {
+      "id": "att_003_02",
+      "userId": "user_kim",
+      "sessionId": "ses_003_01",
+      "questionId": "q_003_02_fill",
+      "vocabId": "voc_003_02",
+      "questionType": "FILL_TYPING",
+      "userAnswer": "catch up",
+      "correct": true,
+      "answeredAt": "2026-11-25T19:32:00+11:00"
+    },
+    {
+      "id": "att_003_03",
+      "userId": "user_kim",
+      "sessionId": "ses_003_01",
+      "questionId": "q_003_03_nc",
+      "vocabId": "voc_003_03",
+      "questionType": "NATIVE_TO_EN_CHOICE",
+      "userAnswer": "sort out",
+      "correct": true,
+      "answeredAt": "2026-11-25T19:33:00+11:00"
+    }
+  ]
+}

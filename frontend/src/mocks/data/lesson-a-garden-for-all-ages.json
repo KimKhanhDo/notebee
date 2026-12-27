@@ -1,0 +1,1620 @@
+{
+  "lesson": {
+    "id": "les_001",
+    "title": "A garden for all ages",
+    "description": "What happens when students and their retired neighbours look after one garden together?",
+    "level": "MEDIUM",
+    "topics": [
+      {
+        "id": "top_family",
+        "name": "Family"
+      },
+      {
+        "id": "top_society",
+        "name": "Society"
+      }
+    ],
+    "series": "Two Cups of Tea",
+    "source": "https://example.com/two-cups-of-tea/a-garden-for-all-ages",
+    "media": {
+      "type": "YOUTUBE",
+      "url": "https://www.youtube.com/watch?v=REPLACE_WITH_REAL_ID"
+    },
+    "nativeLanguage": "vi",
+    "status": "READY",
+    "transcriptSource": "PDF",
+    "transcript": [
+      {
+        "order": 1,
+        "speaker": "Mia",
+        "text": "Hello, and welcome to Two Cups of Tea. I'm Mia."
+      },
+      {
+        "order": 2,
+        "speaker": "Jack",
+        "text": "And I'm Jack. Mia, when did you last have a proper chat with someone fifty years older than you?"
+      },
+      {
+        "order": 3,
+        "speaker": "Mia",
+        "text": "Last weekend, actually! I spent the whole morning digging next to a man of seventy-eight."
+      },
+      {
+        "order": 4,
+        "speaker": "Jack",
+        "text": "Digging? Where was this?"
+      },
+      {
+        "order": 5,
+        "speaker": "Mia",
+        "text": "At a community garden in Footscray, in the west of Melbourne. It used to be a plant nursery. When the nursery closed, the residents of the street asked if they could look after the land. Most of the gardeners are university students or retired people from the same street."
+      },
+      {
+        "order": 6,
+        "speaker": "Jack",
+        "text": "So two very different generations are sharing one garden."
+      },
+      {
+        "order": 7,
+        "speaker": "Mia",
+        "text": "Exactly. A generation is a group of people who are about the same age. Your grandparents are one generation, and you and your cousins are another."
+      },
+      {
+        "order": 8,
+        "speaker": "Jack",
+        "text": "And how do you become one of the participants? Do you have to know a lot about plants?"
+      },
+      {
+        "order": 9,
+        "speaker": "Mia",
+        "text": "Not at all. Anyone who lives nearby can join in. Priya, who started the garden, told me why she did it."
+      },
+      {
+        "order": 10,
+        "speaker": "Priya",
+        "text": "I'd lived on this street for three years and I only knew one neighbour. The garden gets people talking to neighbours they have never met. You can't stay strangers when you're both covered in mud."
+      },
+      {
+        "order": 11,
+        "speaker": "Jack",
+        "text": "I like that! And who was your digging partner?"
+      },
+      {
+        "order": 12,
+        "speaker": "Mia",
+        "text": "That was Ray. He drove a bus for forty years, and he found it hard to retire."
+      },
+      {
+        "order": 13,
+        "speaker": "Ray",
+        "text": "The first few months were awful, to be honest. I'd wake up at five and have nowhere to go. Then the students found out I could grow tomatoes. Now they ring me and say, \"We're planting such and such on Saturday. Are you free?\" I'm always free."
+      },
+      {
+        "order": 14,
+        "speaker": "Jack",
+        "text": "It sounds like the garden helped Ray fill a void."
+      },
+      {
+        "order": 15,
+        "speaker": "Mia",
+        "text": "It did. When you fill a void, you find something new to put in the place of something you miss. For Ray, that was his job and the people he saw every day."
+      },
+      {
+        "order": 16,
+        "speaker": "Jack",
+        "text": "And he said \"such and such\". We use that when the exact thing isn't important. It could be beans, it could be carrots."
+      },
+      {
+        "order": 17,
+        "speaker": "Mia",
+        "text": "Now, I heard on the grapevine that Ray has a nickname."
+      },
+      {
+        "order": 18,
+        "speaker": "Ray",
+        "text": "Who told you that? All right, they call me the Tomato King. I didn't choose it!"
+      },
+      {
+        "order": 19,
+        "speaker": "Jack",
+        "text": "If you hear on the grapevine that something is true, nobody told you officially. The news just travelled from person to person."
+      },
+      {
+        "order": 20,
+        "speaker": "Mia",
+        "text": "And at a garden, that seems like the right expression!"
+      },
+      {
+        "order": 21,
+        "speaker": "Jack",
+        "text": "Has it been positive for the students as well?"
+      },
+      {
+        "order": 22,
+        "speaker": "Priya",
+        "text": "Very. A lot of them are far from home, and they were lonely. An hour outside with other people can really boost your mood. One student told me she sleeps better on gardening days."
+      },
+      {
+        "order": 23,
+        "speaker": "Mia",
+        "text": "Priya also thinks that the garden is slowly breaking down stereotypes. To break down stereotypes is to show that a simple idea about a group of people is wrong."
+      },
+      {
+        "order": 24,
+        "speaker": "Jack",
+        "text": "Such as the idea that older people are quiet?"
+      },
+      {
+        "order": 25,
+        "speaker": "Priya",
+        "text": "Oh, that one lasted about a day. I expected the students to be the lively ones. But they arrive half asleep, and the older gardeners are already singing. Somebody has to ask them to calm down before the neighbours complain."
+      },
+      {
+        "order": 26,
+        "speaker": "Jack",
+        "text": "Lively means full of energy, and it sounds as if Ray and his friends are more energetic than I am."
+      },
+      {
+        "order": 27,
+        "speaker": "Mia",
+        "text": "And me. The older gardeners are big characters. It's often Ray who makes everyone stay for another cup of tea."
+      },
+      {
+        "order": 28,
+        "speaker": "Jack",
+        "text": "And what do they learn from each other?"
+      },
+      {
+        "order": 29,
+        "speaker": "Mia",
+        "text": "All sorts of things. The students know about apps, whereas the older gardeners know about soil. Ray can now share photos of his tomatoes with the whole street."
+      },
+      {
+        "order": 30,
+        "speaker": "Ray",
+        "text": "The students were nervous on the first day, and so was I. Now I've got a group chat. My daughter can't believe it."
+      },
+      {
+        "order": 31,
+        "speaker": "Jack",
+        "text": "Is anything special coming up?"
+      },
+      {
+        "order": 32,
+        "speaker": "Mia",
+        "text": "Yes, a spring lunch. Everybody brings a dish made with something from the garden, and a local choir is going to sing."
+      },
+      {
+        "order": 33,
+        "speaker": "Jack",
+        "text": "Save me a seat! Before we go, here are today's words again: generation, fill a void, such and such, hear on the grapevine, break down stereotypes and lively."
+      },
+      {
+        "order": 34,
+        "speaker": "Mia",
+        "text": "Try to use one of them today, perhaps with someone from another generation."
+      },
+      {
+        "order": 35,
+        "speaker": "Jack",
+        "text": "Thanks for listening. Goodbye!"
+      },
+      {
+        "order": 36,
+        "speaker": "Mia",
+        "text": "Bye!"
+      }
+    ],
+    "summary": "Mia tells Jack about a community garden in Melbourne where two generations work side by side: university students and retired people from the same street. Anyone who lives nearby can join in. Ray, who drove a bus for forty years, says the students ring him whenever they are planting such and such, and the garden has helped him fill a void. Priya, who started it, says an hour outside can boost your mood, and many of the students feel less lonely. The garden also helps break down stereotypes: the older gardeners are big characters, and often more lively than the students. Mia has even heard on the grapevine that Ray has a nickname, the Tomato King.",
+    "vocab": [
+      {
+        "id": "voc_001_01",
+        "term": "generation",
+        "partOfSpeech": "NOUN",
+        "meaning": "thế hệ",
+        "exampleFromLesson": "A generation is a group of people who are about the same age.",
+        "exampleExtra": "My grandparents' generation didn't grow up with smartphones.",
+        "groupName": "Ages & Generations",
+        "fromSource": true,
+        "order": 1,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      },
+      {
+        "id": "voc_001_02",
+        "term": "retired",
+        "partOfSpeech": "ADJECTIVE",
+        "meaning": "đã nghỉ hưu",
+        "exampleFromLesson": "Most of the gardeners are university students or retired people from the same street.",
+        "exampleExtra": "My retired neighbour walks her dog along the Yarra every morning.",
+        "groupName": "Ages & Generations",
+        "fromSource": false,
+        "order": 2,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      },
+      {
+        "id": "voc_001_03",
+        "term": "fill a void",
+        "partOfSpeech": "IDIOM",
+        "meaning": "lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+        "exampleFromLesson": "It sounds like the garden helped Ray fill a void.",
+        "exampleExtra": "After her best friend moved to Sydney, Hoa joined a running club to fill the void.",
+        "groupName": "Idioms & Key Expressions",
+        "fromSource": true,
+        "order": 3,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      },
+      {
+        "id": "voc_001_04",
+        "term": "such and such",
+        "partOfSpeech": "EXPRESSION",
+        "meaning": "cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+        "exampleFromLesson": "Now they ring me and say, \"We're planting such and such on Saturday. Are you free?\"",
+        "exampleExtra": "My manager always says, 'If a client asks for such and such, just email me first.'",
+        "groupName": "Idioms & Key Expressions",
+        "fromSource": true,
+        "order": 4,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      },
+      {
+        "id": "voc_001_05",
+        "term": "hear on the grapevine",
+        "partOfSpeech": "IDIOM",
+        "meaning": "nghe phong thanh, nghe đồn",
+        "exampleFromLesson": "I heard on the grapevine that Ray has a nickname.",
+        "exampleExtra": "I heard on the grapevine that our lecturer is moving to another uni next year.",
+        "groupName": "Idioms & Key Expressions",
+        "fromSource": true,
+        "order": 5,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      },
+      {
+        "id": "voc_001_06",
+        "term": "break down stereotypes",
+        "partOfSpeech": "VERB_PHRASE",
+        "meaning": "phá bỏ định kiến",
+        "exampleFromLesson": "The garden is slowly breaking down stereotypes.",
+        "exampleExtra": "The campaign aims to break down stereotypes about women in engineering.",
+        "groupName": "Idioms & Key Expressions",
+        "fromSource": true,
+        "order": 6,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      },
+      {
+        "id": "voc_001_07",
+        "term": "big character",
+        "partOfSpeech": "NOUN_PHRASE",
+        "meaning": "người có cá tính mạnh, nổi bật",
+        "exampleFromLesson": "The older gardeners are big characters.",
+        "exampleExtra": "Our team leader is a big character - everyone remembers her after one meeting.",
+        "groupName": "Idioms & Key Expressions",
+        "fromSource": false,
+        "order": 7,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      },
+      {
+        "id": "voc_001_08",
+        "term": "lively",
+        "partOfSpeech": "ADJECTIVE",
+        "meaning": "sôi nổi, hoạt bát, nhiều năng lượng",
+        "exampleFromLesson": "I expected the students to be the lively ones.",
+        "exampleExtra": "The cafe gets really lively on Friday nights when there's live music.",
+        "groupName": "Energy & Taking Part",
+        "fromSource": true,
+        "order": 8,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      },
+      {
+        "id": "voc_001_09",
+        "term": "join in",
+        "partOfSpeech": "PHRASAL_VERB",
+        "meaning": "tham gia cùng (một hoạt động đang diễn ra)",
+        "exampleFromLesson": "Anyone who lives nearby can join in.",
+        "exampleExtra": "We started singing in the car, and even Dad joined in.",
+        "groupName": "Energy & Taking Part",
+        "fromSource": false,
+        "order": 9,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      },
+      {
+        "id": "voc_001_10",
+        "term": "boost",
+        "partOfSpeech": "VERB",
+        "meaning": "thúc đẩy, làm tăng lên",
+        "exampleFromLesson": "An hour outside with other people can really boost your mood.",
+        "exampleExtra": "A good night's sleep can really boost your concentration in exams.",
+        "groupName": "Energy & Taking Part",
+        "fromSource": false,
+        "order": 10,
+        "createdAt": "2026-11-20T09:00:00+11:00",
+        "updatedAt": "2026-11-20T09:00:00+11:00"
+      }
+    ],
+    "grammar": [
+      {
+        "structure": "get + someone + V-ing",
+        "usage": "Làm cho ai đó bắt đầu làm gì, hoặc tạo điều kiện để ai đó làm gì.",
+        "example": "The garden gets people talking to neighbours they have never met."
+      },
+      {
+        "structure": "..., whereas + mệnh đề",
+        "usage": "Nối hai ý đối lập nhau trong cùng một câu, trang trọng hơn \"but\".",
+        "example": "The students know about apps, whereas the older gardeners know about soil."
+      },
+      {
+        "structure": "so + trợ động từ + chủ ngữ",
+        "usage": "Đảo ngữ để nói \"người/vật khác cũng vậy\", tránh lặp lại cả câu.",
+        "example": "The students were nervous on the first day, and so was I."
+      },
+      {
+        "structure": "It's + (often) + ai đó + who + ...",
+        "usage": "Câu chẻ, dùng để nhấn mạnh người thực hiện hành động.",
+        "example": "It's often Ray who makes everyone stay for another cup of tea."
+      }
+    ],
+    "tips": [
+      "\"hear on the grapevine\" còn có dạng \"hear through the grapevine\". Học cả cụm, đừng học riêng từ \"grapevine\".",
+      "\"join in\" đi với một hoạt động đang diễn ra (join in the singing, join in with activities). Với một nhóm hay tổ chức thì chỉ dùng \"join\": join a choir, không nói \"join in a choir\".",
+      "\"character\" trong \"big character\" chỉ một người có cá tính thú vị, khác người, không phải \"nhân vật\" hay \"tính cách\". Cách nói tương tự: \"He's a real character.\"",
+      "\"boost\" vừa là động từ vừa là danh từ: boost learning / give learning a boost. Hay đi với: boost confidence, boost the economy, a confidence boost."
+    ],
+    "createdAt": "2026-11-20T09:00:00+11:00",
+    "updatedAt": "2026-11-20T09:05:00+11:00"
+  },
+  "questions": [
+    {
+      "id": "q_001_01_fill",
+      "vocabId": "voc_001_01",
+      "type": "FILL_TYPING",
+      "prompt": "My grandma learnt to use video calls during lockdown. Her ___ never had mobile phones growing up.",
+      "answer": "generation",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_01_nt",
+      "vocabId": "voc_001_01",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Thế hệ",
+      "prompt": "In our group project, Ben is 19 and Margaret is 45, so they often see things differently. They're from a different ___.",
+      "answer": "generation",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_01_mf",
+      "vocabId": "voc_001_01",
+      "type": "MCQ_FILL",
+      "prompt": "Three ___ of my family live in the same house: my grandparents, my parents and me.",
+      "options": [
+        "generations",
+        "residents",
+        "participants",
+        "big characters"
+      ],
+      "answer": "generations",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_01_ms",
+      "vocabId": "voc_001_01",
+      "type": "MCQ_SITUATION",
+      "prompt": "A classmate asks why you and your parents see work so differently. You think it's because you grew up at very different times. What would you say?",
+      "options": [
+        "We see work differently because we're from different generations.",
+        "We see work differently because we're big characters.",
+        "We see work differently because we've filled a void.",
+        "We see work differently because we're so lively."
+      ],
+      "answer": "We see work differently because we're from different generations.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_01_mu",
+      "vocabId": "voc_001_01",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"generation\" correctly?",
+      "options": [
+        "People of my parents' generation often bought a house in their twenties.",
+        "I bought a new generation for my laptop yesterday.",
+        "She cooked a generation of pasta for dinner.",
+        "The tram was late, so I took a generation to uni."
+      ],
+      "answer": "People of my parents' generation often bought a house in their twenties.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_01_en",
+      "vocabId": "voc_001_01",
+      "type": "EN_TO_NATIVE",
+      "prompt": "generation",
+      "options": [
+        "thế hệ",
+        "đã nghỉ hưu",
+        "người có cá tính mạnh, nổi bật",
+        "phá bỏ định kiến"
+      ],
+      "answer": "thế hệ",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_01_nc",
+      "vocabId": "voc_001_01",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Thế hệ",
+      "prompt": "My little brother's ___ has grown up with tablets instead of picture books.",
+      "options": [
+        "generation",
+        "big character",
+        "nursery",
+        "choir"
+      ],
+      "answer": "generation",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_01_cm",
+      "vocabId": "voc_001_01",
+      "type": "CONTEXT_MEANING",
+      "prompt": "Every **generation** thinks the music they grew up with was the best.",
+      "options": [
+        "thế hệ",
+        "sôi nổi, hoạt bát, nhiều năng lượng",
+        "nghe phong thanh, nghe đồn",
+        "đã nghỉ hưu"
+      ],
+      "answer": "thế hệ",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_02_fill",
+      "vocabId": "voc_001_02",
+      "type": "FILL_TYPING",
+      "prompt": "Dad stopped working last month. Now that he's ___, he spends every morning in the garden.",
+      "answer": "retired",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_02_nt",
+      "vocabId": "voc_001_02",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Đã nghỉ hưu",
+      "prompt": "My neighbour worked as a nurse for forty years. She's ___ now and volunteers at the library.",
+      "answer": "retired",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_02_mf",
+      "vocabId": "voc_001_02",
+      "type": "MCQ_FILL",
+      "prompt": "Grandpa stopped working at 65. Now he's ___ and can catch the tram to the market on a weekday morning.",
+      "options": [
+        "retired",
+        "lively",
+        "energetic",
+        "positive"
+      ],
+      "answer": "retired",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_02_ms",
+      "vocabId": "voc_001_02",
+      "type": "MCQ_SITUATION",
+      "prompt": "You tell a colleague that your mum stopped working for good last year and now has lots of free time. What would you say?",
+      "options": [
+        "My mum retired last year, so she's got loads of free time now.",
+        "My mum broke down stereotypes last year, so she's got loads of free time now.",
+        "My mum joined in last year, so she's got loads of free time now.",
+        "My mum boosted last year, so she's got loads of free time now."
+      ],
+      "answer": "My mum retired last year, so she's got loads of free time now.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_02_mu",
+      "vocabId": "voc_001_02",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"retired\" correctly?",
+      "options": [
+        "After 35 years as a tram driver, Tom finally retired and moved to the coast.",
+        "I'm so retired after my exam that I need a nap.",
+        "Please retired the dishes before you go to bed.",
+        "The cafe was retired with students all afternoon."
+      ],
+      "answer": "After 35 years as a tram driver, Tom finally retired and moved to the coast.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_02_en",
+      "vocabId": "voc_001_02",
+      "type": "EN_TO_NATIVE",
+      "prompt": "retired",
+      "options": [
+        "đã nghỉ hưu",
+        "thế hệ",
+        "sôi nổi, hoạt bát, nhiều năng lượng",
+        "tham gia cùng (một hoạt động đang diễn ra)"
+      ],
+      "answer": "đã nghỉ hưu",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_02_nc",
+      "vocabId": "voc_001_02",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Đã nghỉ hưu",
+      "prompt": "My aunt used to teach maths, but she's ___ now and travels around Australia in a campervan.",
+      "options": [
+        "retired",
+        "lively",
+        "energetic",
+        "special"
+      ],
+      "answer": "retired",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_02_cm",
+      "vocabId": "voc_001_02",
+      "type": "CONTEXT_MEANING",
+      "prompt": "The **retired** engineers at the community centre help kids build robots on Saturdays.",
+      "options": [
+        "đã nghỉ hưu",
+        "người có cá tính mạnh, nổi bật",
+        "thúc đẩy, làm tăng lên",
+        "thế hệ"
+      ],
+      "answer": "đã nghỉ hưu",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_03_fill",
+      "vocabId": "voc_001_03",
+      "type": "FILL_TYPING",
+      "prompt": "When her son moved overseas, Linh started volunteering at the hospital to ___.",
+      "answer": "fill a void",
+      "acceptedAnswers": [
+        "fill the void"
+      ],
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_03_nt",
+      "vocabId": "voc_001_03",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+      "prompt": "After Grandpa passed away, Grandma joined a walking group. She said it helped her ___.",
+      "answer": "fill a void",
+      "acceptedAnswers": [
+        "fill the void"
+      ],
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_03_mf",
+      "vocabId": "voc_001_03",
+      "type": "MCQ_FILL",
+      "prompt": "After retiring, Mr Nguyen felt lonely, so he started teaching chess at the library to ___.",
+      "options": [
+        "fill a void",
+        "join in",
+        "break down stereotypes",
+        "calm down"
+      ],
+      "answer": "fill a void",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_03_ms",
+      "vocabId": "voc_001_03",
+      "type": "MCQ_SITUATION",
+      "prompt": "After moving to Melbourne you felt homesick and empty. Joining the football team made you feel much better. What would you say to a friend?",
+      "options": [
+        "Joining the football team really helped me fill a void after I moved here.",
+        "Joining the football team really helped me hear on the grapevine after I moved here.",
+        "Joining the football team really helped me such and such after I moved here.",
+        "Joining the football team really helped me retired after I moved here."
+      ],
+      "answer": "Joining the football team really helped me fill a void after I moved here.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_03_mu",
+      "vocabId": "voc_001_03",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"fill a void\" correctly?",
+      "options": [
+        "Painting helped Sam fill a void after his dog died.",
+        "Can you fill a void in this form with your student number?",
+        "Please fill a void with petrol before our road trip.",
+        "The tram was so full that I couldn't fill a void."
+      ],
+      "answer": "Painting helped Sam fill a void after his dog died.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_03_en",
+      "vocabId": "voc_001_03",
+      "type": "EN_TO_NATIVE",
+      "prompt": "fill a void",
+      "options": [
+        "lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+        "tham gia cùng (một hoạt động đang diễn ra)",
+        "thúc đẩy, làm tăng lên",
+        "phá bỏ định kiến"
+      ],
+      "answer": "lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_03_nc",
+      "vocabId": "voc_001_03",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+      "prompt": "Moving into a share house with three friends helped Mia ___ after her break-up.",
+      "options": [
+        "fill a void",
+        "join in",
+        "calm down",
+        "break down stereotypes"
+      ],
+      "answer": "fill a void",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_03_cm",
+      "vocabId": "voc_001_03",
+      "type": "CONTEXT_MEANING",
+      "prompt": "Since the kids left home, the vegie patch has helped Mum **fill a void**.",
+      "options": [
+        "lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+        "nghe phong thanh, nghe đồn",
+        "cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+        "đã nghỉ hưu"
+      ],
+      "answer": "lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_04_fill",
+      "vocabId": "voc_001_04",
+      "type": "FILL_TYPING",
+      "prompt": "The flatmate agreement just says each person cleans on ___ a day, but nobody knows which day is theirs.",
+      "answer": "such and such",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_04_nt",
+      "vocabId": "voc_001_04",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+      "prompt": "Our tutor explained the rule without a real example: 'If you quote ___ a book, put the page number in brackets.'",
+      "answer": "such and such",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_04_mf",
+      "vocabId": "voc_001_04",
+      "type": "MCQ_FILL",
+      "prompt": "When I asked about the delay, the airline just said the flight was late because of ___ a problem.",
+      "options": [
+        "such and such",
+        "the grapevine",
+        "lively",
+        "big character"
+      ],
+      "answer": "such and such",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_04_ms",
+      "vocabId": "voc_001_04",
+      "type": "MCQ_SITUATION",
+      "prompt": "Your manager gave you a vague instruction: call him if a customer asks about certain things, without saying which things. You tell a friend what he said. What would you say?",
+      "options": [
+        "He said, 'If a customer asks about such and such, just call me.'",
+        "He said, 'If a customer asks about a generation, just call me.'",
+        "He said, 'If a customer asks about a big character, just call me.'",
+        "He said, 'If a customer asks about the grapevine, just call me.'"
+      ],
+      "answer": "He said, 'If a customer asks about such and such, just call me.'",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_04_mu",
+      "vocabId": "voc_001_04",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"such and such\" correctly?",
+      "options": [
+        "The email just said, 'Meet at such and such a place,' so I had to ask where.",
+        "The lasagne was such and such delicious that I had seconds.",
+        "I'm such and such tired after the night shift.",
+        "She speaks such and such quickly that nobody can follow her."
+      ],
+      "answer": "The email just said, 'Meet at such and such a place,' so I had to ask where.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_04_en",
+      "vocabId": "voc_001_04",
+      "type": "EN_TO_NATIVE",
+      "prompt": "such and such",
+      "options": [
+        "cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+        "nghe phong thanh, nghe đồn",
+        "lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+        "thế hệ"
+      ],
+      "answer": "cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_04_nc",
+      "vocabId": "voc_001_04",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+      "prompt": "My brother never explains properly. He just says he's busy with ___ a thing on the weekend.",
+      "options": [
+        "such and such",
+        "lively",
+        "retired",
+        "special"
+      ],
+      "answer": "such and such",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_04_cm",
+      "vocabId": "voc_001_04",
+      "type": "CONTEXT_MEANING",
+      "prompt": "Grandpa tells long stories like, 'Back in 1975, **such and such** a person moved into our street...'",
+      "options": [
+        "cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+        "thế hệ",
+        "người có cá tính mạnh, nổi bật",
+        "tham gia cùng (một hoạt động đang diễn ra)"
+      ],
+      "answer": "cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_05_fill",
+      "vocabId": "voc_001_05",
+      "type": "FILL_TYPING",
+      "prompt": "Nobody told me officially, but I ___ that our tutor is leaving at the end of semester.",
+      "answer": "heard on the grapevine",
+      "acceptedAnswers": [
+        "heard through the grapevine"
+      ],
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_05_nt",
+      "vocabId": "voc_001_05",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Nghe phong thanh, nghe đồn",
+      "prompt": "It's not confirmed yet, but I've ___ that the supermarket near uni is closing down.",
+      "answer": "heard on the grapevine",
+      "acceptedAnswers": [
+        "heard through the grapevine"
+      ],
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_05_mf",
+      "vocabId": "voc_001_05",
+      "type": "MCQ_FILL",
+      "prompt": "Nobody announced it, but Jess ___ that the cafe downstairs is hiring.",
+      "options": [
+        "heard on the grapevine",
+        "filled a void",
+        "joined in",
+        "broke down stereotypes"
+      ],
+      "answer": "heard on the grapevine",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_05_ms",
+      "vocabId": "voc_001_05",
+      "type": "MCQ_SITUATION",
+      "prompt": "There's a rumour going around, not confirmed yet, that the exam might be moved. You want to tell a classmate. What would you say?",
+      "options": [
+        "I heard on the grapevine that the exam might be moved.",
+        "I filled a void that the exam might be moved.",
+        "I joined in that the exam might be moved.",
+        "I boosted that the exam might be moved."
+      ],
+      "answer": "I heard on the grapevine that the exam might be moved.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_05_mu",
+      "vocabId": "voc_001_05",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"hear on the grapevine\" correctly?",
+      "options": [
+        "I heard on the grapevine that Lily and Josh are moving to Perth - is it true?",
+        "I heard on the grapevine the train announcement, so I got off at Flinders Street.",
+        "Turn up the speakers so we can hear on the grapevine.",
+        "We heard on the grapevine the song at the concert last night."
+      ],
+      "answer": "I heard on the grapevine that Lily and Josh are moving to Perth - is it true?",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_05_en",
+      "vocabId": "voc_001_05",
+      "type": "EN_TO_NATIVE",
+      "prompt": "hear on the grapevine",
+      "options": [
+        "nghe phong thanh, nghe đồn",
+        "cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+        "phá bỏ định kiến",
+        "người có cá tính mạnh, nổi bật"
+      ],
+      "answer": "nghe phong thanh, nghe đồn",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_05_nc",
+      "vocabId": "voc_001_05",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Nghe phong thanh, nghe đồn",
+      "prompt": "I ___ that our manager is getting a promotion, but please keep it to yourself.",
+      "options": [
+        "heard on the grapevine",
+        "filled a void",
+        "joined in",
+        "boosted"
+      ],
+      "answer": "heard on the grapevine",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_05_cm",
+      "vocabId": "voc_001_05",
+      "type": "CONTEXT_MEANING",
+      "prompt": "I **heard on the grapevine** that the new ramen place on Swanston Street is amazing.",
+      "options": [
+        "nghe phong thanh, nghe đồn",
+        "sôi nổi, hoạt bát, nhiều năng lượng",
+        "lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+        "đã nghỉ hưu"
+      ],
+      "answer": "nghe phong thanh, nghe đồn",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_06_fill",
+      "vocabId": "voc_001_06",
+      "type": "FILL_TYPING",
+      "prompt": "The women's footy league has helped ___ about which sports girls can play.",
+      "answer": "break down stereotypes",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_06_nt",
+      "vocabId": "voc_001_06",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Phá bỏ định kiến",
+      "prompt": "Our uni's coding club invites female engineers to speak, hoping to ___ about who belongs in tech.",
+      "answer": "break down stereotypes",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_06_mf",
+      "vocabId": "voc_001_06",
+      "type": "MCQ_FILL",
+      "prompt": "The documentary follows a 70-year-old skateboarder and really helps ___ about older people.",
+      "options": [
+        "break down stereotypes",
+        "fill a void",
+        "join in",
+        "calm down"
+      ],
+      "answer": "break down stereotypes",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_06_ms",
+      "vocabId": "voc_001_06",
+      "type": "MCQ_SITUATION",
+      "prompt": "In a group presentation, you explain that your project aims to change the unfair, fixed ideas people have about international students. What would you say?",
+      "options": [
+        "Our project aims to break down stereotypes about international students.",
+        "Our project aims to hear on the grapevine about international students.",
+        "Our project aims to fill a void about international students.",
+        "Our project aims to join in about international students."
+      ],
+      "answer": "Our project aims to break down stereotypes about international students.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_06_mu",
+      "vocabId": "voc_001_06",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"break down stereotypes\" correctly?",
+      "options": [
+        "Seeing dads at school pick-up every day helps break down stereotypes about who does the childcare.",
+        "My laptop broke down stereotypes, so I couldn't finish my essay.",
+        "Can you break down stereotypes into smaller pieces for the soup?",
+        "I'll break down stereotypes after I finish the washing up."
+      ],
+      "answer": "Seeing dads at school pick-up every day helps break down stereotypes about who does the childcare.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_06_en",
+      "vocabId": "voc_001_06",
+      "type": "EN_TO_NATIVE",
+      "prompt": "break down stereotypes",
+      "options": [
+        "phá bỏ định kiến",
+        "lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát",
+        "tham gia cùng (một hoạt động đang diễn ra)",
+        "thúc đẩy, làm tăng lên"
+      ],
+      "answer": "phá bỏ định kiến",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_06_nc",
+      "vocabId": "voc_001_06",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Phá bỏ định kiến",
+      "prompt": "Having young men work in childcare can ___ about what counts as a 'woman's job'.",
+      "options": [
+        "break down stereotypes",
+        "fill a void",
+        "boost",
+        "join in"
+      ],
+      "answer": "break down stereotypes",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_06_cm",
+      "vocabId": "voc_001_06",
+      "type": "CONTEXT_MEANING",
+      "prompt": "The exhibition tries to **break down stereotypes** about people who live in the country.",
+      "options": [
+        "phá bỏ định kiến",
+        "nghe phong thanh, nghe đồn",
+        "thế hệ",
+        "sôi nổi, hoạt bát, nhiều năng lượng"
+      ],
+      "answer": "phá bỏ định kiến",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_07_fill",
+      "vocabId": "voc_001_07",
+      "type": "FILL_TYPING",
+      "prompt": "Uncle Hung tells loud jokes at every family dinner, and everyone remembers him. He's a real ___.",
+      "answer": "big character",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_07_nt",
+      "vocabId": "voc_001_07",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Người có cá tính mạnh, nổi bật",
+      "prompt": "Our footy coach wears a bright pink hat and gives everyone funny nicknames. She's a ___.",
+      "answer": "big character",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_07_mf",
+      "vocabId": "voc_001_07",
+      "type": "MCQ_FILL",
+      "prompt": "The new barista sings while she makes coffee and chats with every customer - she's a ___.",
+      "options": [
+        "big character",
+        "generation",
+        "participant",
+        "resident"
+      ],
+      "answer": "big character",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_07_ms",
+      "vocabId": "voc_001_07",
+      "type": "MCQ_SITUATION",
+      "prompt": "You're telling a new friend about someone in your group who stands out, is really funny and is hard to forget once you've met him. What would you say?",
+      "options": [
+        "You'll love Tom - he's a big character.",
+        "You'll love Tom - he's a generation.",
+        "You'll love Tom - he's such and such.",
+        "You'll love Tom - he's heard on the grapevine."
+      ],
+      "answer": "You'll love Tom - he's a big character.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_07_mu",
+      "vocabId": "voc_001_07",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"big character\" correctly?",
+      "options": [
+        "My grandma is a big character - she knows everyone at the market by name.",
+        "I ate a big character for lunch and now I'm full.",
+        "Please put the big character in the fridge.",
+        "The tram was a big character, so I waited for the next one."
+      ],
+      "answer": "My grandma is a big character - she knows everyone at the market by name.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_07_en",
+      "vocabId": "voc_001_07",
+      "type": "EN_TO_NATIVE",
+      "prompt": "big character",
+      "options": [
+        "người có cá tính mạnh, nổi bật",
+        "thế hệ",
+        "sôi nổi, hoạt bát, nhiều năng lượng",
+        "đã nghỉ hưu"
+      ],
+      "answer": "người có cá tính mạnh, nổi bật",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_07_nc",
+      "vocabId": "voc_001_07",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Người có cá tính mạnh, nổi bật",
+      "prompt": "Everyone in the choir knows Margaret. She dances during practice and has a story for every song - she's a ___.",
+      "options": [
+        "big character",
+        "generation",
+        "resident",
+        "participant"
+      ],
+      "answer": "big character",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_07_cm",
+      "vocabId": "voc_001_07",
+      "type": "CONTEXT_MEANING",
+      "prompt": "Our lecturer is a **big character** - he rides a unicycle to campus.",
+      "options": [
+        "người có cá tính mạnh, nổi bật",
+        "thúc đẩy, làm tăng lên",
+        "nghe phong thanh, nghe đồn",
+        "phá bỏ định kiến"
+      ],
+      "answer": "người có cá tính mạnh, nổi bật",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_08_fill",
+      "vocabId": "voc_001_08",
+      "type": "FILL_TYPING",
+      "prompt": "The kids at the party were so ___ - they ran around and laughed for hours.",
+      "answer": "lively",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_08_nt",
+      "vocabId": "voc_001_08",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Sôi nổi, hoạt bát, nhiều năng lượng",
+      "prompt": "Our Friday tutorial is always ___ because everyone shares loud opinions and jokes.",
+      "answer": "lively",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_08_mf",
+      "vocabId": "voc_001_08",
+      "type": "MCQ_FILL",
+      "prompt": "The Queen Vic night market was really ___, with music, crowds and food stalls everywhere.",
+      "options": [
+        "lively",
+        "retired",
+        "special",
+        "positive"
+      ],
+      "answer": "lively",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_08_ms",
+      "vocabId": "voc_001_08",
+      "type": "MCQ_SITUATION",
+      "prompt": "You text a friend about last night's party. It was full of energy and fun, and everyone was dancing. What would you say?",
+      "options": [
+        "The party last night was so lively - everyone was dancing!",
+        "The party last night was so retired - everyone was dancing!",
+        "The party last night was such and such - everyone was dancing!",
+        "The party last night was a big generation - everyone was dancing!"
+      ],
+      "answer": "The party last night was so lively - everyone was dancing!",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_08_mu",
+      "vocabId": "voc_001_08",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"lively\" correctly?",
+      "options": [
+        "The tram was full of lively football fans singing on their way to the MCG.",
+        "I felt lively and sleepy after the long flight, so I went straight to bed.",
+        "Please speak lively in the library so you don't disturb anyone.",
+        "The soup was too lively, so I added more water."
+      ],
+      "answer": "The tram was full of lively football fans singing on their way to the MCG.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_08_en",
+      "vocabId": "voc_001_08",
+      "type": "EN_TO_NATIVE",
+      "prompt": "lively",
+      "options": [
+        "sôi nổi, hoạt bát, nhiều năng lượng",
+        "đã nghỉ hưu",
+        "nghe phong thanh, nghe đồn",
+        "người có cá tính mạnh, nổi bật"
+      ],
+      "answer": "sôi nổi, hoạt bát, nhiều năng lượng",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_08_nc",
+      "vocabId": "voc_001_08",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Sôi nổi, hoạt bát, nhiều năng lượng",
+      "prompt": "Our new puppy is very ___ - she never stops running around the flat.",
+      "options": [
+        "lively",
+        "retired",
+        "special",
+        "positive"
+      ],
+      "answer": "lively",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_08_cm",
+      "vocabId": "voc_001_08",
+      "type": "CONTEXT_MEANING",
+      "prompt": "It was a **lively** debate - half the class wanted to keep talking after the bell.",
+      "options": [
+        "sôi nổi, hoạt bát, nhiều năng lượng",
+        "phá bỏ định kiến",
+        "thế hệ",
+        "thúc đẩy, làm tăng lên"
+      ],
+      "answer": "sôi nổi, hoạt bát, nhiều năng lượng",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_09_fill",
+      "vocabId": "voc_001_09",
+      "type": "FILL_TYPING",
+      "prompt": "We were playing cards on the train to Ballarat, and the woman opposite asked if she could ___.",
+      "answer": "join in",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_09_nt",
+      "vocabId": "voc_001_09",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Tham gia cùng (một hoạt động đang diễn ra)",
+      "prompt": "The whole office was singing 'Happy Birthday', so even our quiet manager decided to ___.",
+      "answer": "join in",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_09_mf",
+      "vocabId": "voc_001_09",
+      "type": "MCQ_FILL",
+      "prompt": "The kids were dancing in the kitchen, and Grandma ___ too.",
+      "options": [
+        "joined in",
+        "retired",
+        "calmed down",
+        "boosted"
+      ],
+      "answer": "joined in",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_09_ms",
+      "vocabId": "voc_001_09",
+      "type": "MCQ_SITUATION",
+      "prompt": "You see some classmates playing volleyball at St Kilda beach and you'd like to play with them. What would you say?",
+      "options": [
+        "Hey, mind if I join in?",
+        "Hey, mind if I retire?",
+        "Hey, mind if I fill a void?",
+        "Hey, mind if I boost?"
+      ],
+      "answer": "Hey, mind if I join in?",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_09_mu",
+      "vocabId": "voc_001_09",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"join in\" correctly?",
+      "options": [
+        "The street parade looked like fun, so we decided to join in.",
+        "Please join in the milk and the flour before baking.",
+        "I'll join in my myki at the station.",
+        "He joined in a new phone because his old one was broken."
+      ],
+      "answer": "The street parade looked like fun, so we decided to join in.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_09_en",
+      "vocabId": "voc_001_09",
+      "type": "EN_TO_NATIVE",
+      "prompt": "join in",
+      "options": [
+        "tham gia cùng (một hoạt động đang diễn ra)",
+        "đã nghỉ hưu",
+        "thúc đẩy, làm tăng lên",
+        "sôi nổi, hoạt bát, nhiều năng lượng"
+      ],
+      "answer": "tham gia cùng (một hoạt động đang diễn ra)",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_09_nc",
+      "vocabId": "voc_001_09",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Tham gia cùng (một hoạt động đang diễn ra)",
+      "prompt": "Our team is having a trivia night at the pub on Friday. You should ___!",
+      "options": [
+        "join in",
+        "calm down",
+        "retire",
+        "boost"
+      ],
+      "answer": "join in",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_09_cm",
+      "vocabId": "voc_001_09",
+      "type": "CONTEXT_MEANING",
+      "prompt": "Everyone at the barbecue started a game of backyard cricket, and the neighbours **joined in**.",
+      "options": [
+        "tham gia cùng (một hoạt động đang diễn ra)",
+        "phá bỏ định kiến",
+        "cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)",
+        "thế hệ"
+      ],
+      "answer": "tham gia cùng (một hoạt động đang diễn ra)",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_10_fill",
+      "vocabId": "voc_001_10",
+      "type": "FILL_TYPING",
+      "prompt": "Drinking enough water and taking short breaks can ___ your focus when you study for exams.",
+      "answer": "boost",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_10_nt",
+      "vocabId": "voc_001_10",
+      "type": "NATIVE_TO_EN_TYPING",
+      "nativePrompt": "Thúc đẩy, làm tăng lên",
+      "prompt": "The council hopes the new bike lanes will ___ the number of people cycling to work.",
+      "answer": "boost",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_10_mf",
+      "vocabId": "voc_001_10",
+      "type": "MCQ_FILL",
+      "prompt": "Free coffee in the library during exam week really ___ student morale.",
+      "options": [
+        "boosts",
+        "joins in",
+        "retires",
+        "fills a void"
+      ],
+      "answer": "boosts",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_10_ms",
+      "vocabId": "voc_001_10",
+      "type": "MCQ_SITUATION",
+      "prompt": "In a meeting, you suggest that a weekend discount could help the shop sell more. What would you say?",
+      "options": [
+        "A weekend discount could boost our sales.",
+        "A weekend discount could join in our sales.",
+        "A weekend discount could retire our sales.",
+        "A weekend discount could break down stereotypes of our sales."
+      ],
+      "answer": "A weekend discount could boost our sales.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_10_mu",
+      "vocabId": "voc_001_10",
+      "type": "MCQ_CORRECT_USAGE",
+      "prompt": "Which sentence uses \"boost\" correctly?",
+      "options": [
+        "Winning the first game really boosted the team's confidence.",
+        "I boosted my sandwich into the bin because it was mouldy.",
+        "Please boost quietly - the baby is sleeping.",
+        "She boosted the tram at Southern Cross Station."
+      ],
+      "answer": "Winning the first game really boosted the team's confidence.",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_10_en",
+      "vocabId": "voc_001_10",
+      "type": "EN_TO_NATIVE",
+      "prompt": "boost",
+      "options": [
+        "thúc đẩy, làm tăng lên",
+        "tham gia cùng (một hoạt động đang diễn ra)",
+        "phá bỏ định kiến",
+        "lấp khoảng trống trong lòng, giúp vơi đi cảm giác mất mát"
+      ],
+      "answer": "thúc đẩy, làm tăng lên",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_10_nc",
+      "vocabId": "voc_001_10",
+      "type": "NATIVE_TO_EN_CHOICE",
+      "nativePrompt": "Thúc đẩy, làm tăng lên",
+      "prompt": "Learning a few phrases before your trip to Vietnam can ___ your confidence when you order food.",
+      "options": [
+        "boost",
+        "join in",
+        "retire",
+        "calm down"
+      ],
+      "answer": "boost",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    },
+    {
+      "id": "q_001_10_cm",
+      "vocabId": "voc_001_10",
+      "type": "CONTEXT_MEANING",
+      "prompt": "The new playground has **boosted** the number of families visiting the park.",
+      "options": [
+        "thúc đẩy, làm tăng lên",
+        "sôi nổi, hoạt bát, nhiều năng lượng",
+        "đã nghỉ hưu",
+        "cái này cái nọ, việc này việc kia (nói chung chung, không nêu cụ thể)"
+      ],
+      "answer": "thúc đẩy, làm tăng lên",
+      "stale": false,
+      "createdAt": "2026-11-20T09:05:00+11:00"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "ses_001_01",
+      "userId": "user_kim",
+      "lessonId": "les_001",
+      "mode": "MIXED",
+      "questionCount": 10,
+      "questionIds": [
+        "q_001_01_fill",
+        "q_001_03_mf",
+        "q_001_05_nt",
+        "q_001_08_fill",
+        "q_001_04_fill",
+        "q_001_06_mf",
+        "q_001_10_nt",
+        "q_001_07_fill",
+        "q_001_09_mf",
+        "q_001_02_nt"
+      ],
+      "startedAt": "2026-11-21T20:10:00+11:00"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "att_001_01",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_01_fill",
+      "vocabId": "voc_001_01",
+      "questionType": "FILL_TYPING",
+      "userAnswer": "generation",
+      "correct": true,
+      "answeredAt": "2026-11-21T20:11:00+11:00"
+    },
+    {
+      "id": "att_001_02",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_03_mf",
+      "vocabId": "voc_001_03",
+      "questionType": "MCQ_FILL",
+      "userAnswer": "join in",
+      "correct": false,
+      "answeredAt": "2026-11-21T20:12:00+11:00"
+    },
+    {
+      "id": "att_001_03",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_05_nt",
+      "vocabId": "voc_001_05",
+      "questionType": "NATIVE_TO_EN_TYPING",
+      "userAnswer": "heard on the grapevine",
+      "correct": true,
+      "answeredAt": "2026-11-21T20:13:00+11:00"
+    },
+    {
+      "id": "att_001_04",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_08_fill",
+      "vocabId": "voc_001_08",
+      "questionType": "FILL_TYPING",
+      "userAnswer": "lively",
+      "correct": true,
+      "answeredAt": "2026-11-21T20:14:00+11:00"
+    },
+    {
+      "id": "att_001_05",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_04_fill",
+      "vocabId": "voc_001_04",
+      "questionType": "FILL_TYPING",
+      "userAnswer": "such a thing",
+      "correct": false,
+      "answeredAt": "2026-11-21T20:15:00+11:00"
+    },
+    {
+      "id": "att_001_06",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_06_mf",
+      "vocabId": "voc_001_06",
+      "questionType": "MCQ_FILL",
+      "userAnswer": "break down stereotypes",
+      "correct": true,
+      "answeredAt": "2026-11-21T20:16:00+11:00"
+    },
+    {
+      "id": "att_001_07",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_10_nt",
+      "vocabId": "voc_001_10",
+      "questionType": "NATIVE_TO_EN_TYPING",
+      "userAnswer": "boost",
+      "correct": true,
+      "answeredAt": "2026-11-21T20:17:00+11:00"
+    },
+    {
+      "id": "att_001_08",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_07_fill",
+      "vocabId": "voc_001_07",
+      "questionType": "FILL_TYPING",
+      "userAnswer": "big character",
+      "correct": true,
+      "answeredAt": "2026-11-21T20:18:00+11:00"
+    },
+    {
+      "id": "att_001_09",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_09_mf",
+      "vocabId": "voc_001_09",
+      "questionType": "MCQ_FILL",
+      "userAnswer": "joined in",
+      "correct": true,
+      "answeredAt": "2026-11-21T20:19:00+11:00"
+    },
+    {
+      "id": "att_001_10",
+      "userId": "user_kim",
+      "sessionId": "ses_001_01",
+      "questionId": "q_001_02_nt",
+      "vocabId": "voc_001_02",
+      "questionType": "NATIVE_TO_EN_TYPING",
+      "userAnswer": "retire",
+      "correct": false,
+      "answeredAt": "2026-11-21T20:20:00+11:00"
+    }
+  ]
+}

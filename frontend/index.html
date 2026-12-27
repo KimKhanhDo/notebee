@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notebee</title>
+    <script>
+      // Light or dark before the first paint, so the page never flashes the wrong theme.
+      // The same key and rule as src/lib/theme.ts, which takes over once the app starts.
+      (function () {
+        var choice = null;
+        try {
+          choice = localStorage.getItem("notebee-theme");
+        } catch (e) {}
+        var dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

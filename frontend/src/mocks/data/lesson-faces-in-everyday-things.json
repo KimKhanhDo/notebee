@@ -1,0 +1,305 @@
+{
+  "lesson": {
+    "id": "les_002",
+    "title": "Faces in everyday things",
+    "description": "Why does the front of a car sometimes look as if it is smiling at you?",
+    "level": "HARD",
+    "topics": [
+      {
+        "id": "top_science",
+        "name": "Science"
+      },
+      {
+        "id": "top_brain",
+        "name": "Brain"
+      }
+    ],
+    "series": "Short Reads",
+    "source": "https://example.com/short-reads/faces-in-everyday-things",
+    "media": {
+      "type": "AUDIO",
+      "url": "https://example.com/audio/faces-in-everyday-things.mp3"
+    },
+    "nativeLanguage": "vi",
+    "status": "FAILED",
+    "transcriptSource": "PDF",
+    "transcript": [
+      {
+        "order": 1,
+        "text": "Look at the front of a car for a moment. Two headlights, a wide grille, and suddenly it seems to be smiling at you. Cars are inanimate, of course, and so are clouds, taps and coffee cups. Yet most of us have met a face in at least one of them. This phenomenon has a name: pareidolia."
+      },
+      {
+        "order": 2,
+        "text": "Pareidolia is an illusion, but it does not mean that anything is wrong with your eyes. The brain likes to guess, and it perceives a face long before it has checked every detail. Two dots above a line are often enough to trigger the answer \"face\". Scientists have pinpointed an old circuit, deep inside the brain, which helps us notice face-like shapes very quickly. The neural response is so fast that we see the face first and the tea stain second."
+      },
+      {
+        "order": 3,
+        "text": "You can try this at home. Assemble a box of miscellaneous objects, such as a padlock, a cheese grater, a handbag and half a pepper. Ask a friend to look straight ahead while you hold up each object at the edge of what they can see, in their peripheral field. Which ones do they notice first? Many people find that the objects with \"eyes\" win."
+      },
+      {
+        "order": 4,
+        "text": "Why would a brain be optimised for something so silly? One idea is that it kept our ancestors safe. Missing a real face among the trees could be dangerous, while seeing a false one did no harm. Faces are also full of social cues. They help us decide whether a stranger is a friend or a threat. We are not the only primates to do this. In one experiment, it was found that monkeys, too, look longer at objects that seem to have a face."
+      },
+      {
+        "order": 5,
+        "text": "False faces can even teach us about real ones. Reading a face feels easy, but it is hard work for the brain, and the skill can be impaired after an injury. Some people with autism also find faces harder to read, and researchers hope to understand why. So the next time your kettle looks surprised to see you, smile back. Your brain is only doing its job."
+      }
+    ],
+    "summary": "Many of us see faces in inanimate things such as cars, clouds and coffee cups. This phenomenon is called pareidolia. It is an illusion: the brain perceives a face before it has checked the details, and two dots above a line can trigger it. Scientists have pinpointed a circuit in the brain that helps us notice face-like shapes, and its neural response is very fast. You can test a friend with miscellaneous objects held in their peripheral field. Our brains may be optimised for faces because faces give us social cues and help us spot a threat. Other primates do the same. The research may also help us understand autism, and why face recognition can be impaired after an injury.",
+    "vocab": [
+      {
+        "id": "voc_002_01",
+        "term": "circuit",
+        "partOfSpeech": "NOUN",
+        "meaning": "mạch (mạng lưới tế bào thần kinh trong não)",
+        "exampleFromLesson": "Scientists have pinpointed an old circuit, deep inside the brain.",
+        "exampleExtra": "Scientists are mapping the brain circuits involved in memory.",
+        "groupName": "Brain & Perception",
+        "fromSource": true,
+        "order": 1,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_02",
+        "term": "neural",
+        "partOfSpeech": "ADJECTIVE",
+        "meaning": "(thuộc) thần kinh",
+        "exampleFromLesson": "The neural response is so fast that we see the face first and the tea stain second.",
+        "exampleExtra": "Learning a new language creates new neural connections.",
+        "groupName": "Brain & Perception",
+        "fromSource": true,
+        "order": 2,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_03",
+        "term": "perceive",
+        "partOfSpeech": "VERB",
+        "meaning": "nhận thấy, cảm nhận",
+        "exampleFromLesson": "The brain likes to guess, and it perceives a face long before it has checked every detail.",
+        "exampleExtra": "Many people perceive Melbourne as Australia's coffee capital.",
+        "groupName": "Brain & Perception",
+        "fromSource": true,
+        "order": 3,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_04",
+        "term": "illusion",
+        "partOfSpeech": "NOUN",
+        "meaning": "ảo giác, ảo ảnh",
+        "exampleFromLesson": "Pareidolia is an illusion, but it does not mean that anything is wrong with your eyes.",
+        "exampleExtra": "The mirrors in the room create the illusion of more space.",
+        "groupName": "Brain & Perception",
+        "fromSource": true,
+        "order": 4,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_05",
+        "term": "phenomenon",
+        "partOfSpeech": "NOUN",
+        "meaning": "hiện tượng",
+        "exampleFromLesson": "This phenomenon has a name: pareidolia.",
+        "exampleExtra": "Heatwaves in Melbourne are becoming a more common phenomenon.",
+        "groupName": "Brain & Perception",
+        "fromSource": false,
+        "order": 5,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_06",
+        "term": "peripheral field",
+        "partOfSpeech": "NOUN_PHRASE",
+        "meaning": "tầm nhìn ngoại vi (vùng nhìn thấy ở rìa mắt)",
+        "exampleFromLesson": "Hold up each object at the edge of what they can see, in their peripheral field.",
+        "exampleExtra": "Cyclists need to watch their peripheral field for cars pulling out.",
+        "groupName": "Brain & Perception",
+        "fromSource": true,
+        "order": 6,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_07",
+        "term": "optimise",
+        "partOfSpeech": "VERB",
+        "meaning": "tối ưu hoá",
+        "exampleFromLesson": "Why would a brain be optimised for something so silly?",
+        "exampleExtra": "I optimised my study timetable so I could work two shifts a week.",
+        "groupName": "Brain & Perception",
+        "fromSource": false,
+        "order": 7,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_08",
+        "term": "pinpoint",
+        "partOfSpeech": "VERB",
+        "meaning": "xác định chính xác",
+        "exampleFromLesson": "Scientists have pinpointed an old circuit, deep inside the brain.",
+        "exampleExtra": "The mechanic couldn't pinpoint what was causing the strange noise in my car.",
+        "groupName": "Doing Research",
+        "fromSource": true,
+        "order": 8,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_09",
+        "term": "trigger",
+        "partOfSpeech": "VERB",
+        "meaning": "kích hoạt, gây ra",
+        "exampleFromLesson": "Two dots above a line are often enough to trigger the answer \"face\".",
+        "exampleExtra": "The smell of pho always triggers memories of my mum's kitchen.",
+        "groupName": "Doing Research",
+        "fromSource": true,
+        "order": 9,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_10",
+        "term": "assemble",
+        "partOfSpeech": "VERB",
+        "meaning": "tập hợp, thu thập",
+        "exampleFromLesson": "Assemble a box of miscellaneous objects.",
+        "exampleExtra": "Our tutor assembled a list of useful articles for the essay.",
+        "groupName": "Doing Research",
+        "fromSource": false,
+        "order": 10,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_11",
+        "term": "miscellaneous",
+        "partOfSpeech": "ADJECTIVE",
+        "meaning": "linh tinh, gồm nhiều thứ khác nhau",
+        "exampleFromLesson": "Assemble a box of miscellaneous objects, such as a padlock, a cheese grater, a handbag and half a pepper.",
+        "exampleExtra": "The bottom drawer is full of miscellaneous cables and chargers.",
+        "groupName": "Doing Research",
+        "fromSource": true,
+        "order": 11,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_12",
+        "term": "inanimate",
+        "partOfSpeech": "ADJECTIVE",
+        "meaning": "không có sự sống, vô tri",
+        "exampleFromLesson": "Cars are inanimate, of course, and so are clouds, taps and coffee cups.",
+        "exampleExtra": "Kids often talk to inanimate objects like teddy bears and toy cars.",
+        "groupName": "Living Things & Health",
+        "fromSource": true,
+        "order": 12,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_13",
+        "term": "primate",
+        "partOfSpeech": "NOUN",
+        "meaning": "động vật linh trưởng",
+        "exampleFromLesson": "We are not the only primates to do this.",
+        "exampleExtra": "Gorillas, chimps and humans are all primates.",
+        "groupName": "Living Things & Health",
+        "fromSource": true,
+        "order": 13,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_14",
+        "term": "autism",
+        "partOfSpeech": "NOUN",
+        "meaning": "chứng tự kỷ (rối loạn phổ tự kỷ)",
+        "exampleFromLesson": "Some people with autism also find faces harder to read.",
+        "exampleExtra": "The school runs workshops to help teachers support students with autism.",
+        "groupName": "Living Things & Health",
+        "fromSource": true,
+        "order": 14,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_15",
+        "term": "impaired",
+        "partOfSpeech": "ADJECTIVE",
+        "meaning": "bị suy giảm (chức năng)",
+        "exampleFromLesson": "The skill can be impaired after an injury.",
+        "exampleExtra": "His hearing was impaired after years of working with loud machines.",
+        "groupName": "Living Things & Health",
+        "fromSource": true,
+        "order": 15,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_16",
+        "term": "cue",
+        "partOfSpeech": "NOUN",
+        "meaning": "tín hiệu, dấu hiệu (giúp hiểu hoặc phản ứng)",
+        "exampleFromLesson": "Faces are also full of social cues.",
+        "exampleExtra": "Her yawn was my cue to leave the party.",
+        "groupName": "Social Signals",
+        "fromSource": true,
+        "order": 16,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      },
+      {
+        "id": "voc_002_17",
+        "term": "threat",
+        "partOfSpeech": "NOUN",
+        "meaning": "mối đe doạ",
+        "exampleFromLesson": "They help us decide whether a stranger is a friend or a threat.",
+        "exampleExtra": "Rising rents are a real threat to small cafes in the city.",
+        "groupName": "Social Signals",
+        "fromSource": false,
+        "order": 17,
+        "createdAt": "2026-11-24T19:30:00+11:00",
+        "updatedAt": "2026-11-24T19:30:00+11:00"
+      }
+    ],
+    "grammar": [
+      {
+        "structure": "help + someone + V (nguyên mẫu)",
+        "usage": "Giúp ai đó làm gì. Sau \"help\" có thể bỏ \"to\".",
+        "example": "A circuit in the brain helps us notice face-like shapes very quickly."
+      },
+      {
+        "structure": "It was found that + mệnh đề",
+        "usage": "Bị động trang trọng, hay gặp trong bài khoa học, khi không cần nói ai là người phát hiện.",
+        "example": "It was found that monkeys, too, look longer at objects that seem to have a face."
+      },
+      {
+        "structure": "whether + mệnh đề",
+        "usage": "\"Liệu... hay không\", dùng sau các động từ như determine, test, decide.",
+        "example": "They help us decide whether a stranger is a friend or a threat."
+      },
+      {
+        "structure": "such as + danh từ",
+        "usage": "Đưa ra ví dụ cho danh từ đứng trước.",
+        "example": "Miscellaneous objects, such as a padlock, a cheese grater and a handbag."
+      }
+    ],
+    "tips": [
+      "Bài khoa học có nhiều từ gốc Latin. Học theo họ từ: perceive → perception, illusion → illusory, neural → neuron.",
+      "Phân biệt \"illusion\" (ảo giác: mắt hoặc não nhìn thấy sai) với \"delusion\" (ảo tưởng: tin chắc vào điều sai). Thấy khuôn mặt trên đám mây là illusion.",
+      "\"inanimate\" = in- (không) + animate (có sự sống). Tiền tố in- còn gặp trong invisible, inaccurate, incomplete."
+    ],
+    "createdAt": "2026-11-24T19:30:00+11:00",
+    "updatedAt": "2026-11-24T19:30:00+11:00"
+  },
+  "questions": [],
+  "sessions": [],
+  "attempts": []
+}

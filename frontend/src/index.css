@@ -1,0 +1,325 @@
+/* Screens in the Notebee look; the colours, fonts and buttons are in theme.css. */
+body {
+  margin: 0;
+}
+
+main {
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%; /* a column flex item with auto margins does not stretch on its own */
+  min-width: 0;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 24px 16px calc(96px + env(safe-area-inset-bottom)); /* room for the bottom bar on a phone */
+}
+
+/* The sidebar (screens.md, "Sidebar"): a bar fixed at the bottom on a phone, ruled paper on the left on a wide screen. */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+
+.sidebar__brand,
+.sidebar__me {
+  display: none;
+}
+
+.sidebar ul {
+  display: flex;
+  justify-content: space-around;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 56px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease);
+}
+
+.sidebar__item svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (hover: hover) {
+  .sidebar__item:hover {
+    color: var(--ink);
+  }
+}
+
+.sidebar__item.active {
+  color: var(--blue-ink);
+  background: var(--blue-tint);
+}
+
+.sidebar__error {
+  margin: 4px 8px;
+  color: var(--red-pen);
+  font-size: var(--text-sm);
+}
+
+/* The Sign out item while its "Sign out?" card is open. */
+.sidebar__item.pressed {
+  color: var(--ink);
+  background: var(--rule-soft);
+}
+
+/* Phone: a card just above the bottom bar ("Sign out?", the theme), as wide as the page's
+   content (main's 16px sides). The page behind dims; the bar stays as it is. */
+.bar-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9; /* under the bar (10) */
+  background: rgb(31 42 68 / 0.28);
+}
+
+.bar-card {
+  position: fixed;
+  right: 16px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 11;
+  padding: 20px 20px 16px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 1.5px var(--blue-light),
+    0 8px 28px -8px rgb(31 42 68 / 0.35);
+}
+
+.bar-card h2 {
+  margin: 0 0 4px;
+  font-size: var(--text-lg);
+}
+
+.bar-card p {
+  margin: 0 0 16px;
+  color: var(--ink-soft);
+}
+
+.bar-card__buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.bar-card__buttons .button {
+  flex: 1;
+}
+
+@media (min-width: 48rem) {
+  .app {
+    flex-direction: row;
+  }
+
+  main {
+    padding: 32px 32px 48px;
+  }
+
+  .sidebar {
+    position: sticky;
+    inset: 0 auto auto 0;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 15rem;
+    height: 100vh;
+    overflow-y: auto; /* a short window (a phone on its side) can still reach Sign out */
+    box-sizing: border-box;
+    /* Ruled exercise-book paper: the brand sits in the unruled top margin, then every row (name,
+       each item) fills one 52px ruling, so the lines run between the rows and never through a
+       label. The bottom padding rounds the column to whole rulings, so Sign out at the foot sits
+       on the ruling too. */
+    --ruling: 52px;
+    --ruling-top: 76px;
+    padding: 0 18px 24px;
+    padding-bottom: calc(100vh - var(--ruling-top) - round(down, 100vh - var(--ruling-top) - 20px, var(--ruling)));
+    border-top: 0;
+    border-right: 2px solid var(--margin-line);
+    background:
+      linear-gradient(var(--paper), var(--paper)) 0 0 / 100% var(--ruling-top) no-repeat local,
+      repeating-linear-gradient(to bottom, transparent 0 calc(var(--ruling) - 1px), var(--rule-soft) 0 var(--ruling)) 0
+        var(--ruling-top) / 100% var(--ruling) local,
+      var(--paper);
+  }
+
+  .sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--ruling-top);
+    margin: 0 0 0 6px;
+    padding-bottom: 6px; /* a little above the middle of the margin, nearer the top of the page */
+    color: var(--blue-ink); /* the same deep blue as the page titles */
+    font-size: var(--text-lg);
+    font-weight: 800;
+  }
+
+  .sidebar__brand svg {
+    width: 26px;
+    height: 26px;
+    color: var(--blue);
+  }
+
+  .sidebar__me {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ruling);
+    margin: 0 0 0 6px;
+    font-size: var(--text-md);
+    line-height: 1.3;
+  }
+
+  /* A long name wraps instead of running out of the column. */
+  .sidebar__me b {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .sidebar__avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--blue-tint);
+    color: var(--blue-ink); /* at least 4.5:1 on blue-tint */
+    font-weight: 800;
+    font-size: var(--text-base);
+  }
+
+  .sidebar ul {
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  /* Each item fills its ruling, above that ruling's line. */
+  .sidebar li {
+    display: flex;
+    align-items: center;
+    height: var(--ruling);
+    padding-bottom: 1px;
+    box-sizing: border-box;
+  }
+
+  .sidebar__item {
+    flex-direction: row;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: var(--text-base);
+    text-align: left;
+  }
+
+  .sidebar__item svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .sidebar__item.active {
+    font-weight: 800;
+  }
+
+  /* Sign out signs out straight away on a wide screen, and the theme has its own row there. */
+  .bar-scrim,
+  .bar-card {
+    display: none;
+  }
+
+  .sidebar li:last-child {
+    margin-top: auto;
+  }
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--green-tint);
+  color: var(--green-tick);
+  white-space: nowrap;
+}
+
+/* S3 edit mode */
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.field-hint {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.field-error {
+  font-size: 0.8125rem;
+  color: var(--red-pen);
+}
+
+/* S6: one choice per line; a choice with no words is faded. */
+.review-choice {
+  display: block;
+}
+.review-choice:has(input:disabled) {
+  opacity: 0.5;
+}
+
+/* S5 Dashboard */

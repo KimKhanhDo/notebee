@@ -1,0 +1,144 @@
+/* Light or dark (screens.md, "Sidebar"). */
+
+/* Wide screen: a row of three buttons above Sign out, the current one paper on the pale blue row,
+   like "Kind of questions". The bottom bar of a phone has no room for it. */
+.sidebar li.sidebar__theme {
+  display: none;
+}
+
+.theme-switch {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--blue-tint);
+}
+
+.theme-switch__option {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--blue-ink);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease);
+}
+
+@media (hover: hover) {
+  .theme-switch__option:hover {
+    color: var(--ink);
+  }
+}
+
+.theme-switch__option:has(input:checked) {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.theme-switch__option:has(input:focus-visible) {
+  box-shadow: var(--focus);
+}
+
+.theme-switch svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (min-width: 48rem) {
+  .sidebar li.sidebar__theme {
+    display: flex;
+    margin-top: auto;
+  }
+
+  .sidebar li.sidebar__theme ~ li:last-child {
+    margin-top: 0;
+  }
+}
+
+/* Phone: a round button beside the S5 greeting, and its card above the bottom bar. */
+.theme-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--blue-ink);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.theme-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (min-width: 48rem) {
+  .theme-button {
+    display: none;
+  }
+}
+
+/* Over the bottom bar (10): a tap on the bar closes the card first. */
+.theme-scrim {
+  z-index: 11;
+}
+
+.bar-card.theme-card {
+  z-index: 12;
+}
+
+/* Two classes, so the heading wins over ".bar-card h2" and ".dashboard h2", which load later. */
+.bar-card.theme-card h2 {
+  margin: 0 6px 8px;
+  color: var(--ink);
+  font-size: var(--text-lg);
+}
+
+.theme-card fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-card__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-card__option:has(input:checked) {
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  font-weight: 800;
+}
+
+.theme-card__option:has(input:focus-visible) {
+  box-shadow: var(--focus);
+}
+
+.theme-card__option svg {
+  width: 20px;
+  height: 20px;
+}
+
+.theme-card__tick {
+  display: flex;
+  margin-left: auto;
+}
