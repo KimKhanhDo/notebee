@@ -1,0 +1,234 @@
+# API contract
+
+The frontend (what runs in the browser) and the backend (the server) are built separately. This page and [openapi.yaml](openapi.yaml) are what they agree on: what the frontend can ask for, what comes back, and who is allowed to see and change what. Because both sides follow the same agreement, the screens can be built and tested on a mock before the server exists ([ADR 0004](adr/0004-contract-first-build-order.md)).
+
+| File | What it holds |
+|---|---|
+| [openapi.yaml](openapi.yaml) | The exact list: every request, every field, every error. **When the two files disagree, this one is right.** Editors and tools such as Swagger Editor can show it as a web page |
+| This page | The rules and the reasons that a list of fields cannot show |
+
+Words such as "quiz run", "stale" and "share link" are explained in the [glossary](glossary.md).
+
+## 1. An example
+
+Kim pastes a link on the Add lesson page, picks "Medium" and presses "Create lesson". The frontend sends:
+
+```
+POST /api/lessons?timeZone=Australia/Sydney
+
+{
+  "transcriptSource": "LINK",
+  "link": "https://www.bbc.co.uk/learningenglish/...",
+  "level": "MEDIUM",
+  "topicNames": []
+}
+```
+
+The backend reads the page, has the AI write the notes, saves the lesson and answers `201` with the whole lesson. Its `status` is `GENERATING_QUIZ`, because the questions are still being made. The frontend opens the lesson page and asks `GET /api/lessons/{lessonId}` again every few seconds until the status is `READY`.
+
+If the page cannot be read, the answer is `422` instead, and no lesson is made:
+
+```
+{
+  "code": "PAGE_NOT_READABLE",
+  "message": "Could not read this page. Paste the transcript or upload a PDF instead."
+}
+```
+
+## 2. All requests
+
+| Request | What it does | Who |
+|---|---|---|
+| **Account** | | |
+| `POST /api/auth/sign-in` | Sign in with Google; the first time, make the account | Anyone |
+| `POST /api/auth/sign-out` | Sign out | Anyone |
+| `GET /api/me` | Who is signed in | Learner |
+| **Paying for the AI** | | |
+| `GET /api/ai-usage` | Free lessons and new questions left today, and the own AI key | Learner |
+| `PUT /api/ai-key` | Test an own AI key and save it when it works | Learner |
+| `DELETE /api/ai-key` | Remove it | Learner |
+| **Lessons** | | |
+| `GET /api/lessons` | The lesson list, with search and filters | Learner |
+| `POST /api/lessons` | Add a lesson | Learner |
+| `GET /api/lessons/{lessonId}` | One lesson | Owner, friend |
+| `PATCH /api/lessons/{lessonId}` | Change its info or notes | Owner |
+| `DELETE /api/lessons/{lessonId}` | Delete the lesson for good | Owner |
+| `POST /api/lessons/{lessonId}/vocab` | Add a word | Owner |
+| `PATCH /api/vocab/{vocabId}` | Edit a word | Owner |
+| `DELETE /api/vocab/{vocabId}` | Delete a word | Owner |
+| `GET /api/topics`, `GET /api/series` | Names for the filters and the form | Learner |
+| **Sharing** | | |
+| `PUT /api/lessons/{lessonId}/share` | Turn sharing on, get the link | Owner |
+| `DELETE /api/lessons/{lessonId}/share` | Turn sharing off | Owner |
+| `POST /api/shared-lessons` | Open a share link | Learner |
+| **Quizzes and reviews** | | |
+| `POST /api/lessons/{lessonId}/quiz/generate` | Make questions for words that have no fresh ones | Owner |
+| `POST /api/lessons/{lessonId}/quiz` | Start a quiz run | Owner, friend |
+| `GET /api/quiz-sessions/{sessionId}` | Go on with an unfinished run | Whoever started it |
+| `POST /api/attempts` | Save one answer | Whoever started the run |
+| `GET /api/review/word-counts` | How many words each review choice holds | Learner |
+| `POST /api/review` | Start a review | Learner |
+| **Progress** | | |
+| `GET /api/dashboard` | The numbers on the dashboard | Learner |
+
+## 3. Who sees and changes what
+
+**The server decides who is asking.** Signing in gives the browser a session cookie, which it sends with every request. The frontend never says "I am Kim" and never sends a user id, so nobody can pretend to be someone else.
+
+**Lessons** ([ADR 0007](adr/0007-private-lessons-shared-by-link.md)):
+- The **owner** sees and changes their lessons.
+- A **friend** sees a lesson after opening its share link, for as long as sharing is on. They cannot change it.
+- **Everyone else** gets "not found", the same answer as for a lesson that does not exist, so nobody can find out which lessons exist.
+
+The server checks this on every request. Hiding a button in the frontend is not protection.
+
+**Results are private.** Quiz runs, answers, scores, the mistake list and the dashboard come only from the learner's own answers. No request returns anyone else's, not even to the owner of a shared lesson.
+
+**What a friend learns about the owner** is their first name (`sharedBy`), nothing else. An email address is sent only to the person it belongs to.
+
+For the backend, these rules are tests: a second learner cannot see a private lesson, cannot change a shared one, and never sees the owner's answers or scores.
+
+## 4. The rules, by subject
+
+### Signing in
+
+The browser opens Google's sign-in window and gets a one-time code. The frontend sends the code to the backend, which checks it with Google, makes the account the first time, and sets the session cookie. The cookie is `HttpOnly`: code running on the page cannot read it.
+
+The first name comes from Google's own "given name" field. Taking the first word of the full name would greet "Do Kim Khanh" as "Do".
+
+### Adding a lesson
+
+- **From a link**, only the level is required. Whatever the owner left empty (title, description, series, source, media link) is filled in from the page. Whatever they typed is kept as typed. When no topic is sent, the ones that fit are picked from the owner's existing topics; new ones are never made up.
+- **From a transcript, a PDF or a word list**, the title is required too. A PDF is sent as a form with two parts: `data` (the JSON above) and `file`.
+- **Size limits** keep one lesson from using up the AI budget. Without an own AI key, a lesson can have 50,000 characters of text (`TEXT_TOO_LONG`), whether pasted or read from the link or the PDF, or 50 words in a word list (`TOO_MANY_WORDS`). The backend checks this before it calls the AI, so no free lesson is used. A PDF file can be 10 MB at most, for everyone (`FILE_TOO_LARGE`).
+- **Topics** are sent as names. The backend uses the owner's topic with that name, whatever the capitals, or makes a new one. Two owners can each have a topic called "Health".
+
+What happens to the lesson's `status`:
+
+| Step | Status |
+|---|---|
+| The notes fail, or the owner presses "Cancel" while they are made | No lesson is made |
+| The notes are saved, the questions are being made | `GENERATING_QUIZ` |
+| The questions are saved | `READY`, for good |
+| The questions fail | `FAILED`; the notes are kept, and "Create quiz" tries again |
+
+"Cancel" closes the request. The backend checks that the browser is still connected right before it saves. A cancel that arrives after that is too late, and the lesson stays.
+
+### Free lessons and own AI keys
+
+A learner without their own key can make 2 lessons a day, and new questions after edits 10 times a day ([ADR 0009](adr/0009-free-lessons-and-own-ai-key.md)). "A day" follows the learner's own clock, like the streak, which is why these requests carry a `timeZone`.
+
+| What happens | Does it count? |
+|---|---|
+| A lesson is made | Yes, 1 free lesson |
+| The notes fail, or the owner cancels in time | No |
+| New questions after edits | Yes, 1 of the 10 |
+| New questions after edits, but the AI fails | No |
+| "Create quiz" on a `FAILED` lesson | No, it finishes a lesson already counted |
+| A lesson is deleted | It still counts, the free lesson is not given back |
+
+- **The app's monthly budget** is checked before a lesson or new questions are started. A lesson already under way is finished.
+- **With an own key** there are no daily limits and no limit on the length of the text or the word list, and the key pays for every AI call on that learner's lessons. If the key stops working, the request answers `AI_KEY_NOT_WORKING`. The app does not quietly fall back to its own money.
+- **The full key** goes to the backend once and never comes back. Only its start and end are shown.
+
+### Editing
+
+- Editing a word marks its questions `stale`, and quizzes leave them out. A new word has no questions yet. `staleVocabIds` lists both kinds, so the frontend can say "2 words are not in the quiz yet."
+- `POST .../quiz/generate` then makes questions for exactly those words. The lesson stays `READY` the whole time.
+- Changing the lesson info, summary, grammar or tips never touches the questions.
+- While the first questions are being made (`GENERATING_QUIZ`), changes are refused with `QUIZ_BEING_MADE`, so that no question is made for a word that has just changed.
+- When a lesson's details are changed, only the fields sent change. An empty string clears an optional text, and `"media": null` removes the media.
+
+### Sharing
+
+- **On:** `PUT .../share` makes a secret, random token. The frontend builds the link from it: the app's address, then `/shared/`, then the token.
+- **Opening:** the friend's browser sends the token to `POST /api/shared-lessons`. The backend remembers that this learner opened the lesson and answers with the lesson's id.
+- **Off:** the token is thrown away. The owner's friends get `NO_LONGER_SHARED` from then on, which S3 shows as "This link no longer works". Turning sharing on again makes a new token, and each friend has to open the new link.
+- A lesson can be shared before its quiz is ready. Friends can read the notes in the meantime.
+
+What a friend keeps when sharing is turned off follows one rule: what already happened stays; what invites them to study the lesson again goes ([screens.md](screens.md), "Sharing"). For the backend this means:
+
+| Counts only lessons the learner can still see | Counts every lesson they ever studied |
+|---|---|
+| Lesson list, topics, series | Streak |
+| Mistake list, review choices | Answers in the last 7 days, all answers |
+| "Continue" | Studied lessons, learned words |
+
+A run that is already open can still be finished: its answers are saved even if sharing is turned off halfway, so a friend does not lose a quiz or a review they are in the middle of. A new run cannot be started.
+
+### Deleting a lesson
+
+- Deleting cannot be undone. The lesson disappears for the owner and every friend, and its share link stops working. A friend who opens it gets `NO_LONGER_SHARED`; the owner gets `NOT_FOUND`.
+- What everyone keeps is the same as when sharing is turned off (the table above), for the owner too. The backend therefore keeps the answers, and enough about the lesson and its words to go on counting them.
+- As with sharing, a run that is already open can still be finished.
+- While the first questions are being made, deleting is refused with `QUIZ_BEING_MADE`, like any other change.
+
+### Quizzes and answers
+
+- Starting a quiz picks the questions ([screens.md](screens.md), "How questions are picked") and saves the run with them, in order. That is how "Continue" can open the same run later.
+- An answer is saved with the word and the question type, copied from the question by the server. A learner's history therefore follows the **word**: it survives when the word is edited and its questions are made again.
+- The answers of a deleted word are kept, but no longer used.
+- The frontend decides whether an answer is right, because it must mark it at once. A learner could cheat this way, but only with their own score.
+
+### Reviews
+
+Only words a review can really ask about are counted: from `READY` lessons the learner can see, with at least one question that is not stale.
+
+| Choice | Words |
+|---|---|
+| `MY_MISTAKES` | On the learner's mistake list |
+| `EVERYTHING_STUDIED` | Answered at least once |
+| `THIS_WEEK` | Every word of the lessons with an answer in the last 7 days |
+| `PICKED_LESSONS` | Every word of the ticked lessons |
+
+A review belongs to no lesson. Its answers count for the words, but never change a lesson's last score or make a lesson studied.
+
+### Progress
+
+What each number means is in the [glossary](glossary.md), "Progress". Days follow the `timeZone` in the request. `continueLesson` is the lesson whose latest quiz run is unfinished; with several, the one answered most recently.
+
+## 5. Errors
+
+Every error has the same shape: a `code` for the frontend to act on, and a `message` in plain English that can be shown to the learner. The frontend decides by the `code`, never by the text of the message.
+
+| Status | Meaning | Codes |
+|---|---|---|
+| 400 | The request is wrong | `INVALID_REQUEST`, `NO_QUESTIONS` |
+| 401 | Not signed in | `NOT_SIGNED_IN`, `GOOGLE_SIGN_IN_FAILED` |
+| 403 | You can see it, but only the owner can do this | `NOT_OWNER` |
+| 404 | It does not exist, or it is not yours to know about | `NOT_FOUND` |
+| 409 | Not possible right now | `QUIZ_BEING_MADE`, `RUN_CHANGED` |
+| 410 | It was shared, and no longer is | `NO_LONGER_SHARED` |
+| 413 | The lesson is too big | `FILE_TOO_LARGE`, `TEXT_TOO_LONG`, `TOO_MANY_WORDS` |
+| 422 | The request is fine, but what it points to does not work | `PAGE_NOT_READABLE`, `PDF_NOT_READABLE`, `AI_KEY_NOT_WORKING` |
+| 429 | A limit is reached | `NO_FREE_LESSONS_LEFT`, `NO_REMAKES_LEFT`, `MONTHLY_BUDGET_USED_UP` |
+| 500 | Something broke on the server | `SERVER_ERROR` |
+| 503 | The AI did not answer, or its answer could not be used | `AI_FAILED` |
+
+## 6. Names
+
+- Field names do not mention Vietnamese (`meaning`, `NATIVE_TO_EN_CHOICE`), so another native language needs no change. English is the only language learned, so `EN` stays.
+- A field with no value is left out of the answer, not sent as `null`.
+- Times are ISO 8601, for example `2026-12-28T09:30:00Z`.
+
+## 7. Changing the contract
+
+The contract changes only with Kim's approval. Change `openapi.yaml` first, then this page if a rule changed, and add a line below.
+
+The prototype's mock (`frontend/src/mocks`) and types (`frontend/src/types.ts`) still follow the version before this one. They are brought up to date in the "New screens" stage ([product.md](product.md), "Where the project is"):
+
+| What | In the prototype | In this contract |
+|---|---|---|
+| Who can join | An invite list | Anyone with a Google account |
+| `SignedInPerson` | `canAddLessons` | Gone, everyone can. `firstName` and `email` are new |
+| Lessons and the lesson list | Everyone sees every lesson | `whose` filter, `sharedBy`, `sharingOn`, `shareToken` |
+| Topics | Objects with an id | A list of names, with the `whose` filter |
+| Making lessons and questions | No limits | Daily limits, and `timeZone` in the request |
+| Errors | Only a `message` | `code` and `message` |
+| Learned words | Right the last 2 times | Right on 2 different days, at least once typed |
+| Picking questions in Mixed | The same mix for every word | More typing for words going well |
+| Sharing, own AI key, AI usage | Not there | New |
+
+| Date | Change |
+|---|---|
+| 28/12/2026 | First version of this contract, for the new plan |
