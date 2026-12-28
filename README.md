@@ -37,7 +37,7 @@ npm run dev
 
 Open http://localhost:5173 and press "Sign in with Google". This runs the app on sample lessons, so no Google account is needed. Then:
 
-- open "Learning from different generations" and start its quiz;
+- open "A garden for all ages" and start its quiz;
 - get a word wrong, and find it again on the dashboard and in "Review".
 
 Reloading the page starts again from the beginning.
