@@ -943,6 +943,12 @@ components:
           items: { $ref: "#/components/schemas/Topic" }
         series: { type: string }
         source: { type: string, description: A name or a web address }
+        link:
+          type: string
+          format: uri
+          description: |
+            The exact page the lesson was made from. Set by the server when `transcriptSource` is `LINK`,
+            and never changed afterwards. Absent for every other lesson.
         media: { $ref: "#/components/schemas/Media" }
         nativeLanguage: { $ref: "#/components/schemas/LanguageCode" }
         status: { $ref: "#/components/schemas/LessonStatus" }

@@ -99,6 +99,7 @@ The first name comes from Google's own "given name" field. Taking the first word
 ### Adding a lesson
 
 - **From a link**, only the level is required. Whatever the owner left empty (title, description, series, source, media link) is filled in from the page. Whatever they typed is kept as typed. When no topic is sent, the ones that fit are picked from the owner's existing topics; new ones are never made up.
+- **The lesson keeps its link** (`link`), apart from the source. The owner can change or clear the source, but not the link, so a lesson made from a link always leads back to the original page. For example, with the source "BBC Learning English", that name is shown and opens the episode's own page.
 - **From a transcript, a PDF or a word list**, the title is required too. A PDF is sent as a form with two parts: `data` (the JSON above) and `file`.
 - **Size limits** keep one lesson from using up the AI budget. Without an own AI key, a lesson can have 50,000 characters of text (`TEXT_TOO_LONG`), whether pasted or read from the link or the PDF, or 50 words in a word list (`TOO_MANY_WORDS`). The backend checks this before it calls the AI, so no free lesson is used. A PDF file can be 10 MB at most, for everyone (`FILE_TOO_LARGE`).
 - **Topics** are sent as names. The backend uses the owner's topic with that name, whatever the capitals, or makes a new one. Two owners can each have a topic called "Health".
@@ -224,6 +225,7 @@ The prototype's mock (`frontend/src/mocks`) and types (`frontend/src/types.ts`) 
 | Lessons and the lesson list | Everyone sees every lesson | `whose` filter, `sharedBy`, `sharingOn`, `shareToken` |
 | Topics | Objects with an id | A list of names, with the `whose` filter |
 | Making lessons and questions | No limits | Daily limits, and `timeZone` in the request |
+| A lesson's `link` | Not there, only the source | Kept apart from the source |
 | Errors | Only a `message` | `code` and `message` |
 | Learned words | Right the last 2 times | Right on 2 different days, at least once typed |
 | Picking questions in Mixed | The same mix for every word | More typing for words going well |
@@ -232,3 +234,4 @@ The prototype's mock (`frontend/src/mocks`) and types (`frontend/src/types.ts`) 
 | Date | Change |
 |---|---|
 | 28/12/2026 | First version of this contract, for the new plan |
+| 28/12/2026 | `link` added to a lesson, so the original page is never lost |

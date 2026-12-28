@@ -267,7 +267,7 @@ While a transcript or a word list is too long, the count under the box shows the
 - Once the card scrolls out of sight, a slim bar stays at the top of the screen with the same jump buttons; the part on screen is filled blue. With audio, the bar starts with a small play / pause button and the time, so the audio can be paused while reading.
 - The level shows as a tag with three small bars: one filled for Easy, two for Medium, three for Hard.
 - Each part has its own block. Grammar and Study tips sit side by side on a wide screen. The transcript has its own scroll bar, so a long transcript does not push the rest far down.
-- A lesson made from a link always shows a link to the exact page it came from, not to the site's home page, to the owner and to friends alike.
+- A lesson made from a link always shows a link to the exact page it came from, not to the site's home page, to the owner and to friends alike. When the source is a name, that name is the text of the link; otherwise the text is the site's address, such as "bbclearningenglish.com". Changing or clearing the source in edit mode does not remove the link.
 - On a phone the series and the source go under the level and topic tags, each on its own line.
 
 **The learner can:**
