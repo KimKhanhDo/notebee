@@ -197,7 +197,16 @@ and presses "Create lesson". The app reads the page and fills in the rest. A wai
 
 **Free lessons:** under "Create lesson", a line says how many free lessons are left today, for example "1 of 2 free lessons left today.", with a "Use my own key" link to S8. A learner with their own AI key sees "Uses your own AI key" instead. When no free lesson is left, a note at the top of the form reads "You have used today's 2 free lessons" and "Add your own AI key to keep adding lessons now, or come back tomorrow. Your lessons, quizzes and reviews all still work.", with an "Add my key" button that opens S8, and "Create lesson" cannot be pressed. If the app's monthly AI budget runs out, the same note says that free lessons are paused until next month.
 
-**Very long lessons:** a free lesson can hold up to 50,000 characters of text (pasted, or read from the link or the PDF) or a list of 50 words. This is rare. Over the limit, no lesson is made: the form keeps everything the owner entered, says that the text or the list is too long for a free lesson, and offers "Add my key", which opens S8. With their own AI key the owner can add it.
+**Very long lessons:** a free lesson can hold up to 50,000 characters of text (pasted, or read from the link or the PDF) or a list of 50 words. This is rare. Over the limit, no lesson is made and the form keeps everything the owner entered. A note right under the box says what is too long and offers "Add my key", which opens S8. It looks like the "You have used today's 2 free lessons" note. "Create lesson" cannot be pressed until the owner changes the text, list, link or PDF, and the line beside it says what to do. With their own AI key there is no such limit.
+
+| What is too long | When the note shows | The note says | Beside "Create lesson" |
+| --- | --- | --- | --- |
+| Transcript | As soon as it is pasted | "This text is too long for a free lesson" and "A free lesson can hold 50,000 characters, about 1 hour of speech. Paste a shorter part, or add your own AI key to use all of it." | "Shorten the text first." |
+| Word list | As soon as it is typed or pasted | "This list is too long for a free lesson" and "A free lesson can hold 50 words. Take some out, or add your own AI key to use them all." | "Shorten the list first." |
+| Link | After "Create lesson", once the app has read the page | "This page is too long for a free lesson" and "A free lesson can hold 50,000 characters, about 1 hour of speech. Paste just the part you want as a transcript, or add your own AI key to use the whole page." Transcript gets a soft blue highlight. | "Use a shorter page first." |
+| PDF | After "Create lesson", once the app has read the file | "This PDF is too long for a free lesson" and "A free lesson can hold 50,000 characters, about 1 hour of speech. Choose a shorter PDF, or add your own AI key to use all of it." | "Choose a shorter PDF first." |
+
+While a transcript or a word list is too long, the count under the box shows the limit too, for example "62,220 of 50,000 characters" or "64 of 50 words". The note goes away as soon as it is short enough.
 
 **Layout:** two columns. On the left, one card with the link, the level, the lesson info and "Create lesson". On the right, the other ways (Transcript, Upload PDF, Word list) as cards; choosing one puts its fields in place of the link. On a phone the other ways come under the form.
 
@@ -222,7 +231,7 @@ and presses "Create lesson". The app reads the page and fills in the rest. A wai
 | S2-AC15 | S2-1 | "Cancel" on the waiting screen goes back to the form with everything the owner entered, and no lesson is made. |
 | S2-AC16 | S2-3 | Without an own AI key, the form says how many of the 2 free lessons are left today, with "Use my own key". With an own key it says "Uses your own AI key". |
 | S2-AC17 | S2-3 | With no free lesson left, the form shows the "You have used today's 2 free lessons" note with "Add my key", and "Create lesson" cannot be pressed. A lesson whose notes could not be made does not use up a free lesson. |
-| S2-AC18 | S2-3 | Without an own AI key, a text over 50,000 characters or a list of over 50 words makes no lesson and uses up no free lesson. The form keeps everything the owner entered, says what is too long and offers "Add my key". With an own key there is no such limit. |
+| S2-AC18 | S2-3 | Without an own AI key, a text over 50,000 characters or a list of over 50 words makes no lesson and uses up no free lesson. The form keeps everything the owner entered, says what is too long and offers "Add my key", straight away for a pasted text or a list, and after "Create lesson" for a link or a PDF. With an own key there is no such limit. |
 
 ### S3 - Lesson
 
