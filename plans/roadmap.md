@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the docs. The next piece is **Docs 5**, the standards.
+**Now:** the docs. All six pieces are written; Kim reads the full set before **Setup 1** starts.
 
 | Status | Meaning |
 |---|---|
@@ -23,8 +23,8 @@ The pieces are done from top to bottom. Later stages may still be cut differentl
 | Docs 2 | The big decisions and their reasons ([docs/adr/](../docs/adr/)) | Done |
 | Docs 3 | The API contract: [openapi.yaml](../docs/openapi.yaml) and [api-contract.md](../docs/api-contract.md) | Done |
 | Docs 4 | The rules for what the AI writes ([ai-content.md](../docs/ai-content.md)) | Done |
-| Docs 5 | Standards for the frontend and backend code | Next |
-| Docs 6 | A README with screenshots and the steps to run the app, and up-to-date instructions for the AI agents | Waiting |
+| Docs 5 | Standards for the frontend and backend code | Done |
+| Docs 6 | A README with screenshots and the steps to run the app, and up-to-date instructions for the AI agents | Done |
 
 ## 2. Project setup
 

@@ -4,29 +4,16 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Before exploring, read these
 
-- **`docs/product.md`**: why the app exists, users and roles, product scope, roadmap.
+- **`docs/product.md`**: why the app exists, users and roles, features, what is not planned.
 - **`docs/glossary.md`**: the domain glossary (this repo's equivalent of `CONTEXT.md`).
 - **`docs/screens.md`**: the screens, user stories, acceptance criteria and quiz rules.
-- **`docs/api-contract.md`**: endpoints, the data model, who sees and changes what.
+- **`docs/openapi.yaml`** and **`docs/api-contract.md`**: every request and field, and the rules behind them.
 - **`docs/ai-content.md`**: AI calls, content rules, PDF handling, automatic checks.
 - **`docs/adr/`**: the reasons for hard-to-reverse decisions.
+- **`docs/standards/`**: how code, tests, commits and pull requests are written.
+- **`plans/roadmap.md`**: the pieces of work, in order, with their status.
 
-## File structure
-
-Single-context repo:
-
-```
-/
-├── README.md
-├── docs/
-│   ├── product.md        ← why, users, features, roadmap, not planned
-│   ├── screens.md        ← screens, user stories, quiz rules, frontend build order
-│   ├── glossary.md       ← domain glossary
-│   ├── api-contract.md   ← endpoints, data model, ownership, change log
-│   ├── ai-content.md     ← AI calls, content rules, PDF, automatic checks
-│   └── adr/              ← one file per hard-to-reverse decision
-└── frontend/
-```
+This is a single-context repo: one glossary and one set of ADRs for the frontend and the backend.
 
 ## Use the glossary's vocabulary
 

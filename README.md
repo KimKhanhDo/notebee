@@ -1,29 +1,82 @@
-# English app
+# Notebee
 
-A web app for Vietnamese learners of English. Paste a lesson's link (or its transcript, a PDF, or just a word list) and the app makes the notes (summary, vocabulary, grammar, study tips) and a stored question bank, then runs quizzes, remembers every answer and brings back, across all lessons, the words you need to review.
+A web app for Vietnamese learners of English. Paste the link of a lesson, such as a BBC Learning English episode, and Notebee turns it into notes and a quiz. It remembers every answer, and keeps bringing back the words you got wrong until you get them right.
 
-It replaces a daily routine of asking an AI for a new note and quiz for every lesson, with the notes in Notion and the results nowhere.
+![The dashboard: a quiz to continue, the study streak, the words to review next, and the answers of the last 7 days.](docs/images/screen-dashboard.png)
 
-## Status
+| The notes of a lesson | A quiz |
+|---|---|
+| ![The vocabulary of a lesson, in groups, each word with its meaning in Vietnamese and an example.](docs/images/screen-lesson.png) | ![A quiz with multiple choice questions and a panel showing the progress.](docs/images/screen-quiz.png) |
 
-The four main screens run in the browser on mock data. Adding a lesson from its link, the design, the dashboard, review and sign-in come next, then the backend with the AI. See the roadmap in [docs/product.md](docs/product.md#5-roadmap).
+On a phone, in light and dark:
 
-## Run it
+![The dashboard, a lesson's vocabulary, and a quiz in dark mode, on a phone.](docs/images/screen-phone.png)
 
-Needs Node.js. From `frontend/`:
+## Why
+
+Kim, who started this project, studies one English lesson a day. Each one meant copying the transcript by hand and asking an AI chat for a study note and a quiz. The notes, the quizzes and the results ended up in different places, and nothing remembered which words kept coming up wrong. Notebee does all of it in one app.
+
+## What it does
+
+- **Paste a link, get a lesson.** Notebee reads the page and writes a summary, the vocabulary in groups, grammar points and study tips. A transcript, a PDF or a list of words works too.
+- **Quizzes on every lesson**, with multiple choice, typed answers, or both.
+- **The words you miss come back.** Reviews bring together the words you got wrong and the ones you have not seen for a while, from all your lessons.
+- **See your progress:** your streak of study days, the words you have learned, and what to do next.
+- **Share a lesson with a friend** by sending a link. Their answers and scores stay their own, and so do yours.
+- **Help in Vietnamese**, for word meanings, hints and grammar, so beginners can follow.
+
+## Try it
+
+You need [Node.js](https://nodejs.org) 24.
 
 ```sh
-npm install
-npm run dev     # http://localhost:5173, on mock data
-npm test
+cd frontend
+npm ci
+npm run dev
 ```
 
-## Docs
+Open http://localhost:5173 and press "Sign in with Google". This runs the app on sample lessons, so no Google account is needed. Then:
 
-| Doc | Holds |
+- open "Learning from different generations" and start its quiz;
+- get a word wrong, and find it again on the dashboard and in "Review".
+
+Reloading the page starts again from the beginning.
+
+## How it works
+
+![The frontend in the browser and the backend on the server both follow the API contract and exchange JSON. A mock API stands in for the backend while building and testing. The backend uses a PostgreSQL database, the AI service, lesson pages and PDFs, and Google sign-in.](docs/images/how-the-parts-fit.drawio.svg)
+
+The frontend and the backend agree on a written [API contract](docs/openapi.yaml). The frontend runs on a mock of that contract, so every screen can be built and tested without the server.
+
+The AI only writes content: notes, words and questions. Questions are made once, checked and stored, so taking a quiz is instant and costs nothing.
+
+| Part | Built with |
 |---|---|
-| [docs/product.md](docs/product.md) | Why the app exists, users, features, roadmap. Start here |
-| [docs/screens.md](docs/screens.md) | Every screen with its user stories and acceptance criteria, the quiz rules |
-| [docs/glossary.md](docs/glossary.md) | The words the app and the docs use |
-| [docs/adr/](docs/adr/) | Why the big decisions were made |
-| [frontend/CLAUDE.md](frontend/CLAUDE.md) | How the frontend code is organised |
+| Frontend | React, TypeScript, Vite, React Router, TanStack Query |
+| Frontend tests | Vitest, Testing Library, MSW |
+| Backend | Node.js, TypeScript, PostgreSQL, Docker |
+| AI | Claude, by Anthropic |
+
+## Checks
+
+From `frontend/`:
+
+```sh
+npm run lint
+npm run format:check
+npm test
+npm run build
+```
+
+## Read more
+
+| Doc | What it tells you |
+|---|---|
+| [Product](docs/product.md) | What Notebee does, who it is for, and what is not planned. Start here |
+| [Screens](docs/screens.md) | What each screen shows and the rules it must pass |
+| [Glossary](docs/glossary.md) | The app's own words, such as "quiz run" and "mistake list" |
+| [API contract](docs/api-contract.md) | What the frontend can ask the server for, and who may see what |
+| [AI content](docs/ai-content.md) | What the AI writes, and how its work is checked |
+| [Decisions](docs/adr/) | Why the big choices were made |
+| [Standards](docs/standards/general.md) | How code, tests and commits are written |
+| [Roadmap](plans/roadmap.md) | What gets built, in what order |
