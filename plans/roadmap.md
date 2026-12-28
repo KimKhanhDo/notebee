@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the project setup. The next piece is **Setup 4**, the five agents.
+**Now:** the frontend clean-up. The next piece is **Clean-up 1**, screenshot tests of every screen.
 
 | Status | Meaning |
 |---|---|
@@ -36,7 +36,7 @@ The pieces are done from top to bottom. Later stages may still be cut differentl
 | Setup 1 | The code on GitHub, in a public repository | Done |
 | Setup 2 | Automatic checks on every pull request: formatting, lint, types, tests, build. A pull request that fails cannot be merged | Done |
 | Setup 3 | An automatic code review on every pull request | Done |
-| Setup 4 | The five agents (see "How a piece gets built" below), tried on one small piece | Next |
+| Setup 4 | The five agents (see "How a piece gets built" below), tried on one small piece | Done |
 
 ## 3. Frontend clean-up
 
@@ -46,7 +46,7 @@ The code changes and the look does not.
 
 | Piece | What it gives us | Status |
 |---|---|---|
-| Clean-up 1 | Screenshot tests of every screen, light and dark, on a laptop and an iPhone. They prove that the pieces below change nothing | Waiting |
+| Clean-up 1 | Screenshot tests of every screen, light and dark, on a laptop and an iPhone. They prove that the pieces below change nothing | Next |
 | Clean-up 2 | Tailwind set up with Notebee's colours, sizes and fonts, and the stricter lint rules | Waiting |
 | Clean-up 3 | The parts every screen shares: sidebar, buttons, cards that open over the page | Waiting |
 | Clean-up 4 | Sign in (S7) and Dashboard (S5) | Waiting |

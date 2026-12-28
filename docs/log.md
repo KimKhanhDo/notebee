@@ -11,4 +11,6 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Decided:** a lesson made from a link always links to the exact page it came from, in a `link` field of its own.
 - **Done:** Setup 1, the code is public at [KimKhanhDo/notebee](https://github.com/KimKhanhDo/notebee). Setup 2, the automatic checks on every pull request.
 - **Done:** Setup 3, Claude reviews every pull request ([review.yml](../.github/workflows/review.yml)). It runs on Kim's Claude subscription, so when the subscription's limit is reached the review fails and has to be run again later.
-- **Next:** Setup 4, the five agents.
+- **Done:** Setup 4, the agent team ([build-piece](../.claude/skills/build-piece/SKILL.md)). It was tried on a check for broken links between the docs: the plan was ready at the first review, and the code passed its 14 tests without changing them.
+- **Decided:** Claude merges by itself once the checks and the review pass.
+- **Next:** a way to move to a new session when the context gets long, then Clean-up 1.
