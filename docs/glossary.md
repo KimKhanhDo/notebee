@@ -92,14 +92,14 @@ _Avoid_: library
 ## Paying for the AI
 
 **Free lessons**:
-The new lessons a learner can add each day on the app's own AI account, at no cost to them: 2 a day.
+The new lessons a learner can add each day on the app's own AI account, at no cost to them: 2 a day, each with up to 50,000 characters of text or a list of 50 words.
 _Avoid_: credits, tokens
 
 **Daily limit**:
 The most free AI work one learner can use in a day: 2 new lessons, and new questions after editing words up to 10 times. A learner who reaches it can add their own AI key or come back the next day. Studying never has a limit.
 
 **Own AI key**:
-A learner's own key for an AI service (Claude for now), pasted in Settings. With it they have no daily limit and pay the AI company for what they use. The app keeps it encrypted and uses it only for that learner's own lessons.
+A learner's own key for an AI service (Claude for now), pasted in Settings. With it they have no daily limit and no limit on a lesson's length, and pay the AI company for what they use. The app keeps it encrypted and uses it only for that learner's own lessons.
 _Avoid_: API token, BYOK (fine in technical docs, not on screen)
 
 ## Quizzes

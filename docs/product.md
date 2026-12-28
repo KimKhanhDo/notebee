@@ -123,7 +123,8 @@ Lessons are shared one by one and only by link, so nothing is public and no one 
 Making a lesson costs money (the AI call), and the app pays for it at first. Studying costs nothing, because questions are stored. To keep the cost safe:
 - every learner gets **2 free lessons a day**, and can make new questions after editing words up to **10 times a day**;
 - the whole app has a monthly AI budget (about 20 US dollars). If it is used up, free lessons pause for everyone until the next month;
-- a learner who wants more can paste **their own AI key** in Settings. With it there is no daily limit, and they pay the AI company directly for what they use.
+- a free lesson can hold up to **50,000 characters** of text (about 1 hour of speech) or a list of **50 words**. Very few lessons are longer. For one that is, the learner needs their own AI key;
+- a learner who wants more can paste **their own AI key** in Settings. With it none of these limits apply, and they pay the AI company directly for what they use.
 
 The Add lesson page shows how many free lessons are left today. When none are left, it says so and offers "Add my key". Studying, quizzes and reviews always keep working.
 
