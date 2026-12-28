@@ -39,9 +39,12 @@ jobs:
           mkdir .review
           gh pr diff "$PR" > .review/changes.diff
           gh pr view "$PR" --json title,body > .review/pull-request.json
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/comments" \
-            --jq '.[] | select(.author_association == "OWNER" or .user.login == "github-actions[bot]")
-              | {id, in_reply_to_id, author: .user.login, path, line, body}' > .review/earlier-comments.jsonl
+          # pulls/ holds the comments on a line, issues/ the ones on the pull request as a whole.
+          for kind in pulls issues; do
+            gh api --paginate "repos/$GITHUB_REPOSITORY/$kind/$PR/comments" \
+              --jq '.[] | select(.author_association == "OWNER" or .user.login == "github-actions[bot]")
+                | {id, in_reply_to_id, author: .user.login, path, line, body}'
+          done > .review/earlier-comments.jsonl
 
       - id: claude
         uses: anthropics/claude-code-action@v1
