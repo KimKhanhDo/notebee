@@ -1,6 +1,45 @@
 # General standards
 
-Rules for the whole project, frontend and backend.
+Rules for the whole project. Each side adds its own: [frontend.md](frontend.md) and [backend.md](backend.md).
+
+What a tool can check, a tool checks: formatting, lint and types are settled by their settings files, not in reviews. These pages hold what a tool cannot decide.
+
+## Words and language
+
+- **Names come from the [glossary](../glossary.md).** A quiz run is a "quiz run" in the docs, on screen and in tests; the glossary gives its name in code (`QuizSession`). One idea, one name.
+- **English everywhere** in code, comments, docs and tests, with Australian spelling ("colour", "organise"). What learners read in Vietnamese is listed in [product.md](../product.md).
+- **No em dashes.** Use a comma, a colon or a hyphen.
+
+## Code
+
+- **Say what it does in the name.** `wordsToStudyAgain` needs no comment, `list2` does.
+- **Comments say why**, when the code cannot: a browser bug, a rule from the docs, a choice that looks odd. Delete a comment that repeats the code.
+- **Rules live in plain functions.** Anything that decides something, such as which questions to ask or whether a word is learned, is a function that takes data and returns data. It does not touch the screen, the network, the database or the clock; the current time and any randomness are passed in. That makes it easy to test.
+- **Keep a file about one thing.** When a file needs headings to find your way around, split it.
+- **Share code on the second use, not before.** Two similar lines are fine. Do not build for a need nobody has yet.
+- **No `any`, and no `as` to silence an error.** Data from outside the app (a request, the AI, a web page) is `unknown` until it has been checked.
+- **Never hide an error.** Handle it where something useful can be done, or let it go up. An empty `catch` needs a comment saying why it is safe.
+- **A new package needs a reason** in the pull request: what it does that a few lines of our own could not.
+
+## Tests
+
+- **A change in behaviour comes with a test**, written first. See it fail for the right reason, then write the code. A bug fix starts with a test that shows the bug.
+- **Test what a person or a caller can see**, not how the code does it. A test should survive a tidy-up of the code inside.
+- **The name tells the story:** "keeps the typed answer when sharing is turned off", not "test submit 2". When a test covers an acceptance criterion in [screens.md](../screens.md), its name ends with the number: "(S3-AC20)".
+- **Same result every time:** no real network, no real AI, no real clock, no unseeded randomness.
+- **Never weaken a test to make it pass.** If the test is wrong, fix it on purpose and say so in the pull request.
+
+## Secrets and private data
+
+- Keys and passwords live in environment variables, never in the code or in git. `.env.example` lists the names without the values.
+- Never write an AI key, a session cookie, a share token, an email address or a learner's answers to a log.
+
+## Pull requests
+
+- **One piece of the [roadmap](../../plans/roadmap.md), one pull request.** If it is too big to read in one sitting, split it.
+- The description says what changes for the learner, how it was checked, and shows a before and after picture when the screen changes.
+- Every check passes before merging. A check is never switched off to get a pull request through.
+- When behaviour changes, the doc that describes it changes in the same pull request. What the docs say was agreed with Kim, so ask before changing a rule.
 
 ## Commits
 
