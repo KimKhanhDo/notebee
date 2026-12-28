@@ -90,7 +90,7 @@ After "Create lesson" the AI makes the lesson in two calls, one straight after t
 
 The notes and the questions come from separate calls so that one word can get new questions on its own later ([ADR 0003](adr/0003-two-ai-calls.md)).
 
-The summary is in English, so the learner practises English while reading it. Every word the source lists in its own vocabulary box is kept. Vocabulary words are shown in bold in the summary and highlighted in the transcript.
+The summary is in English, so the learner practises English while reading it. The vocabulary holds every word at intermediate level or above, up to 50 in a free lesson. Every word the source lists in its own vocabulary box is kept. Vocabulary words are shown in bold in the summary and highlighted in the transcript.
 
 ### Fixing a lesson afterwards
 
