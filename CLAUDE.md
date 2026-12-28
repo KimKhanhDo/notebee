@@ -51,7 +51,7 @@ P3 is done (26/12/2026): every screen of the first version works on mock data, i
 ## Git
 
 - Work on each issue in its own branch, named `issue-<number>-<short-name>` (e.g. `issue-3-answer-history`), never directly on `main`.
-- Commit after each finished step.
+- Commit after each finished step. Every commit message and pull request title follows [docs/standards/general.md](docs/standards/general.md), "Commits".
 - Never push without asking Kim first.
 - When the issue is done, open a pull request; ask Kim before merging it into `main`.
 
