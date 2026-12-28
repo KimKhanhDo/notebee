@@ -261,7 +261,7 @@ While a transcript or a word list is too long, the count under the box shows the
 
 **Layout:**
 - One lesson card at the top holds the info line, the title, the description, the buttons and any notice; under them the media player (a YouTube video full width, or the app's own audio player: play / pause, a bar to drag, the time); and at the bottom a "Jump to" row with a button for each part (Summary, Transcript, Vocabulary, Grammar, Study tips).
-- The owner's buttons are "Edit", "Share" and "Start quiz" (or "Create quiz"). Everyone else sees only "Start quiz".
+- The owner's buttons are "Edit", "Share", a "More" button (three dots) and "Start quiz" (or "Create quiz"). "More" opens a small menu with "Delete lesson". Everyone else sees only "Start quiz".
 - Once the card scrolls out of sight, a slim bar stays at the top of the screen with the same jump buttons; the part on screen is filled blue. With audio, the bar starts with a small play / pause button and the time, so the audio can be paused while reading.
 - The level shows as a tag with three small bars: one filled for Easy, two for Medium, three for Hard.
 - Each part has its own block. Grammar and Study tips sit side by side on a wide screen. The transcript has its own scroll bar, so a long transcript does not push the rest far down.
@@ -323,11 +323,17 @@ When the owner turns sharing off, one rule decides what each friend keeps: **wha
 - **It stays:** Minh's streak and the chart of the last 7 days (Minh did study on those days), and the studied lessons and learned words counts (what Minh learned is still learned; a number should never drop because of something someone else did).
 - **Nothing is deleted.** Minh's answers stay stored. If Kim turns sharing on again and Minh opens the new link, the lesson comes back with Minh's scores, statuses and mistakes as they were.
 
-A friend who opens the old link, or opens the lesson from an old page, sees a card: "This link no longer works", "The person who shared this lesson turned the link off. Ask them for a new link." and "Go to dashboard".
+A friend who opens the old link, or opens the lesson from an old page, sees a card: "This link no longer works", "The person who shared this lesson turned the link off or deleted the lesson. Ask them if you still need it." and "Go to dashboard".
 
 #### Deleting a lesson
 
-Only the owner can delete a lesson. The app asks first and says that it cannot be undone. After that:
+Only the owner can delete a lesson. "Delete lesson" is in two places: in the "More" menu on the lesson, and at the end of the "Lesson info" tab in edit mode. Both open the same card:
+- "Delete this lesson?", then "[The lesson's title] and its notes, words and quiz will be gone for good. You cannot undo this." and "Your streak and learned words stay."
+- While sharing is on, it also says "Friends you shared it with will lose it too."
+- The buttons are "Keep lesson" and a red "Delete lesson". The card opens on "Keep lesson"; Escape or a press outside the card keeps the lesson too.
+- "Delete lesson" reads "Deleting..." while it works, then the app goes to the lesson list. If it fails, the card stays open with "Could not delete the lesson. Try again."
+
+After that:
 - **It goes, for the owner and every friend:** the lesson, its notes, words and questions. It leaves the lesson list, the mistake list, every review choice and "Continue". Its share link stops working.
 - **It stays, for each of them:** the streak, the chart of the last 7 days, and the studied lessons and learned words counts, as when sharing is turned off.
 - **The free lesson is not given back:** a lesson made and deleted on the same day still counts as one of the day's 2.
@@ -349,7 +355,7 @@ Only the owner can delete a lesson. The app asks first and says that it cannot b
 | S3-AC11 | S3-3 | Under the title, S3 shows the level, topics, series and source. A source that is a web address is a link. Missing items are left out. |
 | S3-AC12 | S3-3 | In edit mode the owner can change the title, description, level, topics, series, source and media link, with the same rules as on S2. "Done" saves them. |
 | S3-AC13 | S3-4 | In edit mode the owner can change the summary, edit, add or delete grammar points, and change the study tips. "Done" saves them. No question becomes stale. The transcript cannot be edited. |
-| S3-AC14 | S3-2, S3-7 | "Edit", "Share", "Create quiz", "Try again" and the notice about words that need new questions show only to the lesson's owner. Everyone else sees "Start quiz" on a `READY` lesson and nothing else. |
+| S3-AC14 | S3-2, S3-7 | "Edit", "Share", "More", "Create quiz", "Try again" and the notice about words that need new questions show only to the lesson's owner. Everyone else sees "Start quiz" on a `READY` lesson and nothing else. |
 | S3-AC15 | S3-5 | 🔊 says the word aloud in English with the browser's own speech. It costs no AI call. |
 | S3-AC16 | S3-3, S3-4 | "Cancel" in edit mode leaves without saving the lesson info and notes, after "Discard your changes?" when something in them changed or a word form is open. "Cancel" waits while a word is being saved. Saved word changes stay, and their questions are made as after "Done". |
 | S3-AC17 | S3-6 | A new lesson is private: only its owner can open it, and its "Share by link" switch is off. |
@@ -360,7 +366,7 @@ Only the owner can delete a lesson. The app asks first and says that it cannot b
 | S3-AC22 | S3-7 | Opening a link that no longer works, or a lesson that is no longer shared, shows "This link no longer works" with "Go to dashboard". |
 | S3-AC24 | S3-6, S3-7 | When sharing is turned off, a friend's answers on that lesson are kept, not deleted. When the friend opens the lesson again from a new link, their scores, statuses and mistakes on it come back as they were. |
 | S3-AC23 | S3-2 | Making new questions after edits counts towards the owner's daily limit of 10, unless they have their own AI key. At the limit, S3 says so and offers "Add my key". |
-| S3-AC25 | S3-8 | Only the owner can delete a lesson. The app asks first and says that it cannot be undone; saying no changes nothing. |
+| S3-AC25 | S3-8 | Only the owner sees "Delete lesson", in the "More" menu and at the end of the "Lesson info" tab. The app asks first and says that it cannot be undone; saying no changes nothing. |
 | S3-AC26 | S3-8 | A deleted lesson is gone from the lists, mistake lists, reviews and "Continue" of the owner and every friend, and its share link no longer works. |
 | S3-AC27 | S3-8 | Deleting a lesson changes nobody's streak, chart, studied lessons or learned words, and does not give a free lesson back. |
 
