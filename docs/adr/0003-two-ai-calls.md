@@ -4,4 +4,4 @@ One AI call could make the notes and the questions together. Instead there are t
 
 At first the owner had to review the words in a `DRAFT` step before pressing "Create quiz", so no question tested a wrong word. That step was dropped on 02/12/2026: Kim adds lessons by pasting a link and wants the lesson ready at once, and fixing a word afterwards already only re-makes that word's questions. The cost is a few extra questions made for words that get fixed.
 
-**Consequences:** a new lesson goes straight to `GENERATING_QUIZ`, then `READY` or `FAILED`; a lesson can be studied before anyone has checked it, so once friends join, a lesson reaches them only when its owner shares it ("Share with friends", off by default).
+**Consequences:** a new lesson goes straight to `GENERATING_QUIZ`, then `READY` or `FAILED`; a lesson can be studied before anyone has checked it, but only by its owner: it reaches a friend only when the owner shares its link ([ADR 0007](0007-private-lessons-shared-by-link.md)).

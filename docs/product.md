@@ -62,7 +62,7 @@ Some learners like finding their own lessons; many would rather study a lesson s
 
 ### Signing in
 
-People sign in with Google. There is no separate sign-up: the first sign-in makes the account. Anyone with a Google account can join; there is no invite list. The sign-in page links to the privacy policy.
+People sign in with Google. There is no separate sign-up: the first sign-in makes the account. Anyone with a Google account can join; there is no invite list ([ADR 0008](adr/0008-open-google-sign-up.md)). The sign-in page links to the privacy policy.
 
 ### Adding a lesson
 
@@ -109,7 +109,7 @@ Every lesson the learner can see: their own and the ones shared with them. They 
 
 On a lesson they own, the owner presses "Share" and turns on "Share by link". They copy the link and send it however they like (chat, email). A friend who opens it signs in with Google and studies the lesson; from then on it is in their list under "Shared with me". The owner can turn sharing off at any time: the link stops working at once, and turning it on again makes a new link.
 
-Lessons are shared one by one and only by link, so nothing is public and no one can browse other people's lessons.
+Lessons are shared one by one and only by link, so nothing is public and no one can browse other people's lessons ([ADR 0007](adr/0007-private-lessons-shared-by-link.md)).
 
 ### Paying for the AI
 
@@ -120,7 +120,7 @@ Making a lesson costs money (the AI call), and the app pays for it at first. Stu
 
 The Add lesson page shows how many free lessons are left today. When none are left, it says so and offers "Add my key". Studying, quizzes and reviews always keep working.
 
-Claude (by Anthropic) is the first AI the app supports, both for the app's own account and for learners' own keys. OpenAI, then Gemini, may follow later; the backend talks to every AI through one gateway, so adding one does not change the rest of the app.
+Claude (by Anthropic) is the first AI the app supports, both for the app's own account and for learners' own keys. OpenAI, then Gemini, may follow later; the backend talks to every AI through one gateway, so adding one does not change the rest of the app ([ADR 0009](adr/0009-free-lessons-and-own-ai-key.md)).
 
 ### Settings
 
@@ -132,7 +132,7 @@ Every screen works on a laptop and on a phone, in light and in dark mode.
 
 ## 5. How the parts fit together
 
-The project has two parts in one repository: `frontend/` (what runs in the browser) and `backend/` (the server). They do not share code. They agree on a written **contract**: the list of requests the frontend can make and the data each one returns ([ADR 0004](adr/0004-contract-first-build-order.md)).
+The project has two parts in one repository: `frontend/` (what runs in the browser) and `backend/` (the server). The backend uses Node.js, TypeScript and PostgreSQL ([ADR 0010](adr/0010-node-typescript-postgresql-backend.md)). The two parts do not share code. They agree on a written **contract**: the list of requests the frontend can make and the data each one returns ([ADR 0004](adr/0004-contract-first-build-order.md)).
 
 ![How the parts fit: the frontend in the browser and the backend on the server both follow the API contract (docs/openapi.yaml) and exchange requests and data as JSON. A mock API stands in for the backend while building and testing. The backend uses the PostgreSQL database, the AI service (Claude, through one AI gateway), lesson pages and PDFs, and Google sign-in.](images/how-the-parts-fit.drawio.svg)
 
@@ -153,7 +153,7 @@ A few rules hold everything together:
 |---|---|---|
 | Docs | Rewrite the docs for the new plan (this one included) | Kim approves the full set |
 | Project setup | Put the code on GitHub, with automatic checks on every change | Every change is checked and reviewed before it joins the main branch |
-| Frontend clean-up | Move the styling to Tailwind, split long components, tidy the folders. Screenshot tests make sure the look does not change | Every screen looks exactly as before, and the code passes strict lint rules |
+| Frontend clean-up | Move the styling to Tailwind ([ADR 0011](adr/0011-tailwind-for-styling.md)), split long components, tidy the folders. Screenshot tests make sure the look does not change | Every screen looks exactly as before, and the code passes strict lint rules |
 | New screens | Settings, sharing, the new sign-in page and the free-lesson counter, on the mock | Every screen in [screens.md](screens.md) works on the mock |
 | Backend | Database, the API, Google sign-in, then sharing | The frontend works against the real server without changes |
 | AI | Reading pages and PDFs, the two AI calls, the checks on their output, free limits and own keys | A real BBC Learning English link becomes a READY lesson; a transcript and a PDF do too |
