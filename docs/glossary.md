@@ -85,6 +85,9 @@ The link an owner sends to a friend. Anyone with a Google account who opens it c
 What a friend keeps when an owner stops sharing a lesson. The rule: what already happened stays; what invites them to study the lesson again goes. The lesson leaves their lesson list, mistake list, reviews and "Continue". Their streak, chart, studied lessons and learned words stay as they were, and their answers are kept, so the lesson comes back as it was if they open a new share link.
 _Avoid_: invite link (there are no invites)
 
+**Deleted lesson**:
+A lesson its owner has deleted for good. It disappears for the owner and for every friend, and cannot come back. What each of them keeps follows the same rule as "Sharing turned off": their streak, chart, studied lessons and learned words stay.
+
 **Shared with me**:
 The lessons other people shared with a learner, which they have opened from a share link. The lesson list can show only these, or only the learner's own ("Mine").
 _Avoid_: library

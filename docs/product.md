@@ -118,6 +118,10 @@ On a lesson they own, the owner presses "Share" and turns on "Share by link". Th
 
 Lessons are shared one by one and only by link, so nothing is public and no one can browse other people's lessons ([ADR 0007](adr/0007-private-lessons-shared-by-link.md)).
 
+### Deleting a lesson
+
+The owner can delete a lesson they no longer want. The app asks first, because it cannot be undone. The lesson also disappears for every friend it was shared with, but nobody loses their streak or the lessons and words they have already learned.
+
 ### Paying for the AI
 
 Making a lesson costs money (the AI call), and the app pays for it at first. Studying costs nothing, because questions are stored. To keep the cost safe:
@@ -195,3 +199,4 @@ These come up often, and the answer is no, at least for now:
 - Writing sentences and getting AI feedback on them.
 - Exporting a lesson to Markdown or PDF.
 - A quiz that asks every stored question type for every word in one run.
+- Deleting an account from inside the app.

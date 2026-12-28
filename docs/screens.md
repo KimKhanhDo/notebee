@@ -240,6 +240,8 @@ and presses "Create lesson". The app reads the page and fills in the rest. A wai
 
 **S3-7:** As a friend, I want to study a lesson someone shared with me, so that I can learn from it without making it myself.
 
+**S3-8:** As a lesson owner, I want to delete a lesson I no longer want, so that my lesson list holds only what I study.
+
 **The learner sees** the title, the description, and one line with the level, topics, series, source (a link when it is a web address) and, on someone else's lesson, "Shared by" and the owner's first name. Then the lesson, in this order:
 1. Media player, to listen or watch while reading along.
 2. Summary, with vocabulary in bold.
@@ -263,6 +265,7 @@ and presses "Create lesson". The app reads the page and fills in the rest. A wai
 **The owner can also:**
 - press "Edit" to enter edit mode (see "Editing" below);
 - press "Share" to share the lesson (see "Sharing" below);
+- delete the lesson (see "Deleting a lesson" below);
 - press "Create quiz" when making the first quiz failed;
 - press "Try again" when some words still need new questions.
 
@@ -313,6 +316,13 @@ When the owner turns sharing off, one rule decides what each friend keeps: **wha
 
 A friend who opens the old link, or opens the lesson from an old page, sees a card: "This link no longer works", "The person who shared this lesson turned the link off. Ask them for a new link." and "Go to dashboard".
 
+#### Deleting a lesson
+
+Only the owner can delete a lesson. The app asks first and says that it cannot be undone. After that:
+- **It goes, for the owner and every friend:** the lesson, its notes, words and questions. It leaves the lesson list, the mistake list, every review choice and "Continue". Its share link stops working.
+- **It stays, for each of them:** the streak, the chart of the last 7 days, and the studied lessons and learned words counts, as when sharing is turned off.
+- **The free lesson is not given back:** a lesson made and deleted on the same day still counts as one of the day's 2.
+
 **Acceptance criteria:**
 
 | # | Story | Criterion |
@@ -341,6 +351,9 @@ A friend who opens the old link, or opens the lesson from an old page, sees a ca
 | S3-AC22 | S3-7 | Opening a link that no longer works, or a lesson that is no longer shared, shows "This link no longer works" with "Go to dashboard". |
 | S3-AC24 | S3-6, S3-7 | When sharing is turned off, a friend's answers on that lesson are kept, not deleted. When the friend opens the lesson again from a new link, their scores, statuses and mistakes on it come back as they were. |
 | S3-AC23 | S3-2 | Making new questions after edits counts towards the owner's daily limit of 10, unless they have their own AI key. At the limit, S3 says so and offers "Add my key". |
+| S3-AC25 | S3-8 | Only the owner can delete a lesson. The app asks first and says that it cannot be undone; saying no changes nothing. |
+| S3-AC26 | S3-8 | A deleted lesson is gone from the lists, mistake lists, reviews and "Continue" of the owner and every friend, and its share link no longer works. |
+| S3-AC27 | S3-8 | Deleting a lesson changes nobody's streak, chart, studied lessons or learned words, and does not give a free lesson back. |
 
 ### S4 - Quiz
 
