@@ -1,5 +1,6 @@
 // Runs in the test. What every picture needs so that it comes out the same each time: a fixed clock,
 // seeded randomness, nothing from outside, and a page that has finished loading.
+import { readFile } from "node:fs/promises";
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
 import type { QuizRun } from "../src/types";
 import type * as Scenes from "./scenes";
@@ -131,7 +132,18 @@ export class App {
     const size = page.viewportSize()!;
     if (!onScreen) await this.wholePage(size);
     await expect(page).toHaveScreenshot(`${name}.png`);
+    await this.sameFile(`${name}.png`);
     if (!onScreen) await page.setViewportSize(size);
+  }
+
+  // Playwright leaves out the smoothed pixels at the edge of a shape or a letter, so a slightly rounder
+  // corner would pass. The same picture from the same browser is the same file, so compare the files too.
+  private async sameFile(name: string) {
+    const info = base.info();
+    const now = await this.page.screenshot({ animations: "disabled", caret: "hide" });
+    if (now.equals(await readFile(info.snapshotPath(name, { kind: "screenshot" })))) return;
+    await info.attach(`now-${name}`, { body: now, contentType: "image/png" });
+    throw new Error(`${name} differs from "before" at the edges of shapes or letters.`);
   }
 
   private async loaded() {
