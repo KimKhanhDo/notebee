@@ -95,6 +95,16 @@ describe("the hook", () => {
     expect(run()).toBe("");
   });
 
+  it("starts again after the context has been made shorter", () => {
+    const use = (tokens) => writeFileSync(join(folder, "transcript.jsonl"), answer({ input_tokens: tokens }));
+    use(80_000);
+    expect(run()).toContain("over 80% full");
+    use(20_000);
+    expect(run()).toBe("");
+    use(50_000);
+    expect(run()).toContain("over 50% full");
+  });
+
   it("says nothing to a helper agent", () => {
     expect(run({ agent_id: "a-helper" })).toBe("");
   });

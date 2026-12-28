@@ -1,7 +1,7 @@
 // PostToolUse hook: from 50% of the context on, tells Claude to hand the job over to a new session.
 // Claude Code sends the size of the context (context_window) in newer versions only: seen in 2.1.358, not in 2.1.337.
 // It only helps, so when it cannot measure the context it says nothing and never stops the work.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { reminderStep, tokensInUse } from "./context-use.mjs";
@@ -20,7 +20,10 @@ try {
   }
 
   const tokens = tokensInUse(readFileSync(input.transcript_path, "utf8"));
-  const step = reminderStep(tokens, input.context_window?.context_window_size, lastStep);
+  const size = input.context_window?.context_window_size;
+  // Below half again: the context has been compacted, so the reminders start over.
+  if (tokens && tokens < size / 2) rmSync(memory, { force: true });
+  const step = reminderStep(tokens, size, lastStep);
   if (step !== null) {
     writeFileSync(memory, String(step));
     const additionalContext =
