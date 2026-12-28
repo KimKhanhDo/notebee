@@ -50,6 +50,9 @@ jobs:
       - name: Mock data
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run check-mocks
+      - name: Links in the docs
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run check-doc-links
       - name: Tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm test
