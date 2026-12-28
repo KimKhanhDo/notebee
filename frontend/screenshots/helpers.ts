@@ -142,11 +142,15 @@ export class App {
   // corner would pass. The same picture from the same browser is the same file, so compare the files too.
   private async sameFile(name: string) {
     const info = base.info();
+    const before = await readFile(info.snapshotPath(name, { kind: "screenshot" }));
     const now = await this.page.screenshot({ animations: "disabled", caret: "hide" });
-    if (now.equals(await readFile(info.snapshotPath(name, { kind: "screenshot" })))) return;
-    const path = info.outputPath(`now-${name}`);
-    await writeFile(path, now);
-    await info.attach(`now-${name}`, { path });
+    if (now.equals(before)) return;
+    // With these names the report shows the two side by side.
+    for (const [which, body] of Object.entries({ expected: before, actual: now })) {
+      const path = info.outputPath(name.replace(".png", `-${which}.png`));
+      await writeFile(path, body);
+      await info.attach(name.replace(".png", `-${which}.png`), { path, contentType: "image/png" });
+    }
     throw new Error(`${name} differs from "before" at the edges of shapes or letters.`);
   }
 
