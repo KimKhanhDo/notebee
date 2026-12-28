@@ -19,12 +19,16 @@ interface Watched {
   run?: QuizRun; // the last quiz or review run started, so a test can answer it
 }
 
-type Watching = Window & { shots: Watched };
+declare global {
+  interface Window {
+    shots: Watched;
+  }
+}
 
 // Goes in before the page's own scripts.
 function prepare() {
   const shots: Watched = { pending: 0, outside: [] };
-  (window as unknown as Watching).shots = shots;
+  window.shots = shots;
 
   // Math.random, seeded (mulberry32). Not a constant: MSW makes request ids from it.
   let state = 0;
@@ -100,7 +104,7 @@ export class App {
   // The words the last run asks, once it has started.
   async run(): Promise<QuizRun> {
     await expect(this.page.getByRole("article").first()).toBeVisible();
-    return this.page.evaluate(() => (window as unknown as Watching).shots.run!);
+    return this.page.evaluate(() => window.shots.run!);
   }
 
   // Answers the question at this place in the run, rightly or wrongly.
@@ -122,7 +126,7 @@ export class App {
   async shot(name: string, { window: onScreen = false, waiting = false } = {}) {
     const { page } = this;
     await page.mouse.move(0, 0); // nothing under the mouse looks hovered
-    if (!waiting) await page.waitForFunction(() => (window as unknown as Watching).shots.pending === 0);
+    if (!waiting) await page.waitForFunction(() => window.shots.pending === 0);
     await this.loaded();
     const size = page.viewportSize()!;
     if (!onScreen) await this.wholePage(size);
@@ -176,7 +180,7 @@ export const test = base.extend<{ app: App }>({
 
     await provide(new App(page));
 
-    asked.push(...(await page.evaluate(() => (window as unknown as Watching).shots.outside)));
+    asked.push(...(await page.evaluate(() => window.shots.outside)));
     expect(
       asked.filter((url) => !answered.has(url)),
       "addresses outside this machine that the test did not answer",

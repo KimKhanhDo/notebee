@@ -1,11 +1,12 @@
 // S4 Quiz, on the small lesson, so a finished run stays a reasonable picture.
 import { expect, test, type App } from "./helpers";
+import type { Scene } from "./scenes";
 
 const QUIZ = "/lessons/les_003/quiz";
 const SAVE_FAILS = { method: "post", path: "/api/attempts", how: "500" } as const;
 
-async function start(app: App, ...scene: Parameters<App["open"]> extends [string, ...infer R] ? R : never) {
-  await app.open(QUIZ, ...scene);
+async function start(app: App, scene?: Scene) {
+  await app.open(QUIZ, scene);
   return app.run();
 }
 

@@ -1,8 +1,9 @@
 // S2 Add lesson.
 import { expect, test, type App } from "./helpers";
+import type { Scene } from "./scenes";
 
-async function open(app: App, ...scene: Parameters<App["open"]> extends [string, ...infer R] ? R : never) {
-  await app.open("/lessons/new", ...scene);
+async function open(app: App, scene?: Scene) {
+  await app.open("/lessons/new", scene);
   await expect(app.heading("Add lesson")).toBeVisible();
   // The lesson info offers the existing topics once they have arrived.
   await expect(app.page.getByRole("checkbox", { name: "Family" })).toBeAttached();

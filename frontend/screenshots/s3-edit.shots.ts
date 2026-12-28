@@ -35,7 +35,7 @@ test("lesson info with a field error", async ({ app }) => {
   await edit(app);
   await title(app).fill("");
   await app.page.getByRole("button", { name: "Done" }).click();
-  await expect(app.page.getByText(/title is required|add a title|enter a title/i)).toBeVisible();
+  await expect(app.page.getByText("Title is required.")).toBeVisible();
   await app.shot("s3-edit-info-error");
 });
 

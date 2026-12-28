@@ -63,7 +63,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 | Screenshots | That the look has not changed by accident | Playwright |
 
 - Find things the way a person does: by role, label or text, never by class name.
-- When a screenshot changes on purpose, the new picture goes in the same pull request, and the description says why.
+- Screenshots are never kept in git. `npm run screenshots` takes pictures of the app before the branch and of the app now, on the same machine, and fails when a single pixel differs. A new screen or state gets its picture in `screenshots/`.
 - Mock data follows the same contract and [content rules](../ai-content.md) as real data. After changing it, run `npm run check-mocks`.
 
 ## Before a pull request
@@ -75,7 +75,10 @@ npm run lint
 npm run format:check
 npm test
 npm run build
+npm run screenshots   # when the app or its screenshots changed; about 5 minutes
 ```
+
+The screenshots need their browsers once: `npx playwright install chromium webkit`.
 
 GitHub runs them again on every pull request, together with `npm run check-mocks` and `npm run check-doc-links` ([checks.yml](../../.github/workflows/checks.yml)). A pull request that fails cannot be merged.
 

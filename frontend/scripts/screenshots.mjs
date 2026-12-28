@@ -16,7 +16,7 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { release, tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, webkit } from "@playwright/test";
 
@@ -58,9 +58,11 @@ const playwright = (app, set, args) =>
     env: { ...process.env, SCREENSHOTS_APP: app, SCREENSHOTS_SET: set },
   });
 
-// A change to the tests makes new "before" pictures, so both sides always take the same ones.
+// A change to the tests makes new "before" pictures, so both sides always take the same ones. So does
+// another browser or system version, because it can draw the same page differently.
 function testsHash() {
   const hash = createHash("sha256");
+  hash.update([chromium.executablePath(), webkit.executablePath(), release()].join("\0"));
   for (const name of readdirSync(tests, { recursive: true }).sort()) {
     const file = join(tests, name);
     if (name.startsWith("pictures") || name.endsWith(".DS_Store") || statSync(file).isDirectory()) continue;

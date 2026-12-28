@@ -1,8 +1,9 @@
 // S6 Review.
 import { expect, test, type App } from "./helpers";
+import type { Scene } from "./scenes";
 
-async function choices(app: App, ...scene: Parameters<App["open"]> extends [string, ...infer R] ? R : never) {
-  await app.open("/review", ...scene);
+async function choices(app: App, scene?: Scene) {
+  await app.open("/review", scene);
   await expect(app.page.getByRole("button", { name: "Start" })).toBeVisible();
 }
 
