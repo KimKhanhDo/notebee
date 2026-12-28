@@ -53,7 +53,7 @@ The AI only writes content: notes, words and questions. Questions are made once,
 | Part | Built with |
 |---|---|
 | Frontend | React, TypeScript, Vite, React Router, TanStack Query |
-| Frontend tests | Vitest, Testing Library, MSW |
+| Frontend tests | Vitest, Testing Library, MSW, Playwright |
 | Backend | Node.js, TypeScript, PostgreSQL, Docker |
 | AI | Claude, by Anthropic |
 
@@ -67,6 +67,8 @@ npm run format:check
 npm test
 npm run build
 ```
+
+`npm run screenshots` compares every screen, pixel by pixel, with how it looked before your branch. It needs two browsers, installed once with `npx playwright install chromium webkit`.
 
 ## Read more
 

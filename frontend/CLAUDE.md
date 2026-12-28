@@ -28,6 +28,12 @@ A `:hover` rule goes inside `@media (hover: hover)`, or a phone keeps it after a
 - Screen tests start with `// @vitest-environment jsdom` (the default is node) and render through `renderRoutes` from `src/test/render.tsx`: memory router, fresh query client, fresh mock database.
 - A test that uploads a file builds it with `File` from `node:buffer`: under jsdom the request goes through Node's fetch, which cannot send jsdom's `File`.
 
+## Screenshots
+
+- `npm run screenshots -- s1-lessons` runs one screen. After a failure, `npx playwright show-report` shows before, after and what differs. When only the smoothed edges of shapes or letters differ, it shows before and after, without a picture of the difference.
+- The tests of the branch also run on the app from before the branch. A new state, a renamed label or a moved mock file makes them fail there, while the "before" pictures are taken. How a pull request that changes the look on purpose passes is not decided yet: see the [roadmap](../plans/roadmap.md), "New screens".
+- `screenshots/scenes.ts` runs in the page, `screenshots/helpers.ts` in the test.
+
 ## Mock API
 
 Read [src/mocks/README.md](src/mocks/README.md) before changing the mock or its data, or when a test needs another signed-in person, a delay or a failure. After any edit to `src/mocks/data` or `src/mocks/raw`, `npm run check-mocks` must print "No errors".
