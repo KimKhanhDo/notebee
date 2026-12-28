@@ -23,6 +23,7 @@ A round is one trip back to an agent, or one push to fix a check or a finding. A
    - On `TEST_DEFECT`, read the doc and decide who is right. If the test is wrong, `test-writer` fixes it, and the pull request says so.
 6. **Finish.** Update the docs the change made untrue, the roadmap (status and "Now") and the log. Delete the plan: the pull request keeps what matters from it. Commit, push and open the pull request.
 7. **Review.** The `Code review` check reviews the pull request. Fix each finding, or reply to it with the reason it is not a problem and run the review again.
-8. **Merge** when every check has passed: `gh pr merge --squash --delete-branch`. Tell Kim in Vietnamese, in a few lines, what is different now and which piece is next.
+8. **Merge** when every check has passed: `gh pr merge --squash --delete-branch`.
+9. **Hand over** with the `hand-over` skill: the next piece gets a new session.
 
 Agents start without this conversation: give them paths and what they cannot find in the files, not your opinion of the answer. Run one agent at a time, because they share the same files.
