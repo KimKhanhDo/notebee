@@ -193,9 +193,9 @@ and presses "Create lesson". The app reads the page and fills in the rest. A wai
 - Source: a name (for example "BBC Learning English") or a link to the original page. Filled in with the page's link. Its placeholder reads "e.g. BBC Learning English", so it does not look filled in.
 - Media link: a YouTube video or an audio (mp3) link.
 
-**Other ways**, instead of the link: three tabs, Transcript (paste the text), Upload PDF, and Word list (one word or phrase per line, for a lesson with no transcript). With these the title is required.
+**Other ways**, instead of the link: three tabs, Transcript (paste the text), Upload PDF, and Word list (one word or phrase per line, for a lesson with no transcript). With these the title is required. A PDF can be 10 MB at most, with or without an own AI key.
 
-**Free lessons:** under "Create lesson", a line says how many free lessons are left today, for example "1 of 2 free lessons left today.", with a "Use my own key" link to S8. A learner with their own AI key sees "Uses your own AI key" instead. When no free lesson is left, a note at the top of the form reads "You have used today's 2 free lessons" and "Add your own AI key to keep adding lessons now, or come back tomorrow. Your lessons, quizzes and reviews all still work.", with an "Add my key" button that opens S8, and "Create lesson" cannot be pressed. If the app's monthly AI budget runs out, the same note says that free lessons are paused until next month.
+**Free lessons:** under "Create lesson", a line says how many free lessons are left today, for example "1 of 2 free lessons left today.", with a "Use my own key" link to S8. A learner with their own AI key sees "Uses your own AI key" instead. When no free lesson is left, a note at the top of the form reads "You have used today's 2 free lessons" and "Add your own AI key to keep adding lessons now, or come back tomorrow. Your lessons, quizzes and reviews all still work.", with an "Add my key" button that opens S8, and "Create lesson" cannot be pressed. If the app's monthly AI budget runs out, the same note says that free lessons are paused until next month. "Today" follows the learner's own clock, for free lessons and for the daily limit of new questions after edits (S3).
 
 **Very long lessons:** a free lesson can hold up to 50,000 characters of text (pasted, or read from the link or the PDF) or a list of 50 words. This is rare. Over the limit, no lesson is made and the form keeps everything the owner entered. A note right under the box says what is too long and offers "Add my key", which opens S8. It looks like the "You have used today's 2 free lessons" note. "Create lesson" cannot be pressed until the owner changes the text, list, link or PDF, and the line beside it says what to do. With their own AI key there is no such limit.
 
@@ -230,8 +230,10 @@ While a transcript or a word list is too long, the count under the box shows the
 | S2-AC14 | S2-1 | "Create lesson" makes the notes and then the quiz with no further step: S3 shows "Creating quiz..." until the lesson is `READY`. |
 | S2-AC15 | S2-1 | "Cancel" on the waiting screen goes back to the form with everything the owner entered, and no lesson is made. |
 | S2-AC16 | S2-3 | Without an own AI key, the form says how many of the 2 free lessons are left today, with "Use my own key". With an own key it says "Uses your own AI key". |
-| S2-AC17 | S2-3 | With no free lesson left, the form shows the "You have used today's 2 free lessons" note with "Add my key", and "Create lesson" cannot be pressed. A lesson whose notes could not be made does not use up a free lesson. |
+| S2-AC17 | S2-3 | With no free lesson left, the form shows the "You have used today's 2 free lessons" note with "Add my key", and "Create lesson" cannot be pressed. A lesson whose notes could not be made does not use up a free lesson. The 2 free lessons are counted by day on the learner's own clock. |
 | S2-AC18 | S2-3 | Without an own AI key, a text over 50,000 characters or a list of over 50 words makes no lesson and uses up no free lesson. The form keeps everything the owner entered, says what is too long and offers "Add my key", straight away for a pasted text or a list, and after "Create lesson" for a link or a PDF. With an own key there is no such limit. |
+| S2-AC19 | S2-2 | A PDF over 10 MB makes no lesson and uses up no free lesson, with or without an own AI key. The form keeps everything the owner entered and says that the file is too big. |
+| S2-AC20 | S2-3 | When the learner's own AI key stops working, "Create lesson" makes no lesson: the form keeps everything the owner entered and says that the key does not work. The app never uses a free lesson instead. |
 
 ### S3 - Lesson
 
@@ -296,14 +298,14 @@ An edit affects everyone who studies the lesson, friends included: the word leav
 
 In edit mode, a word whose questions are stale or missing is marked "Not in quiz yet", with one line under the word list saying why. A lesson whose first quiz failed (`FAILED`) marks no single word; one line above the word list reads "This lesson has no quiz yet. Press Done, then Create quiz."
 
-Leaving edit mode (with "Done", or with "Cancel" after a word was saved) makes questions for every word whose questions are stale or missing, in one AI call. The lesson stays `READY` the whole time, so the quiz can still be taken without those words. If the call fails, S3 shows "N words are not in the quiz yet." with "Try again", which makes the same call. With 3 words or fewer the line names them: "\"fill a void\" is not in the quiz yet.", "\"retired\" and \"fill a void\" are not in the quiz yet." This call counts towards the owner's daily limit of 10; when the limit is reached, the line says so and offers "Add my key" instead of "Try again".
+Leaving edit mode (with "Done", or with "Cancel" after a word was saved) makes questions for every word whose questions are stale or missing, in one AI call. The lesson stays `READY` the whole time, so the quiz can still be taken without those words. If the call fails, S3 shows "N words are not in the quiz yet." with "Try again", which makes the same call. With 3 words or fewer the line names them: "\"fill a void\" is not in the quiz yet.", "\"retired\" and \"fill a void\" are not in the quiz yet." This call counts towards the owner's daily limit of 10, unless it fails; when the limit is reached, the line says so and offers "Add my key" instead of "Try again".
 
 #### Lesson status
 
 | Status | When | S3 shows the owner |
 | --- | --- | --- |
-| `GENERATING_QUIZ` | The first question bank is being made, straight after the notes. | A faded "Creating quiz..." button. S3 checks again every few seconds until the status changes. "Edit" waits. |
-| `FAILED` | Making the first question bank failed. Notes and words are kept. | "Quiz failed: could not create the quiz." and "Create quiz" to try again. |
+| `GENERATING_QUIZ` | The first question bank is being made, straight after the notes. | A faded "Creating quiz..." button. S3 checks again every few seconds until the status changes. "Edit" and "Delete lesson" wait. "Share" works: a friend can read the notes in the meantime. |
+| `FAILED` | Making the first question bank failed. Notes and words are kept. | "Quiz failed: could not create the quiz." and "Create quiz" to try again, which uses up no free lesson and does not count towards the daily limit of 10. |
 | `READY` | The question bank exists. It never goes back: editing words and making their new questions keep it `READY`. | "Start quiz" |
 
 If making the notes fails on S2, no lesson is made: S2 shows the error and keeps the form.
@@ -321,6 +323,7 @@ A friend who opens the link (signing in first if needed, see S7) lands on the le
 When the owner turns sharing off, one rule decides what each friend keeps: **what already happened stays; what invites them to study the lesson again goes.** For example, Kim turns off a lesson Minh has studied:
 - **It goes:** the lesson leaves Minh's lesson list; its words leave Minh's mistake list and every review choice; if Minh's latest unfinished quiz run was on it, "Continue" shows "Welcome back" instead.
 - **It stays:** Minh's streak and the chart of the last 7 days (Minh did study on those days), and the studied lessons and learned words counts (what Minh learned is still learned; a number should never drop because of something someone else did).
+- **A quiz or review Minh has open can still be finished**, and its answers are saved. A new quiz on the lesson cannot be started.
 - **Nothing is deleted.** Minh's answers stay stored. If Kim turns sharing on again and Minh opens the new link, the lesson comes back with Minh's scores, statuses and mistakes as they were.
 
 A friend who opens the old link, or opens the lesson from an old page, sees a card: "This link no longer works", "The person who shared this lesson turned the link off or deleted the lesson. Ask them if you still need it." and "Go to dashboard".
@@ -336,6 +339,7 @@ Only the owner can delete a lesson. "Delete lesson" is in two places: in the "Mo
 After that:
 - **It goes, for the owner and every friend:** the lesson, its notes, words and questions. It leaves the lesson list, the mistake list, every review choice and "Continue". Its share link stops working.
 - **It stays, for each of them:** the streak, the chart of the last 7 days, and the studied lessons and learned words counts, as when sharing is turned off.
+- **A quiz or review that is already open** can still be finished, as when sharing is turned off.
 - **The free lesson is not given back:** a lesson made and deleted on the same day still counts as one of the day's 2.
 
 **Acceptance criteria:**
@@ -365,10 +369,13 @@ After that:
 | S3-AC21 | S3-7 | A friend's answers, scores and mistake list on a shared lesson are their own. Neither the owner nor other friends ever see them, and the friend never sees theirs. |
 | S3-AC22 | S3-7 | Opening a link that no longer works, or a lesson that is no longer shared, shows "This link no longer works" with "Go to dashboard". |
 | S3-AC24 | S3-6, S3-7 | When sharing is turned off, a friend's answers on that lesson are kept, not deleted. When the friend opens the lesson again from a new link, their scores, statuses and mistakes on it come back as they were. |
-| S3-AC23 | S3-2 | Making new questions after edits counts towards the owner's daily limit of 10, unless they have their own AI key. At the limit, S3 says so and offers "Add my key". |
+| S3-AC23 | S3-2 | Making new questions after edits counts towards the owner's daily limit of 10, unless they have their own AI key. A call that fails, and "Create quiz" after the first quiz failed, do not count. At the limit, S3 says so and offers "Add my key". When their own key stops working, S3 says that the key does not work, and the app does not pay instead. |
 | S3-AC25 | S3-8 | Only the owner sees "Delete lesson", in the "More" menu and at the end of the "Lesson info" tab. The app asks first and says that it cannot be undone; saying no changes nothing. |
 | S3-AC26 | S3-8 | A deleted lesson is gone from the lists, mistake lists, reviews and "Continue" of the owner and every friend, and its share link no longer works. |
 | S3-AC27 | S3-8 | Deleting a lesson changes nobody's streak, chart, studied lessons or learned words, and does not give a free lesson back. |
+| S3-AC28 | S3-8 | A lesson cannot be deleted while its first questions are being made. |
+| S3-AC29 | S3-6, S3-7 | A lesson can be shared before its quiz is ready; a friend can read its notes meanwhile. |
+| S3-AC30 | S3-7, S3-8 | A quiz or review that is open when sharing is turned off or the lesson is deleted can still be finished, and its answers are saved. A new quiz on that lesson cannot be started. |
 
 ### S4 - Quiz
 
