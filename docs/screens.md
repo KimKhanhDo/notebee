@@ -45,7 +45,7 @@ Some actions open a card over the page: "Share this lesson" on S3, "Discard your
 
 ### When a page breaks
 
-If a page fails to load, a card takes its place, centred, with the sidebar still beside it (or in the middle of the whole screen when the whole app breaks). It shows a cracked pencil, "Something went wrong on this page", "Try again, or go back to the dashboard." and the buttons "Try again" and "Go to dashboard". The card has a soft red edge, because it is an error.
+If a page fails to load, a card takes its place, centred, with the sidebar still beside it (or in the middle of the whole screen when the whole app breaks). It shows a cracked pencil, "Something went wrong on this page", "Try again, or go back to the dashboard." and the buttons "Try again" and "Go to dashboard". The card has a soft shadow and no border, like the cards that open over a page.
 
 ## 3. Screens
 
@@ -577,7 +577,7 @@ The app looks like a school notebook in calm blue. The rules below keep every sc
 - **Highlighters.** Yellow on vocabulary in the transcript and in "Words to study again" (not in the vocabulary tables, where every row is a word; in the summary, vocabulary is bold only, so a short paragraph with many words stays calm). Light blue on grammar patterns. Both cover the whole word. The "Next up" card is paper like the other blocks, with a blue "Review" button.
 - **Type.** Nunito for all text, Itim (handwriting) only for red-pen marks. Both show Vietnamese accents. No serif fonts.
 - **Pictures.** Fluent Emoji 3D (MIT licence): S6's choice cards, S7, the end-of-quiz screen, the S4 hint (a honey pot), the "Discard your changes?" card (a pencil) and the card of a broken page (the same pencil, cracked).
-- **Cards over the page** (Share, Discard, Sign out): the page behind darkened by 30% and blurred slightly, no border, a soft two-layer shadow. In dark mode the card also has a thin line around it. The broken-page card has a soft red edge instead.
+- **Cards over the page** (Share, Discard, Sign out): the page behind darkened by 30% and blurred slightly, no border, a soft two-layer shadow. In dark mode the card also has a thin line around it. The broken-page card has the same shadow and no border.
 - **Fields.** A focused field shows a thin blue line only.
 - **Touch screens.** Text in a field is at least 16 px, so iPhone Safari does not zoom in when it is tapped. Changes on hover show only with a mouse, so they do not stick after a tap. Small text buttons get a tap area about 44 px tall around them, with the same look. On a phone the S4 / S6 question squares are 40 px.
 - **Light and dark.** Dark mode is the same notebook in warm pencil graphite: dark but never near black (the desk a dark warm grey, paper one step lighter, cream-white text), with the same blue, red pen and highlighters made lighter. In dark mode the highlighter under "bee" in the Notebee name is a full yellow stroke under the letters, not over them.
