@@ -31,7 +31,7 @@ A `:hover` rule goes inside `@media (hover: hover)`, or a phone keeps it after a
 ## Screenshots
 
 - `npm run screenshots -- s1-lessons` runs one screen. After a failure, `npx playwright show-report` shows before, after and what differs.
-- The tests of the branch also run on the app from before the branch. A new state, a renamed label or a moved mock file makes them fail there, while the "before" pictures are taken. How a pull request that changes the look on purpose passes is not decided yet: ask Kim at the first piece that needs it.
+- The tests of the branch also run on the app from before the branch. A new state, a renamed label or a moved mock file makes them fail there, while the "before" pictures are taken. How a pull request that changes the look on purpose passes is not decided yet: see the [roadmap](../plans/roadmap.md), "New screens".
 - `screenshots/scenes.ts` runs in the page, `screenshots/helpers.ts` in the test.
 
 ## Mock API

@@ -63,7 +63,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 | Screenshots | That the look has not changed by accident | Playwright |
 
 - Find things the way a person does: by role, label or text, never by class name.
-- Screenshots are never kept in git. `npm run screenshots` takes pictures of the app before the branch and of the app now, on the same machine, and fails when a single pixel differs. A new screen or state gets its picture in `screenshots/`.
+- Screenshots are never kept in git. `npm run screenshots` takes pictures of the app before the branch and of the app now, on the same machine, and fails when a single pixel differs. No difference and no new state can pass yet; how they will is settled before the first new screen ([roadmap](../../plans/roadmap.md), "New screens").
 - Mock data follows the same contract and [content rules](../ai-content.md) as real data. After changing it, run `npm run check-mocks`.
 
 ## Before a pull request
