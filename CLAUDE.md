@@ -49,6 +49,10 @@ Read the doc for the task before building. What a doc says is agreed: build it a
 - Push, open the pull request and squash-merge without asking Kim, once every check passes and the review finds nothing left to fix. If that does not work after 2 or 3 rounds, stop and ask. Never push to `main` directly, force push to it, or loosen the rule that protects it.
 - What Kim approves before the work starts stays the same: see the roadmap's "How a piece gets built".
 
+## Agents
+
+Build every roadmap piece with the `build-piece` skill. You are the leader; `plan-reviewer`, `test-writer` and `coder` are in `.claude/agents/`, and the code reviewer is [review.yml](.github/workflows/review.yml).
+
 ## Agent skills
 
 - Issues: GitHub Issues, through the `gh` CLI. See [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
