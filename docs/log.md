@@ -13,4 +13,5 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Setup 3, Claude reviews every pull request ([review.yml](../.github/workflows/review.yml)). It runs on Kim's Claude subscription, so when the subscription's limit is reached the review fails and has to be run again later.
 - **Done:** Setup 4, the agent team ([build-piece](../.claude/skills/build-piece/SKILL.md)). It was tried on a check for broken links between the docs: the plan was ready at the first review, and the code passed its 14 tests without changing them.
 - **Decided:** Claude merges by itself once the checks and the review pass.
-- **Next:** a way to move to a new session when the context gets long, then Clean-up 1.
+- **Done:** one job, one session. A session starts by saying what it will do ([pick-up](../.claude/skills/pick-up/SKILL.md)) and ends by opening the next one ([hand-over](../.claude/skills/hand-over/SKILL.md)). A hook reminds Claude to hand over when the context is half full.
+- **Next:** Clean-up 1.

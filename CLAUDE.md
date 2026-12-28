@@ -53,6 +53,8 @@ Read the doc for the task before building. What a doc says is agreed: build it a
 
 Build every roadmap piece with the `build-piece` skill. You are the leader; `plan-reviewer`, `test-writer` and `coder` are in `.claude/agents/`, and the code reviewer is [review.yml](.github/workflows/review.yml).
 
+One job, one session. Start with the `pick-up` skill. When the job is finished, or the context is about half full, move to a new session with the `hand-over` skill.
+
 ## Agent skills
 
 - Issues: GitHub Issues, through the `gh` CLI. See [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
