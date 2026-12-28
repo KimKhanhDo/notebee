@@ -98,7 +98,7 @@ The AI is good but not perfect, so the owner can fix anything at any time: the l
 
 ### Quizzes
 
-A quiz on one lesson uses multiple choice, typed answers, or a mix; the learner chooses and can switch at any time. Questions are made once and stored, and each quiz draws from them and shuffles them, with no AI call ([ADR 0002](adr/0002-stored-question-bank.md)). This keeps quizzes instant and free. The app aims each quiz at what the learner got wrong before. At the end the learner sees their score and the words they got wrong.
+A quiz on one lesson uses multiple choice, typed answers, or a mix; the learner chooses and can switch at any time. Questions are made once and stored, and each quiz draws from them and shuffles them, with no AI call ([ADR 0002](adr/0002-stored-question-bank.md)). This keeps quizzes instant and free. Each quiz asks about every word in the lesson, with about 30 questions, or one for each word in a lesson with more words than that. The app aims each quiz at what the learner got wrong before. At the end the learner sees their score and the words they got wrong.
 
 ### Reviews
 

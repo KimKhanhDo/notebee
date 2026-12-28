@@ -415,8 +415,9 @@ After that:
 | S4-AC6 | S4-1 | Every answer is saved as an attempt, with its word and question type. |
 | S4-AC7 | S4-1 | The progress bar shows how many questions have been answered. |
 | S4-AC8 | S4-1 | "Show mistakes" shows only the questions of this run answered wrong. |
-| S4-AC9 | S4-1 | "Restart" shuffles the questions and their options again. |
+| S4-AC9 | S4-1 | "Restart" starts a new run in the same kind: the questions are picked again by the same rules, and the questions and their options are shuffled. |
 | S4-AC10 | S4-1 | Stale questions never appear. |
+| S4-AC15 | S4-1 | Every run asks about every word of the lesson that has a question of the chosen kind that is not stale. A run has 30 questions, fewer when the words are too few to fill it, and more only when the lesson has over 30 words (then 1 for each word). |
 | S4-AC11 | S4-2 | After the last answer of a run, the end-of-quiz screen shows the score as a percentage and as right answers out of the total. |
 | S4-AC12 | S4-2 | It lists every word answered wrong in the run, once each, with its meaning. A run with no wrong answer shows no list. |
 | S4-AC13 | S4-2 | "Restart" starts a new run in the same kind, and "Back to lesson" opens S3. "Review" opens S6 with "My mistakes" chosen, or "Everything I've studied" when the mistake list is empty. |
@@ -544,11 +545,24 @@ For each word, look only at its questions that are not stale and whose type belo
 3. The type used least so far in this run, counted over the words already done, so that no type takes over the run.
 4. Random.
 
-Then take as many as the kind asks for:
+This gives each word a short list of questions, in this order:
 - Multiple choice: the first 3 choice types.
 - Fill-in: both typing types, so 2 per word.
-- Mixed, a new or missed word: the first 2 choice types and the first typing type.
-- Mixed, a word going well: the first choice type and both typing types.
+- Mixed, a new or missed word: the first 2 choice types, then the first typing type.
+- Mixed, a word going well: the first typing type, the first choice type, then the other typing type.
+
+**Every run asks about every word that has a question it can use. A run aims at 30 questions**, so how many each word gets depends on how many words the lesson has:
+1. Give every word the first question on its list, even when that makes more than 30.
+2. While the run has fewer than 30, give each word its second question, then its third. When only some words can get one more, missed words come first, then random.
+
+| Lesson | A run in Mixed |
+| --- | --- |
+| 4 words | 12 questions, 3 for each word |
+| 10 words | 30 questions, 3 for each word |
+| 25 words | 30 questions: 1 for each word, and a second one for 5 of them |
+| 50 words | 50 questions, 1 for each word |
+
+In a long lesson a word is asked less often in one run, so the learner takes a few runs. "Restart" or "Start quiz" picks again from the stored questions, with no AI call: every word comes back, usually with another question type.
 
 Go through the words in random order, so that rule 3 does not always favour the same words. Finally, shuffle all the questions together, keeping two questions about the same word at least 3 apart (at least 2 other questions between them), so the answer to one is not in view above the other. When the words are too few for that, keep them as far apart as possible. In Mixed, the typed question about a new or missed word comes after its choice questions.
 
