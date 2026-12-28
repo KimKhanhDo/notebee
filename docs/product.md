@@ -24,7 +24,14 @@ That works for one lesson, but it falls apart over weeks:
 
 ## 2. What Notebee does
 
-Notebee puts the whole routine in one app.
+Notebee puts the whole routine in one app. Its main features are:
+
+- **Paste a link, get a lesson.** One link becomes notes and a quiz in about a minute, with nothing to copy by hand. This is why someone tries Notebee.
+- **The words you miss come back.** Notebee remembers every answer, from every lesson, and keeps bringing back the words you got wrong until you get them right. This is why someone stays: the longer you study, the better it knows which words you need. A quiz made in an AI chat does not remember any of this.
+
+Everything else, such as sharing, settings and charts, supports these and stays simple. When time is short, the quality of the questions and of the reviews comes first.
+
+From start to finish, it works like this:
 
 1. **Paste a lesson's link and pick a level.** The app reads the page and, in one step, writes the **notes** (an English summary, the vocabulary in groups, grammar points, study tips) and a **question bank** for the quiz.
 2. **Study in one place.** The lesson page has the audio or video player, the full transcript, the notes, and a 🔊 button that says each word aloud.
