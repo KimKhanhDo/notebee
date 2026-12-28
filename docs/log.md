@@ -10,4 +10,5 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** the full set of docs is approved. Setup 0: the two sample lessons with BBC texts are replaced by our own ("A garden for all ages" and "Faces in everyday things"), and every commit was rewritten without them, so commit ids from before today no longer match.
 - **Decided:** a lesson made from a link always links to the exact page it came from, in a `link` field of its own.
 - **Done:** Setup 1, the code is public at [KimKhanhDo/notebee](https://github.com/KimKhanhDo/notebee). Setup 2, the automatic checks on every pull request.
-- **Next:** Setup 3, an automatic code review on every pull request.
+- **Done:** Setup 3, Claude reviews every pull request ([review.yml](../.github/workflows/review.yml)). It runs on Kim's Claude subscription, so when the subscription's limit is reached the review fails and has to be run again later.
+- **Next:** Setup 4, the five agents.

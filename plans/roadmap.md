@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the project setup. The next piece is **Setup 3**, an automatic code review on every pull request.
+**Now:** the project setup. The next piece is **Setup 4**, the five agents.
 
 | Status | Meaning |
 |---|---|
@@ -35,8 +35,8 @@ The pieces are done from top to bottom. Later stages may still be cut differentl
 | Setup 0 | Sample lessons of our own. Two sample lessons in the mock hold the full text of BBC pages, which should not be published in a public repository. They are replaced by texts we write ourselves, the README pictures are taken again, and the BBC texts are removed from the git history too | Done |
 | Setup 1 | The code on GitHub, in a public repository | Done |
 | Setup 2 | Automatic checks on every pull request: formatting, lint, types, tests, build. A pull request that fails cannot be merged | Done |
-| Setup 3 | An automatic code review on every pull request | Next |
-| Setup 4 | The five agents (see "How a piece gets built" below), tried on one small piece | Waiting |
+| Setup 3 | An automatic code review on every pull request | Done |
+| Setup 4 | The five agents (see "How a piece gets built" below), tried on one small piece | Next |
 
 ## 3. Frontend clean-up
 
