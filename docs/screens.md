@@ -94,7 +94,7 @@ When S7 opens from a share link, it adds one line above the button: "Sign in to 
 - The greeting is the page heading.
 - A top row of two large blocks: "Continue" (the lesson, "In progress", a progress bar, then "7 of 12 questions" with the "Continue" button on the same line), and the streak ("5 days in a row!"). The last score is not shown here: next to the progress bar it would look like progress.
 - A learner who has answered before but has no unfinished run sees "Welcome back" in place of Continue: "Pick your next lesson", "Read its notes, then take the quiz." and a "Lessons" button at the bottom left.
-- Below, "My progress": studied lessons and learned words in one block, the chart beside it. A small (i) button beside the heading opens a card explaining each number: "Studied lessons: lessons where you finished at least one quiz. Reviews don't count.", "Learned words: words you got right the last 2 times.", "Answers, last 7 days: how many questions you answered each day, today included." Pressing (i) again, pressing outside the card or Escape closes it.
+- Below, "My progress": studied lessons and learned words in one block, the chart beside it. A small (i) button beside the heading opens a card explaining each number: "Studied lessons: lessons where you finished at least one quiz. Reviews don't count.", "Learned words: words you got right on 2 different days, at least once by typing.", "Answers, last 7 days: how many questions you answered each day, today included." Pressing (i) again, pressing outside the card or Escape closes it.
 - On the right, "Next up": one paper card, as tall as the two rows beside it. On top, the size of the mistake list and its words in yellow highlighter, one per line; at the foot, under a thin line, one sentence on what a review does and a full-width blue "Review" button.
 - On a medium screen "Next up" moves under the main column. On a phone everything is one column: Continue, the streak, Next up, then My progress.
 
@@ -110,7 +110,7 @@ When S7 opens from a share link, it adds one line above the button: "Sign in to 
 | S5-AC1 | S5-1 | S5 is the home page: it opens after signing in and when the app's address is opened. |
 | S5-AC2 | S5-1 | The streak counts study days in a row by the learner's own clock, ending today, or yesterday while today has no finished quiz run yet. A study day has at least one finished quiz run: a lesson quiz or a review with every question answered, right or wrong, counted on the day of its last answer. Answering only part of a run does not make a study day. A day without one sets the streak back to 0. At 0 the block reads "0 days. Finish a quiz today to start your streak.", or "...to start a new streak." for a learner who has answered before. |
 | S5-AC3 | S5-1 | Studied lessons counts the lessons in which the learner has finished at least one quiz run. A review does not count. |
-| S5-AC4 | S5-1 | Learned words counts the words whose latest 2 answers by the learner are right. |
+| S5-AC4 | S5-1 | Learned words counts the words the learner has got right on at least 2 different days, by the learner's own clock, with at least 1 typed answer among them, and no wrong answer since. |
 | S5-AC5 | S5-1 | The dashboard shows the size of the learner's mistake list and up to 5 of its words, the most recently missed first. "Review" opens S6 with "My mistakes" chosen, or "Everything I've studied" when the mistake list is empty. |
 | S5-AC6 | S5-1 | "Continue" shows the lesson with the learner's most recent unfinished quiz run, and how many of that run's questions are answered out of its total. It opens that same run in S4, in its kind of questions: answered questions show their answers, and the page scrolls to the first question not answered yet. When a word of that run was edited or deleted since it started, the run cannot go on: S4 says so and offers "Start a new quiz". When there is no unfinished run, a learner who has answered before sees "Welcome back", whose "Lessons" button opens S1. |
 | S5-AC7 | S5-1 | The chart shows the learner's number of answers on each of the last 7 days, today included. |
@@ -478,7 +478,7 @@ A learner who has answered nothing yet sees, above the faded choices: "Answer a 
 
 |                | Multiple choice | Fill-in | Mixed |
 | -------------- | --------------- | ------- | ----- |
-| Types per word | 3, drawn from the 6 choice types: `MCQ_FILL`, `EN_TO_NATIVE`, `NATIVE_TO_EN_CHOICE`, `CONTEXT_MEANING`, `MCQ_SITUATION`, `MCQ_CORRECT_USAGE` | 2: `FILL_TYPING` and `NATIVE_TO_EN_TYPING` | 3: 1 typing type and 2 choice types |
+| Types per word | 3, drawn from the 6 choice types: `MCQ_FILL`, `EN_TO_NATIVE`, `NATIVE_TO_EN_CHOICE`, `CONTEXT_MEANING`, `MCQ_SITUATION`, `MCQ_CORRECT_USAGE` | 2: `FILL_TYPING` and `NATIVE_TO_EN_TYPING` | 3: 2 choice types and 1 typing type for a new or missed word, 1 choice type and 2 typing types for a word going well |
 | Answering      | Tap an option. It is marked straight away. | Type the answer and press Enter. The answer box shows letter boxes. | Each question works as its own kind |
 
 The learner chooses how to be tested each time: typing suits a desk, tapping suits a phone held in one hand. Fill-in has 2 types per word because only 2 typing types exist.
@@ -508,6 +508,12 @@ The learner chooses how to be tested each time: typing suits a desk, tapping sui
 
 The same rules serve S4 and S6. In the code they are one pure function (no screen, no server: questions and history in, chosen questions out), written test first.
 
+**From easy to hard.** Choosing the right word is easier than remembering it with nothing to look at, but remembering it is what makes it stay. So Mixed looks at how each word is going for this learner:
+- **New or missed:** never answered, or the latest answer was wrong. It gets mostly choice questions.
+- **Going well:** the latest answer was right. It gets mostly typed questions.
+
+Multiple choice and Fill-in do not use this, because the learner has chosen how to answer.
+
 #### In a lesson quiz (S4)
 
 For each word, look only at its questions that are not stale and whose type belongs to the chosen kind. Sort the types in this order:
@@ -519,18 +525,19 @@ For each word, look only at its questions that are not stale and whose type belo
 Then take as many as the kind asks for:
 - Multiple choice: the first 3 choice types.
 - Fill-in: both typing types, so 2 per word.
-- Mixed: the first typing type and the first 2 choice types.
+- Mixed, a new or missed word: the first 2 choice types and the first typing type.
+- Mixed, a word going well: the first choice type and both typing types.
 
-Go through the words in random order, so that rule 3 does not always favour the same words. Finally, shuffle all the questions together, keeping two questions about the same word at least 3 apart (at least 2 other questions between them), so the answer to one is not in view above the other. When the words are too few for that, keep them as far apart as possible.
+Go through the words in random order, so that rule 3 does not always favour the same words. Finally, shuffle all the questions together, keeping two questions about the same word at least 3 apart (at least 2 other questions between them), so the answer to one is not in view above the other. When the words are too few for that, keep them as far apart as possible. In Mixed, the typed question about a new or missed word comes after its choice questions.
 
 This keeps runs short, makes each run different, and aims at what the learner got wrong, without full spaced repetition. Rules 1 and 2 read the learner's history by word and question type, which every attempt records, so the history survives when a word is edited and gets new questions.
 
 #### In a review (S6)
 
 1. Order the chosen words: words on the learner's mistake list first, then the words whose latest answer by the learner is the oldest, then random.
-2. The run has 30 questions, or 10 for "My mistakes". With at least that many words, take that many words from the top and give each one question type, sorted by the rules above (1, 2, 3, then random) within the chosen kind. Fill-in uses either typing type; Mixed keeps about 1 typed question for every 2 choice questions, as in a lesson quiz.
-3. With fewer words, give every word its first type, then a second type to each word in the same order, and so on, until the run is full or the chosen kind has no more types for these words.
-4. Shuffle as in a lesson quiz, keeping two questions about the same word at least 3 apart when possible.
+2. The run has 30 questions, or 10 for "My mistakes". With at least that many words, take that many words from the top and give each one question type, sorted by the rules above (1, 2, 3, then random) within the chosen kind. Fill-in uses either typing type. In Mixed, a new or missed word gets a choice question; of the words going well, about 2 in 3 get a typed question and the rest a choice question.
+3. With fewer words, give every word its first type, then a second type to each word in the same order, and so on, until the run is full or the chosen kind has no more types for these words. In Mixed, a word's first 3 questions have the same mix as in a lesson quiz.
+4. Shuffle as in a lesson quiz, with the same rules about two questions on the same word.
 
 Words not seen for a long time come back on their own: this is the light version of spaced repetition.
 

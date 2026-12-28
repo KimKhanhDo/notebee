@@ -145,10 +145,10 @@ A 30-question quiz run that mixes words from many lessons. The learner chooses w
 _Avoid_: mistake review (that is one choice inside it). On the quiz screen, the button that lists the current run's wrong answers is "Show mistakes", not "Review mistakes".
 
 **Learned word**:
-A word the learner got right the last 2 times. For each learner, every word is one of: not studied, learning, on the mistake list, or learned.
+A word the learner has got right on 2 different days, at least once by typing it, with no wrong answer since. For example, "run late" chosen correctly on Monday and typed correctly on Thursday. Two right answers on the same day are not enough, and neither are choice questions alone, because a choice can be a lucky guess. A wrong answer puts the word back on the mistake list, and the count starts again. For each learner, every word is one of: not studied, learning, on the mistake list, or learned.
 
 **Learning word**:
-A word the learner has answered, but that is neither on their mistake list nor learned yet. For example, a word answered right once.
+A word the learner has answered, but that is neither on their mistake list nor learned yet. For example, a word answered right once, or many times but never by typing.
 
 **Studied lesson**:
 A lesson in which the learner has finished at least one quiz run. A review does not count.
