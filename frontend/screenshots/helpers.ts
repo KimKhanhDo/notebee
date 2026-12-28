@@ -1,6 +1,6 @@
 // Runs in the test. What every picture needs so that it comes out the same each time: a fixed clock,
 // seeded randomness, nothing from outside, and a page that has finished loading.
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
 import type { QuizRun } from "../src/types";
 import type * as Scenes from "./scenes";
@@ -85,6 +85,8 @@ export class App {
   // picture needs, and signs in: the app then lands on that address.
   async open(path: string, scene: Scene = {}, { signIn = true } = {}) {
     await this.page.goto(path);
+    // The app's "reduced motion" rule does not reach inside a progress bar, so its fill would still move.
+    await this.page.addStyleTag({ content: "::-webkit-progress-value { transition: none !important; }" });
     const button = this.page.getByRole("button", { name: "Sign in with Google" });
     await expect(button).toBeEnabled();
     await this.page.evaluate(
@@ -142,7 +144,9 @@ export class App {
     const info = base.info();
     const now = await this.page.screenshot({ animations: "disabled", caret: "hide" });
     if (now.equals(await readFile(info.snapshotPath(name, { kind: "screenshot" })))) return;
-    await info.attach(`now-${name}`, { body: now, contentType: "image/png" });
+    const path = info.outputPath(`now-${name}`);
+    await writeFile(path, now);
+    await info.attach(`now-${name}`, { path });
     throw new Error(`${name} differs from "before" at the edges of shapes or letters.`);
   }
 
