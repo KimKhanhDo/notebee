@@ -2,8 +2,6 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
-The repo joins GitHub in Setup 1 of the [roadmap](../../plans/roadmap.md). Until then there is no tracker and `gh` finds no repo here: note open points for Kim on `docs/decisions.md` instead.
-
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.

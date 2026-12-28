@@ -45,7 +45,7 @@ Read the doc for the task before building. What a doc says is agreed: build it a
 ## Git
 
 - Commit after each finished step, following [docs/standards/general.md](docs/standards/general.md), "Commits".
-- One roadmap piece, one branch, one pull request, never directly on `main`. Until Setup 1 puts the code on GitHub there are no pull requests, and the docs are committed to `main` once Kim agrees.
+- One roadmap piece, one branch, one pull request, never directly on `main`.
 - Never push without asking Kim first. Until Setup 4 is done, ask Kim before merging too; after that, the roadmap's "How a piece gets built" applies.
 
 ## Agent skills

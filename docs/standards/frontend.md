@@ -77,4 +77,6 @@ npm test
 npm run build
 ```
 
+GitHub runs them again on every pull request, together with `npm run check-mocks` ([checks.yml](../../.github/workflows/checks.yml)). A pull request that fails cannot be merged.
+
 Lint is Oxlint and formatting is Prettier. ESLint is the more common choice, but its TypeScript plugin does not support TypeScript 7 yet. Oxlint covers the same ground here: TypeScript, React hooks, accessibility and imports.
