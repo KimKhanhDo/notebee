@@ -46,7 +46,8 @@ Read the doc for the task before building. What a doc says is agreed: build it a
 
 - Commit after each finished step, following [docs/standards/general.md](docs/standards/general.md), "Commits".
 - One roadmap piece, one branch, one pull request, never directly on `main`.
-- Never push without asking Kim first. Until Setup 4 is done, ask Kim before merging too; after that, the roadmap's "How a piece gets built" applies.
+- Push, open the pull request and squash-merge without asking Kim, once every check passes and the review finds nothing left to fix. If that does not work after 2 or 3 rounds, stop and ask. Never push to `main` directly, force push to it, or loosen the rule that protects it.
+- What Kim approves before the work starts stays the same: see the roadmap's "How a piece gets built".
 
 ## Agent skills
 
