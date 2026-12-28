@@ -1,4 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { reminderStep, tokensInUse } from "../../.claude/hooks/context-use.mjs";
 
 // One line of a transcript: an answer from Claude, with the tokens it used.
@@ -55,5 +59,48 @@ describe("reminderStep", () => {
     expect(reminderStep(null, 1_000_000, null)).toBeNull();
     expect(reminderStep(500_000, undefined, null)).toBeNull();
     expect(reminderStep(500_000, 0, null)).toBeNull();
+  });
+});
+
+describe("the hook", () => {
+  const HOOK = join(import.meta.dirname, "../../.claude/hooks/context-check.mjs");
+  let folder;
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), "context-check-"));
+    writeFileSync(join(folder, "transcript.jsonl"), answer(USAGE)); // 60,502 tokens
+  });
+  afterEach(() => rmSync(folder, { recursive: true }));
+
+  // Runs the hook as Claude Code 2.1.358 does after a tool. Its own notes go to the test's folder.
+  const run = (more) => {
+    const input = {
+      session_id: "a-session",
+      transcript_path: join(folder, "transcript.jsonl"),
+      hook_event_name: "PostToolUse",
+      tool_name: "Bash",
+      context_window: { context_window_size: 100_000 },
+      ...more,
+    };
+    const { status, stdout, stderr } = spawnSync(process.execPath, [HOOK], {
+      input: JSON.stringify(input),
+      env: { ...process.env, TMPDIR: folder, TEMP: folder, TMP: folder },
+      encoding: "utf8",
+    });
+    expect({ status, stderr }).toEqual({ status: 0, stderr: "" });
+    return stdout && JSON.parse(stdout).hookSpecificOutput.additionalContext;
+  };
+
+  it("tells Claude to hand over, once", () => {
+    expect(run()).toMatch(/over 60% full.*`hand-over` skill/);
+    expect(run()).toBe("");
+  });
+
+  it("says nothing to a helper agent", () => {
+    expect(run({ agent_id: "a-helper" })).toBe("");
+  });
+
+  it("says nothing when it cannot measure the context", () => {
+    expect(run({ context_window: undefined })).toBe("");
+    expect(run({ transcript_path: join(folder, "missing.jsonl") })).toBe("");
   });
 });

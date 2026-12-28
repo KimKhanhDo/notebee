@@ -1,4 +1,5 @@
 // PostToolUse hook: from 50% of the context on, tells Claude to hand the job over to a new session.
+// Claude Code sends the size of the context (context_window) in newer versions only: seen in 2.1.358, not in 2.1.337.
 // It only helps, so when it cannot measure the context it says nothing and never stops the work.
 import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
