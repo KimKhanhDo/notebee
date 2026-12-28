@@ -267,6 +267,7 @@ While a transcript or a word list is too long, the count under the box shows the
 - Once the card scrolls out of sight, a slim bar stays at the top of the screen with the same jump buttons; the part on screen is filled blue. With audio, the bar starts with a small play / pause button and the time, so the audio can be paused while reading.
 - The level shows as a tag with three small bars: one filled for Easy, two for Medium, three for Hard.
 - Each part has its own block. Grammar and Study tips sit side by side on a wide screen. The transcript has its own scroll bar, so a long transcript does not push the rest far down.
+- A lesson made from a link always shows a link to the exact page it came from, not to the site's home page, to the owner and to friends alike.
 - On a phone the series and the source go under the level and topic tags, each on its own line.
 
 **The learner can:**
@@ -376,6 +377,7 @@ After that:
 | S3-AC28 | S3-8 | A lesson cannot be deleted while its first questions are being made. |
 | S3-AC29 | S3-6, S3-7 | A lesson can be shared before its quiz is ready; a friend can read its notes meanwhile. |
 | S3-AC30 | S3-7, S3-8 | A quiz or review that is open when sharing is turned off or the lesson is deleted can still be finished, and its answers are saved. A new quiz on that lesson cannot be started. |
+| S3-AC31 | S3-3 | A lesson made from a link shows a link that opens the exact page it came from, for the owner and for friends. |
 
 ### S4 - Quiz
 

@@ -75,6 +75,8 @@ People sign in with Google. There is no separate sign-up: the first sign-in make
 
 The owner pastes the lesson's link and picks the level: Easy, Medium or Hard. The owner always chooses the level, never the AI, because it is their own judgement of the lesson. The app reads the page and fills in the title, description, series, source and media link, and picks topics from the owner's existing ones. Anything the owner typed in is kept as typed.
 
+**Sources are always credited.** A lesson made from a link shows a link to the exact page it came from, not just to the site's home page. For example, a lesson from one 6 Minute English episode links to that episode, so anyone who studies it can go back to the original.
+
 When the app cannot read the page, or there is no page, there are three other ways:
 - paste the transcript;
 - upload a PDF;
