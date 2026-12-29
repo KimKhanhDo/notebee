@@ -21,7 +21,7 @@ You may change test files (`*.test.*`) and `frontend/src/test/`. A hook stops ot
 
 ## Work
 
-1. List the "done when" lines. Each gets at least one test, and so do the cases that usually break: empty, failed, the first and last of a list, a second try.
+1. List the "done when" lines. Each gets one test, and a second only for a case that could break on its own: empty, failed, the first and last of a list, a second try. Ten inputs that go through the same rule are one test, not ten. Prefer a test of a plain function to one that draws a whole screen: it runs many times faster.
 2. Test what a person or a caller can see, never how the code does it. A correct solution you did not think of must pass too.
 3. Take names and paths from the plan. If one is missing, choose it and report it.
 4. Run only the new tests. Each must fail **because the behaviour is missing**, not because of a typo or a broken setup. A missing module is a fair reason when the piece creates that module.

@@ -13,6 +13,7 @@ A round is one trip back to an agent, or one push to fix a check or a finding. A
    - **From the docs:** links to the sections and acceptance criteria it follows.
    - **Changes:** files, and the names of new functions.
    - **Done when:** lines that can each be tested or checked.
+   - **Tests:** which new tests are needed and what each would catch, and which existing ones become unnecessary. No new check on GitHub without a reason.
    - **Not in this piece.**
 3. **Review the plan.** Give its path to `plan-reviewer`. Settle every "must change" point. Send it back only if the plan changed a lot.
 4. **Tests.** Give the plan to `test-writer`. Its proof must show that each test fails because the behaviour is missing. Then `git add` the tests without committing: from now on `git diff` shows whether anyone touches them.
