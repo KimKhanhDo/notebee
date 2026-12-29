@@ -1,6 +1,6 @@
 // One field of a lesson form: its name above the box, with a star when it is needed.
 import type { ReactNode } from "react";
-import { FieldError, TextInput } from "../../components/TextFields";
+import { FieldError, TextInput } from "./TextFields";
 
 // The star after a needed field's name. Hidden from screen readers, which hear "required" instead.
 export function RequiredStar() {

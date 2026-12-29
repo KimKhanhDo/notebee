@@ -19,11 +19,11 @@ import {
   type OtherWay,
   type TranscriptDraft,
 } from "./create";
-import { TitleField } from "./Field";
+import { TitleField } from "../../components/Field";
 import { AlertIcon } from "./icons";
-import { emptyDraft, type LessonInfoDraft } from "./info";
-import { LessonInfoFields } from "./LessonInfoFields";
-import { LevelField } from "./LevelField";
+import { emptyDraft, type LessonInfoDraft } from "../../lib/lessonInfo";
+import { LessonInfoFields } from "../../components/LessonInfoFields";
+import { LevelField } from "../../components/LevelField";
 import { LinkField } from "./LinkField";
 import { OtherWayCards } from "./OtherWayCards";
 import { WaitingCard } from "./WaitingCard";

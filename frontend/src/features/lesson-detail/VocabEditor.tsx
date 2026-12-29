@@ -5,21 +5,14 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { refresh } from "../../api/queries";
 import { Icon } from "../../components/Icon";
-import { groupVocab, partOfSpeechLabel } from "../../lib/lesson";
+import { groupVocab } from "../../lib/lesson";
 import type { Lesson, VocabEntry, VocabInput } from "../../types";
-import { VocabGroupHead } from "./VocabGroupHead";
+import { AddLine } from "./AddLine";
+import { DeleteWordAsk } from "./DeleteWordAsk";
 import { WordForm } from "./WordForm";
-import { Button } from "../../components/Button";
-
-// Only the fields that changed, so an unchanged word keeps its questions.
-export function wordChanges(word: VocabEntry, input: VocabInput): Partial<VocabInput> {
-  const out: Partial<VocabInput> = {};
-  for (const key of ["term", "partOfSpeech", "meaning", "exampleExtra", "groupName"] as const)
-    if (input[key] !== word[key]) Object.assign(out, { [key]: input[key] });
-  if ((input.exampleFromLesson ?? "") !== (word.exampleFromLesson ?? ""))
-    out.exampleFromLesson = input.exampleFromLesson ?? "";
-  return out;
-}
+import { WordRow } from "./WordRow";
+import { wordChanges } from "./words";
+import { WordTable } from "./WordTable";
 
 interface Props {
   lesson: Lesson;
@@ -28,6 +21,10 @@ interface Props {
 }
 
 type Open = { kind: "edit"; id: string } | { kind: "add" } | { kind: "delete"; id: string } | null;
+
+// A line under or above the word tables, saying where the quiz stands.
+const NOTE =
+  "mx-0 flex items-center gap-2.5 text-[0.88rem] font-semibold text-ink-soft [&_svg]:size-4 [&_svg]:flex-none";
 
 export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
   const queryClient = useQueryClient();
@@ -89,116 +86,60 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
   return (
     <>
       {lesson.status === "FAILED" && (
-        <p className="edit-note edit-note--top">
+        <p className={`${NOTE} mt-0 mb-4.5`}>
           <Icon name="clock" />
           This lesson has no quiz yet. Press Done, then Create quiz.
         </p>
       )}
       {groups.map((g, i) => (
-        <div key={g.name} className="vocab-group">
-          <VocabGroupHead id={`edit-group-${i}`} name={g.name} words={g.entries.length} />
-          <div className="table-scroll">
-            <table className="vocab-table vocab-table--edit" aria-labelledby={`edit-group-${i}`}>
-              <thead>
-                <tr>
-                  <th scope="col">Word / phrase</th>
-                  <th scope="col">Word type</th>
-                  <th scope="col">Meaning</th>
-                  <th scope="col">
-                    <span className="visually-hidden">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {g.entries.map((v) =>
-                  open?.kind === "edit" && open.id === v.id ? (
-                    <tr key={v.id}>
-                      <td colSpan={4}>{form(v)}</td>
-                    </tr>
-                  ) : (
-                    <tr key={v.id}>
-                      <th scope="row">
-                        <span className="vocab-word vocab-word--edit">
-                          <strong>{v.term}</strong>
-                          {stale.has(v.id) && (
-                            <span className="not-in-quiz">
-                              <Icon name="clock" />
-                              Not in quiz yet
-                            </span>
-                          )}
-                        </span>
-                      </th>
-                      <td className="vocab-table__type">{partOfSpeechLabel(v.partOfSpeech)}</td>
-                      <td lang="vi">{v.meaning}</td>
-                      <td className="vocab-actions">
-                        {open?.kind === "delete" && open.id === v.id ? (
-                          <div role="group" aria-label={`Delete ${v.term}?`} className="vocab-actions__confirm">
-                            <p>Delete "{v.term}"? Past answers are kept.</p>
-                            {remove.isError && <p role="alert">{remove.error.message}</p>}
-                            <Button
-                              variant="danger"
-                              size="small"
-                              onClick={() => remove.mutate(v.id)}
-                              disabled={remove.isPending}
-                            >
-                              {remove.isPending ? "Deleting..." : "Delete"}
-                            </Button>
-                            <Button
-                              variant="quiet"
-                              size="small"
-                              onClick={() => {
-                                remove.reset();
-                                setOpen(null);
-                              }}
-                              disabled={remove.isPending}
-                            >
-                              Cancel
-                            </Button>
-                          </div>
-                        ) : (
-                          <>
-                            <Button
-                              variant="quiet"
-                              size="small"
-                              aria-label={`Edit ${v.term}`}
-                              disabled={busy}
-                              onClick={() => setOpen({ kind: "edit", id: v.id })}
-                            >
-                              <Icon name="edit" />
-                              <span className="vocab-actions__text">Edit</span>
-                            </Button>
-                            <Button
-                              variant="dangerQuiet"
-                              size="small"
-                              aria-label={`Delete ${v.term}`}
-                              disabled={busy}
-                              onClick={() => setOpen({ kind: "delete", id: v.id })}
-                            >
-                              <Icon name="trash" />
-                              <span className="vocab-actions__text">Delete</span>
-                            </Button>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  ),
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <WordTable
+          key={g.name}
+          headingId={`edit-group-${i}`}
+          name={g.name}
+          words={g.entries.length}
+          className={i > 0 ? "mt-10" : undefined}
+        >
+          {g.entries.map((v) => (
+            <WordRow
+              key={v.id}
+              word={v}
+              form={open?.kind === "edit" && open.id === v.id ? form(v) : undefined}
+              notInQuiz={stale.has(v.id)}
+              busy={busy}
+              onEdit={() => setOpen({ kind: "edit", id: v.id })}
+              onDelete={() => setOpen({ kind: "delete", id: v.id })}
+              deleteAsk={
+                open?.kind === "delete" && open.id === v.id ? (
+                  <DeleteWordAsk
+                    term={v.term}
+                    deleting={remove.isPending}
+                    error={remove.error?.message}
+                    onDelete={() => remove.mutate(v.id)}
+                    onKeep={() => {
+                      remove.reset();
+                      setOpen(null);
+                    }}
+                  />
+                ) : undefined
+              }
+            />
+          ))}
+        </WordTable>
       ))}
 
       {open?.kind === "add" ? (
         form()
       ) : (
-        <button type="button" className="add-line" disabled={busy} onClick={() => setOpen({ kind: "add" })}>
-          <Icon name="add" />
+        <AddLine
+          className={groups.length > 0 ? "mt-10" : "mt-4"}
+          disabled={busy}
+          onClick={() => setOpen({ kind: "add" })}
+        >
           Add word
-        </button>
+        </AddLine>
       )}
       {stale.size > 0 && lesson.status === "READY" && (
-        <p className="edit-note">
+        <p className={`${NOTE} mt-3.5 mb-0`}>
           <Icon name="clock" />
           Words marked &quot;Not in quiz yet&quot; were changed or added. Their old questions are hidden; new ones are
           made when you press Done.

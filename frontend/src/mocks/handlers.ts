@@ -2,7 +2,7 @@
 // They should behave like the real backend (P4) so the frontend needs no changes.
 import { delay, http, HttpResponse } from "msw";
 import { UNREADABLE_PAGE_STATUS } from "../api/client";
-import { MAX_TOPICS } from "../features/lesson-form/info";
+import { MAX_TOPICS } from "../lib/lessonInfo";
 import { isQuizMode } from "../features/quiz/modes";
 import { pickQuestions } from "../features/quiz/select";
 import type {

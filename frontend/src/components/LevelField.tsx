@@ -1,9 +1,9 @@
 // Level as three choices side by side. Radios underneath: Tab reaches the group, the arrow keys choose.
 import { useId } from "react";
-import { FieldError } from "../../components/TextFields";
-import { LEVELS } from "../../lib/lesson";
+import { FieldError } from "./TextFields";
+import { LEVELS } from "../lib/lesson";
 import { RequiredStar } from "./Field";
-import type { LessonInfoDraft } from "./info";
+import type { LessonInfoDraft } from "../lib/lessonInfo";
 
 interface Props {
   level: LessonInfoDraft["level"];

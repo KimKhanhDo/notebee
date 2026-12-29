@@ -1,9 +1,9 @@
 // Topics as tick boxes in even columns, with "New topic" to type one that is not there yet (S2-AC3, S2-AC4).
 import { useRef, useState } from "react";
-import { useTopics } from "../../api/queries";
-import { FieldError, TextInput } from "../../components/TextFields";
+import { useTopics } from "../api/queries";
+import { FieldError, TextInput } from "./TextFields";
 import { FieldNote } from "./Field";
-import { addTopic, MAX_TOPICS } from "./info";
+import { addTopic, MAX_TOPICS } from "../lib/lessonInfo";
 
 // Our own tick box: 16px with a thin line; ticked, it fills blue and a thin white tick grows in. The
 // tick is nudged up so its middle sits in the middle of the box.

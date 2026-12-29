@@ -1,7 +1,7 @@
 // S2 "Create lesson": when the button is enabled, and the POST /api/lessons request it sends
 // (screens.md, "S2 - Add lesson").
 import type { CreateLessonRequest, TranscriptSource } from "../../types";
-import { mediaFromLink, validateInfo, type LessonInfoDraft } from "./info";
+import { mediaFromLink, validateInfo, type LessonInfoDraft } from "../../lib/lessonInfo";
 
 export type OtherWay = Exclude<TranscriptSource, "LINK">;
 

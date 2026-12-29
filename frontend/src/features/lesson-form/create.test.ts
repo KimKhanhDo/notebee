@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { canCreate, countWords, createRequest, emptyTranscript, stillMissing, type TranscriptDraft } from "./create";
-import { emptyDraft, type LessonInfoDraft } from "./info";
+import { emptyDraft, type LessonInfoDraft } from "../../lib/lessonInfo";
 
 const info: LessonInfoDraft = { ...emptyDraft(), title: "Faces in everyday things", level: "EASY" };
 const pdf = new File(["%PDF-1.4"], "faces.pdf", { type: "application/pdf" });
