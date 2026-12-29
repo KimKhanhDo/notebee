@@ -1,6 +1,7 @@
 // S3 edit mode boxes for the summary, grammar points and study tips (S3-4), on the Notes tab;
 // "Done" saves them with the lesson info.
 import { Icon } from "../../components/Icon";
+import { TextArea, TextInput } from "../../components/TextFields";
 import type { GrammarPoint } from "../../types";
 import { emptyGrammarPoint, type NotesDraft } from "./notes";
 import { Button } from "../../components/Button";
@@ -14,8 +15,8 @@ export function SummaryField({ draft, onChange }: Props) {
   return (
     <label className="notes-field">
       <span className="notes-field__label">Summary</span>
-      <textarea
-        className="lined"
+      <TextArea
+        lined
         rows={5}
         value={draft.summary}
         onChange={(e) => onChange({ ...draft, summary: e.target.value })}
@@ -48,15 +49,15 @@ export function GrammarFields({ draft, onChange }: Props) {
           <div className="grammar-fields__grid">
             <label>
               Structure
-              <input value={g.structure} onChange={(e) => setPoint(i, { structure: e.target.value })} />
+              <TextInput value={g.structure} onChange={(e) => setPoint(i, { structure: e.target.value })} />
             </label>
             <label>
               Example
-              <input value={g.example} onChange={(e) => setPoint(i, { example: e.target.value })} />
+              <TextInput value={g.example} onChange={(e) => setPoint(i, { example: e.target.value })} />
             </label>
             <label className="grammar-fields__usage">
               Usage
-              <textarea rows={2} lang="vi" value={g.usage} onChange={(e) => setPoint(i, { usage: e.target.value })} />
+              <TextArea rows={2} lang="vi" value={g.usage} onChange={(e) => setPoint(i, { usage: e.target.value })} />
             </label>
           </div>
         </fieldset>
@@ -75,8 +76,8 @@ export function TipsField({ draft, onChange }: Props) {
       <span className="notes-field__label">
         Study tips<span className="notes-field__hint">, one per line</span>
       </span>
-      <textarea
-        className="lined"
+      <TextArea
+        lined
         rows={5}
         lang="vi"
         value={draft.tips}

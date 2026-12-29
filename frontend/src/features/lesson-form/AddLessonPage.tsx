@@ -8,8 +8,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, ApiError, UNREADABLE_PAGE_STATUS } from "../../api/client";
 import { refresh, useMe } from "../../api/queries";
-import honeyPot from "../../assets/honey-pot.png";
-import honeybee from "../../assets/honeybee.png";
+import { Button } from "../../components/Button";
 import {
   canCreate,
   createRequest,
@@ -20,11 +19,15 @@ import {
   type OtherWay,
   type TranscriptDraft,
 } from "./create";
-import { AlertIcon, LinkIcon } from "./icons";
+import { TitleField } from "./Field";
+import { AlertIcon } from "./icons";
 import { emptyDraft, type LessonInfoDraft } from "./info";
-import { LessonInfoFields, LevelField, RequiredStar, TitleField } from "./LessonInfoFields";
-import { OtherWayCards, WayPanel } from "./TranscriptInput";
-import { Button } from "../../components/Button";
+import { LessonInfoFields } from "./LessonInfoFields";
+import { LevelField } from "./LevelField";
+import { LinkField } from "./LinkField";
+import { OtherWayCards } from "./OtherWayCards";
+import { WaitingCard } from "./WaitingCard";
+import { WayPanel } from "./WayPanel";
 
 interface Failure {
   title: string;
@@ -114,13 +117,20 @@ export function AddLessonPage() {
           onCancel={create.isPending ? cancel : undefined}
         />
       )}
-      <section className="add-lesson paper-form" hidden={waiting}>
-        <div className="add-lesson__top">
-          <h1>Add lesson</h1>
-          <Link to="/lessons">Cancel</Link>
+      {/* "data-medium-wide" gives the page a little more room than most (routes.tsx). */}
+      <section data-medium-wide hidden={waiting}>
+        <div className="mt-0 mb-4.5 flex items-center justify-between gap-4">
+          <h1 className="m-0 font-extrabold text-blue-ink">Add lesson</h1>
+          {/* A finger needs about 44px: the tap area grows around the word, which stays where it was. */}
+          <Link
+            className="font-bold text-blue-ink no-underline hover:underline pointer-coarse:-mx-2 pointer-coarse:-my-2.5 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:px-2"
+            to="/lessons"
+          >
+            Cancel
+          </Link>
         </div>
         <form
-          className="add-lesson__cols"
+          className="grid grid-cols-[minmax(0,1fr)_18rem] items-start gap-6 [@media(max-width:56rem)]:grid-cols-1"
           onSubmit={(e) => {
             e.preventDefault();
             if (!ready) return;
@@ -129,45 +139,37 @@ export function AddLessonPage() {
             create.mutate(stop.current);
           }}
         >
-          <div className="paper-block add-lesson__card">
+          <div className="flex flex-col rounded-(--radius) bg-paper p-(--pad) shadow-paper max-sm:p-4.5">
             {failure && (
-              <div className="add-lesson__alert" role="alert">
+              // The sign sits level with the first line of the message.
+              <div
+                className="mt-0 mb-4.5 flex items-start gap-3.5 rounded-sm bg-red-tint px-4.5 py-3.5 text-[0.92rem] text-ink [&_svg]:size-[22px] [&_svg]:flex-none [&_svg]:text-red-pen"
+                role="alert"
+              >
                 <AlertIcon />
-                <p>
-                  <strong>{failure.title}</strong> {failure.text}
+                <p className="m-0 leading-5.5">
+                  <strong className="block font-extrabold text-red-pen">{failure.title}</strong> {failure.text}
                 </p>
               </div>
             )}
 
-            <div className="add-lesson__link" hidden={!withLink}>
-              <label htmlFor={`${id}-link`}>
-                Link
-                <RequiredStar />
-              </label>
-              <div className="add-lesson__link-box">
-                <LinkIcon />
-                <input
-                  id={`${id}-link`}
-                  value={transcript.link}
-                  placeholder="Paste the lesson page, e.g. https://www.bbc.co.uk/learningenglish/..."
-                  required={withLink}
-                  aria-invalid={!!failure?.unreadable || notALink || undefined}
-                  aria-describedby={`${id}-link-hint`}
-                  ref={linkBox}
-                  onChange={(e) => {
-                    if (failure?.unreadable) setFailure(undefined);
-                    setTranscript({ ...transcript, link: e.target.value });
-                  }}
-                />
-              </div>
-              <p id={`${id}-link-hint`} className="add-lesson__hint">
-                The app reads the page and makes the notes and the quiz.
-              </p>
-            </div>
+            <LinkField
+              id={`${id}-link`}
+              value={transcript.link}
+              hidden={!withLink}
+              invalid={!!failure?.unreadable || notALink}
+              ref={linkBox}
+              onChange={(link) => {
+                if (failure?.unreadable) setFailure(undefined);
+                setTranscript({ ...transcript, link });
+              }}
+            />
 
             <WayPanel id={id} transcript={transcript} onChange={setTranscript} onUseLink={useLink} />
 
-            <div className={withLink ? "add-lesson__needed add-lesson__needed--level-only" : "add-lesson__needed"}>
+            <div
+              className={`mt-5 grid items-start gap-4 max-sm:grid-cols-1 ${withLink ? "grid-cols-[auto]" : "grid-cols-[minmax(0,1fr)_auto]"}`}
+            >
               {!withLink && (
                 <TitleField
                   id={`${id}-title`}
@@ -179,10 +181,14 @@ export function AddLessonPage() {
               <LevelField level={info.level} onChange={(level) => setInfo({ ...info, level })} />
             </div>
 
-            <section className="add-lesson__info" aria-labelledby={`${id}-info`}>
-              <div className="add-lesson__info-head">
-                <h2 id={`${id}-info`}>Lesson info</h2>
-                <p>{withLink ? "Optional: left empty, it is filled in from the page" : "Optional"}</p>
+            <section className="mt-6 pt-5 [border-top:1px_dashed_var(--rule)]" aria-labelledby={`${id}-info`}>
+              <div className="mt-0 mb-3.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 id={`${id}-info`} className="m-0 text-base font-black">
+                  Lesson info
+                </h2>
+                <p className="m-0 text-[0.85rem] font-semibold text-ink-soft">
+                  {withLink ? "Optional: left empty, it is filled in from the page" : "Optional"}
+                </p>
               </div>
               <LessonInfoFields
                 draft={info}
@@ -194,11 +200,11 @@ export function AddLessonPage() {
               />
             </section>
 
-            <div className="add-lesson__go">
+            <div className="mt-5.5 flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-5 [border-top:1px_solid_var(--rule)] max-sm:flex-col max-sm:items-stretch max-sm:text-center">
               <Button type="submit" disabled={!ready} aria-describedby={`${id}-missing`} ref={createBox}>
                 Create lesson
               </Button>
-              <p id={`${id}-missing`} aria-live="polite">
+              <p id={`${id}-missing`} className="m-0 text-[0.88rem] font-semibold text-ink-soft" aria-live="polite">
                 {missing ?? "Takes about a minute."}
               </p>
             </div>
@@ -208,33 +214,5 @@ export function AddLessonPage() {
         </form>
       </section>
     </>
-  );
-}
-
-// While AI call 1 makes the notes: the bee, the heading under a yellow highlighter, what the notes
-// are made from, and a honey pot rolling along a track. No steps or percentage: the app cannot know
-// how far the AI has got. Cancel goes back to the form.
-// Cancel only while the notes are being made: once the lesson exists, it is opening.
-function WaitingCard({ what, onCancel }: { what: string; onCancel?: () => void }) {
-  return (
-    <section className="paper-block add-lesson-wait" role="status">
-      <img className="add-lesson-wait__bee" src={honeybee} alt="" width={120} height={120} />
-      <h1>
-        <span className="add-lesson-wait__swipe">Making your notes...</span>
-      </h1>
-      <p>This can take up to a minute. The lesson opens when the notes are ready.</p>
-      {what && <span className="add-lesson-wait__what">{what}</span>}
-      <div className="honey-bar" aria-hidden="true">
-        <span className="honey-bar__track">
-          <span className="honey-bar__honey" />
-        </span>
-        <img className="honey-bar__pot" src={honeyPot} alt="" width={34} height={34} />
-      </div>
-      {onCancel && (
-        <Button variant="quiet" size="small" className="add-lesson-wait__cancel" onClick={onCancel}>
-          Cancel
-        </Button>
-      )}
-    </section>
   );
 }

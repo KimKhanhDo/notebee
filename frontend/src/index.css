@@ -11,13 +11,3 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
-.field-hint {
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
-}
-
-.field-error {
-  font-size: 0.8125rem;
-  color: var(--red-pen);
-}

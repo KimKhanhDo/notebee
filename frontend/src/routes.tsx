@@ -24,10 +24,11 @@ export function sessionEnded(router: Pick<DataRouter, "state" | "navigate">, qc:
 }
 
 // The page beside the sidebar; on a phone, with room for the bottom bar. A screen that needs more width
-// marks its page with "data-wide"; one not moved to Tailwind yet sets it in its own CSS ("body:has(...) main").
+// marks its page with "data-wide", a little more with "data-medium-wide"; one not moved to Tailwind yet sets
+// it in its own CSS ("body:has(...) main").
 // A screen whose head stays at the very top while the page scrolls marks its page with "data-flush-top".
 const MAIN =
-  "mx-auto w-full max-w-[44rem] has-data-wide:max-w-[76rem] min-w-0 flex-1 px-4 pt-6 has-data-flush-top:pt-0 pb-[calc(96px+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12";
+  "mx-auto w-full max-w-[44rem] has-data-medium-wide:max-w-[64rem] has-data-wide:max-w-[76rem] min-w-0 flex-1 px-4 pt-6 has-data-flush-top:pt-0 pb-[calc(96px+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12";
 
 // Every screen but S7 needs a signed-in person: anyone else goes to S7, which remembers the page.
 // When the app cannot be reached, S7 says so and offers "Try again" (S7-AC4).

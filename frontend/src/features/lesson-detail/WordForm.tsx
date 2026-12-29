@@ -1,5 +1,6 @@
 // Add or edit one word in S3 edit mode.
 import { useId, useState, type SubmitEvent } from "react";
+import { FieldError, SelectBox, TextInput } from "../../components/TextFields";
 import { PARTS_OF_SPEECH, partOfSpeechLabel } from "../../lib/lesson";
 import type { PartOfSpeech, VocabEntry, VocabInput } from "../../types";
 import { Button } from "../../components/Button";
@@ -43,11 +44,11 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
       </p>
       <label className="word-form__term">
         Word / phrase
-        <input value={term} onChange={(e) => setTerm(e.target.value)} required />
+        <TextInput value={term} onChange={(e) => setTerm(e.target.value)} required />
       </label>
       <label>
         Word type
-        <select
+        <SelectBox
           value={partOfSpeech}
           onChange={(e) => {
             const chosen = PARTS_OF_SPEECH.find((p) => p === e.target.value);
@@ -59,36 +60,32 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
               {partOfSpeechLabel(p)}
             </option>
           ))}
-        </select>
+        </SelectBox>
       </label>
       <label>
         Meaning
-        <input value={meaning} lang="vi" onChange={(e) => setMeaning(e.target.value)} required />
+        <TextInput value={meaning} lang="vi" onChange={(e) => setMeaning(e.target.value)} required />
       </label>
       {withLessonExample && (
         <label>
           Example from the lesson (optional)
-          <input value={exampleFromLesson} onChange={(e) => setExampleFromLesson(e.target.value)} />
+          <TextInput value={exampleFromLesson} onChange={(e) => setExampleFromLesson(e.target.value)} />
         </label>
       )}
       <label>
         Extra example
-        <input value={exampleExtra} onChange={(e) => setExampleExtra(e.target.value)} required />
+        <TextInput value={exampleExtra} onChange={(e) => setExampleExtra(e.target.value)} required />
       </label>
       <label className="word-form__group">
         Group
-        <input value={groupName} list={`${id}-groups`} onChange={(e) => setGroupName(e.target.value)} required />
+        <TextInput value={groupName} list={`${id}-groups`} onChange={(e) => setGroupName(e.target.value)} required />
         <datalist id={`${id}-groups`}>
           {groups.map((g) => (
             <option key={g} value={g} />
           ))}
         </datalist>
       </label>
-      {error && (
-        <p role="alert" className="field-error">
-          {error}
-        </p>
-      )}
+      {error && <FieldError alert>{error}</FieldError>}
       <div className="word-form__actions">
         <Button type="submit" disabled={saving}>
           {saving ? "Saving..." : word ? "Save word" : "Add word"}

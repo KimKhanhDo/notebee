@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the frontend clean-up. The next piece is **Clean-up 6**, the Add lesson screen.
+**Now:** the frontend clean-up. The next piece is **Clean-up 7**, the Lesson screen, in two pull requests: reading first, then editing.
 
 | Status | Meaning |
 |---|---|
@@ -51,8 +51,8 @@ The code changes and the look does not.
 | Clean-up 3 | The parts every screen shares: sidebar, buttons, cards that open over the page | Done |
 | Clean-up 4 | Sign in (S7) and Dashboard (S5) | Done |
 | Clean-up 5 | Lessons (S1) | Done |
-| Clean-up 6 | Add lesson (S2) | Next |
-| Clean-up 7 | Lesson (S3), the largest: reading first, then editing, in two pull requests | Waiting |
+| Clean-up 6 | Add lesson (S2) | Done |
+| Clean-up 7 | Lesson (S3), the largest: reading first, then editing, in two pull requests | Next |
 | Clean-up 8 | Quiz (S4) and Review (S6) | Waiting |
 | Clean-up 9 | The old CSS files removed, together with the class names `button`, `link-button` and `level-tag` that only they still use, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, and the folders tidied | Waiting |
 
