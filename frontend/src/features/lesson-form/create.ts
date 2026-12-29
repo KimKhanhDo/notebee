@@ -114,6 +114,6 @@ export function createRequest(info: LessonInfoDraft, t: TranscriptDraft): { body
   if (!t.otherWay) body.link = linkFrom(t.link);
   else if (t.tab === "PASTE") body.transcriptText = t.text.trim();
   else if (t.tab === "NONE") body.terms = wordList(t.words);
-  for (const k of Object.keys(body) as (keyof CreateLessonRequest)[]) if (body[k] === undefined) delete body[k];
+  for (const [key, value] of Object.entries(body)) if (value === undefined) Reflect.deleteProperty(body, key);
   return body.transcriptSource === "PDF" ? { body, pdf: t.file } : { body };
 }

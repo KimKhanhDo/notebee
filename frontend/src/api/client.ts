@@ -45,19 +45,27 @@ export function setApiBaseUrl(url: string) {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const isForm = init?.body instanceof FormData;
-  const res = await fetch(baseUrl + path, {
-    ...init,
-    headers: init?.body && !isForm ? { "Content-Type": "application/json", ...init.headers } : init?.headers,
-  });
+  const res = await fetch(baseUrl + path, init);
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, body.message ?? res.statusText);
+    const body: unknown = await res.json().catch(() => undefined); // not every error page is JSON
+    throw new ApiError(res.status, messageIn(body) ?? res.statusText);
   }
+  // The answers follow the contract (docs/openapi.yaml); they are not checked one by one here.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
-const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) });
+function messageIn(body: unknown): string | undefined {
+  if (typeof body !== "object" || body === null || !("message" in body)) return undefined;
+  return typeof body.message === "string" ? body.message : undefined;
+}
+
+// A FormData body needs no header of ours: the browser writes it, with the boundary.
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
 
 // Only the params that are set. Also used for the S1 page URL.
 export function toSearchParams(params: Record<string, string | undefined>): URLSearchParams {

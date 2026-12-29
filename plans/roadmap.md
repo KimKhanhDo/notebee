@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the frontend clean-up. The next piece is **Clean-up 2**, Tailwind and the stricter lint rules.
+**Now:** the frontend clean-up. The next piece is **Clean-up 3**, the parts every screen shares.
 
 | Status | Meaning |
 |---|---|
@@ -47,14 +47,14 @@ The code changes and the look does not.
 | Piece | What it gives us | Status |
 |---|---|---|
 | Clean-up 1 | Screenshot tests of every screen, light and dark, on a laptop and an iPhone. Removed again on 29/12: Kim does not mind a few pixels, and they took 11 minutes for each pull request | Done |
-| Clean-up 2 | Tailwind set up with Notebee's colours, sizes and fonts, and the stricter lint rules | Next |
-| Clean-up 3 | The parts every screen shares: sidebar, buttons, cards that open over the page | Waiting |
+| Clean-up 2 | Tailwind set up with Notebee's colours, sizes and fonts, and the stricter lint rules | Done |
+| Clean-up 3 | The parts every screen shares: sidebar, buttons, cards that open over the page | Next |
 | Clean-up 4 | Sign in (S7) and Dashboard (S5) | Waiting |
 | Clean-up 5 | Lessons (S1) | Waiting |
 | Clean-up 6 | Add lesson (S2) | Waiting |
 | Clean-up 7 | Lesson (S3), the largest: reading first, then editing, in two pull requests | Waiting |
 | Clean-up 8 | Quiz (S4) and Review (S6) | Waiting |
-| Clean-up 9 | The old CSS files removed, and the folders tidied | Waiting |
+| Clean-up 9 | The old CSS files removed, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, and the folders tidied | Waiting |
 
 Clean-up 3 to 8 move the styling to Tailwind and split long components on the way.
 

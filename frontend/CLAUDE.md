@@ -6,7 +6,9 @@ The rules for this code are in [docs/standards/frontend.md](../docs/standards/fr
 
 The prototype does not follow every standard yet. Until its clean-up piece in the [roadmap](../plans/roadmap.md) is done:
 
-- Styling is hand-written CSS: shared values in `src/theme.css`, one `.css` file beside each screen. Tailwind arrives in Clean-up 2.
+- Most styling is still hand-written CSS, one `.css` file beside each screen. Clean-up 3 to 8 move it to Tailwind; new code uses Tailwind from the start.
+- Tailwind knows only the values named in `src/theme.css`: `bg-red-500` gives nothing, without a warning. Its reset (Preflight) is off until Clean-up 9, so headings, lists and buttons keep the browser's margins and borders unless a class removes them.
+- Hand-written rules win over Tailwind classes on the same element, because they are outside its layers. When a component moves to Tailwind, take its old class off.
 - `lesson-detail/` imports the lesson info fields from `lesson-form/`, the one import between features.
 - `features/quiz/` holds both S4 Quiz and S6 Review, because a review runs like a quiz (`QuizRunView`).
 - `src/types.ts`, the mock and the quiz rules (`features/quiz/select.ts`, `lib/progress.ts`) follow the contract and rules from before the new plan. The docs are right, the code is behind: [api-contract.md](../docs/api-contract.md), "Changing the contract" lists the differences.

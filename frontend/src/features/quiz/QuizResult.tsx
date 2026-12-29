@@ -45,7 +45,7 @@ export function QuizResult(props: Props) {
 
   return (
     <section className="quiz-result" aria-labelledby="quiz-result-heading">
-      <div className="block quiz-score">
+      <div className="paper-block quiz-score">
         <h2 id="quiz-result-heading" className="visually-hidden" ref={heading} tabIndex={-1}>
           Quiz finished
         </h2>
@@ -111,7 +111,7 @@ export function QuizResult(props: Props) {
       </div>
 
       {wrong > 0 && (
-        <div className="block quiz-again">
+        <div className="paper-block quiz-again">
           <h3>
             Words to study again{" "}
             <span className="quiz-again__count pen">

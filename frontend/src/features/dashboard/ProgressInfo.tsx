@@ -18,7 +18,7 @@ export function ProgressInfo() {
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
+      if (!(e.target instanceof Node && box.current?.contains(e.target))) setOpen(false);
     };
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;

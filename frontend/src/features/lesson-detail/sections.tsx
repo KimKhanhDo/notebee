@@ -10,7 +10,7 @@ import type { GrammarPoint, Lesson, Media, TranscriptSegment, VocabEntry } from 
 // and takes the focus when "Jump to" scrolls to it.
 export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section className={`block lesson-section lesson-section--${id}`} aria-labelledby={id}>
+    <section className={`paper-block lesson-section lesson-section--${id}`} aria-labelledby={id}>
       <h2 id={id} tabIndex={-1}>
         {title}
       </h2>

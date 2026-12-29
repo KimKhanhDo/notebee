@@ -1,17 +1,83 @@
 /* The Notebee look (docs/screens.md, build order step 8): "School notebook, calm blue".
    Ruled paper, calm ballpoint blue for actions, red pen only for marks, yellow highlighter on vocabulary.
    Every colour, size and font the screens use comes from here, in light and dark. */
+/* No Preflight (Tailwind's reset) yet: it would change the screens that still use hand-written CSS. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(".");
 @import "@fontsource-variable/nunito";
 @import "@fontsource/itim";
 @import "@fontsource/be-vietnam-pro/400.css";
 @import "@fontsource/be-vietnam-pro/600.css";
 @import "@fontsource/be-vietnam-pro/700.css";
 
-/* Sizes include padding and borders, so a button's min-height is its real height. */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* Tailwind's "dark:" follows the learner's choice, as the variables do, not the device's setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* What Tailwind's classes can use: only Notebee's values, so every one of Tailwind's own is cleared. */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --font-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+}
+
+/* Values that live here rather than in :root. "static" keeps each one in the build even when no
+   class uses it, because the hand-written CSS reads them. */
+@theme static {
+  /* Type */
+  --font-hand: "Itim", "Nunito Variable", cursive;
+  --font-read: "Be Vietnam Pro", "Nunito Variable", system-ui, sans-serif; /* the English text being learned */
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.75rem;
+  --text-3xl: 4rem;
+
+  /* Shape */
+  --radius: 22px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+}
+
+/* Names for the variables in :root. "inline" makes a class read the variable itself, so it follows
+   dark mode. */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-paper: var(--paper);
+  --color-paper-hover: var(--paper-hover);
+  --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
+  --color-margin-line: var(--margin-line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-blue: var(--blue);
+  --color-blue-hover: var(--blue-hover);
+  --color-blue-tint: var(--blue-tint);
+  --color-blue-ink: var(--blue-ink);
+  --color-blue-light: var(--blue-light);
+  --color-on-blue: var(--on-blue);
+  --color-on-blue-soft: var(--on-blue-soft);
+  --color-slate: var(--slate);
+  --color-slate-ink: var(--slate-ink);
+  --color-red-pen: var(--red-pen);
+  --color-red-tint: var(--red-tint);
+  --color-green-tick: var(--green-tick);
+  --color-green-tint: var(--green-tint);
+  --color-highlighter: var(--highlighter);
+  --color-grammar-marker: var(--grammar-marker);
+  --color-on-highlighter: var(--on-highlighter);
+
+  --font-sans: var(--font);
+  --shadow-paper: var(--shadow);
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: var(--ease);
 }
 
 :root {
@@ -47,22 +113,10 @@
   --grammar-marker: #cfe4ff; /* grammar patterns */
   --on-highlighter: #1f2a44;
 
-  /* Type */
+  /* Type: the text sizes and the other fonts are in the theme above */
   --font: "Nunito Variable", "Nunito", system-ui, sans-serif;
-  --font-hand: "Itim", "Nunito Variable", cursive;
-  --font-read: "Be Vietnam Pro", "Nunito Variable", system-ui, sans-serif; /* the English text being learned */
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-md: 1.125rem;
-  --text-lg: 1.375rem;
-  --text-xl: 1.75rem;
-  --text-2xl: 2.75rem;
-  --text-3xl: 4rem;
 
-  /* Shape and space */
-  --radius: 22px;
-  --radius-sm: 12px;
-  --radius-pill: 999px;
+  /* Space and depth */
   --gap: 24px;
   --pad: 24px;
   --shadow: 0 1px 2px rgb(31 42 68 / 0.06), 0 6px 18px -10px rgb(31 42 68 / 0.18);
@@ -106,38 +160,47 @@
   --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue);
 }
 
-html {
-  background: var(--ground);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: 100%;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  accent-color: var(--blue);
-  caret-color: var(--blue);
-}
+@layer base {
+  /* Sizes include padding and borders, so a button's min-height is its real height. */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-::selection {
-  background: var(--highlighter);
-  color: var(--on-highlighter);
-}
+  html {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 100%;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    accent-color: var(--blue);
+    caret-color: var(--blue);
+  }
 
-h1,
-h2,
-h3 {
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
+  ::selection {
+    background: var(--highlighter);
+    color: var(--on-highlighter);
+  }
 
-/* No single word left alone on the last line of a paragraph. */
-p {
-  text-wrap: pretty;
-}
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
 
-a {
-  color: var(--blue);
-  text-underline-offset: 3px;
+  /* No single word left alone on the last line of a paragraph. */
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--blue);
+    text-underline-offset: 3px;
+  }
 }
 
 /* "Skip to content": out of sight until the keyboard reaches it, first on every page. */
@@ -288,7 +351,7 @@ button.button--danger {
 }
 
 /* A block of the page: paper on the desk. */
-.block {
+.paper-block {
   background: var(--paper);
   border-radius: var(--radius);
   padding: var(--pad);

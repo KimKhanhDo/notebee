@@ -80,7 +80,7 @@ body:has(.quiz-run, .quiz--lesson, .quiz--review) main {
   gap: 16px;
 }
 
-.block.question-card {
+.paper-block.question-card {
   padding: 22px 24px;
   scroll-margin-top: 72px;
 }
@@ -467,7 +467,7 @@ body:has(.quiz-run, .quiz--lesson, .quiz--review) main {
 }
 
 /* Under "Show answers": read-only and a little smaller. */
-.block.question-card--read {
+.paper-block.question-card--read {
   padding: 18px 22px;
 }
 
@@ -504,7 +504,7 @@ body:has(.quiz-run, .quiz--lesson, .quiz--review) main {
 }
 
 /* ---------- The panel ---------- */
-.block.quiz-panel {
+.paper-block.quiz-panel {
   padding: 22px;
 }
 
@@ -754,7 +754,7 @@ body:has(.quiz-run, .quiz--lesson, .quiz--review) main {
     height: 8px;
   }
 
-  .block.quiz-panel {
+  .paper-block.quiz-panel {
     padding: 16px;
   }
 
@@ -794,7 +794,7 @@ body:has(.quiz-run, .quiz--lesson, .quiz--review) main {
     grid-column: 1 / -1;
   }
 
-  .block.question-card {
+  .paper-block.question-card {
     padding: 18px;
   }
 
@@ -813,7 +813,7 @@ body:has(.quiz-run, .quiz--lesson, .quiz--review) main {
   gap: 16px;
 }
 
-.block.quiz-score {
+.paper-block.quiz-score {
   padding: 0;
 }
 

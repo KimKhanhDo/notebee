@@ -1,7 +1,6 @@
 // Lesson info form: the rules shared by S2 (Add lesson) and S3 edit mode (screens.md, S2-AC1 to S2-AC6, S3-AC12).
-import type { UpdateLessonRequest } from "../../types";
 import { youtubeEmbedUrl } from "../../lib/lesson";
-import type { Lesson, Level, Media } from "../../types";
+import type { Lesson, Level, Media, UpdateLessonRequest } from "../../types";
 
 export const MAX_TOPICS = 5;
 export const MAX_DESCRIPTION = 150;

@@ -248,7 +248,7 @@ body:has(.dashboard) main {
   gap: 12px 16px;
 }
 
-/* Streak: today's mark in red pen, on squared paper. Two classes, so the plain paper of .block
+/* Streak: today's mark in red pen, on squared paper. Two classes, so the plain paper of .paper-block
    (loaded later) does not cover the squares. */
 .dashboard .dashboard__streak {
   --squares: color-mix(in srgb, var(--rule) 50%, var(--paper));

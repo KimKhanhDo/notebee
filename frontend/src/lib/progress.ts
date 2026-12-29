@@ -14,11 +14,11 @@ export function mistakeList(answers: WordAnswer[]): Set<string> {
   const inOrder = inTimeOrder(answers);
   const rightInARow = new Map<string, number>(); // only for words on the list
   for (const a of inOrder) {
+    const right = rightInARow.get(a.vocabId); // undefined: not on the list
     if (!a.correct) rightInARow.set(a.vocabId, 0);
-    else if (rightInARow.has(a.vocabId)) {
-      const n = rightInARow.get(a.vocabId)! + 1;
-      if (n >= 2) rightInARow.delete(a.vocabId);
-      else rightInARow.set(a.vocabId, n);
+    else if (right !== undefined) {
+      if (right + 1 >= 2) rightInARow.delete(a.vocabId);
+      else rightInARow.set(a.vocabId, right + 1);
     }
   }
   return new Set(rightInARow.keys());
@@ -40,8 +40,8 @@ export function dayOf(at: string | number, timeZone: string): string {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(new Date(at));
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)!.value;
-  return `${part("year")}-${part("month")}-${part("day")}`;
+  const { year, month, day } = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${year}-${month}-${day}`;
 }
 
 // The date `n` days before a date. Plain calendar arithmetic, so clock changes do not matter.
@@ -82,11 +82,11 @@ export function streak(finishes: Pick<Attempt, "answeredAt">[], timeZone: string
 // The number of answers on each of the last 7 days, oldest first, today last.
 export function answersPerDay(answers: WordAnswer[], timeZone: string, nowMs = Date.now()): DayAnswers[] {
   const today = dayOf(nowMs, timeZone);
-  const days = Array.from({ length: 7 }, (_, i) => daysBefore(today, 6 - i));
-  const counts = new Map(days.map((d) => [d, 0]));
+  const counts = new Map(Array.from({ length: 7 }, (_, i) => [daysBefore(today, 6 - i), 0]));
   for (const a of answers) {
     const d = dayOf(a.answeredAt, timeZone);
-    if (counts.has(d)) counts.set(d, counts.get(d)! + 1);
+    const count = counts.get(d);
+    if (count !== undefined) counts.set(d, count + 1);
   }
-  return days.map((date) => ({ date, answers: counts.get(date)! }));
+  return [...counts].map(([date, count]) => ({ date, answers: count }));
 }

@@ -901,7 +901,7 @@ body:has(.add-lesson) main {
 }
 
 @media (max-width: 39.99rem) {
-  .add-lesson .block {
+  .add-lesson .paper-block {
     padding: 18px;
   }
 

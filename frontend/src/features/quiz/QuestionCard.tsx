@@ -40,7 +40,7 @@ export function QuestionCard(props: Props) {
   return (
     <article
       id={`question-${q.id}`}
-      className={`block question-card${readOnly ? " question-card--read" : ""}`}
+      className={`paper-block question-card${readOnly ? " question-card--read" : ""}`}
       aria-labelledby={`question-${q.id}-title`}
     >
       <p className="question-card__meta" id={`question-${q.id}-title`}>

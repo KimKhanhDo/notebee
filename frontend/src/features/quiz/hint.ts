@@ -20,7 +20,7 @@ export const wordCount = (text: string) => words(text).length;
 export const letterBlanks = (answer: string) =>
   words(answer)
     .map((w) =>
-      [...w]
+      Array.from(w) // by code point, so a letter outside the basic plane stays whole
         .map((c) => (/[\p{L}\p{N}]/u.test(c) ? "_" : c))
         .reduce((out, c) => out + (out.endsWith("_") && c === "_" ? " _" : c), ""),
     )
@@ -29,7 +29,7 @@ export const letterBlanks = (answer: string) =>
 // "joined in" -> "j... i...": the first letter of each word.
 const firstLetters = (answer: string) =>
   words(answer)
-    .map((w) => `${[...w][0]}...`)
+    .map((w) => `${Array.from(w)[0]}...`)
     .join(" ");
 
 // Lines of the hint, e.g. ["Phrasal verb · 2 từ", "Nghĩa: tham gia cùng"].

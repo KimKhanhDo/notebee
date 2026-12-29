@@ -1,5 +1,5 @@
 // Add or edit one word in S3 edit mode.
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import { PARTS_OF_SPEECH, partOfSpeechLabel } from "../../lib/lesson";
 import type { PartOfSpeech, VocabEntry, VocabInput } from "../../types";
 
@@ -23,7 +23,7 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
   const [exampleExtra, setExampleExtra] = useState(word?.exampleExtra ?? "");
   const [groupName, setGroupName] = useState(word?.groupName ?? groups[groups.length - 1] ?? "");
 
-  function submit(e: FormEvent) {
+  function submit(e: SubmitEvent) {
     e.preventDefault();
     onSave({
       term: term.trim(),
@@ -46,7 +46,13 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
       </label>
       <label>
         Word type
-        <select value={partOfSpeech} onChange={(e) => setPartOfSpeech(e.target.value as PartOfSpeech)}>
+        <select
+          value={partOfSpeech}
+          onChange={(e) => {
+            const chosen = PARTS_OF_SPEECH.find((p) => p === e.target.value);
+            if (chosen) setPartOfSpeech(chosen);
+          }}
+        >
           {PARTS_OF_SPEECH.map((p) => (
             <option key={p} value={p}>
               {partOfSpeechLabel(p)}

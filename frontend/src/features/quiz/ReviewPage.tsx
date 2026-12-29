@@ -134,7 +134,7 @@ function ReviewChoices({
           {CHOICES.map((c) => {
             const off = !available(c.value);
             return (
-              <label key={c.value} className={`block review-card${off ? " review-card--off" : ""}`}>
+              <label key={c.value} className={`paper-block review-card${off ? " review-card--off" : ""}`}>
                 <input
                   type="radio"
                   name="choice"
@@ -162,7 +162,7 @@ function ReviewChoices({
       </fieldset>
 
       {choice === "PICKED_LESSONS" && (
-        <fieldset className="block review-lessons">
+        <fieldset className="paper-block review-lessons">
           <legend>Tick the lessons to review</legend>
           <p className="review-lessons__count" aria-live="polite">
             {lessonIds.length ? `${lessonIds.length} ticked` : "None ticked"}

@@ -205,7 +205,9 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       if (request.headers.get("content-type")?.includes("multipart/form-data")) {
         // PROPOSED: field "data" holds the CreateLessonRequest JSON, field "file" the PDF.
         const form = await request.formData();
-        body = JSON.parse(String(form.get("data")));
+        const data = form.get("data");
+        if (typeof data !== "string") return badRequest("Lesson data is missing");
+        body = JSON.parse(data) as CreateLessonRequest;
         if (!form.get("file")) return badRequest("PDF file is missing");
       } else {
         body = (await request.json()) as CreateLessonRequest;

@@ -496,8 +496,8 @@ body:has(.lesson-detail) main {
   min-width: 0;
 }
 
-/* .block too, to win over the plain .block padding */
-.block.lesson-section {
+/* .paper-block too, to win over the plain .paper-block padding */
+.paper-block.lesson-section {
   padding: var(--section-pad) var(--section-pad-x) 0;
   border-radius: var(--section-radius);
 }
