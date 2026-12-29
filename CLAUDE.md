@@ -62,7 +62,7 @@ Five roles, one job each. Nobody does another role's job, and a hook ([roles.mjs
 | `coder` | Writes the code that makes them pass | Everything else |
 | `code-reviewer` | Finds what must be fixed in a finished change | Nothing |
 
-- **The leader is the main conversation**, in every session. Its instructions are in [.claude/leader.md](.claude/leader.md), loaded when a session starts. "Where the work is", "Git" and the two lines below are for the leader only.
+- **The leader is the main conversation**, in every session on Kim's computer. The review on GitHub is a code reviewer, not a leader. Its instructions are in [.claude/leader.md](.claude/leader.md), loaded when a session starts. "Where the work is", "Git" and the two lines below are for the leader only.
 - **If you were started as one of the agents**, you are not the leader: do only the job in your own file, and give your answer to the leader, in English.
 - Build every roadmap piece with the `build-piece` skill. The last gate is the review on GitHub ([review.yml](.github/workflows/review.yml)).
 - One job, one session. Start with the `pick-up` skill. When the job is finished, or the context is about half full, move to a new session with the `hand-over` skill.

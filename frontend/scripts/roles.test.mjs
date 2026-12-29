@@ -46,14 +46,32 @@ describe("who may change which file", () => {
 });
 
 describe("who may run which command", () => {
-  it.each(["git commit -m x", "cd frontend && git add .", "git -C .. push", "git checkout -- a.ts", "git stash", "gh pr merge 8"])(
-    "only the leader may run %s",
-    (command) => {
-      expect(run("coder", command)).toContain("the leader's");
-      expect(run("test-writer", command)).toContain("the leader's");
-      expect(run("leader", command)).toBeNull();
-    },
-  );
+  it.each([
+    "git commit -m x",
+    "cd frontend && git add .",
+    "git -C .. push",
+    "git checkout -- a.ts",
+    "git stash",
+    "gh pr merge 8",
+    // In brackets, inside $( ), or after a command sent to the background.
+    "(git commit -m x)",
+    "cd frontend && (git add .)",
+    "echo $(git stash)",
+    "sleep 1 & git push",
+    // Quotes elsewhere on the line do not hide a real command.
+    'echo "a|b" && git push',
+    "echo 'a;b'; git push",
+    'echo "a"\ngit push',
+    'echo "it\'s done" && git push',
+    'echo "say \\"hi\\"" && git push',
+    "echo don\\'t && git push",
+    'git -C "my folder" push',
+    'git commit -m "fix a && b"',
+  ])("only the leader may run %s", (command) => {
+    expect(run("coder", command)).toContain("the leader's");
+    expect(run("test-writer", command)).toContain("the leader's");
+    expect(run("leader", command)).toBeNull();
+  });
 
   it.each([
     "git diff --stat",
@@ -63,6 +81,21 @@ describe("who may run which command", () => {
     "npm test",
     'grep -rn "git commit" docs',
     "cat .gitignore",
+    // Separators inside quotes are only text.
+    'grep -rnE "gh pr|git push" docs',
+    "grep -rnE 'gh pr|git push' docs",
+    'grep -rn "done; git push" docs',
+    "grep -rn 'npm test && git commit' docs",
+    'echo "to send it:\ngit push"',
+    'grep -rn "say \\"no|git push\\"" docs',
+    'grep -rn "(git commit -m x)" docs',
+    "grep -rn 'echo $(git stash)' docs",
+    'grep -rn "sleep 1 & git push" docs',
+    // Commands that only read, written in the same ways.
+    'git -C "my folder" status',
+    "(git status)",
+    "echo $(git rev-parse HEAD)",
+    "git log 2>&1",
   ])("everyone may run %s", (command) => {
     expect(run("coder", command)).toBeNull();
   });

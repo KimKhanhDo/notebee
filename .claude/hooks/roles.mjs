@@ -1,6 +1,7 @@
 // Whose job is what in the agent team (CLAUDE.md, "Agents"). Used by role-guard.mjs.
 // It catches an agent that drifts into another one's job. It is not a security wall: a shell command
-// such as `sed -i` can still change a file, so the leader also looks at `git diff`.
+// such as `sed -i` can still change a file, and git inside quotes (`bash -c "git push"`) is not seen,
+// so the leader also looks at `git diff` and `git log`.
 
 // The first line that matches says who owns a file. Paths start at the root of the project.
 const OWNERS = [
@@ -11,6 +12,9 @@ const OWNERS = [
 
 // Git commands that only read. Every other one, and all of `gh`, is for the leader.
 const READS = /^(diff|status|log|show|blame|grep|ls-files|rev-parse|merge-base|cat-file)$/;
+
+// Quoted text and escaped characters: words to search for or a message, not commands.
+const QUOTED = /\\.|"(?:\\.|[^"\\])*"|'[^']*'/gs;
 
 const ownerOf = (path) => OWNERS.find(([pattern]) => pattern.test(path))[1];
 
@@ -28,7 +32,8 @@ export function whyNot(role, tool, { path, command }) {
   if (tool === "Bash") {
     if (role === "leader") return null;
     const change = command
-      .split(/&&|\|\||[;|\n]/)
+      .replace(QUOTED, "text")
+      .split(/[;|&\n()`]/)
       .map(changeInGit)
       .find(Boolean);
     return change ? `\`${change}\` is the leader's job, not the ${role}'s. Leave it and mention it in your answer.` : null;

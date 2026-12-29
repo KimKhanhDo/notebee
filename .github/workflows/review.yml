@@ -53,6 +53,8 @@ jobs:
           # The job's own token can only read the code and comment, unlike the Claude GitHub app.
           github_token: ${{ github.token }}
           prompt: |
+            You are the code reviewer, not the leader that `CLAUDE.md` describes: do the review yourself, and write in English.
+
             Review pull request ${{ github.event.pull_request.number }} of ${{ github.repository }}.
 
             Read first:

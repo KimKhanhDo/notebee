@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cat \"$CLAUDE_PROJECT_DIR/.claude/leader.md\"",
+            "command": "[ -n \"$GITHUB_ACTIONS\" ] || cat \"$CLAUDE_PROJECT_DIR/.claude/leader.md\"",
             "timeout": 10
           }
         ]
