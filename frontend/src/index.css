@@ -3,21 +3,6 @@ body {
   margin: 0;
 }
 
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.tag {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--green-tint);
-  color: var(--green-tick);
-  white-space: nowrap;
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -36,5 +21,3 @@ body {
   font-size: 0.8125rem;
   color: var(--red-pen);
 }
-
-/* S5 Dashboard */

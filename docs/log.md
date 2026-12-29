@@ -17,7 +17,10 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Clean-up 3, the sidebar, the buttons and the cards over the page. Pictures of the old and the new app (316, S1 to S7, light and dark, laptop and iPhone size) were the same but for the corners of a few buttons, the focus ring and the theme card.
   - **Changed on purpose:** buttons with a thin outline ("Cancel", "Keep editing") show the focus ring, which their outline used to hide. On a phone the bottom bar is dimmed too while the theme card is open, as the old code meant but did not do.
   - **Learned:** the screenshot scenes in pull request 7 still work. Run from a temporary folder against a copy of `main` and a copy of the branch, they compare a clean-up piece in about 4 minutes, with nothing added to the project. The picture of the slim quiz bar can differ by 2 px between two runs of the same app.
-- **Next:** Clean-up 4.
+- **Done:** Clean-up 4, sign in and the dashboard, each cut into parts. Of 360 pictures of the old and the new app, 344 were the same and the other 16 differed by 1 to 47 pixels.
+  - **Changed on purpose:** the Google button keeps its focus ring while the mouse is on it.
+  - **For Clean-up 5 to 8:** a page that needs more width than the others puts `data-wide` on its outer element (76rem, `routes.tsx`). The button size `medium` is there for buttons inside a block.
+- **Next:** Clean-up 5.
 
 ## 28/12/2026
 
