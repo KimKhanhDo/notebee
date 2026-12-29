@@ -185,7 +185,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
       )}
       <EditTabs
         current={tab}
-        onChange={(key) => setTab(key as EditTab)}
+        onChange={setTab}
         tabs={[
           {
             key: "info",
@@ -238,7 +238,7 @@ function ReadView({ lesson, generate, onEdit }: ReadProps) {
 
   return (
     <article className="lesson-detail">
-      <header className="block lesson-card">
+      <header className="paper-block lesson-card">
         <div className="lesson-card__top">
           <div className="lesson-card__head">
             <div className="lesson-card__text">

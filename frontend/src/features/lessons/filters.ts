@@ -7,7 +7,10 @@ import type { Level } from "../../types";
 const isLevel = (s: string | undefined): s is Level => LEVELS.some((l) => l.value === s);
 const clean = (s: string | null | undefined) => s?.trim() || undefined;
 
-export function normaliseFilters(f: LessonFilters): LessonFilters {
+// Filters as the address or the UI gives them: the level is not checked yet.
+type RawFilters = Omit<LessonFilters, "level"> & { level?: string };
+
+export function normaliseFilters(f: RawFilters): LessonFilters {
   const out: LessonFilters = {};
   const q = clean(f.q);
   if (q) out.q = q;
@@ -23,7 +26,7 @@ export function normaliseFilters(f: LessonFilters): LessonFilters {
 export function filtersFromParams(p: URLSearchParams): LessonFilters {
   return normaliseFilters({
     q: p.get("q") ?? undefined,
-    level: (p.get("level") ?? undefined) as Level | undefined,
+    level: p.get("level") ?? undefined,
     topic: p.get("topic") ?? undefined,
     series: p.get("series") ?? undefined,
   });

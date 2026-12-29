@@ -3,20 +3,20 @@
 // kept when the owner looks at another tab. Arrow keys, Home and End move between the tabs.
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 
-export interface Tab {
-  key: string;
+export interface Tab<K extends string> {
+  key: K;
   label: string;
   count?: number; // shown in a small pill, read as "Words (6)"
   panel: ReactNode;
 }
 
-interface Props {
-  tabs: Tab[];
-  current: string; // the page picks the tab, so "Done" can show the tab with an error
-  onChange: (key: string) => void;
+interface Props<K extends string> {
+  tabs: Tab<K>[];
+  current: K; // the page picks the tab, so "Done" can show the tab with an error
+  onChange: (key: K) => void;
 }
 
-export function EditTabs({ tabs, current, onChange: setCurrent }: Props) {
+export function EditTabs<K extends string>({ tabs, current, onChange: setCurrent }: Props<K>) {
   const id = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -66,7 +66,7 @@ export function EditTabs({ tabs, current, onChange: setCurrent }: Props) {
           id={`${id}-panel-${t.key}`}
           aria-labelledby={`${id}-tab-${t.key}`}
           hidden={t.key !== current}
-          className="block edit-tabs__panel"
+          className="paper-block edit-tabs__panel"
         >
           {t.panel}
         </div>

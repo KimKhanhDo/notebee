@@ -56,7 +56,7 @@ describe("S6 Review", () => {
     expect(session.lessonId).toBeUndefined();
     expect(session.mode).toBe("MIXED");
     const mistakes = new Set(["voc_001_02", "voc_001_03", "voc_001_04"]);
-    expect(session.questionIds!.every((id) => mistakes.has(db.questions.find((q) => q.id === id)!.vocabId))).toBe(true);
+    expect(session.questionIds.every((id) => mistakes.has(db.questions.find((q) => q.id === id)!.vocabId))).toBe(true);
     // In the panel, "Change what to review" takes the place of the way back.
     expect(screen.getByRole("button", { name: "Change what to review" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Back to dashboard" })).toBeNull();
@@ -98,9 +98,9 @@ describe("S6 Review", () => {
     await user.click(startButton());
     await waitFor(() => expect(cards().length).toBeGreaterThan(0));
     const ids = new Set(les3.vocab.map((v) => v.id));
-    expect(
-      db.sessions.at(-1)!.questionIds!.every((id) => ids.has(db.questions.find((q) => q.id === id)!.vocabId)),
-    ).toBe(true);
+    expect(db.sessions.at(-1)!.questionIds.every((id) => ids.has(db.questions.find((q) => q.id === id)!.vocabId))).toBe(
+      true,
+    );
   });
 
   it("Restart in a review starts the next run", async () => {

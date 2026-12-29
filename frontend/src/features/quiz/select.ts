@@ -1,5 +1,6 @@
 // Picks the questions for one quiz run, in a lesson or a review, from the stored bank (screens.md, "How questions are picked").
 // Pure: the same inputs and random source give the same run. The backend ports it in P4.
+import { mustExist } from "../../lib/mustExist";
 import type { Attempt, Question, QuestionType, QuizMode } from "../../types";
 import { CHOICE_TYPES, FILL_IN_TYPES, PER_WORD } from "./modes";
 
@@ -88,11 +89,14 @@ export function pickReviewQuestions({
   const { rank, lastSeen } = readHistory(attempts);
   const mistakes = new Set(mistakeIds);
   const order = [...new Set(vocabIds)]
-    .filter((v) => left.has(v))
-    .map((v) => ({ v, mistake: mistakes.has(v) ? 0 : 1, seen: lastSeen.get(v) ?? -Infinity, tie: random() }))
+    .flatMap((vocabId) => {
+      const own = left.get(vocabId);
+      if (!own) return [];
+      const mistake = mistakes.has(vocabId) ? 0 : 1;
+      return [{ vocabId, own, mistake, seen: lastSeen.get(vocabId) ?? -Infinity, tie: random() }];
+    })
     .sort((a, b) => a.mistake - b.mistake || a.seen - b.seen || a.tie - b.tie)
-    .slice(0, size) // 2. with as many words as the run has questions, or more, the first ones get 1 question each
-    .map(({ v }) => v);
+    .slice(0, size); // 2. with as many words as the run has questions, or more, the first ones get 1 question each
 
   // 3. With fewer, each round gives every word one more type, in the same order, until the run is full.
   // Mixed keeps 1 typed question in 3: after n questions, about n / 3 are typed. A random phase moves
@@ -104,9 +108,8 @@ export function pickReviewQuestions({
   let typedCount = 0;
   for (let added = true; added && picked.length < size;) {
     added = false;
-    for (const vocabId of order) {
+    for (const { vocabId, own } of order) {
       if (picked.length === size) break;
-      const own = left.get(vocabId)!;
       if (own.size === 0) continue;
       // The group the share asks for; the other one if this word has none left of it, or if only the
       // other one holds a type the learner last got wrong (rule 1 comes before the share).
@@ -117,7 +120,7 @@ export function pickReviewQuestions({
       const wrong = (types: QuestionType[]) => types.some((t) => rank(vocabId, t) === WRONG);
       const group = first.length && (wrong(first) || !wrong(other)) ? first : other;
       const type = sortTypes(vocabId, group, rank, used, random)[0];
-      picked.push(pickOne(own.get(type)!, random));
+      picked.push(pickOne(mustExist(own.get(type)), random));
       own.delete(type);
       used.set(type, (used.get(type) ?? 0) + 1);
       if (FILL_IN_TYPES.includes(type)) typedCount++;
@@ -205,18 +208,19 @@ function spreadApart(questions: Question[], random: () => number): Question[] | 
   while (out.length < questions.length) {
     const recent = new Set(placed.slice(-(GAP - 1)));
     let options = [...left.keys()].filter((w) => !recent.has(w));
-    let word: string | undefined;
-    while (options.length && !word) {
+    let found: string | undefined;
+    while (options.length && !found) {
       const pick = pickWeighted(options, left, random);
       const after = counts();
-      after.set(pick, after.get(pick)! - 1);
-      if (greedyFits(after, [...placed, pick])) word = pick;
+      after.set(pick, mustExist(after.get(pick)) - 1);
+      if (greedyFits(after, [...placed, pick])) found = pick;
       else options = options.filter((w) => w !== pick);
     }
-    const list = left.get(word!)!; // the greedy choice always fits, so a word is found
-    out.push(list.pop()!);
-    if (list.length === 0) left.delete(word!);
-    placed.push(word!);
+    const word = mustExist(found); // the greedy choice always fits, so a word is found
+    const list = mustExist(left.get(word));
+    out.push(mustExist(list.pop()));
+    if (list.length === 0) left.delete(word);
+    placed.push(word);
   }
   return out;
 }
@@ -230,14 +234,14 @@ function greedyFits(counts: Map<string, number>, placed: string[]): boolean {
   const lastAt = (w: string) => order.lastIndexOf(w);
   while (left.size) {
     const recent = new Set(order.slice(-(GAP - 1)));
-    const free = [...left.keys()].filter((w) => !recent.has(w));
+    const free = [...left].filter(([w]) => !recent.has(w));
     if (!free.length) return false;
-    const word = free.reduce((a, b) =>
-      left.get(b)! > left.get(a)! || (left.get(b) === left.get(a) && lastAt(b) < lastAt(a)) ? b : a,
+    const [word, count] = free.reduce((a, b) =>
+      b[1] > a[1] || (b[1] === a[1] && lastAt(b[0]) < lastAt(a[0])) ? b : a,
     );
     order.push(word);
-    if (left.get(word) === 1) left.delete(word);
-    else left.set(word, left.get(word)! - 1);
+    if (count === 1) left.delete(word);
+    else left.set(word, count - 1);
   }
   return true;
 }
@@ -252,12 +256,11 @@ function spreadNotNextTo(questions: Question[], random: () => number): Question[
   const out: Question[] = [];
   let prev: string | undefined;
   for (let remaining = questions.length; remaining > 0; remaining--) {
-    const words = [...left.keys()];
-    const forced = words.find((w) => w !== prev && left.get(w)!.length > remaining - left.get(w)!.length);
-    const allowed = words.filter((w) => w !== prev);
-    const word = forced ?? (allowed.length ? pickWeighted(allowed, left, random) : prev!);
-    const list = left.get(word)!;
-    out.push(list.pop()!);
+    const forced = [...left].find(([w, qs]) => w !== prev && qs.length > remaining - qs.length)?.[0];
+    const allowed = [...left.keys()].filter((w) => w !== prev);
+    const word = forced ?? (allowed.length ? pickWeighted(allowed, left, random) : mustExist(prev));
+    const list = mustExist(left.get(word));
+    out.push(mustExist(list.pop()));
     if (list.length === 0) left.delete(word);
     prev = word;
   }
@@ -266,10 +269,11 @@ function spreadNotNextTo(questions: Question[], random: () => number): Question[
 
 // A word chosen in proportion to how many questions it has left, so every question is equally likely next.
 function pickWeighted(words: string[], left: Map<string, Question[]>, random: () => number): string {
-  const total = words.reduce((n, w) => n + left.get(w)!.length, 0);
+  const count = (w: string) => mustExist(left.get(w)).length;
+  const total = words.reduce((n, w) => n + count(w), 0);
   let r = random() * total;
   for (const w of words) {
-    r -= left.get(w)!.length;
+    r -= count(w);
     if (r < 0) return w;
   }
   return words[words.length - 1];

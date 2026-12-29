@@ -83,7 +83,7 @@ function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: boolean
         </p>
         <p className="sidebar__me">
           <span className="sidebar__avatar" aria-hidden="true">
-            {[...name.trim()][0]?.toUpperCase()}
+            {Array.from(name.trim())[0]?.toUpperCase()}
           </span>
           <b>{name}</b>
         </p>

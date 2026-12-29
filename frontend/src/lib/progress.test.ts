@@ -4,7 +4,7 @@ import { answersPerDay, dayOf, finishingAnswer, learnedWords, mistakeList, strea
 
 let clock = 0;
 const answers = (vocabId: string, marks: string): WordAnswer[] =>
-  [...marks].map((m) => ({
+  Array.from(marks, (m) => ({
     vocabId,
     correct: m === "+",
     answeredAt: new Date(Date.UTC(2026, 10, 20, 0, 0, clock++)).toISOString(),

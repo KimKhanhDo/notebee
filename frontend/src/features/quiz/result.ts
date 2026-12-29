@@ -17,7 +17,7 @@ export function runResult<V extends VocabEntry>(
   const total = questions.length;
   const correct = questions.filter((q) => answers[q.id]?.correct).length;
   const byId = new Map(vocab.map((v) => [v.id, v]));
-  const wrongIds = new Set(questions.filter((q) => answers[q.id]?.correct === false).map((q) => q.vocabId));
+  const wrongIds = new Set(questions.filter((q) => answers[q.id] && !answers[q.id].correct).map((q) => q.vocabId));
   const wrongWords = [...wrongIds].map((id) => byId.get(id)).filter((v): v is V => v !== undefined);
   return { correct, total, percent: total === 0 ? 0 : Math.round((100 * correct) / total), wrongWords };
 }

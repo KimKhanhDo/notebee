@@ -63,7 +63,7 @@ export function AddLessonPage() {
     },
     onSuccess: async (lesson, attempt) => {
       await refresh.lessonCreated(queryClient, lesson);
-      if (!attempt.signal.aborted) navigate(`/lessons/${lesson.id}`);
+      if (!attempt.signal.aborted) void navigate(`/lessons/${lesson.id}`);
     },
     onError: (err, attempt) => {
       if (attempt.signal.aborted) return; // cancelled: the form is already back
@@ -128,7 +128,7 @@ export function AddLessonPage() {
             create.mutate(stop.current);
           }}
         >
-          <div className="block add-lesson__card">
+          <div className="paper-block add-lesson__card">
             {failure && (
               <div className="add-lesson__alert" role="alert">
                 <AlertIcon />
@@ -222,7 +222,7 @@ export function AddLessonPage() {
 // Cancel only while the notes are being made: once the lesson exists, it is opening.
 function WaitingCard({ what, onCancel }: { what: string; onCancel?: () => void }) {
   return (
-    <section className="block add-lesson-wait" role="status">
+    <section className="paper-block add-lesson-wait" role="status">
       <img className="add-lesson-wait__bee" src={honeybee} alt="" width={120} height={120} />
       <h1>
         <span className="add-lesson-wait__swipe">Making your notes...</span>

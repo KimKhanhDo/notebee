@@ -2,6 +2,7 @@
 // list (no transcript), working as tabs; the chosen way's box takes the place of the link in the card.
 // Arrow keys, Home and End move between the cards.
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { mustExist } from "../../lib/mustExist";
 import { countWords, wordList, type OtherWay, type TranscriptDraft } from "./create";
 import { FileIcon, LinkIcon, ListIcon, TextIcon } from "./icons";
 import { RequiredStar } from "./LessonInfoFields";
@@ -103,7 +104,7 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: PanelProps) {
   const set = (changes: Partial<TranscriptDraft>) => onChange({ ...transcript, ...changes });
   const fileInput = useRef<HTMLInputElement>(null);
   const [notPdf, setNotPdf] = useState(false); // a dropped file that is not a PDF
-  const way = WAYS.find((w) => w.value === transcript.tab)!;
+  const way = mustExist(WAYS.find((w) => w.value === transcript.tab));
   const words = wordList(transcript.words).length;
 
   return (

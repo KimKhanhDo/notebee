@@ -5,17 +5,22 @@
 // node is left alone, and an insert beside a moved node becomes an append, so the page keeps
 // working. Elsewhere nothing changes.
 export function guardAgainstTranslation() {
-  const { removeChild, insertBefore } = Node.prototype;
+  // The browser's own methods, typed to show that they are only ever called on a node.
+  const own: {
+    removeChild: (this: Node, child: Node) => Node;
+    insertBefore: (this: Node, node: Node, before: Node | null) => Node;
+  } = Node.prototype;
+  const { removeChild, insertBefore } = own;
 
   Node.prototype.removeChild = function <T extends Node>(this: Node, child: T): T {
-    if (child.parentNode === this) return removeChild.call(this, child) as T;
+    if (child.parentNode === this) removeChild.call(this, child);
     // Moved into an extension's element inside this parent: remove it there, or the old words stay.
-    if (child.parentNode && this.contains(child)) removeChild.call(child.parentNode, child);
+    else if (child.parentNode && this.contains(child)) removeChild.call(child.parentNode, child);
     return child;
   };
 
   Node.prototype.insertBefore = function <T extends Node>(this: Node, node: T, before: Node | null): T {
-    if (before && before.parentNode !== this) return insertBefore.call(this, node, null) as T;
-    return insertBefore.call(this, node, before) as T;
+    insertBefore.call(this, node, before && before.parentNode !== this ? null : before);
+    return node;
   };
 }

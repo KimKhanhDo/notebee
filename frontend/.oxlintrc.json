@@ -6,6 +6,9 @@
     "node": true,
     "es2024": true
   },
+  "options": {
+    "typeAware": true
+  },
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -16,6 +19,17 @@
     "react/react-in-jsx-scope": "off",
     "typescript/no-explicit-any": "error",
     "typescript/consistent-type-imports": "error",
+    "typescript/consistent-return": "off",
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-deprecated": "error",
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
     "eqeqeq": "error",
     "no-console": "error",
     "unicorn/no-array-sort": "off",
@@ -30,6 +44,65 @@
   },
   "ignorePatterns": ["dist", "node_modules"],
   "overrides": [
+    {
+      // A feature does not import from another feature (docs/standards/frontend.md, "Where code goes").
+      "files": ["src/features/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["../*/**", "!../../**", "**/features/**"],
+                "message": "A feature does not import from another feature."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Until Clean-up 7: lesson-detail takes the lesson info fields from lesson-form.
+      "files": ["src/features/lesson-detail/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "../*/**",
+                  "!../../**",
+                  "!../lesson-form/**",
+                  "**/features/**",
+                  "!**/features/lesson-form/**"
+                ],
+                "message": "A feature does not import from another feature."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // A wrong guess in these fails a test, not a learner.
+      "files": ["**/*.test.{ts,tsx,mjs}", "src/test/**", "src/mocks/**", "scripts/**"],
+      "rules": {
+        "typescript/no-non-null-assertion": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/no-unsafe-call": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
     {
       "files": ["scripts/**"],
       "rules": {

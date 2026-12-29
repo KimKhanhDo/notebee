@@ -1,14 +1,6 @@
 // S3's own audio player (screens.md, S3 "Layout"): play / pause, a bar to drag, the time. One
 // <audio> element plays; the slim jump bar shows a second play / pause button for the same audio.
-import {
-  useCallback,
-  useRef,
-  useState,
-  type AudioHTMLAttributes,
-  type CSSProperties,
-  type RefObject,
-  type SyntheticEvent,
-} from "react";
+import { useCallback, useRef, useState, type AudioHTMLAttributes, type RefObject, type SyntheticEvent } from "react";
 import { Icon } from "../../components/Icon";
 import { formatTime } from "./audio";
 
@@ -125,7 +117,7 @@ export function AudioPlayer({ audio, src, title }: { audio: AudioControl; src: s
             step="any"
             value={known ? audio.time : 0}
             disabled={!known}
-            style={{ "--progress": `${progress}%` } as CSSProperties}
+            style={{ "--progress": `${progress}%` }}
             onChange={(e) => audio.seek(Number(e.target.value))}
           />
           <span className="audio-player__time">{formatTime(audio.duration)}</span>

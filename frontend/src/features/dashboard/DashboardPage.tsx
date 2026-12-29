@@ -3,7 +3,7 @@
 // Layout (screens.md, S5 "Layout"): Continue and the streak on top, My progress below, Next up on the right.
 // A new learner sees "Start here" in place of Continue, and a Next up with nothing to review yet;
 // a learner who has answered before but has nothing to continue sees "Welcome back".
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { useDashboard, useMe } from "../../api/queries";
 import { chartBars } from "./chart";
@@ -28,7 +28,7 @@ export function DashboardPage() {
       </div>
       {dashboard.isPending && <Loading shape="dashboard" />}
       {dashboard.isError && (
-        <div role="alert" className="block">
+        <div role="alert" className="paper-block">
           <p>Could not load your progress: {dashboard.error.message}</p>
           <button type="button" className="button" onClick={() => dashboard.refetch()}>
             Try again
@@ -56,7 +56,7 @@ function DashboardView({
     <div className="dashboard__grid">
       <div className="dashboard__top">
         {continueLesson && (
-          <section className="block dashboard__continue" aria-labelledby="dashboard-continue">
+          <section className="paper-block dashboard__continue" aria-labelledby="dashboard-continue">
             <h2 id="dashboard-continue">Continue</h2>
             <p className="dashboard__lesson">{continueLesson.title}</p>
             {/* Only "In progress": the last score would read as progress beside the bar (screens.md, S5). */}
@@ -81,7 +81,7 @@ function DashboardView({
           </section>
         )}
         {!continueLesson && (
-          <section className="block dashboard__continue" aria-labelledby="dashboard-start">
+          <section className="paper-block dashboard__continue" aria-labelledby="dashboard-start">
             <h2 id="dashboard-start">{isNew ? "Start here" : "Welcome back"}</h2>
             <p className="dashboard__lesson">{isNew ? "Choose your first lesson" : "Pick your next lesson"}</p>
             <p className="dashboard__start-text">
@@ -95,7 +95,7 @@ function DashboardView({
           </section>
         )}
 
-        <section className="block dashboard__streak" aria-labelledby="dashboard-streak">
+        <section className="paper-block dashboard__streak" aria-labelledby="dashboard-streak">
           <h2 id="dashboard-streak">Streak</h2>
           {streak > 0 ? (
             <p className="dashboard__streak-text pen">
@@ -118,7 +118,7 @@ function DashboardView({
         </section>
       </div>
 
-      <section className="block dashboard__progress-block" aria-labelledby="dashboard-progress">
+      <section className="paper-block dashboard__progress-block" aria-labelledby="dashboard-progress">
         <div className="dashboard__progress-head">
           <h2 id="dashboard-progress">My progress</h2>
           <ProgressInfo />
@@ -142,7 +142,7 @@ function DashboardView({
                   {/* The day comes first for screen readers ("Today, 1 answer"); CSS puts it under the bar. */}
                   <span className="dashboard__day">{b.label}</span>
                   {/* The count rides on top of its bar, so an empty day's 0 sits on the baseline. */}
-                  <span className="dashboard__track" style={{ "--percent": b.percent } as CSSProperties}>
+                  <span className="dashboard__track" style={{ "--percent": b.percent }}>
                     {/* An empty day shows no "0" over its bar (today keeps its number); screen readers still hear it. */}
                     <span
                       className={
@@ -164,7 +164,7 @@ function DashboardView({
       </section>
 
       {/* One paper card: the words on top, the review at its foot under a thin line. */}
-      <section className="block dashboard__next" aria-labelledby="dashboard-next">
+      <section className="paper-block dashboard__next" aria-labelledby="dashboard-next">
         <div className="dashboard__mistakes">
           <h2 id="dashboard-next">Next up</h2>
           {isNew ? (

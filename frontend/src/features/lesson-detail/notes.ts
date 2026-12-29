@@ -1,7 +1,6 @@
 // S3 edit mode: the summary, grammar and study tips (screens.md, S3-4, S3-AC13). Saved by
 // "Done" in the same PATCH as the lesson info; they never touch the questions.
-import type { UpdateLessonRequest } from "../../types";
-import type { GrammarPoint, Lesson } from "../../types";
+import type { GrammarPoint, Lesson, UpdateLessonRequest } from "../../types";
 
 export interface NotesDraft {
   summary: string;

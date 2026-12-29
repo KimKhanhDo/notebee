@@ -35,7 +35,7 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
         allLabel="All levels"
         options={LEVELS}
         value={filters.level ?? ""}
-        onChange={(v) => onChange({ ...filters, level: (v || undefined) as LessonFilters["level"] })}
+        onChange={(v) => onChange({ ...filters, level: LEVELS.find((l) => l.value === v)?.value })}
       />
       <FilterGroup
         name="topic"
@@ -77,8 +77,8 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
             type="button"
             className="link-button"
             onClick={() => {
-              if (topics.isError) topics.refetch();
-              if (series.isError) series.refetch();
+              if (topics.isError) void topics.refetch();
+              if (series.isError) void series.refetch();
             }}
           >
             Try again
@@ -143,10 +143,10 @@ function FilterGroup({ name, label, allLabel, options, value, onChange, dropdown
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
-      if (!group.current?.contains(e.target as Node)) setOpen(false);
+      if (!(e.target instanceof Node && group.current?.contains(e.target))) setOpen(false);
     };
     const key = (e: KeyboardEvent) => {
-      if ((e.key === "Escape" || e.key === "Enter") && group.current?.contains(e.target as Node)) {
+      if ((e.key === "Escape" || e.key === "Enter") && e.target instanceof Node && group.current?.contains(e.target)) {
         e.preventDefault();
         setOpen(false);
         toggle.current?.focus();

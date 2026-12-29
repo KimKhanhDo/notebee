@@ -11,7 +11,10 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Tried and dropped:** starting the whole session as an agent (the `agent` setting). It replaces Claude Code's own instructions, among them how to write memory. The leader's instructions are loaded by a hook at the start of a session instead.
   - **Limit:** the hook reads file edits and ordinary git commands. It misses a shell command such as `sed -i` that changes a file, and the forms of git listed at the top of `roles.mjs`, so the leader still looks at `git diff` and `git log`.
 - **Decided:** the screenshot tests from Clean-up 1 are removed. Kim does not mind a few pixels and will report what looks wrong in daily use. They can be found again in the history, in pull request 7.
-- **Next:** Clean-up 2.
+- **Done:** Clean-up 2, Tailwind with Notebee's values and the stricter lint rules. The old and the new app were compared element by element (S1 to S7, light and dark, 1280 and 390 px): only the flying bee on S7 differed.
+  - **Learned:** the Prettier plugin for Tailwind removes the space in `${on ? " x" : ""}` and so joins two class names. `tailwindPreserveWhitespace` stops it; no test catches it.
+  - **For Clean-up 3:** the rules on `main` (`index.css`) and the 6px corners of `:focus-visible` (`theme.css`) are outside Tailwind's layers, so they win over its classes. A button moved to Tailwind would change its corners when it has the focus.
+- **Next:** Clean-up 3.
 
 ## 28/12/2026
 

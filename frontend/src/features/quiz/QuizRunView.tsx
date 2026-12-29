@@ -77,7 +77,7 @@ export function QuizRunView(props: Props) {
   // when the learner leaves; it then stays, even while a failed answer is sent again.
   if (!ended && total > 0 && answered === total && !saving) setEnded(true);
 
-  const visible = run.questions.filter((q) => !mistakesOnly || answers[q.id]?.correct === false);
+  const visible = run.questions.filter((q) => !mistakesOnly || (answers[q.id] && !answers[q.id].correct));
   const nextOpen = run.questions.find((q) => !answers[q.id]);
 
   // A pressed square scrolls to its question; when the card is not on screen yet ("Show answers" closed,
@@ -197,7 +197,7 @@ export function QuizRunView(props: Props) {
     main = (
       <>
         {visible.length === 0 && (
-          <p className="block quiz-empty">
+          <p className="paper-block quiz-empty">
             <b>No mistakes so far.</b> Press "Show mistakes" again to see every question.
           </p>
         )}
@@ -294,7 +294,7 @@ function QuizPanel({
         </b>
         <progress value={answered} max={total} tabIndex={-1} />
       </div>
-      <aside className="block quiz-panel" ref={panel} aria-label="Quiz progress">
+      <aside className="paper-block quiz-panel" ref={panel} aria-label="Quiz progress">
         <p className="quiz-panel__count">{count}</p>
         <progress value={answered} max={total} aria-label="Progress" />
         <ol className="quiz-squares" aria-label="Questions">

@@ -12,7 +12,7 @@ const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 // Anything but a known choice (nothing stored yet, an old value) means "Same as device".
 export function parseChoice(stored: string | null | undefined): ThemeChoice {
-  return THEME_CHOICES.includes(stored as ThemeChoice) ? (stored as ThemeChoice) : "device";
+  return THEME_CHOICES.find((c) => c === stored) ?? "device";
 }
 
 export function resolveTheme(chosen: ThemeChoice, darkDevice: boolean): Theme {
@@ -33,7 +33,7 @@ function readStored(): string | null {
 }
 
 function deviceIsDark() {
-  return typeof window !== "undefined" && window.matchMedia?.(DARK_QUERY).matches === true;
+  return typeof window !== "undefined" && (window.matchMedia?.(DARK_QUERY).matches ?? false); // jsdom has no matchMedia
 }
 
 function apply() {
