@@ -7,7 +7,7 @@ import { refresh } from "../../api/queries";
 import { Icon } from "../../components/Icon";
 import { groupVocab, partOfSpeechLabel } from "../../lib/lesson";
 import type { Lesson, VocabEntry, VocabInput } from "../../types";
-import { wordCount } from "./words";
+import { VocabGroupHead } from "./VocabGroupHead";
 import { WordForm } from "./WordForm";
 import { Button } from "../../components/Button";
 
@@ -96,10 +96,7 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
       )}
       {groups.map((g, i) => (
         <div key={g.name} className="vocab-group">
-          <div className="vocab-group__head">
-            <h3 id={`edit-group-${i}`}>{g.name}</h3>
-            <span className="vocab-group__count">{wordCount(g.entries.length)}</span>
-          </div>
+          <VocabGroupHead id={`edit-group-${i}`} name={g.name} words={g.entries.length} />
           <div className="table-scroll">
             <table className="vocab-table vocab-table--edit" aria-labelledby={`edit-group-${i}`}>
               <thead>
@@ -132,9 +129,7 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
                         </span>
                       </th>
                       <td className="vocab-table__type">{partOfSpeechLabel(v.partOfSpeech)}</td>
-                      <td className="vocab-table__meaning" lang="vi">
-                        {v.meaning}
-                      </td>
+                      <td lang="vi">{v.meaning}</td>
                       <td className="vocab-actions">
                         {open?.kind === "delete" && open.id === v.id ? (
                           <div role="group" aria-label={`Delete ${v.term}?`} className="vocab-actions__confirm">

@@ -27,7 +27,10 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Changed on purpose:** "Add topic" shows the focus ring, which its outline used to hide.
   - **For Clean-up 7:** S3 edit mode already uses the shared form boxes (`components/TextFields.tsx`); the rest of its styling is still in `lesson-detail.css`.
   - **For Clean-up 8:** `data-medium-wide` on a page's outer element gives it 64rem (`routes.tsx`), the width the quiz needs too.
-- **Next:** Clean-up 7.
+- **Done:** the first half of Clean-up 7, reading a lesson. All 502 pictures of S3, reading and editing, with hover, focus and scrolling, are the same in the old and the new app, and so are those of the other screens.
+  - **For the second half:** `lesson-detail.css` holds only edit mode's rules now. `Notice` and `VocabGroupHead` are shared by both modes. The lesson info fields still come from `lesson-form/`: move them to `components/` and take the exception out of `.oxlintrc.json`.
+  - **For Clean-up 8:** `LevelTag` takes a `className`, so S6 can size it without `.level-tag`.
+- **Next:** the second half of Clean-up 7, editing a lesson.
 
 ## 28/12/2026
 

@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the frontend clean-up. The next piece is **Clean-up 7**, the Lesson screen, in two pull requests: reading first, then editing.
+**Now:** the frontend clean-up. The next piece is the second half of **Clean-up 7**: editing a lesson. The first half, reading it, is done.
 
 | Status | Meaning |
 |---|---|
