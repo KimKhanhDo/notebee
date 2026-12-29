@@ -1,29 +1,26 @@
-// S3 Lesson detail (screens.md, "S3 - Lesson detail"): read mode (one lesson card with the media
-// and "Jump to", then the parts), and edit mode in three tabs. A new lesson opens while its quiz is made and changes to "Start quiz"
-// by itself. "Done" saves the info and makes questions for edited and new words. Only the lesson
-// owner sees the controls that change the lesson or make its questions.
-import { useMutation, useQuery, useQueryClient, type UseMutationResult } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+// S3 Lesson detail (screens.md, "S3 - Lesson detail"): read mode (ReadView), and edit mode in three
+// tabs. A new lesson opens while its quiz is made and changes to "Start quiz" by itself. "Done" saves
+// the info and makes questions for edited and new words. Only the lesson owner sees the controls that
+// change the lesson or make its questions.
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { Icon } from "../../components/Icon";
-import { playerSource } from "../../lib/lesson";
 import { api, ApiError } from "../../api/client";
 import { lessonQuery, refresh } from "../../api/queries";
 import type { Lesson } from "../../types";
 import { draftFromLesson, infoChanges, validateInfo, type InfoErrors, type LessonInfoDraft } from "../lesson-form/info";
 import { LessonInfoFields } from "../lesson-form/LessonInfoFields";
 import { notesChanges, notesDraftFromLesson, type NotesDraft } from "./notes";
-import { AudioPlayer, useAudio } from "./AudioPlayer";
 import { DiscardAsk } from "./DiscardAsk";
 import { EditTabs } from "./EditTabs";
-import { JumpBar, JumpRow, useJumpState, type Part } from "./JumpNav";
 import { GrammarFields, SummaryField, TipsField } from "./NotesFields";
-import { Grammar, LessonInfo, Section, Tips, Transcript, VideoPlayer, VocabText, Vocabulary } from "./sections";
+import { Notice } from "./Notice";
+import { ReadView } from "./ReadView";
 import "./lesson-detail.css";
 import { VocabEditor } from "./VocabEditor";
-import { notInQuiz } from "./words";
 import { Loading } from "../../components/Loading";
-import { Button, ButtonLink } from "../../components/Button";
+import { Button } from "../../components/Button";
 
 export function LessonDetailPage() {
   const { id = "" } = useParams();
@@ -145,7 +142,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
   if (!draft || !notes) return <ReadView lesson={lesson} generate={generate} onEdit={startEditing} />;
 
   return (
-    <article className="lesson-detail lesson-detail--edit">
+    <article className="lesson-detail lesson-detail--edit" data-lesson-wide>
       <div className="edit-head">
         <h1>Edit lesson</h1>
         <span className="edit-head__title">{lesson.title}</span>
@@ -173,10 +170,10 @@ function LessonView({ lesson }: { lesson: Lesson }) {
         </p>
       )}
       {save.isError && (
-        <p className="notice notice--error" role="alert">
+        <Notice tone="error">
           <Icon name="alert" />
           Could not save the lesson: {save.error.message}
-        </p>
+        </Notice>
       )}
       <EditTabs
         current={tab}
@@ -208,166 +205,4 @@ function LessonView({ lesson }: { lesson: Lesson }) {
       />
     </article>
   );
-}
-
-interface ReadProps {
-  lesson: Lesson;
-  generate: UseMutationResult<Awaited<ReturnType<typeof api.generateQuiz>>, Error, void>;
-  onEdit: () => void;
-}
-
-function ReadView({ lesson, generate, onEdit }: ReadProps) {
-  const owner = lesson.canEdit;
-  const hasQuiz = lesson.status === "READY";
-  const generating = generate.isPending || lesson.status === "GENERATING_QUIZ";
-  const stale = lesson.staleVocabIds.length;
-  const source = lesson.media ? playerSource(lesson.media) : undefined;
-  const audio = useAudio(source?.kind === "audio" ? source.src : undefined);
-  const rowRef = useRef<HTMLElement>(null);
-
-  // Built once per lesson, so the audio's time ticking does not redraw the transcript and tables.
-  const parts = useMemo(() => lessonParts(lesson), [lesson]);
-  const jump = useJumpState(rowRef, parts);
-  const side = parts.filter((p) => p.id === "grammar" || p.id === "tips");
-  const main = parts.filter((p) => !side.includes(p));
-
-  return (
-    <article className="lesson-detail">
-      <header className="paper-block lesson-card">
-        <div className="lesson-card__top">
-          <div className="lesson-card__head">
-            <div className="lesson-card__text">
-              <LessonInfo lesson={lesson} />
-              <h1>{lesson.title}</h1>
-              {lesson.description && <p className="lesson-card__description">{lesson.description}</p>}
-            </div>
-            <div className="lesson-card__actions">
-              {owner && (
-                <Button variant="quiet" onClick={onEdit} disabled={generating}>
-                  <Icon name="edit" />
-                  Edit
-                </Button>
-              )}
-              {hasQuiz ? (
-                <ButtonLink to={`/lessons/${lesson.id}/quiz`}>Start quiz</ButtonLink>
-              ) : (
-                owner && (
-                  <Button onClick={() => generate.mutate()} disabled={generating}>
-                    {generating && <span className="spinner spinner--on-blue" aria-hidden="true" />}
-                    {generating ? "Creating quiz..." : "Create quiz"}
-                  </Button>
-                )
-              )}
-            </div>
-          </div>
-
-          {owner && !hasQuiz && !generating && (generate.isError || lesson.status === "FAILED") && (
-            <p className="notice notice--error" role="alert">
-              <Icon name="alert" />
-              <span>
-                Quiz failed: could not create the quiz.{generate.isError && ` ${generate.error.message}`} Press
-                &quot;Create quiz&quot; to try again.
-              </span>
-            </p>
-          )}
-
-          {owner && hasQuiz && (stale > 0 || generate.isPending) && (
-            <div className={generate.isPending ? "notice notice--wait" : "notice"} role="status">
-              {generate.isPending ? (
-                <>
-                  <span className="spinner" aria-hidden="true" />
-                  <p>
-                    Making new questions for {stale === 1 ? "1 word" : `${stale} words`}... The quiz works meanwhile,
-                    without them.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <Icon name="info" />
-                  <p>
-                    {notInQuiz(
-                      lesson.vocab.filter((v) => lesson.staleVocabIds.includes(v.id)).map((v) => v.term),
-                      stale,
-                    )}
-                    {generate.isError && ` Could not make them: ${generate.error.message}`}
-                  </p>
-                  <Button variant="quiet" size="small" onClick={() => generate.mutate()}>
-                    Try again
-                  </Button>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        {source?.kind === "audio" && (
-          <div className="lesson-card__media lesson-card__media--audio">
-            <AudioPlayer audio={audio} src={source.src} title={lesson.title} />
-          </div>
-        )}
-        {lesson.media && source?.kind !== "audio" && (
-          <div className="lesson-card__media">
-            <VideoPlayer media={lesson.media} title={lesson.title} />
-          </div>
-        )}
-
-        {parts.length > 0 && <JumpRow parts={parts} rowRef={rowRef} onJump={jump.jump} />}
-      </header>
-
-      {parts.length > 0 && (
-        <JumpBar
-          parts={parts}
-          shown={jump.shown}
-          active={jump.active}
-          audio={source?.kind === "audio" ? audio : undefined}
-          onJump={jump.jump}
-        />
-      )}
-
-      <div className="lesson-parts">
-        {main.map((p) => (
-          <Section key={p.id} id={p.id} title={p.label}>
-            {p.content}
-          </Section>
-        ))}
-        {side.length > 0 && (
-          <div className="lesson-parts__side">
-            {side.map((p) => (
-              <Section key={p.id} id={p.id} title={p.label}>
-                {p.content}
-              </Section>
-            ))}
-          </div>
-        )}
-      </div>
-    </article>
-  );
-}
-
-// The parts in screens.md's order; a part with nothing in it is left out (S3-AC1).
-function lessonParts(lesson: Lesson): (Part & { content: ReactNode })[] {
-  const terms = lesson.vocab.map((v) => v.term);
-  const parts: (Part & { content: ReactNode })[] = [];
-  if (lesson.summary)
-    parts.push({
-      id: "summary",
-      label: "Summary",
-      content: (
-        <p className="lesson-summary">
-          <VocabText text={lesson.summary} terms={terms} />
-        </p>
-      ),
-    });
-  if (lesson.transcript.length > 0)
-    parts.push({
-      id: "transcript",
-      label: "Transcript",
-      content: <Transcript segments={lesson.transcript} terms={terms} />,
-    });
-  if (lesson.vocab.length > 0)
-    parts.push({ id: "vocabulary", label: "Vocabulary", content: <Vocabulary vocab={lesson.vocab} /> });
-  if (lesson.grammar.length > 0)
-    parts.push({ id: "grammar", label: "Grammar", content: <Grammar points={lesson.grammar} /> });
-  if (lesson.tips.length > 0) parts.push({ id: "tips", label: "Study tips", content: <Tips tips={lesson.tips} /> });
-  return parts;
 }
