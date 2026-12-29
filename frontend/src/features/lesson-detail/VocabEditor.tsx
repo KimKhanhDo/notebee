@@ -9,6 +9,7 @@ import { groupVocab, partOfSpeechLabel } from "../../lib/lesson";
 import type { Lesson, VocabEntry, VocabInput } from "../../types";
 import { wordCount } from "./words";
 import { WordForm } from "./WordForm";
+import { Button } from "../../components/Button";
 
 // Only the fields that changed, so an unchanged word keeps its questions.
 export function wordChanges(word: VocabEntry, input: VocabInput): Partial<VocabInput> {
@@ -139,17 +140,17 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
                           <div role="group" aria-label={`Delete ${v.term}?`} className="vocab-actions__confirm">
                             <p>Delete "{v.term}"? Past answers are kept.</p>
                             {remove.isError && <p role="alert">{remove.error.message}</p>}
-                            <button
-                              type="button"
-                              className="button button--small button--danger"
+                            <Button
+                              variant="danger"
+                              size="small"
                               onClick={() => remove.mutate(v.id)}
                               disabled={remove.isPending}
                             >
                               {remove.isPending ? "Deleting..." : "Delete"}
-                            </button>
-                            <button
-                              type="button"
-                              className="button button--quiet button--small"
+                            </Button>
+                            <Button
+                              variant="quiet"
+                              size="small"
                               onClick={() => {
                                 remove.reset();
                                 setOpen(null);
@@ -157,30 +158,30 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
                               disabled={remove.isPending}
                             >
                               Cancel
-                            </button>
+                            </Button>
                           </div>
                         ) : (
                           <>
-                            <button
-                              type="button"
-                              className="button button--quiet button--small"
+                            <Button
+                              variant="quiet"
+                              size="small"
                               aria-label={`Edit ${v.term}`}
                               disabled={busy}
                               onClick={() => setOpen({ kind: "edit", id: v.id })}
                             >
                               <Icon name="edit" />
                               <span className="vocab-actions__text">Edit</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="button button--quiet button--small button--danger-quiet"
+                            </Button>
+                            <Button
+                              variant="dangerQuiet"
+                              size="small"
                               aria-label={`Delete ${v.term}`}
                               disabled={busy}
                               onClick={() => setOpen({ kind: "delete", id: v.id })}
                             >
                               <Icon name="trash" />
                               <span className="vocab-actions__text">Delete</span>
-                            </button>
+                            </Button>
                           </>
                         )}
                       </td>

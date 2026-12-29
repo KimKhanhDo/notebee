@@ -7,6 +7,7 @@ import type { Question, VocabEntry } from "../../types";
 import { hintLines, letterBlanks } from "./hint";
 import { Cross, Tick } from "./marks";
 import { isTyped, QUESTION_TYPE_LABELS, sentenceInHint } from "./modes";
+import { TextButton } from "../../components/Button";
 
 export interface AnswerState {
   userAnswer: string; // the option tapped or the text typed
@@ -144,10 +145,7 @@ export function QuestionCard(props: Props) {
           )}
           {answer.save === "failed" && (
             <p className="question-card__unsaved" role="alert">
-              This answer was not saved.{" "}
-              <button type="button" className="link-button" onClick={onRetrySave}>
-                Try again
-              </button>
+              This answer was not saved. <TextButton onClick={onRetrySave}>Try again</TextButton>
             </p>
           )}
         </div>

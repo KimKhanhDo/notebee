@@ -4,14 +4,14 @@
 // A new learner sees "Start here" in place of Continue, and a Next up with nothing to review yet;
 // a learner who has answered before but has nothing to continue sees "Welcome back".
 import { useState } from "react";
-import { Link } from "react-router";
 import { useDashboard, useMe } from "../../api/queries";
 import { chartBars } from "./chart";
 import { greeting } from "./greeting";
 import { ProgressInfo } from "./ProgressInfo";
 import "./dashboard.css";
 import { Loading } from "../../components/Loading";
-import { ThemeButton } from "../../components/ThemeChoice";
+import { ThemeButton } from "../../components/ThemeButton";
+import { Button, ButtonLink } from "../../components/Button";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -30,9 +30,7 @@ export function DashboardPage() {
       {dashboard.isError && (
         <div role="alert" className="paper-block">
           <p>Could not load your progress: {dashboard.error.message}</p>
-          <button type="button" className="button" onClick={() => dashboard.refetch()}>
-            Try again
-          </button>
+          <Button onClick={() => dashboard.refetch()}>Try again</Button>
         </div>
       )}
       {dashboard.data && <DashboardView {...dashboard.data} />}
@@ -73,9 +71,9 @@ function DashboardView({
                 <p className="dashboard__answered">
                   {continueLesson.answeredCount} of {plural(continueLesson.questionCount, "question", "questions")}
                 </p>
-                <Link className="button" to={`/lessons/${continueLesson.id}/quiz?run=${continueLesson.sessionId}`}>
+                <ButtonLink to={`/lessons/${continueLesson.id}/quiz?run=${continueLesson.sessionId}`}>
                   Continue
-                </Link>
+                </ButtonLink>
               </div>
             </div>
           </section>
@@ -88,9 +86,7 @@ function DashboardView({
               {isNew ? "Open a lesson, read its notes, then take the quiz." : "Read its notes, then take the quiz."}
             </p>
             <div className="dashboard__continue-foot dashboard__start-foot">
-              <Link className="button" to="/lessons">
-                Lessons
-              </Link>
+              <ButtonLink to="/lessons">Lessons</ButtonLink>
             </div>
           </section>
         )}
@@ -208,15 +204,7 @@ function DashboardView({
           </p>
           {/* S6 opens with "My mistakes", or "Everything I've studied" when the list is empty.
               A new learner has nothing to review yet. */}
-          {isNew ? (
-            <button type="button" className="button" disabled>
-              Review
-            </button>
-          ) : (
-            <Link className="button" to="/review">
-              Review
-            </Link>
-          )}
+          {isNew ? <Button disabled>Review</Button> : <ButtonLink to="/review">Review</ButtonLink>}
         </div>
       </section>
     </div>

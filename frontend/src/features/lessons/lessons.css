@@ -101,7 +101,6 @@ body:has(.lessons) main {
 
 .lessons__add {
   justify-self: center;
-  padding-inline: 28px;
 }
 
 .lessons__filters-button {

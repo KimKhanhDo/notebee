@@ -14,7 +14,10 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Clean-up 2, Tailwind with Notebee's values and the stricter lint rules. The old and the new app were compared element by element (S1 to S7, light and dark, 1280 and 390 px): only the flying bee on S7 differed.
   - **Learned:** the Prettier plugin for Tailwind removes the space in `${on ? " x" : ""}` and so joins two class names. `tailwindPreserveWhitespace` stops it; no test catches it.
   - **For Clean-up 3:** the rules on `main` (`index.css`) and the 6px corners of `:focus-visible` (`theme.css`) are outside Tailwind's layers, so they win over its classes. A button moved to Tailwind would change its corners when it has the focus.
-- **Next:** Clean-up 3.
+- **Done:** Clean-up 3, the sidebar, the buttons and the cards over the page. Pictures of the old and the new app (316, S1 to S7, light and dark, laptop and iPhone size) were the same but for the corners of a few buttons, the focus ring and the theme card.
+  - **Changed on purpose:** buttons with a thin outline ("Cancel", "Keep editing") show the focus ring, which their outline used to hide. On a phone the bottom bar is dimmed too while the theme card is open, as the old code meant but did not do.
+  - **Learned:** the screenshot scenes in pull request 7 still work. Run from a temporary folder against a copy of `main` and a copy of the branch, they compare a clean-up piece in about 4 minutes, with nothing added to the project. The picture of the slim quiz bar can differ by 2 px between two runs of the same app.
+- **Next:** Clean-up 4.
 
 ## 28/12/2026
 

@@ -13,6 +13,7 @@ import { Pager } from "./Pager";
 import { useSearchText } from "./useSearchText";
 import "./lessons.css";
 import { Loading } from "../../components/Loading";
+import { Button, ButtonLink, TextButton } from "../../components/Button";
 
 const FILTERS_ID = "lesson-filters";
 
@@ -98,9 +99,9 @@ export function LessonsPage() {
             )}
           </button>
           {canAddLessons && (
-            <Link className="button lessons__add" to="/lessons/new">
+            <ButtonLink className="lessons__add" to="/lessons/new">
               Add lesson
-            </Link>
+            </ButtonLink>
           )}
         </div>
         {/* The rounded top edge of the sheet, kept on screen while the list scrolls under the bar.
@@ -126,9 +127,7 @@ export function LessonsPage() {
           {lessons.isError && (
             <div role="alert" className="lessons__note">
               <p>Could not load lessons: {lessons.error.message}</p>
-              <button type="button" className="button" onClick={() => lessons.refetch()}>
-                Try again
-              </button>
+              <Button onClick={() => lessons.refetch()}>Try again</Button>
             </div>
           )}
 
@@ -175,10 +174,7 @@ function NoMatch({ filters, onClearSearch }: { filters: LessonFilters; onClearSe
   return (
     <p className="lessons__note">
       No lessons match <strong className="lessons__searched">"{filters.q}"</strong>
-      {filtered ? " with these filters." : "."}{" "}
-      <button type="button" className="link-button" onClick={onClearSearch}>
-        Clear search
-      </button>
+      {filtered ? " with these filters." : "."} <TextButton onClick={onClearSearch}>Clear search</TextButton>
     </p>
   );
 }

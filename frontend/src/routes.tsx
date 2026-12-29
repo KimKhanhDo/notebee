@@ -1,20 +1,7 @@
 // The app's routes, and the layout around every screen but S7: the sidebar (screens.md, "Sidebar") and the page.
-import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import {
-  Link,
-  Navigate,
-  NavLink,
-  Outlet,
-  ScrollRestoration,
-  useLocation,
-  useNavigate,
-  type DataRouter,
-  type RouteObject,
-} from "react-router";
-import { useEffect, useId, useRef, useState } from "react";
-import { api } from "./api/client";
-import { Icon } from "./components/Icon";
-import { ThemeSwitch } from "./components/ThemeChoice";
+import type { QueryClient } from "@tanstack/react-query";
+import { Navigate, Outlet, ScrollRestoration, useLocation, type DataRouter, type RouteObject } from "react-router";
+import { Sidebar } from "./components/Sidebar";
 import { refresh, useMe } from "./api/queries";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { AddLessonPage } from "./features/lesson-form/AddLessonPage";
@@ -27,145 +14,6 @@ import { SignInPage } from "./features/sign-in/SignInPage";
 import { Loading } from "./components/Loading";
 import { PageError } from "./components/PageError";
 
-function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: boolean }) {
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-  const signOut = useMutation({
-    mutationFn: () => api.signOut(),
-    onSuccess: () => {
-      // Forget the person's data, then go to S7 in the same tick, before any screen renders again:
-      // S7 then asks the server afresh who is signed in.
-      refresh.signedOut(qc);
-      void navigate(SIGN_IN_PATH, { replace: true });
-    },
-  });
-  // "Lessons" is the current part on the list, a lesson and its quiz; "Add lesson" has its own item.
-  const { pathname } = useLocation();
-  const inLessons = pathname.startsWith("/lessons") && pathname !== "/lessons/new";
-
-  // On a phone, Sign out sits in the bottom bar beside the other items, so it asks first
-  // (screens.md, "Sidebar"). On a wide screen it signs out straight away.
-  // The card belongs to the page it was opened on, so tapping another item meanwhile closes it.
-  const [askedOn, setAskedOn] = useState<string>();
-  const asking = askedOn === pathname;
-  const signOutButton = useRef<HTMLButtonElement>(null);
-  const cancelButton = useRef<HTMLButtonElement>(null);
-  const askId = useId();
-  const pressSignOut = () => {
-    if (window.matchMedia?.("(max-width: 47.99rem)").matches) setAskedOn(pathname);
-    else signOut.mutate();
-  };
-  const stopAsking = () => {
-    setAskedOn(undefined);
-    signOutButton.current?.focus();
-  };
-  // The card opens on the safe choice, and Escape closes it.
-  useEffect(() => {
-    if (!asking) return;
-    cancelButton.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setAskedOn(undefined);
-      signOutButton.current?.focus();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [asking]);
-
-  return (
-    <>
-      <nav className="sidebar" aria-label="Main">
-        <p className="sidebar__brand">
-          <Icon name="notebook" />
-          <span>
-            Note<span className="brand-bee">bee</span>
-          </span>
-        </p>
-        <p className="sidebar__me">
-          <span className="sidebar__avatar" aria-hidden="true">
-            {Array.from(name.trim())[0]?.toUpperCase()}
-          </span>
-          <b>{name}</b>
-        </p>
-        <ul>
-          <li>
-            <NavLink to="/" end className="sidebar__item">
-              <Icon name="home" />
-              Dashboard
-            </NavLink>
-          </li>
-          <li>
-            <Link
-              to="/lessons"
-              className={inLessons ? "sidebar__item active" : "sidebar__item"}
-              aria-current={inLessons ? "page" : undefined}
-            >
-              <Icon name="lessons" />
-              Lessons
-            </Link>
-          </li>
-          <li>
-            <NavLink to="/review" className="sidebar__item">
-              <Icon name="review" />
-              Review
-            </NavLink>
-          </li>
-          {canAddLessons && (
-            <li>
-              <NavLink to="/lessons/new" className="sidebar__item">
-                <Icon name="add" />
-                Add lesson
-              </NavLink>
-            </li>
-          )}
-          <li className="sidebar__theme">
-            <ThemeSwitch />
-          </li>
-          <li>
-            <button
-              type="button"
-              className={asking ? "sidebar__item pressed" : "sidebar__item"}
-              onClick={pressSignOut}
-              disabled={signOut.isPending}
-              ref={signOutButton}
-            >
-              <Icon name="signOut" />
-              Sign out
-            </button>
-          </li>
-        </ul>
-        {signOut.isError && (
-          <p role="alert" className="sidebar__error">
-            Could not sign out: {signOut.error.message}
-          </p>
-        )}
-      </nav>
-      {asking && (
-        <>
-          <div className="bar-scrim" aria-hidden="true" onClick={stopAsking} />
-          <div
-            className="bar-card"
-            role="alertdialog"
-            aria-labelledby={`${askId}-title`}
-            aria-describedby={`${askId}-text`}
-          >
-            <h2 id={`${askId}-title`}>Sign out?</h2>
-            <p id={`${askId}-text`}>You can sign in again with Google at any time.</p>
-            <div className="bar-card__buttons">
-              <button type="button" className="button button--quiet" onClick={stopAsking} ref={cancelButton}>
-                Cancel
-              </button>
-              <button type="button" className="button" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
-                Sign out
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-    </>
-  );
-}
-
 // The session ended while the app was open (a 401 on any request): forget the person's data and
 // go to S7, which remembers the page. Nothing to do on S7 itself, which expects the 401.
 export function sessionEnded(router: Pick<DataRouter, "state" | "navigate">, qc: QueryClient) {
@@ -175,6 +23,11 @@ export function sessionEnded(router: Pick<DataRouter, "state" | "navigate">, qc:
   void router.navigate(signInUrl(location), { replace: true });
 }
 
+// The page beside the sidebar; on a phone, with room for the bottom bar. A screen that needs more width
+// sets it in its own CSS ("body:has(...) main").
+const MAIN =
+  "mx-auto w-full max-w-[44rem] min-w-0 flex-1 px-4 pt-6 pb-[calc(96px+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12";
+
 // Every screen but S7 needs a signed-in person: anyone else goes to S7, which remembers the page.
 // When the app cannot be reached, S7 says so and offers "Try again" (S7-AC4).
 function Layout() {
@@ -182,17 +35,18 @@ function Layout() {
   const location = useLocation();
   if (me.isPending)
     return (
-      <main>
+      <main className={MAIN}>
         <Loading />
       </main>
     );
   if (me.isError) return <Navigate to={signInUrl(location)} replace />;
   return (
-    <div className="app">
+    <div className="flex min-h-screen flex-col md:flex-row">
       {/* Moves the focus without changing the URL: a "#main" history entry would make
           ScrollRestoration restore an old scroll position instead. */}
       <a
-        className="skip-link"
+        // Out of sight until the keyboard reaches it, first on every page.
+        className="absolute top-2 left-2 z-100 -translate-y-[200%] rounded-pill bg-blue px-4 py-2 font-bold text-on-blue no-underline focus-visible:translate-y-0"
         href="#main"
         onClick={(e) => {
           e.preventDefault();
@@ -202,7 +56,7 @@ function Layout() {
         Skip to content
       </a>
       <Sidebar name={me.data.name} canAddLessons={me.data.canAddLessons} />
-      <main id="main" tabIndex={-1}>
+      <main id="main" className={MAIN} tabIndex={-1}>
         <Outlet />
       </main>
       {/* A new page opens at its top; Back returns to where the page was. */}
