@@ -6,8 +6,9 @@ The rules for this code are in [docs/standards/frontend.md](../docs/standards/fr
 
 The prototype does not follow every standard yet. Until its clean-up piece in the [roadmap](../plans/roadmap.md) is done:
 
-- Much of the styling is still hand-written CSS, one `.css` file beside each screen. Clean-up 5 to 8 move it to Tailwind; new code uses Tailwind from the start.
+- Much of the styling is still hand-written CSS, one `.css` file beside each screen. Clean-up 6 to 8 move it to Tailwind; new code uses Tailwind from the start.
 - Tailwind knows only the values named in `src/theme.css`: `bg-red-500` gives nothing, without a warning. Its reset (Preflight) is off until Clean-up 9, so headings, lists and buttons keep the browser's margins and borders unless a class removes them.
+- Leave a space between a class name and `${`: Tailwind does not see the class in `` `rounded-sm${on ? " x" : ""}` ``, so it has no styling unless another file happens to use it too.
 - Hand-written rules win over Tailwind classes on the same element, because they are outside its layers. When a component moves to Tailwind, take its old class off, and check the classes that stay for rules that used to lose.
 - Buttons are `Button`, `ButtonLink` and `TextButton` (`components/Button.tsx`), and a card over the page is an `OverlayCard`. `Button` and `LevelTag` still carry their old class name, without rules of its own, because screens not moved yet restyle them through it (`.notice .button`). When a screen moves, its rules for them go too: use `size`, `variant` or `className`.
 - `lesson-detail/` imports the lesson info fields from `lesson-form/`, the one import between features.
