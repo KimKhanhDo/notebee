@@ -1,0 +1,95 @@
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { whyNot } from "../../.claude/hooks/roles.mjs";
+
+const edit = (role, path) => whyNot(role, "Edit", { path });
+const run = (role, command) => whyNot(role, "Bash", { command });
+
+const CODE = "frontend/src/features/quiz/select.ts";
+const TEST = "frontend/src/features/quiz/select.test.ts";
+
+describe("who may change which file", () => {
+  it.each([
+    ["coder", CODE],
+    ["coder", "backend/src/server.ts"],
+    ["coder", ".github/workflows/checks.yml"],
+    ["test-writer", TEST],
+    ["test-writer", "frontend/src/features/quiz/QuizPage.test.tsx"],
+    ["test-writer", "frontend/src/test/render.tsx"],
+    ["test-writer", "frontend/screenshots/s4-quiz.shots.ts"],
+    ["leader", "plans/clean-up-2.md"],
+    ["leader", "docs/images/screen-dashboard.png"],
+    ["leader", "frontend/CLAUDE.md"],
+    ["leader", ".claude/agents/coder.md"],
+    ["leader", ".impeccable/mocks/overview/overview.html"],
+  ])("%s may change %s", (role, path) => {
+    expect(edit(role, path)).toBeNull();
+  });
+
+  it.each([
+    ["coder", TEST, "test-writer"],
+    ["coder", "frontend/screenshots/helpers.ts", "test-writer"],
+    ["coder", "docs/screens.md", "leader"],
+    ["coder", "frontend/src/mocks/README.md", "leader"],
+    ["coder", ".claude/hooks/roles.mjs", "leader"],
+    ["test-writer", CODE, "coder"],
+    ["test-writer", "plans/clean-up-2.md", "leader"],
+    ["leader", CODE, "coder"],
+    ["leader", TEST, "test-writer"],
+    ["code-reviewer", CODE, "coder"],
+    ["plan-reviewer", "plans/clean-up-2.md", "leader"],
+    ["general-purpose", CODE, "coder"],
+  ])("%s may not change %s: that is the job of the %s", (role, path, owner) => {
+    expect(edit(role, path)).toContain(`the ${owner}'s`);
+  });
+});
+
+describe("who may run which command", () => {
+  it.each(["git commit -m x", "cd frontend && git add .", "git -C .. push", "git checkout -- a.ts", "git stash", "gh pr merge 8"])(
+    "only the leader may run %s",
+    (command) => {
+      expect(run("coder", command)).toContain("the leader's");
+      expect(run("test-writer", command)).toContain("the leader's");
+      expect(run("leader", command)).toBeNull();
+    },
+  );
+
+  it.each([
+    "git diff --stat",
+    "git status",
+    "git log --oneline -5",
+    "git --no-pager show HEAD:frontend/package.json",
+    "npm test",
+    'grep -rn "git commit" docs',
+    "cat .gitignore",
+  ])("everyone may run %s", (command) => {
+    expect(run("coder", command)).toBeNull();
+  });
+});
+
+describe("the hook, run the way Claude Code does", () => {
+  const root = join(import.meta.dirname, "..", "..");
+  const hook = (input) =>
+    spawnSync("node", [join(root, ".claude/hooks/role-guard.mjs")], { input: JSON.stringify(input), encoding: "utf8" });
+  const editing = (path, more) => ({ tool_name: "Edit", tool_input: { file_path: path }, cwd: root, ...more });
+
+  it("stops a helper agent that does another one's job, and says whose it is", () => {
+    const result = hook(editing(join(root, TEST), { agent_id: "a1", agent_type: "coder" }));
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("test-writer");
+  });
+
+  it("takes the main conversation for the leader", () => {
+    expect(hook(editing(join(root, CODE))).status).toBe(2);
+    expect(hook(editing(join(root, "docs/log.md"))).status).toBe(0);
+  });
+
+  it("leaves files outside the project alone", () => {
+    expect(hook(editing("/tmp/notes.ts")).status).toBe(0);
+  });
+
+  it("stops the change when it cannot read what is being asked", () => {
+    expect(spawnSync("node", [join(root, ".claude/hooks/role-guard.mjs")], { input: "not json" }).status).toBe(2);
+  });
+});

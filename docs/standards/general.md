@@ -38,7 +38,7 @@ What a tool can check, a tool checks: formatting, lint and types are settled by 
 
 - **One piece of the [roadmap](../../plans/roadmap.md), one pull request.** If it is too big to read in one sitting, split it.
 - The description says what changes for the learner, how it was checked, and shows a before and after picture when the screen changes.
-- Claude reviews every pull request. Fix each finding, or reply to it with the reason it is not a problem, then push or run the review again.
+- Claude reviews every change before the push, and every pull request again on GitHub, against the same list: [review.md](review.md). Fix each finding, or reply to it with the reason it is not a problem, then push or run the review again.
 - Every check passes before merging. A check is never switched off to get a pull request through.
 - When behaviour changes, the doc that describes it changes in the same pull request. What the docs say was agreed with Kim, so ask before changing a rule.
 

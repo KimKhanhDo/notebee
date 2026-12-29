@@ -22,6 +22,7 @@ Read the doc for the task before building. What a doc says is agreed: build it a
 | [docs/ai-content.md](docs/ai-content.md) | AI calls, content rules, reading pages and PDFs, automatic checks on AI output |
 | [docs/adr/](docs/adr/) | Why the big, hard-to-reverse decisions were made |
 | [docs/standards/general.md](docs/standards/general.md) | Code, tests, secrets, pull requests, commits. Read before any code change or commit |
+| [docs/standards/review.md](docs/standards/review.md) | What a code review reports and leaves out |
 | [docs/standards/frontend.md](docs/standards/frontend.md), [frontend/CLAUDE.md](frontend/CLAUDE.md) | Before changing `frontend/` |
 | [docs/standards/backend.md](docs/standards/backend.md) | Before changing `backend/` (not there yet) |
 
@@ -51,9 +52,20 @@ Read the doc for the task before building. What a doc says is agreed: build it a
 
 ## Agents
 
-Build every roadmap piece with the `build-piece` skill. You are the leader; `plan-reviewer`, `test-writer` and `coder` are in `.claude/agents/`, and the code reviewer is [review.yml](.github/workflows/review.yml).
+Five roles, one job each. Nobody does another role's job, and a hook ([roles.mjs](.claude/hooks/roles.mjs)) stops the ones who try.
 
-One job, one session. Start with the `pick-up` skill. When the job is finished, or the context is about half full, move to a new session with the `hand-over` skill.
+| Role | Its one job | May change |
+|---|---|---|
+| Leader | Talks with Kim, plans, hands out work, decides, uses git | Docs, plans, `.claude/` |
+| `plan-reviewer` | Finds gaps in a plan | Nothing |
+| `test-writer` | Writes tests that fail until the behaviour is there | Tests, screenshot scenes |
+| `coder` | Writes the code that makes them pass | Everything else |
+| `code-reviewer` | Finds what must be fixed in a finished change | Nothing |
+
+- **The leader is the main conversation**, in every session. Its instructions are in [.claude/leader.md](.claude/leader.md), loaded when a session starts. "Where the work is", "Git" and the two lines below are for the leader only.
+- **If you were started as one of the agents**, you are not the leader: do only the job in your own file, and give your answer to the leader, in English.
+- Build every roadmap piece with the `build-piece` skill. The last gate is the review on GitHub ([review.yml](.github/workflows/review.yml)).
+- One job, one session. Start with the `pick-up` skill. When the job is finished, or the context is about half full, move to a new session with the `hand-over` skill.
 
 ## Agent skills
 

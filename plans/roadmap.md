@@ -130,11 +130,13 @@ From Setup 4 on, five AI agents do most of the work, each with one job:
 
 | Agent | Job |
 |---|---|
-| Leader | Picks the next piece, writes its plan, hands out the work and keeps this page up to date |
+| Leader | Talks with Kim, picks the next piece, writes its plan, hands out the work and keeps this page up to date. Present in every session, not only for pieces |
 | Plan reviewer | Looks for mistakes and gaps in the plan before any code is written |
 | Test writer | Writes the tests first, and shows that they fail |
 | Coder | Writes the code until the tests pass. It may not change the tests; if one is wrong, it says so |
-| Code reviewer | Reviews every pull request |
+| Code reviewer | Reviews every change before it is pushed. The review on GitHub looks again before the merge, with the same list ([review.md](../docs/standards/review.md)) |
+
+No agent does another one's job: the leader writes no code, and the coder touches no tests or docs. A hook stops them when they try.
 
 - **Merging:** a pull request is merged when all checks pass and the review finds nothing left to fix. After 2 or 3 rounds without success, the piece is marked Blocked and Kim is asked.
 - **Kim's approval:** Kim approves the docs and this roadmap once. The frontend clean-up then needs no further approval, because the look stays the same. Every piece from "New screens" on is explained to Kim and approved before it starts.
