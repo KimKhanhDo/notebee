@@ -53,30 +53,25 @@ jobs:
           # The job's own token can only read the code and comment, unlike the Claude GitHub app.
           github_token: ${{ github.token }}
           prompt: |
+            You are the code reviewer, not the leader that `CLAUDE.md` describes: do the review yourself, and write in English.
+
             Review pull request ${{ github.event.pull_request.number }} of ${{ github.repository }}.
 
             Read first:
             - `.review/pull-request.json`: its title and description
             - `.review/changes.diff`: what it changes
             - `.review/earlier-comments.jsonl`: comments from earlier reviews and the replies, if any
-            - `CLAUDE.md`, `docs/standards/general.md`, and the docs it names for the parts that changed
+            - `CLAUDE.md`, `docs/standards/review.md`, `docs/standards/general.md`, and the docs it names for the parts that changed
 
             The code is checked out as the pull request leaves it. Read the code around each change, not only the diff. If `CLAUDE.md` or `.claude/` differ from the diff, trust the diff.
 
-            Report only what must be fixed before merging:
-            - a bug: say which input or action goes wrong, and how
-            - a security hole, or private data that could leak
-            - behaviour that goes against a doc in `docs/`, or a doc the change made untrue
-            - a rule in `docs/standards/` that is broken
-            - a change in behaviour without a test, or a test made weaker
-
-            Leave out matters of taste, "could be nicer" ideas, problems that were there before, and anything the automatic checks already cover (formatting, lint, types, tests, build). Check each finding against the code before you report it, and drop the ones you cannot back up. Finding nothing is a good result.
+            `docs/standards/review.md` says what to report, what to leave out, and what to check before reporting a finding. Follow it.
 
             If an earlier comment has been fixed, or answered with a good reason, do not raise it again. If it still stands, count it without posting it twice.
 
-            Post each new finding with `mcp__github_inline_comment__create_inline_comment` and `confirmed: true`, on the line it is about: what goes wrong, then how to fix it, in plain, short English with Australian spelling and no em dashes.
+            Post each new finding with `mcp__github_inline_comment__create_inline_comment` and `confirmed: true`, on the line it is about. Follow the shape in `docs/standards/review.md`, "How to write a finding", with Australian spelling and no em dashes.
 
-            Then answer with `must_fix`, the number of findings that still stand, and `summary`, one to three sentences for the pull request. If a finding has no line to sit on, describe it in the summary.
+            Then answer with `must_fix`, the number of findings that still stand, and `summary` for the pull request: one or two sentences, following "The summary" in the same section. If a finding has no line to sit on, describe it in the summary.
           claude_args: |
             --model claude-opus-5-6
             --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment"

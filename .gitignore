@@ -11,3 +11,6 @@ docs/decisions.md
 frontend/screenshots/pictures/
 frontend/playwright-report/
 frontend/test-results/
+
+# The change a code review reads
+.review/
