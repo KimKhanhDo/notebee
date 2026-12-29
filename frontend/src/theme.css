@@ -65,12 +65,32 @@
       opacity: 0.45;
     }
   }
+
+  /* S7: the bee that drifts, and the slow ring on the busy Google button. */
+  --animate-sign-in-bee: sign-in-bee 4.8s var(--ease) infinite alternate;
+  --animate-sign-in-spin: sign-in-spin 1.6s linear infinite;
+
+  @keyframes sign-in-bee {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: -6px 10px;
+    }
+  }
+
+  @keyframes sign-in-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
 }
 
 /* Names for the variables in :root. "inline" makes a class read the variable itself, so it follows
    dark mode. */
 @theme inline {
   --color-ground: var(--ground);
+  --color-google: var(--google);
   --color-paper: var(--paper);
   --color-paper-hover: var(--paper-hover);
   --color-rule: var(--rule);
@@ -109,6 +129,7 @@
   --ground: #eef1f5; /* the desk the pages sit on */
   --paper: #fbfbf8; /* blocks, cards, the sidebar */
   --paper-hover: #f4eedd; /* a row under the pointer: warm paper */
+  --google: #fff; /* the Google button */
   --rule: #dce3f0; /* ruled lines, borders */
   --rule-soft: #e9edf5;
   --margin-line: #e8a3a0; /* the red margin line of an exercise book */
@@ -154,6 +175,7 @@
   --ground: #292927;
   --paper: #353532;
   --paper-hover: #3e3e3a;
+  --google: var(--paper);
   --rule: #4c4c46;
   --rule-soft: #41413c;
   --margin-line: #a85c56;

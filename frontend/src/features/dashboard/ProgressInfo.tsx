@@ -36,22 +36,28 @@ export function ProgressInfo() {
   }, [open]);
 
   return (
-    <div className="progress-info" ref={box}>
+    <div ref={box}>
       <button
         type="button"
         ref={button}
-        className="progress-info__button"
+        className="grid size-9 cursor-pointer place-items-center rounded-pill border-0 bg-transparent p-0 text-ink-soft transition-[background-color,color] duration-150 hover:bg-blue-tint hover:text-blue-ink aria-expanded:bg-blue-tint aria-expanded:text-blue-ink [&_svg]:size-6"
         aria-label="What these numbers mean"
         aria-expanded={open}
         aria-controls={cardId}
         onClick={() => setOpen((o) => !o)}
       >
+        {/* At its own size (24px) the 2px line falls on whole pixels and stays sharp (agreed on 26/12). */}
         <Icon name="info" />
       </button>
-      <div className="progress-info__card" id={cardId} hidden={!open}>
+      {/* Opens under the heading, over the numbers. */}
+      <div
+        className="absolute top-16 left-4 z-3 w-[min(380px,calc(100%-32px))] rounded-(--radius) bg-paper px-4.5 py-4 shadow-card"
+        id={cardId}
+        hidden={!open}
+      >
         {MEANINGS.map(([name, meaning]) => (
-          <p key={name}>
-            <strong>{name}:</strong> {meaning}
+          <p key={name} className="mt-0 mb-2.5 text-sm leading-normal last:mb-0">
+            <strong className="text-blue-ink">{name}:</strong> {meaning}
           </p>
         ))}
       </div>

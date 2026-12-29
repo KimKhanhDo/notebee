@@ -22,6 +22,8 @@ const VARIANT = {
 
 const SIZE = {
   normal: "min-h-11 rounded-sm px-5 py-2 text-[length:inherit]",
+  // Quieter than the page's main buttons, to sit in the blocks of S5. A finger still gets 44px.
+  medium: "min-h-10 rounded-sm px-4.5 py-2 text-sm pointer-coarse:min-h-11",
   small: "min-h-9 rounded-[10px] px-3 py-[5px] text-sm",
   // Smaller on a wide screen; a phone keeps 44px for the finger.
   compact:

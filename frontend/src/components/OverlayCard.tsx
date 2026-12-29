@@ -19,8 +19,7 @@ const PLACE = {
     ...BAR_CARD,
     scrim: "z-11 bg-scrim/28 md:hidden",
     layer: "z-12",
-    // "!" because ".dashboard h2", outside Tailwind's layers, would win over these.
-    title: "mx-1.5! mt-0! mb-2! text-lg! text-ink!",
+    title: "mx-1.5 mt-0 mb-2 text-lg font-extrabold text-ink",
   },
   // In the middle of a wide screen too, with the page blurred.
   centred: {
