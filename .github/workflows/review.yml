@@ -69,9 +69,9 @@ jobs:
 
             If an earlier comment has been fixed, or answered with a good reason, do not raise it again. If it still stands, count it without posting it twice.
 
-            Post each new finding with `mcp__github_inline_comment__create_inline_comment` and `confirmed: true`, on the line it is about: what goes wrong, then how to fix it, in plain, short English with Australian spelling and no em dashes.
+            Post each new finding with `mcp__github_inline_comment__create_inline_comment` and `confirmed: true`, on the line it is about. Follow the shape in `docs/standards/review.md`, "How to write a finding", with Australian spelling and no em dashes.
 
-            Then answer with `must_fix`, the number of findings that still stand, and `summary`, one to three sentences for the pull request. If a finding has no line to sit on, describe it in the summary.
+            Then answer with `must_fix`, the number of findings that still stand, and `summary` for the pull request: one or two sentences, following "The summary" in the same section. If a finding has no line to sit on, describe it in the summary.
           claude_args: |
             --model claude-opus-5-6
             --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment"

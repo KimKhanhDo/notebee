@@ -22,3 +22,31 @@ Only what must be fixed before merging:
 ## Before reporting a finding
 
 Follow it through the code: name the line, the case that goes wrong and what happens then. Drop a finding that cannot be shown this way. Finding nothing is a good result.
+
+## How to write a finding
+
+Kim reads these too, so someone who has not seen the code must understand the first two lines. One finding, one comment, in this shape:
+
+```md
+**The reminder stops after the context is compacted.**
+
+**When:** Claude is reminded at 70%, the context shrinks to 15%, then fills up again. No reminder comes at 50%.
+
+**Fix:** forget the last reminder once the context is under 50%, and test it.
+
+<details><summary>Proof</summary>
+
+`context-check.mjs:28` only ever raises the saved step. Nothing clears it.
+
+</details>
+```
+
+- **Title:** one sentence on what goes wrong, not on which function is at fault.
+- **When:** one real example, in the order things happen.
+- **Fix:** what must be true afterwards, in one sentence.
+- **Proof:** names of functions, lines and docs go here, folded away. At most 60 words.
+- Everything above the proof is at most 60 words. Short sentences, everyday words, one idea each.
+
+**The summary** of a review is one or two sentences: the most important thing still to fix, or, when nothing is, what was unusual. Do not list what was read, and do not say "nothing to fix" again.
+
+**A reply** to a finding is one or two sentences: "Fixed: ..." with what is different now, or "Not a problem: ..." with the reason.

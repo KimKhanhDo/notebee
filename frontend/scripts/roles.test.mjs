@@ -14,6 +14,9 @@ describe("who may change which file", () => {
     ["coder", CODE],
     ["coder", "backend/src/server.ts"],
     ["coder", ".github/workflows/checks.yml"],
+    ["coder", ".claude/hooks/roles.mjs"],
+    ["coder", ".claude/hooks/role-guard.mjs"],
+    ["coder", ".claude/hooks/after-edit.mjs"],
     ["test-writer", TEST],
     ["test-writer", "frontend/src/features/quiz/QuizPage.test.tsx"],
     ["test-writer", "frontend/src/test/render.tsx"],
@@ -22,6 +25,9 @@ describe("who may change which file", () => {
     ["leader", "docs/images/screen-dashboard.png"],
     ["leader", "frontend/CLAUDE.md"],
     ["leader", ".claude/agents/coder.md"],
+    ["leader", ".claude/settings.json"],
+    ["leader", ".claude/leader.md"],
+    ["leader", ".claude/skills/build-piece/SKILL.md"],
     ["leader", ".impeccable/mocks/overview/overview.html"],
   ])("%s may change %s", (role, path) => {
     expect(edit(role, path)).toBeNull();
@@ -32,7 +38,13 @@ describe("who may change which file", () => {
     ["coder", "frontend/screenshots/helpers.ts", "test-writer"],
     ["coder", "docs/screens.md", "leader"],
     ["coder", "frontend/src/mocks/README.md", "leader"],
-    ["coder", ".claude/hooks/roles.mjs", "leader"],
+    ["coder", ".claude/settings.json", "leader"],
+    ["coder", ".claude/leader.md", "leader"],
+    ["coder", ".claude/agents/coder.md", "leader"],
+    ["coder", ".claude/skills/build-piece/SKILL.md", "leader"],
+    ["leader", ".claude/hooks/roles.mjs", "coder"],
+    ["leader", ".claude/hooks/role-guard.mjs", "coder"],
+    ["test-writer", ".claude/hooks/roles.mjs", "coder"],
     ["test-writer", CODE, "coder"],
     ["test-writer", "plans/clean-up-2.md", "leader"],
     ["leader", CODE, "coder"],
@@ -67,6 +79,22 @@ describe("who may run which command", () => {
     "echo don\\'t && git push",
     'git -C "my folder" push',
     'git commit -m "fix a && b"',
+    // On a line continued with a backslash. An escaped backslash does not continue the line.
+    "cd frontend && \\\ngit push",
+    "npm test && \\\n  git commit -m x",
+    "echo a\\\\\ngit push",
+    // After a shell keyword, or in braces.
+    "for f in a b; do git add $f; done",
+    "if npm test; then git commit -m x; fi",
+    "if false; then ls; else git push; fi",
+    "if git push; then ls; fi",
+    "if false; then ls; elif git stash; then ls; fi",
+    "while git pull; do sleep 1; done",
+    "until git push; do sleep 1; done",
+    "! git push",
+    "if npm test; then gh pr merge 8; fi",
+    "{ git push; }",
+    "time git push",
   ])("only the leader may run %s", (command) => {
     expect(run("coder", command)).toContain("the leader's");
     expect(run("test-writer", command)).toContain("the leader's");
@@ -96,6 +124,18 @@ describe("who may run which command", () => {
     "(git status)",
     "echo $(git rev-parse HEAD)",
     "git log 2>&1",
+    "git \\\nstatus",
+    "cd frontend && \\\ngit status",
+    "for f in a b; do git diff $f; done",
+    "if npm test; then git status; fi",
+    "if false; then ls; else git log; fi",
+    "if git diff --quiet; then ls; fi",
+    "while git status; do sleep 1; done",
+    "! git diff --quiet",
+    "{ git status; }",
+    "time git log",
+    // A keyword that is only a word to print.
+    "echo do git push",
   ])("everyone may run %s", (command) => {
     expect(run("coder", command)).toBeNull();
   });

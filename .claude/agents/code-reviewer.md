@@ -28,5 +28,5 @@ Not your job: fixing anything, suggesting a different design, running the checks
 ## Answer
 
 1. **Verdict:** `CLEAN` or `FIX`.
-2. **Findings**, the worst first. For each: `file:line`, what goes wrong and in which case, the proof (the code, or the doc it goes against), and what must be true once it is fixed. How to fix it is up to the coder.
+2. **Findings**, the worst first, each with its `file:line` and in the shape of `docs/standards/review.md`, "How to write a finding" (no need to fold the proof). How to reach the fix is up to the coder.
 3. **Not checked:** anything you could not judge from the files. Leave it out when there is nothing.

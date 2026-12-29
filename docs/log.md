@@ -7,8 +7,9 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 ## 29/12/2026
 
 - **Done:** the agent team, defined again. Five roles with one job each: the leader (the main conversation, in every session), `plan-reviewer`, `test-writer`, `coder` and the new `code-reviewer`, which looks at every change before the push. The review on GitHub stays, and both use [one list](standards/review.md). A hook stops an agent that changes a file or runs a git command that belongs to another role.
+  - Comments on pull requests have a short, fixed shape now, because Kim found them long and hard to follow.
   - **Tried and dropped:** starting the whole session as an agent (the `agent` setting). It replaces Claude Code's own instructions, among them how to write memory. The leader's instructions are loaded by a hook at the start of a session instead.
-  - **Limit:** the hook reads file edits and git commands. It does not see a shell command such as `sed -i` that changes a file, or git inside quotes, so the leader still looks at `git diff` and `git log`.
+  - **Limit:** the hook reads file edits and ordinary git commands. It misses a shell command such as `sed -i` that changes a file, and the forms of git listed at the top of `roles.mjs`, so the leader still looks at `git diff` and `git log`.
 - **Next:** Clean-up 2.
 
 ## 28/12/2026
