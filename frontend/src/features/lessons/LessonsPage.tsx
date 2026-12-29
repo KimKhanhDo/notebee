@@ -3,19 +3,24 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import type { LessonFilters } from "../../api/client";
 import { lessonListQuery, useMe } from "../../api/queries";
 import { filtersFromParams, filtersToParams, hasFilters, type FiltersChange } from "./filters";
 import { LessonFilterColumn } from "./LessonFilters";
-import { LessonRow } from "./LessonRow";
+import { BlankRow, LessonRow } from "./LessonRow";
 import { PAGE_SIZE, pageFromParams, pageOf } from "./pages";
 import { Pager } from "./Pager";
 import { useSearchText } from "./useSearchText";
-import "./lessons.css";
 import { Loading } from "../../components/Loading";
-import { Button, ButtonLink, TextButton } from "../../components/Button";
+import { Button } from "../../components/Button";
+import { LessonsBar } from "./LessonsBar";
+import { NoMatch } from "./NoMatch";
+import { NOTE } from "./note";
 
 const FILTERS_ID = "lesson-filters";
+
+// The red margin line of the sheet, which runs on through the top edge kept on screen.
+const MARGIN_LINE =
+  "before:absolute before:inset-y-0 before:left-(--margin-x) before:border-l-2 before:border-margin-line before:opacity-70";
 
 export function LessonsPage() {
   const [params, setParams] = useSearchParams();
@@ -66,52 +71,46 @@ export function LessonsPage() {
   const chosen = [filters.level, filters.topic, filters.series].filter(Boolean).length;
 
   return (
-    <section className="lessons" ref={top}>
-      <div className="lessons__head" ref={head}>
-        <h1>Lessons</h1>
-        <div className="lessons__bar">
-          <div className="lessons__search" role="search">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              type="search"
-              aria-label="Search"
-              placeholder="Search by title"
-              value={search.text}
-              onChange={(e) => search.setText(e.target.value)}
-            />
-          </div>
-          <button
-            type="button"
-            className="lessons__filters-button"
-            aria-expanded={filtersOpen}
-            aria-controls={FILTERS_ID}
-            onClick={() => setFiltersOpen((o) => !o)}
-          >
-            Filters
-            {chosen > 0 && (
-              <span className="lessons__badge">
-                {chosen}
-                <span className="visually-hidden"> chosen</span>
-              </span>
-            )}
-          </button>
-          {canAddLessons && (
-            <ButtonLink className="lessons__add" to="/lessons/new">
-              Add lesson
-            </ButtonLink>
-          )}
-        </div>
+    // "data-wide" and "data-flush-top" give the page more room and no top padding (routes.tsx).
+    // The measures the parts below share are set here.
+    <section
+      data-wide
+      data-flush-top
+      className="[--filters-w:15rem] [--margin-x:56px] [--pager-h:58px] [--row-h:92px] [--text-x:76px] max-md:[--margin-x:36px] max-md:[--text-x:50px]"
+      ref={top}
+    >
+      {/* The desk colour reaches 24px past each side too, so the shadows of the sheet and the filter
+          column, wider than the paper, do not peek out beside the bar while the list scrolls under it.
+          On a phone only the bar stays on screen. */}
+      <div
+        className="sticky top-0 z-5 flex flex-col gap-4 bg-ground pt-8 shadow-[-24px_0_0_var(--ground),24px_0_0_var(--ground)] max-md:contents"
+        ref={head}
+      >
+        <h1 className="m-0 text-xl font-extrabold text-blue-ink max-md:pt-5 max-md:pb-3">Lessons</h1>
+        <LessonsBar
+          text={search.text}
+          onText={search.setText}
+          filtersId={FILTERS_ID}
+          filtersOpen={filtersOpen}
+          onToggleFilters={() => setFiltersOpen((o) => !o)}
+          chosen={chosen}
+          canAddLessons={canAddLessons}
+        />
         {/* The rounded top edge of the sheet, kept on screen while the list scrolls under the bar.
             Drawn over the real edge, so nothing changes before a scroll. */}
-        <div className="lessons__caps" aria-hidden="true">
-          <span className="lessons__cap" />
+        <div
+          className="pointer-events-none mt-1 grid grid-cols-[minmax(0,1fr)_var(--filters-w)] gap-(--gap) max-md:hidden"
+          aria-hidden="true"
+        >
+          {/* Clipped to the side shadows, so none falls on the rows. */}
+          <span
+            className={`relative h-(--radius) rounded-t-(--radius) bg-paper shadow-paper [clip-path:inset(-30px_-30px_0_-30px)] ${MARGIN_LINE}`}
+          />
         </div>
       </div>
 
-      <div className="lessons__layout">
+      {/* Moved up under the edge above. */}
+      <div className="-mt-(--radius) grid grid-cols-[minmax(0,1fr)_var(--filters-w)] items-stretch gap-(--gap) max-md:mt-0 max-md:flex max-md:flex-col">
         {/* First in the page order: on a phone the open filters come before the list. */}
         <LessonFilterColumn
           id={FILTERS_ID}
@@ -121,13 +120,22 @@ export function LessonsPage() {
           onClear={search.clear}
           open={filtersOpen}
         />
-        <div className="lessons__sheet" aria-busy={lessons.isPlaceholderData}>
+        {/* Ruled paper a full page tall even with fewer lessons, so it never jumps when a search or
+            filter changes the number of rows; on a phone only as long as its rows. An old list kept on
+            screen while the new one loads cannot be clicked: it may hold lessons the new search or
+            filter leaves out. */}
+        <div
+          className={`relative col-start-1 row-start-1 flex min-h-[calc(8*var(--row-h)-1px+var(--pager-h))] flex-col overflow-clip rounded-(--radius) bg-paper shadow-paper aria-busy:pointer-events-none max-md:min-h-0 max-md:w-full ${MARGIN_LINE} before:pointer-events-none before:z-1`}
+          aria-busy={lessons.isPlaceholderData}
+        >
           {lessons.isPending && <Loading shape="rows" />}
 
           {lessons.isError && (
-            <div role="alert" className="lessons__note">
+            <div role="alert" className={NOTE}>
               <p>Could not load lessons: {lessons.error.message}</p>
-              <Button onClick={() => lessons.refetch()}>Try again</Button>
+              <Button className="mt-3" onClick={() => lessons.refetch()}>
+                Try again
+              </Button>
             </div>
           )}
 
@@ -135,7 +143,7 @@ export function LessonsPage() {
             (noMatch ? (
               <NoMatch filters={shownFor} onClearSearch={search.clearSearch} />
             ) : (
-              <p className="lessons__note">
+              <p className={NOTE}>
                 No lessons yet.
                 {canAddLessons && (
                   <>
@@ -148,13 +156,13 @@ export function LessonsPage() {
 
           {list.length > 0 && (
             <>
-              <ol className="lessons__list" aria-label="Lesson list">
+              <ol className="m-0 list-none p-0" aria-label="Lesson list">
                 {shown.map((l, i) => (
                   <LessonRow key={l.id} lesson={l} number={current.start + i + 1} />
                 ))}
                 {/* the empty ruled lines of a page that is not full */}
                 {Array.from({ length: PAGE_SIZE - shown.length }, (_, i) => (
-                  <li key={`blank-${i}`} className="lesson-row lesson-row--blank" aria-hidden="true" />
+                  <BlankRow key={`blank-${i}`} />
                 ))}
               </ol>
               <Pager total={list.length} current={current} onPage={goToPage} />
@@ -163,18 +171,5 @@ export function LessonsPage() {
         </div>
       </div>
     </section>
-  );
-}
-
-// S1-AC16: what was searched for, and a way out in the same line. With filters and no search,
-// "Clear filters" above is the way out.
-function NoMatch({ filters, onClearSearch }: { filters: LessonFilters; onClearSearch: () => void }) {
-  if (!filters.q) return <p className="lessons__note">No lessons match these filters.</p>;
-  const filtered = !!(filters.level || filters.topic || filters.series);
-  return (
-    <p className="lessons__note">
-      No lessons match <strong className="lessons__searched">"{filters.q}"</strong>
-      {filtered ? " with these filters." : "."} <TextButton onClick={onClearSearch}>Clear search</TextButton>
-    </p>
   );
 }

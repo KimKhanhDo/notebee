@@ -20,7 +20,10 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Clean-up 4, sign in and the dashboard, each cut into parts. Of 360 pictures of the old and the new app, 344 were the same and the other 16 differed by 1 to 47 pixels.
   - **Changed on purpose:** the Google button keeps its focus ring while the mouse is on it.
   - **For Clean-up 5 to 8:** a page that needs more width than the others puts `data-wide` on its outer element (76rem, `routes.tsx`). The button size `medium` is there for buttons inside a block.
-- **Next:** Clean-up 5.
+- **Done:** Clean-up 5, the Lessons screen. All its pictures, 236 of them with hover and focus, are the same in the old and the new app.
+  - **Fixed on the way:** the red-pen circle on the dashboard has its round line ends back, which Clean-up 4 had lost. Tailwind does not see a class name that touches `${`; [frontend/CLAUDE.md](../frontend/CLAUDE.md) warns about it now.
+  - **For Clean-up 6 to 8:** a page whose head stays at the very top puts `data-flush-top` on its outer element (`routes.tsx`).
+- **Next:** Clean-up 6.
 
 ## 28/12/2026
 

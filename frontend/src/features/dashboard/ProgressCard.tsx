@@ -49,7 +49,7 @@ export function ProgressCard({ studiedLessons, learnedWords, answersPerDay }: Pr
                   >
                     {/* An empty day shows no "0" over its bar (today keeps its number); screen readers still hear it. */}
                     <span
-                      className={`flex-none text-sm leading-(--count-h) font-extrabold tabular-nums${b.answers === 0 && !today ? " visually-hidden" : ""}`}
+                      className={`flex-none text-sm leading-(--count-h) font-extrabold tabular-nums ${b.answers === 0 && !today ? "visually-hidden" : ""}`}
                     >
                       {b.answers}
                       <span className="visually-hidden"> {b.answers === 1 ? "answer" : "answers"}</span>

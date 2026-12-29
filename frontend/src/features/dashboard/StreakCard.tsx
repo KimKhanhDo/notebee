@@ -43,7 +43,7 @@ function StreakCircle({ n, dashed = false }: { n: number; dashed?: boolean }) {
     <span className="relative mr-4.5 mb-2 ml-2.5 inline-block px-3.5 text-3xl leading-[1.1]">
       {n}
       <svg
-        className={`absolute -top-1 -left-3 h-[calc(100%+10px)] w-[calc(100%+24px)] fill-none stroke-current stroke-[2.4] [stroke-linecap:round]${dashed ? " opacity-70 [stroke-dasharray:5_6]" : ""}`}
+        className={`absolute -top-1 -left-3 h-[calc(100%+10px)] w-[calc(100%+24px)] fill-none stroke-current stroke-[2.4] [stroke-linecap:round] ${dashed ? "opacity-70 [stroke-dasharray:5_6]" : ""}`}
         viewBox="0 0 100 60"
         preserveAspectRatio="none"
         aria-hidden="true"
