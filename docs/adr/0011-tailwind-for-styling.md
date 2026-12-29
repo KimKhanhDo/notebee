@@ -9,6 +9,6 @@ The look does not change. Notebee's notebook design is finished and approved, so
 - A ready-made component library: quick to start, but its look would have to be fought to get the notebook design back.
 
 **Consequences:**
-- Screenshot tests come first: every screen, in light and dark, on a laptop and a phone. They must still pass after each step.
+- After each step, the screens it touched are opened and looked at. A few pixels of difference are fine. Tests that compared pictures of every screen were built and removed again on 29/12/2026: they took 11 minutes for each pull request, to find differences nobody would notice.
 - The move is made one screen at a time, so for a while both ways of styling exist side by side. New screens use Tailwind only.
 - Some of the notebook design, such as the ruled paper, may still need a little hand-written CSS.

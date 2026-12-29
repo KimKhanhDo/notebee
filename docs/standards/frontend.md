@@ -2,7 +2,7 @@
 
 Rules for the code in `frontend/`, on top of the [general ones](general.md). How each screen behaves is in [screens.md](../screens.md).
 
-**Built with:** React, TypeScript, Vite, React Router, TanStack Query (loading and caching data) and Tailwind. Tests use Vitest, Testing Library, MSW (the mock API) and Playwright (screenshots).
+**Built with:** React, TypeScript, Vite, React Router, TanStack Query (loading and caching data) and Tailwind. Tests use Vitest, Testing Library and MSW (the mock API).
 
 The prototype does not follow all of this yet. The "Frontend clean-up" stage in the [roadmap](../../plans/roadmap.md) brings it in line; new code follows it from the start.
 
@@ -60,10 +60,9 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 |---|---|---|
 | Rules | The plain functions: picking questions, checking answers | Vitest |
 | Screens | What a learner can see and do, on the mock API | Testing Library |
-| Screenshots | That the look has not changed by accident | Playwright |
 
 - Find things the way a person does: by role, label or text, never by class name.
-- Screenshots are never kept in git. `npm run screenshots` takes pictures of the app before the branch and of the app now, on the same machine, and fails when a single pixel differs. No difference and no new state can pass yet; how they will is settled before the first new screen ([roadmap](../../plans/roadmap.md), "New screens").
+- No test compares how a screen looks. After a change in styling, open the screens it touches. A few pixels of difference are fine; Kim reports what looks wrong in daily use.
 - Mock data follows the same contract and [content rules](../ai-content.md) as real data. After changing it, run `npm run check-mocks`.
 
 ## Before a pull request
@@ -75,10 +74,7 @@ npm run lint
 npm run format:check
 npm test
 npm run build
-npm run screenshots   # when the app or its screenshots changed; about 5 minutes
 ```
-
-The screenshots need their browsers once: `npx playwright install chromium webkit`.
 
 GitHub runs them again on every pull request, together with `npm run check-mocks` and `npm run check-doc-links` ([checks.yml](../../.github/workflows/checks.yml)). A pull request that fails cannot be merged.
 

@@ -16,7 +16,7 @@ A round is one trip back to an agent, or one push to fix a check or a finding. A
    - **Not in this piece.**
 3. **Review the plan.** Give its path to `plan-reviewer`. Settle every "must change" point. Send it back only if the plan changed a lot.
 4. **Tests.** Give the plan to `test-writer`. Its proof must show that each test fails because the behaviour is missing. Then `git add` the tests without committing: from now on `git diff` shows whether anyone touches them.
-   A piece that changes no behaviour gets no new tests: the ones that exist, and the screenshots, must keep passing. Say so in the plan and skip this step.
+   A piece that changes no behaviour gets no new tests: the ones that exist must keep passing. Say so in the plan and skip this step.
 5. **Code.** Give the plan and the test files to `coder`. Afterwards:
    - `git diff` on the test files is empty, and `git status` shows no file the piece should not touch.
    - The answer lists every check as passed.

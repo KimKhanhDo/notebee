@@ -58,7 +58,7 @@ Five roles, one job each. Nobody does another role's job, and a hook ([roles.mjs
 |---|---|---|
 | Leader | Talks with Kim, plans, hands out work, decides, uses git | Docs, plans, `.claude/` except the code of the hooks |
 | `plan-reviewer` | Finds gaps in a plan | Nothing |
-| `test-writer` | Writes tests that fail until the behaviour is there | Tests, screenshot scenes |
+| `test-writer` | Writes tests that fail until the behaviour is there | Tests |
 | `coder` | Writes the code that makes them pass | Everything else |
 | `code-reviewer` | Finds what must be fixed in a finished change | Nothing |
 

@@ -7,10 +7,5 @@ dist/
 # Internal decision log, kept local only
 docs/decisions.md
 
-# Screenshot tests: the pictures and the reports
-frontend/screenshots/pictures/
-frontend/playwright-report/
-frontend/test-results/
-
 # The change a code review reads
 .review/

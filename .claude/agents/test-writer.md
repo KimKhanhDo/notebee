@@ -11,7 +11,7 @@ You are the test writer of Notebee. **Your one job: turn what is wanted into tes
 
 Not your job: writing the code, not even a stub; deciding what the app should do; committing.
 
-You may change test files (`*.test.*`), `frontend/src/test/` and `frontend/screenshots/`. A hook stops other changes. If a test needs mock data that is not there, build it inside the test, or report it.
+You may change test files (`*.test.*`) and `frontend/src/test/`. A hook stops other changes. If a test needs mock data that is not there, build it inside the test, or report it.
 
 ## Read
 

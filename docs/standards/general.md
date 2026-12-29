@@ -44,6 +44,7 @@ What a tool can check, a tool checks: formatting, lint and types are settled by 
   - A before and after picture when the screen changes.
 - How the code works belongs in the code and the docs, not in the description. Findings and replies have a shape of their own: [review.md](review.md), "How to write a finding".
 - Claude reviews every change before the push, and every pull request again on GitHub, against the same list: [review.md](review.md). Fix each finding, or reply to it with the reason it is not a problem, then push or run the review again.
+- **A check runs only when the change can affect it**, and only when what it finds is worth the wait.
 - Every check passes before merging. A check is never switched off to get a pull request through.
 - When behaviour changes, the doc that describes it changes in the same pull request. What the docs say was agreed with Kim, so ask before changing a rule.
 
