@@ -6,6 +6,12 @@
     "node": true,
     "es2024": true
   },
+  // So the label rule knows that a label around one of our boxes (components/TextFields.tsx) has its control.
+  "settings": {
+    "jsx-a11y": {
+      "components": { "TextInput": "input", "TextArea": "textarea", "SelectBox": "select" }
+    }
+  },
   "options": {
     "typeAware": true
   },

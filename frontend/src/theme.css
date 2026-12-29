@@ -47,6 +47,8 @@
 
   /* What dims the page behind a card; each card picks how much (bg-scrim/30). */
   --color-scrim: rgb(31 42 68);
+
+  --color-honey: #f2b631; /* the deep end of the honey on the S2 waiting card */
 }
 
 /* The fade in and the breathing of the placeholders while a page loads (Loading.tsx). */
@@ -82,6 +84,45 @@
   @keyframes sign-in-spin {
     to {
       rotate: 360deg;
+    }
+  }
+
+  /* S2's waiting card: the bee bobs, the highlighter swipes once, and a honey pot rolls along a
+     track, leaving honey behind it, then rolls back. */
+  --animate-bee-bob: bee-bob 2.4s ease-in-out infinite;
+  --animate-highlighter-swipe: highlighter-swipe 900ms var(--ease) 300ms forwards;
+  --animate-honey-fill: honey-fill 3.2s ease-in-out infinite alternate;
+  --animate-honey-pot: honey-pot 3.2s ease-in-out infinite alternate;
+
+  @keyframes bee-bob {
+    50% {
+      transform: translateY(-8px) rotate(-4deg);
+    }
+  }
+
+  @keyframes highlighter-swipe {
+    to {
+      background-size: 100% 100%;
+    }
+  }
+
+  @keyframes honey-fill {
+    to {
+      width: 100%;
+    }
+  }
+
+  @keyframes honey-pot {
+    from {
+      left: 0;
+      transform: rotate(-6deg);
+    }
+    50% {
+      transform: rotate(6deg);
+    }
+    to {
+      left: calc(100% - 34px);
+      transform: rotate(-6deg);
     }
   }
 }

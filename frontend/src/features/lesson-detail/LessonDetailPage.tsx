@@ -145,7 +145,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
   if (!draft || !notes) return <ReadView lesson={lesson} generate={generate} onEdit={startEditing} />;
 
   return (
-    <article className="lesson-detail lesson-detail--edit paper-form">
+    <article className="lesson-detail lesson-detail--edit">
       <div className="edit-head">
         <h1>Edit lesson</h1>
         <span className="edit-head__title">{lesson.title}</span>

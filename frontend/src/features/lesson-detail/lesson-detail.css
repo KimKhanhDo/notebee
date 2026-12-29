@@ -1037,6 +1037,17 @@ body:has(.lesson-detail) main {
   display: none;
 }
 
+/* A box's name above it, in the word form, a grammar point and the Notes tab. */
+.word-form label,
+.grammar-fields__point label,
+.notes-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
 /* Notes tab */
 .notes-fields {
   display: grid;
