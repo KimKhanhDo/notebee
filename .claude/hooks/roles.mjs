@@ -8,7 +8,7 @@
 // The first line that matches says who owns a file. Paths start at the root of the project.
 const OWNERS = [
   [/^\.claude\/hooks\//, "coder"],
-  [/^(docs|plans|\.claude|\.impeccable)\/|\.md$|^\.gitignore$/, "leader"],
+  [/^(docs|plans|\.claude|\.impeccable)\/|\.md$/, "leader"],
   [/\.test\.(tsx?|m?js)$|^frontend\/(src\/test|screenshots)\//, "test-writer"],
   [/./, "coder"],
 ];

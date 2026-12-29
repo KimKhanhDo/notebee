@@ -17,6 +17,7 @@ describe("who may change which file", () => {
     ["coder", ".claude/hooks/roles.mjs"],
     ["coder", ".claude/hooks/role-guard.mjs"],
     ["coder", ".claude/hooks/after-edit.mjs"],
+    ["coder", ".gitignore"],
     ["test-writer", TEST],
     ["test-writer", "frontend/src/features/quiz/QuizPage.test.tsx"],
     ["test-writer", "frontend/src/test/render.tsx"],
@@ -44,6 +45,7 @@ describe("who may change which file", () => {
     ["coder", ".claude/skills/build-piece/SKILL.md", "leader"],
     ["leader", ".claude/hooks/roles.mjs", "coder"],
     ["leader", ".claude/hooks/role-guard.mjs", "coder"],
+    ["leader", ".gitignore", "coder"],
     ["test-writer", ".claude/hooks/roles.mjs", "coder"],
     ["test-writer", CODE, "coder"],
     ["test-writer", "plans/clean-up-2.md", "leader"],
@@ -156,6 +158,14 @@ describe("the hook, run the way Claude Code does", () => {
   it("takes the main conversation for the leader", () => {
     expect(hook(editing(join(root, CODE))).status).toBe(2);
     expect(hook(editing(join(root, "docs/log.md"))).status).toBe(0);
+  });
+
+  it("stops a helper agent's git command, and lets the main conversation run it", () => {
+    const pushing = (more) => ({ tool_name: "Bash", tool_input: { command: "git push" }, cwd: root, ...more });
+    const helper = hook(pushing({ agent_id: "a1", agent_type: "coder" }));
+    expect(helper.status).toBe(2);
+    expect(helper.stderr).toContain("the leader's");
+    expect(hook(pushing()).status).toBe(0);
   });
 
   it("leaves files outside the project alone", () => {
