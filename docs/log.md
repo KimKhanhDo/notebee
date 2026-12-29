@@ -10,6 +10,7 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - Comments on pull requests have a short, fixed shape now, because Kim found them long and hard to follow.
   - **Tried and dropped:** starting the whole session as an agent (the `agent` setting). It replaces Claude Code's own instructions, among them how to write memory. The leader's instructions are loaded by a hook at the start of a session instead.
   - **Limit:** the hook reads file edits and ordinary git commands. It misses a shell command such as `sed -i` that changes a file, and the forms of git listed at the top of `roles.mjs`, so the leader still looks at `git diff` and `git log`.
+- **Decided:** the screenshot tests from Clean-up 1 are removed. Kim does not mind a few pixels and will report what looks wrong in daily use. They can be found again in the history, in pull request 7.
 - **Next:** Clean-up 2.
 
 ## 28/12/2026
@@ -26,4 +27,3 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Tried and dropped:** stored pictures drawn in Docker. They came to 45 MB, and Kim does not want pictures in git. Chromium needs `--disable-partial-raster`, or 4 pixels of one picture change now and then.
   - **Seen in the pictures, not fixed:** on an iPhone "Creating quiz..." takes two lines inside its button. The buttons on four error screens have no styling: S3 and S6 could not load, S4 could not start or open a run. The fill of the quiz progress bar still moves for people who turned off motion: the rule in `theme.css` does not reach inside a `<progress>`.
 - **Next:** the agent team (a leader in every job, code review also before the push), then Clean-up 2.
-- **Waiting for Kim**, before "New screens": how a pull request that changes the look on purpose passes the screenshot check.

@@ -42,11 +42,11 @@ The pieces are done from top to bottom. Later stages may still be cut differentl
 
 The code changes and the look does not.
 
-**Finished when** every screen looks exactly as before and the code passes strict lint rules.
+**Finished when** every screen looks the same as before, give or take a few pixels, and the code passes strict lint rules.
 
 | Piece | What it gives us | Status |
 |---|---|---|
-| Clean-up 1 | Screenshot tests of every screen, light and dark, on a laptop and an iPhone. They prove that the pieces below change nothing | Done |
+| Clean-up 1 | Screenshot tests of every screen, light and dark, on a laptop and an iPhone. Removed again on 29/12: Kim does not mind a few pixels, and they took 11 minutes for each pull request | Done |
 | Clean-up 2 | Tailwind set up with Notebee's colours, sizes and fonts, and the stricter lint rules | Next |
 | Clean-up 3 | The parts every screen shares: sidebar, buttons, cards that open over the page | Waiting |
 | Clean-up 4 | Sign in (S7) and Dashboard (S5) | Waiting |
@@ -75,7 +75,7 @@ Everything the new plan adds, still on the mock API.
 | Screens 7 | Delete a lesson | Waiting |
 | Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working | Waiting |
 
-**Kim decides first:** before the first piece that changes how a screen looks, how its pull request passes the screenshot check, which today accepts no difference and no new state. Screens 4 needs the words for a PDF over 10 MB. Screens 8 needs a mock-up of its messages.
+**Kim decides first:** Screens 4 needs the words for a PDF over 10 MB. Screens 8 needs a mock-up of its messages.
 
 ## 5. Backend
 

@@ -21,7 +21,6 @@ describe("who may change which file", () => {
     ["test-writer", TEST],
     ["test-writer", "frontend/src/features/quiz/QuizPage.test.tsx"],
     ["test-writer", "frontend/src/test/render.tsx"],
-    ["test-writer", "frontend/screenshots/s4-quiz.shots.ts"],
     ["leader", "plans/clean-up-2.md"],
     ["leader", "docs/images/screen-dashboard.png"],
     ["leader", "frontend/CLAUDE.md"],
@@ -36,7 +35,6 @@ describe("who may change which file", () => {
 
   it.each([
     ["coder", TEST, "test-writer"],
-    ["coder", "frontend/screenshots/helpers.ts", "test-writer"],
     ["coder", "docs/screens.md", "leader"],
     ["coder", "frontend/src/mocks/README.md", "leader"],
     ["coder", ".claude/settings.json", "leader"],

@@ -16,7 +16,7 @@ Every session in this project has one leader: the main conversation. You talk wi
 | Work | Agent |
 |---|---|
 | Finding gaps in a plan | `plan-reviewer` |
-| Tests and screenshot scenes | `test-writer` |
+| Tests | `test-writer` |
 | App code, mock data, settings, workflows, the code of the hooks | `coder` |
 | Finding mistakes in a finished change | `code-reviewer` |
 

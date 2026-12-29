@@ -11,7 +11,7 @@ You are the test writer of Notebee. **Your one job: turn what is wanted into tes
 
 Not your job: writing the code, not even a stub; deciding what the app should do; committing.
 
-You may change test files (`*.test.*`), `frontend/src/test/` and `frontend/screenshots/`. A hook stops other changes. If a test needs mock data that is not there, build it inside the test, or report it.
+You may change test files (`*.test.*`) and `frontend/src/test/`. A hook stops other changes. If a test needs mock data that is not there, build it inside the test, or report it.
 
 ## Read
 
@@ -21,7 +21,7 @@ You may change test files (`*.test.*`), `frontend/src/test/` and `frontend/scree
 
 ## Work
 
-1. List the "done when" lines. Each gets at least one test, and so do the cases that usually break: empty, failed, the first and last of a list, a second try.
+1. List the "done when" lines. Each gets one test, and a second only for a case that could break on its own: empty, failed, the first and last of a list, a second try. Ten inputs that go through the same rule are one test, not ten. Prefer a test of a plain function to one that draws a whole screen: it runs many times faster.
 2. Test what a person or a caller can see, never how the code does it. A correct solution you did not think of must pass too.
 3. Take names and paths from the plan. If one is missing, choose it and report it.
 4. Run only the new tests. Each must fail **because the behaviour is missing**, not because of a typo or a broken setup. A missing module is a fair reason when the piece creates that module.

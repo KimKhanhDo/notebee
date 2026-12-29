@@ -4,5 +4,3 @@ package-lock.json
 src/mocks/data
 src/mocks/raw
 *.md
-playwright-report
-test-results

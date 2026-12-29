@@ -167,7 +167,7 @@ A few rules hold everything together:
 |---|---|---|
 | Docs | Rewrite the docs for the new plan (this one included) | Kim approves the full set |
 | Project setup | Put the code on GitHub, with automatic checks on every change | Every change is checked and reviewed before it joins the main branch |
-| Frontend clean-up | Move the styling to Tailwind ([ADR 0011](adr/0011-tailwind-for-styling.md)), split long components, tidy the folders. Screenshot tests make sure the look does not change | Every screen looks exactly as before, and the code passes strict lint rules |
+| Frontend clean-up | Move the styling to Tailwind ([ADR 0011](adr/0011-tailwind-for-styling.md)), split long components, tidy the folders. | Every screen looks the same as before, and the code passes strict lint rules |
 | New screens | Settings, sharing, the new sign-in page and the free-lesson counter, on the mock | Every screen in [screens.md](screens.md) works on the mock |
 | Backend | Database, the API, Google sign-in, then sharing | The frontend works against the real server without changes |
 | AI | Reading pages and PDFs, the two AI calls, the checks on their output, free limits and own keys | A real BBC Learning English link becomes a READY lesson; a transcript and a PDF do too |

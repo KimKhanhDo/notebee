@@ -9,7 +9,7 @@
 const OWNERS = [
   [/^\.claude\/hooks\//, "coder"],
   [/^(docs|plans|\.claude|\.impeccable)\/|\.md$/, "leader"],
-  [/\.test\.(tsx?|m?js)$|^frontend\/(src\/test|screenshots)\//, "test-writer"],
+  [/\.test\.(tsx?|m?js)$|^frontend\/src\/test\//, "test-writer"],
   [/./, "coder"],
 ];
 

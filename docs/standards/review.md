@@ -17,7 +17,7 @@ Only what must be fixed before merging:
 
 - Taste, and ideas that would only be nicer.
 - Problems that were there before the change.
-- Anything the automatic checks cover: formatting, lint, types, tests, build, screenshots.
+- Anything the automatic checks cover: formatting, lint, types, tests, build.
 
 ## Before reporting a finding
 
