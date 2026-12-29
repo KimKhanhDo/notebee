@@ -8,6 +8,8 @@ import "./TextFields.css";
 // screen: under that, iPhone Safari zooms the page in when a box is tapped.
 const BOX =
   "min-h-11 w-full rounded-sm border border-rule bg-paper [font-family:inherit] text-[0.95rem] font-normal text-ink transition-[border-color] placeholder:text-ink-soft focus-visible:border-blue! focus-visible:shadow-none! aria-invalid:border-red-pen pointer-coarse:text-base";
+// A box's name above it.
+export const BOX_LABEL = "flex flex-col gap-1.5 text-[0.88rem] font-extrabold";
 const PLAIN = "px-3.5 py-2.5 leading-[inherit]";
 const LINED = "lined px-3.5 py-1.5 leading-7"; // the lines are 28px apart (TextFields.css)
 

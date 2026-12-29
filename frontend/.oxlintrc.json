@@ -68,29 +68,6 @@
       }
     },
     {
-      // Until Clean-up 7: lesson-detail takes the lesson info fields from lesson-form.
-      "files": ["src/features/lesson-detail/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": [
-                  "../*/**",
-                  "!../../**",
-                  "!../lesson-form/**",
-                  "**/features/**",
-                  "!**/features/lesson-form/**"
-                ],
-                "message": "A feature does not import from another feature."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
       // A wrong guess in these fails a test, not a learner.
       "files": ["**/*.test.{ts,tsx,mjs}", "src/test/**", "src/mocks/**", "scripts/**"],
       "rules": {

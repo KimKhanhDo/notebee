@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Lesson } from "../../types";
-import { addTopic, draftFromLesson, emptyDraft, infoChanges, mediaFromLink, validateInfo } from "./info";
+import type { Lesson } from "../types";
+import { addTopic, draftFromLesson, emptyDraft, infoChanges, mediaFromLink, validateInfo } from "./lessonInfo";
 
 const lesson = {
   title: "A garden for all ages",

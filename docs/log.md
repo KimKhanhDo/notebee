@@ -4,6 +4,13 @@ How each working session ended, newest first, so the next one can pick up from t
 
 Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when something is.
 
+## 30/12/2026
+
+- **Done:** the second half of Clean-up 7, editing a lesson. All 1026 pictures of the old and the new app are the same. 110 of them are new: more of edit mode's hover, focus and error states.
+  - The lesson info fields, which S2 and S3 share, are in `components/` and their rules in `lib/lessonInfo.ts`. No feature imports from another any more, and lint checks it.
+  - **Learned:** the note under Clean-up 3 about the 6px corners of `:focus-visible` no longer holds. They are in Tailwind's base layer now, so any class wins over them; only the ring itself (`outline` and `box-shadow`) is outside the layers.
+- **Next:** Clean-up 8, Quiz (S4) and Review (S6).
+
 ## 29/12/2026
 
 - **Done:** the agent team, defined again. Five roles with one job each: the leader (the main conversation, in every session), `plan-reviewer`, `test-writer`, `coder` and the new `code-reviewer`, which looks at every change before the push. The review on GitHub stays, and both use [one list](standards/review.md). A hook stops an agent that changes a file or runs a git command that belongs to another role.
@@ -30,7 +37,6 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** the first half of Clean-up 7, reading a lesson. All 502 pictures of S3, reading and editing, with hover, focus and scrolling, are the same in the old and the new app, and so are those of the other screens.
   - **For the second half:** `lesson-detail.css` holds only edit mode's rules now. `Notice` and `VocabGroupHead` are shared by both modes. The lesson info fields still come from `lesson-form/`: move them to `components/` and take the exception out of `.oxlintrc.json`.
   - **For Clean-up 8:** `LevelTag` takes a `className`, so S6 can size it without `.level-tag`.
-- **Next:** the second half of Clean-up 7, editing a lesson.
 
 ## 28/12/2026
 

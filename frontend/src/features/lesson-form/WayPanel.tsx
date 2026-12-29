@@ -5,7 +5,7 @@ import { Button } from "../../components/Button";
 import { TextArea } from "../../components/TextFields";
 import { mustExist } from "../../lib/mustExist";
 import { countWords, wordList, type TranscriptDraft } from "./create";
-import { RequiredStar } from "./Field";
+import { RequiredStar } from "../../components/Field";
 import { LinkIcon } from "./icons";
 import { PdfDrop } from "./PdfDrop";
 import { panelId, tabId, WAYS } from "./ways";

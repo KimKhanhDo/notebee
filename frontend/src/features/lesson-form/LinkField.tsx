@@ -1,7 +1,7 @@
 // The link to the lesson page: the main field of S2, with a link icon inside it.
 import type { Ref } from "react";
 import { TextInput } from "../../components/TextFields";
-import { RequiredStar } from "./Field";
+import { RequiredStar } from "../../components/Field";
 import { LinkIcon } from "./icons";
 
 interface Props {

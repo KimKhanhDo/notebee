@@ -1,10 +1,10 @@
 // Lesson info fields, shared by S3 edit mode and the S2 form. A needed field has a star after its
 // name; the others carry no "(optional)": S2 says it once, above the group.
 import { useId } from "react";
-import { useSeries } from "../../api/queries";
-import { FieldError, TextInput } from "../../components/TextFields";
+import { useSeries } from "../api/queries";
+import { FieldError, TextInput } from "./TextFields";
 import { Field, TitleField } from "./Field";
-import { MAX_DESCRIPTION, type InfoErrors, type LessonInfoDraft } from "./info";
+import { MAX_DESCRIPTION, type InfoErrors, type LessonInfoDraft } from "../lib/lessonInfo";
 import { LevelField } from "./LevelField";
 import { TopicPicker } from "./TopicPicker";
 
