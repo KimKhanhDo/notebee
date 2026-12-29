@@ -16,6 +16,7 @@ import { DEFAULT_KIND } from "./modes";
 import { QuizRunView } from "./QuizRunView";
 import "./review.css";
 import { Loading } from "../../components/Loading";
+import { Button } from "../../components/Button";
 
 const CHOICES: { value: ReviewChoice; label: string; text: string; picture: string }[] = [
   { value: "MY_MISTAKES", label: "My mistakes", text: "Words you keep getting wrong", picture: bullseye },
@@ -196,9 +197,9 @@ function ReviewChoices({
 
       <div className="review-go">
         <KindSwitch kind={kind} onChange={setKind} />
-        <button type="submit" className="button review-go__start" disabled={!canStart}>
+        <Button type="submit" className="review-go__start" disabled={!canStart}>
           Start
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -233,10 +234,10 @@ function ReviewRunSection({
     </div>
   );
   const change = (
-    <button type="button" className="button button--quiet quiz-panel__back" onClick={() => onChange(null)}>
+    <Button variant="quiet" className="quiz-panel__back" onClick={() => onChange(null)}>
       <Icon name="swap" />
       Change what to review
-    </button>
+    </Button>
   );
 
   return (

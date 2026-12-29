@@ -24,6 +24,7 @@ import { AlertIcon, LinkIcon } from "./icons";
 import { emptyDraft, type LessonInfoDraft } from "./info";
 import { LessonInfoFields, LevelField, RequiredStar, TitleField } from "./LessonInfoFields";
 import { OtherWayCards, WayPanel } from "./TranscriptInput";
+import { Button } from "../../components/Button";
 
 interface Failure {
   title: string;
@@ -194,15 +195,9 @@ export function AddLessonPage() {
             </section>
 
             <div className="add-lesson__go">
-              <button
-                type="submit"
-                className="button"
-                disabled={!ready}
-                aria-describedby={`${id}-missing`}
-                ref={createBox}
-              >
+              <Button type="submit" disabled={!ready} aria-describedby={`${id}-missing`} ref={createBox}>
                 Create lesson
-              </button>
+              </Button>
               <p id={`${id}-missing`} aria-live="polite">
                 {missing ?? "Takes about a minute."}
               </p>
@@ -236,9 +231,9 @@ function WaitingCard({ what, onCancel }: { what: string; onCancel?: () => void }
         <img className="honey-bar__pot" src={honeyPot} alt="" width={34} height={34} />
       </div>
       {onCancel && (
-        <button type="button" className="button button--quiet button--small add-lesson-wait__cancel" onClick={onCancel}>
+        <Button variant="quiet" size="small" className="add-lesson-wait__cancel" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       )}
     </section>
   );

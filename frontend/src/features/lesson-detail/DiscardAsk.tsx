@@ -1,8 +1,9 @@
 // "Discard your changes?" (screens.md, S3 "The lesson owner can also"): asked when "Cancel" would
 // drop changed lesson info or notes, or a word form left open. The text names what would be lost. It opens on the safe choice; Escape or a press on the dimmed
 // page keeps editing.
-import { useEffect, useId, useRef } from "react";
 import pencil from "../../assets/pencil.png";
+import { Button } from "../../components/Button";
+import { OverlayCard } from "../../components/OverlayCard";
 
 interface Props {
   infoOrNotes: boolean; // lesson info or notes changed
@@ -22,34 +23,23 @@ export function lostText(infoOrNotes: boolean, wordForm: boolean): string {
 }
 
 export function DiscardAsk({ infoOrNotes, wordForm, onKeep, onDiscard }: Props) {
-  const id = useId();
-  const keep = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    keep.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onKeep();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onKeep]);
-
   return (
-    <>
-      <div className="discard-scrim" aria-hidden="true" onClick={onKeep} />
-      <div className="discard-ask" role="alertdialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`}>
-        <img className="discard-ask__picture" src={pencil} alt="" width={56} height={56} />
-        <h2 id={`${id}-title`}>Discard your changes?</h2>
-        <p id={`${id}-text`}>{lostText(infoOrNotes, wordForm)}</p>
-        <div className="discard-ask__buttons">
-          <button type="button" className="button button--quiet" onClick={onKeep} ref={keep}>
-            Keep editing
-          </button>
-          <button type="button" className="button" onClick={onDiscard}>
-            Discard
-          </button>
-        </div>
+    <OverlayCard
+      place="centred"
+      role="alertdialog"
+      title="Discard your changes?"
+      text={lostText(infoOrNotes, wordForm)}
+      picture={<img className="mx-auto mt-0 mb-2.5 block size-14" src={pencil} alt="" width={56} height={56} />}
+      onClose={onKeep}
+    >
+      <div className="flex justify-center gap-2.5">
+        <Button variant="quiet" size="compact" onClick={onKeep}>
+          Keep editing
+        </Button>
+        <Button size="compact" onClick={onDiscard}>
+          Discard
+        </Button>
       </div>
-    </>
+    </OverlayCard>
   );
 }

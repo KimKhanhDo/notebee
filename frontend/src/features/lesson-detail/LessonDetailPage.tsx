@@ -23,6 +23,7 @@ import "./lesson-detail.css";
 import { VocabEditor } from "./VocabEditor";
 import { notInQuiz } from "./words";
 import { Loading } from "../../components/Loading";
+import { Button, ButtonLink } from "../../components/Button";
 
 export function LessonDetailPage() {
   const { id = "" } = useParams();
@@ -149,18 +150,12 @@ function LessonView({ lesson }: { lesson: Lesson }) {
         <h1>Edit lesson</h1>
         <span className="edit-head__title">{lesson.title}</span>
         <div className="edit-head__buttons">
-          <button
-            type="button"
-            className="button button--quiet"
-            onClick={cancel}
-            disabled={save.isPending || wordBusy}
-            ref={cancelButton}
-          >
+          <Button variant="quiet" onClick={cancel} disabled={save.isPending || wordBusy} ref={cancelButton}>
             Cancel
-          </button>
-          <button type="button" className="button" onClick={done} disabled={wordFormOpen || save.isPending}>
+          </Button>
+          <Button onClick={done} disabled={wordFormOpen || save.isPending}>
             {save.isPending ? "Saving..." : "Done"}
-          </button>
+          </Button>
         </div>
       </div>
       {askingDiscard && (
@@ -248,21 +243,19 @@ function ReadView({ lesson, generate, onEdit }: ReadProps) {
             </div>
             <div className="lesson-card__actions">
               {owner && (
-                <button type="button" className="button button--quiet" onClick={onEdit} disabled={generating}>
+                <Button variant="quiet" onClick={onEdit} disabled={generating}>
                   <Icon name="edit" />
                   Edit
-                </button>
+                </Button>
               )}
               {hasQuiz ? (
-                <Link className="button" to={`/lessons/${lesson.id}/quiz`}>
-                  Start quiz
-                </Link>
+                <ButtonLink to={`/lessons/${lesson.id}/quiz`}>Start quiz</ButtonLink>
               ) : (
                 owner && (
-                  <button type="button" className="button" onClick={() => generate.mutate()} disabled={generating}>
+                  <Button onClick={() => generate.mutate()} disabled={generating}>
                     {generating && <span className="spinner spinner--on-blue" aria-hidden="true" />}
                     {generating ? "Creating quiz..." : "Create quiz"}
-                  </button>
+                  </Button>
                 )
               )}
             </div>
@@ -298,13 +291,9 @@ function ReadView({ lesson, generate, onEdit }: ReadProps) {
                     )}
                     {generate.isError && ` Could not make them: ${generate.error.message}`}
                   </p>
-                  <button
-                    type="button"
-                    className="button button--quiet button--small"
-                    onClick={() => generate.mutate()}
-                  >
+                  <Button variant="quiet" size="small" onClick={() => generate.mutate()}>
                     Try again
-                  </button>
+                  </Button>
                 </>
               )}
             </div>

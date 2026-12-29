@@ -55,6 +55,9 @@
 .sign-in__main {
   display: grid;
   place-items: center;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
   padding: 40px;
 }
 .sign-in__box {

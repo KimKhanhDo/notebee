@@ -44,6 +44,27 @@
   --radius: 22px;
   --radius-sm: 12px;
   --radius-pill: 999px;
+
+  /* What dims the page behind a card; each card picks how much (bg-scrim/30). */
+  --color-scrim: rgb(31 42 68);
+}
+
+/* The fade in and the breathing of the placeholders while a page loads (Loading.tsx). */
+@theme {
+  --animate-loading-appear: loading-appear 240ms var(--ease) 300ms forwards;
+  --animate-loading-breathe: loading-breathe 1.4s ease-in-out infinite alternate;
+
+  @keyframes loading-appear {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes loading-breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
 }
 
 /* Names for the variables in :root. "inline" makes a class read the variable itself, so it follows
@@ -76,6 +97,7 @@
 
   --font-sans: var(--font);
   --shadow-paper: var(--shadow);
+  --shadow-card: inset 0 0 0 1.5px var(--blue-light), 0 8px 28px -8px rgb(31 42 68 / 0.35);
   --default-transition-duration: 160ms;
   --default-transition-timing-function: var(--ease);
 }
@@ -201,25 +223,12 @@
     color: var(--blue);
     text-underline-offset: 3px;
   }
-}
 
-/* "Skip to content": out of sight until the keyboard reaches it, first on every page. */
-.skip-link {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 100;
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--blue);
-  color: var(--on-blue);
-  font-weight: 700;
-  text-decoration: none;
-  transform: translateY(-200%);
-}
-
-.skip-link:focus-visible {
-  transform: none;
+  /* In a layer, so a rounded element keeps its own corners while focused. The ring itself is outside
+     the layers (below), so it wins over any shadow. */
+  :focus-visible {
+    border-radius: 6px;
+  }
 }
 
 /* The page itself takes the focus from "Skip to content" without a ring. */
@@ -230,101 +239,6 @@ main:focus-visible {
 :focus-visible {
   outline: none;
   box-shadow: var(--focus);
-  border-radius: 6px;
-}
-
-/* Buttons: one shape everywhere. A link styled as .button behaves the same. */
-.button,
-button.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 20px;
-  line-height: 1.2;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--blue);
-  color: var(--on-blue);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color 160ms var(--ease),
-    transform 160ms var(--ease);
-}
-
-@media (hover: hover) {
-  .button:hover:not(:disabled, [aria-disabled="true"]) {
-    background: var(--blue-hover);
-  }
-}
-
-.button:active {
-  transform: translateY(1px);
-}
-
-.button:disabled,
-.button[aria-disabled="true"] {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* Quiet button: paper with a thin outline, for the second action beside a blue one. */
-.button--quiet,
-button.button--quiet {
-  background: var(--paper);
-  color: var(--blue-ink);
-  box-shadow: inset 0 0 0 1.5px var(--rule);
-}
-
-@media (hover: hover) {
-  .button--quiet:hover:not(:disabled, [aria-disabled="true"]) {
-    background: var(--blue-tint);
-  }
-}
-
-.button--small,
-button.button--small {
-  min-height: 36px;
-  padding: 5px 12px;
-  border-radius: 10px;
-  font-size: var(--text-sm);
-}
-
-/* Deleting: a quiet button that reddens under the pointer, or a red button to confirm.
-   A Delete repeated on every row stays grey, so the list is not a column of red. */
-.button--danger-quiet,
-button.button--danger-quiet {
-  color: var(--ink-soft);
-}
-
-@media (hover: hover) {
-  .button--danger-quiet:hover:not(:disabled) {
-    color: var(--red-pen);
-  }
-}
-
-.button--danger,
-button.button--danger {
-  background: var(--red-pen);
-  color: var(--on-blue);
-}
-
-@media (hover: hover) {
-  .button--danger:hover:not(:disabled) {
-    background: var(--red-pen);
-    filter: brightness(0.92);
-  }
-}
-
-.button svg {
-  width: 17px;
-  height: 17px;
-  flex: none;
 }
 
 /* Something is on its way: a ring turning in ballpoint blue. */

@@ -4,7 +4,6 @@
 // After the last answer, the end-of-quiz screen takes the place of the questions.
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
 import { api } from "../../api/client";
 import { refresh } from "../../api/queries";
 import { Icon } from "../../components/Icon";
@@ -16,6 +15,7 @@ import { QuestionCard, type AnswerState } from "./QuestionCard";
 import { QuizResult } from "./QuizResult";
 import { runResult } from "./result";
 import { shuffled } from "./select";
+import { Button, ButtonLink } from "../../components/Button";
 import "./quiz.css";
 
 // Where "Back to lesson" (S4) or "Back to dashboard" (S6) leads.
@@ -221,24 +221,19 @@ export function QuizRunView(props: Props) {
       >
         {!ended && (
           <div className="quiz-panel__actions">
-            <button
-              type="button"
-              className="button button--quiet"
-              aria-pressed={mistakesOnly}
-              onClick={() => setMistakesOnly((m) => !m)}
-            >
+            <Button variant="quiet" aria-pressed={mistakesOnly} onClick={() => setMistakesOnly((m) => !m)}>
               <Icon name="mistakes" />
               Show mistakes
-            </button>
-            <button type="button" className="button button--quiet" onClick={onRestart} disabled={restarting}>
+            </Button>
+            <Button variant="quiet" onClick={onRestart} disabled={restarting}>
               <Icon name="restart" />
               Restart
-            </button>
+            </Button>
             {panelAction ?? (
-              <Link className="button button--quiet quiz-panel__back" to={back.to}>
+              <ButtonLink variant="quiet" className="quiz-panel__back" to={back.to}>
                 <Icon name="back" />
                 {back.label}
-              </Link>
+              </ButtonLink>
             )}
           </div>
         )}

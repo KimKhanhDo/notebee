@@ -6,6 +6,7 @@ import { mustExist } from "../../lib/mustExist";
 import { countWords, wordList, type OtherWay, type TranscriptDraft } from "./create";
 import { FileIcon, LinkIcon, ListIcon, TextIcon } from "./icons";
 import { RequiredStar } from "./LessonInfoFields";
+import { Button } from "../../components/Button";
 
 const WAYS: { value: OtherWay; label: string; about: string; icon: ReactNode }[] = [
   { value: "PASTE", label: "Transcript", about: "Paste the text", icon: <TextIcon /> },
@@ -130,10 +131,10 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: PanelProps) {
             <RequiredStar />
           </span>
         )}
-        <button type="button" className="button button--quiet button--small" onClick={onUseLink}>
+        <Button variant="quiet" size="small" onClick={onUseLink}>
           <LinkIcon />
           Use a link instead
-        </button>
+        </Button>
       </div>
 
       <div hidden={transcript.tab !== "PASTE"}>
@@ -182,9 +183,9 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: PanelProps) {
               <span>{transcript.file.name}</span>
               <span className="pdf-file__size">{fileSize(transcript.file.size)}</span>
             </span>
-            <button
-              type="button"
-              className="button button--quiet button--small"
+            <Button
+              variant="quiet"
+              size="small"
               onClick={() => {
                 if (fileInput.current) fileInput.current.value = "";
                 set({ file: undefined });
@@ -192,7 +193,7 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: PanelProps) {
               }}
             >
               Remove
-            </button>
+            </Button>
           </div>
         )}
       </div>

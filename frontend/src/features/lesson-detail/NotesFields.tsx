@@ -3,6 +3,7 @@
 import { Icon } from "../../components/Icon";
 import type { GrammarPoint } from "../../types";
 import { emptyGrammarPoint, type NotesDraft } from "./notes";
+import { Button } from "../../components/Button";
 
 interface Props {
   draft: NotesDraft;
@@ -34,15 +35,16 @@ export function GrammarFields({ draft, onChange }: Props) {
       {draft.grammar.map((g, i) => (
         <fieldset key={i} className="grammar-fields__point">
           <legend>Grammar point {i + 1}</legend>
-          <button
-            type="button"
-            className="button button--quiet button--small button--danger-quiet grammar-fields__delete"
+          <Button
+            variant="dangerQuiet"
+            size="small"
+            className="grammar-fields__delete"
             aria-label={`Delete grammar point ${i + 1}`}
             onClick={() => setPoints(draft.grammar.filter((_, j) => j !== i))}
           >
             <Icon name="trash" />
             Delete
-          </button>
+          </Button>
           <div className="grammar-fields__grid">
             <label>
               Structure

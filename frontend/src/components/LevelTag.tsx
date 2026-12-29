@@ -2,16 +2,18 @@
 // Used on S3 (lesson info) and S6 (the "Pick lessons" rows).
 import { LEVELS } from "../lib/lesson";
 import type { Level } from "../types";
-import "./level-tag.css";
+
+const BAR_HEIGHTS = ["h-[5px]", "h-[8.5px]", "h-3"];
 
 export function LevelTag({ level }: { level: Level }) {
   const i = LEVELS.findIndex((l) => l.value === level);
   return (
-    <span className="level-tag" data-level={i + 1}>
-      <span className="level-tag__bars" aria-hidden="true">
-        <i />
-        <i />
-        <i />
+    // "level-tag" has no rules of its own: S3 and S6 size the tag through it.
+    <span className="level-tag inline-flex items-center gap-[7px] rounded-pill bg-paper py-[3px] pr-3 pl-2.5 font-bold text-blue-ink shadow-[inset_0_0_0_1.5px_var(--blue-light)]">
+      <span className="inline-flex h-3 items-end gap-0.5" aria-hidden="true">
+        {BAR_HEIGHTS.map((height, bar) => (
+          <i key={height} className={`w-[3px] rounded-[2px] ${height} ${bar <= i ? "bg-blue" : "bg-blue-light"}`} />
+        ))}
       </span>
       {LEVELS[i]?.label ?? level}
     </span>

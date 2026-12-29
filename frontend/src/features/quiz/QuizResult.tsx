@@ -8,6 +8,7 @@ import trophy from "../../assets/trophy.png";
 import { praiseFor } from "./praise";
 import type { BackLink, RunWord } from "./QuizRunView";
 import type { RunResult } from "./result";
+import { Button, TextButton } from "../../components/Button";
 
 interface Props {
   back: BackLink;
@@ -73,37 +74,29 @@ export function QuizResult(props: Props) {
         {!saving && unsaved > 0 && (
           <p className="quiz-score__note quiz-score__note--alert" role="alert">
             {unsaved === 1 ? "1 answer was" : `${unsaved} answers were`} not saved.{" "}
-            <button type="button" className="link-button" onClick={onRetrySaves}>
-              Try again
-            </button>
+            <TextButton onClick={onRetrySaves}>Try again</TextButton>
           </p>
         )}
 
         <div className="quiz-score__actions">
           {/* Held back while answers are saving, so S6 counts them. */}
           {showReview && (
-            <button type="button" className="button" onClick={() => navigate("/review")} disabled={saving}>
+            <Button onClick={() => navigate("/review")} disabled={saving}>
               Review
-            </button>
+            </Button>
           )}
           {/* In a review there is no "Review" button, so "Restart" is the main one. */}
-          <button
-            type="button"
-            className={showReview ? "button button--soft" : "button"}
-            onClick={onRestart}
-            disabled={restarting || saving}
-          >
+          <Button className={showReview ? "button--soft" : ""} onClick={onRestart} disabled={restarting || saving}>
             Restart
-          </button>
-          <button
-            type="button"
-            className="button button--soft"
+          </Button>
+          <Button
+            className="button--soft"
             aria-expanded={showAnswers}
             aria-controls={answersId}
             onClick={onToggleAnswers}
           >
             Show answers
-          </button>
+          </Button>
           <Link className="quiz-score__back" to={back.to}>
             {back.label}
           </Link>

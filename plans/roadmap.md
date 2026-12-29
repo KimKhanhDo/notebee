@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the frontend clean-up. The next piece is **Clean-up 3**, the parts every screen shares.
+**Now:** the frontend clean-up. The next piece is **Clean-up 4**, sign in and the dashboard.
 
 | Status | Meaning |
 |---|---|
@@ -48,15 +48,15 @@ The code changes and the look does not.
 |---|---|---|
 | Clean-up 1 | Screenshot tests of every screen, light and dark, on a laptop and an iPhone. Removed again on 29/12: Kim does not mind a few pixels, and they took 11 minutes for each pull request | Done |
 | Clean-up 2 | Tailwind set up with Notebee's colours, sizes and fonts, and the stricter lint rules | Done |
-| Clean-up 3 | The parts every screen shares: sidebar, buttons, cards that open over the page | Next |
-| Clean-up 4 | Sign in (S7) and Dashboard (S5) | Waiting |
+| Clean-up 3 | The parts every screen shares: sidebar, buttons, cards that open over the page | Done |
+| Clean-up 4 | Sign in (S7) and Dashboard (S5) | Next |
 | Clean-up 5 | Lessons (S1) | Waiting |
 | Clean-up 6 | Add lesson (S2) | Waiting |
 | Clean-up 7 | Lesson (S3), the largest: reading first, then editing, in two pull requests | Waiting |
 | Clean-up 8 | Quiz (S4) and Review (S6) | Waiting |
-| Clean-up 9 | The old CSS files removed, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, and the folders tidied | Waiting |
+| Clean-up 9 | The old CSS files removed, together with the class names `button`, `link-button` and `level-tag` that only they still use, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, and the folders tidied | Waiting |
 
-Clean-up 3 to 8 move the styling to Tailwind and split long components on the way.
+Clean-up 4 to 8 move the styling to Tailwind and split long components on the way.
 
 ## 4. New screens
 
@@ -70,7 +70,7 @@ Everything the new plan adds, still on the mock API.
 | Screens 2 | Take a quiz that asks about every word in the lesson and gets harder as words go well. "Learned words" follows its new meaning | Waiting |
 | Screens 3 | Open Settings (S8): choose the theme, see the account, add and remove an own AI key | Waiting |
 | Screens 4 | See on Add lesson (S2) how many free lessons are left, and what to do when a text, list or file is too long | Waiting |
-| Screens 5 | Share a lesson by link and turn sharing off (S3), and tell own lessons from shared ones (S1) | Waiting |
+| Screens 5 | Share a lesson by link and turn sharing off (S3), and tell own lessons from shared ones (S1). Every card over the page gets the look agreed in [screens.md](../docs/screens.md), "Look and feel" | Waiting |
 | Screens 6 | Open a friend's link: sign in, land on the lesson, or see that the link no longer works | Waiting |
 | Screens 7 | Delete a lesson | Waiting |
 | Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working | Waiting |

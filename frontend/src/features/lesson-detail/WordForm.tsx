@@ -2,6 +2,7 @@
 import { useId, useState, type SubmitEvent } from "react";
 import { PARTS_OF_SPEECH, partOfSpeechLabel } from "../../lib/lesson";
 import type { PartOfSpeech, VocabEntry, VocabInput } from "../../types";
+import { Button } from "../../components/Button";
 
 interface Props {
   word?: VocabEntry; // absent when adding
@@ -89,12 +90,12 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
         </p>
       )}
       <div className="word-form__actions">
-        <button type="submit" className="button" disabled={saving}>
+        <Button type="submit" disabled={saving}>
           {saving ? "Saving..." : word ? "Save word" : "Add word"}
-        </button>
-        <button type="button" className="button button--quiet" onClick={onCancel} disabled={saving}>
+        </Button>
+        <Button variant="quiet" onClick={onCancel} disabled={saving}>
           Cancel
-        </button>
+        </Button>
         {ready && <span className="word-form__note">A changed word stays out of the quiz until you press Done.</span>}
       </div>
     </form>

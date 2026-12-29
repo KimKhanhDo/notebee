@@ -5,6 +5,7 @@ import type { LessonFilters } from "../../api/client";
 import { useSeries, useTopics } from "../../api/queries";
 import { LEVELS } from "../../lib/lesson";
 import type { FiltersChange } from "./filters";
+import { TextButton } from "../../components/Button";
 
 interface Props {
   id: string;
@@ -73,16 +74,14 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
       {(topics.isError || series.isError) && (
         <p role="alert" className="lesson-filters__error">
           Could not load the topic or series list.{" "}
-          <button
-            type="button"
-            className="link-button"
+          <TextButton
             onClick={() => {
               if (topics.isError) void topics.refetch();
               if (series.isError) void series.refetch();
             }}
           >
             Try again
-          </button>
+          </TextButton>
         </p>
       )}
     </aside>
