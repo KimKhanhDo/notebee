@@ -61,7 +61,7 @@ export function JumpRow({ parts, rowRef, onJump }: RowProps) {
 }
 
 const BAR =
-  "relative top-3 flex items-center gap-1 overflow-x-auto rounded-pill bg-paper px-3.5 py-[7px] shadow-[0_1px_2px_rgb(31_42_68/0.06),0_10px_24px_-12px_rgb(31_42_68/0.35)] [scrollbar-width:none] has-[>button]:pl-[7px]";
+  "relative top-[12px] flex items-center gap-1 overflow-x-auto rounded-pill bg-paper px-3.5 py-[7px] shadow-[0_1px_2px_rgb(31_42_68/0.06),0_10px_24px_-12px_rgb(31_42_68/0.35)] [scrollbar-width:none] has-[>button]:pl-[7px]";
 
 // Its one movement: it drops in when the card's own row has scrolled away.
 const BAR_SHOWN = "jump-bar--shown [transition:opacity_180ms_var(--ease),translate_220ms_var(--ease)]";
