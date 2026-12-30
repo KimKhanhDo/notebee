@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, type MockDb } from "../../mocks/db";
 import { origin, renderRoutes, server } from "../../test/render";
+import { shareWith } from "../../test/share";
 import type { QuizMode } from "../../types";
 import { hintLines } from "./run/hint";
 import { QuizPage } from "./QuizPage";
@@ -409,6 +410,7 @@ describe("S4 end-of-quiz screen", () => {
 
   it("Review opens S6 with Everything I've studied chosen when the mistake list is empty", async () => {
     const db = createDb();
+    shareWith(db, FRIEND, "les_003");
     const { user } = await start(NO_TRANSCRIPT, { db, kind: "MULTIPLE_CHOICE", as: FRIEND });
     await finish(user, db); // every answer right: nothing on the mistake list
     await user.click(screen.getByRole("button", { name: "Review" }));

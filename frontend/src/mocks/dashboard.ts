@@ -1,6 +1,8 @@
 import { answersPerDay, finishingAnswer, learnedWords, streak } from "../lib/progress";
 import type { ContinueLesson, Dashboard, MistakeWord } from "../types";
-import { latestSession, toSummary, type MockDb, type StoredLesson } from "./db";
+import { visibleLessons } from "./access";
+import type { MockDb, StoredLesson } from "./db";
+import { latestSession, toSummary } from "./lessonViews";
 import { reviewWordCounts, reviewWordIds } from "./review";
 
 function hasFinishedRun(db: MockDb, lesson: StoredLesson, userId: string): boolean {
@@ -19,7 +21,7 @@ function hasFinishedRun(db: MockDb, lesson: StoredLesson, userId: string): boole
 function lessonToContinue(db: MockDb, userId: string): ContinueLesson | undefined {
   let best:
     { lesson: StoredLesson; sessionId: string; at: string; answeredCount: number; questionCount: number } | undefined;
-  for (const lesson of db.lessons) {
+  for (const lesson of visibleLessons(db, userId)) {
     if (lesson.status !== "READY") continue;
     const latest = latestSession(db, lesson, userId);
     if (!latest) continue;

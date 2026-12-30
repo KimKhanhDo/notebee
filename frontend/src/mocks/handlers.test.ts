@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/client";
+import { GOOGLE_CODE } from "../api/googleCode";
 import { ApiError } from "../api/http";
 import { HTTP_STATUS } from "../constants/http";
 import type { CreateLessonRequest, QuizMode, QuizRun } from "../types";
 import { CHOICE_TYPES, FILL_IN_TYPES } from "../features/quiz/modes";
-import { createDb, FRIEND, KIM, STRANGER, type MockDb } from "./db";
+import { createDb, FRIEND, KIM, NEWCOMER, type MockDb } from "./db";
 import { fixtures } from "./fixtures";
 import { startMockServer } from "../test/server";
+import { shareWith } from "../test/share";
 import { createHandlers } from "./handlers";
 
 const server = startMockServer("http://localhost");
@@ -62,7 +64,10 @@ describe("quiz", () => {
   });
 
   it("refuses to start a run on a lesson with no questions", async () => {
-    await expect(draw(READING, "MULTIPLE_CHOICE")).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
+    await expect(draw(READING, "MULTIPLE_CHOICE")).rejects.toMatchObject({
+      code: "NO_QUESTIONS",
+      status: HTTP_STATUS.BAD_REQUEST,
+    });
   });
 
   it("rejects an unknown mode", async () => {
@@ -179,7 +184,10 @@ describe("notes and quiz in one step", () => {
 
   it("refuses to start making questions again while they are being made", async () => {
     const lesson = await api.createLesson(words);
-    await expect(api.generateQuiz(lesson.id)).rejects.toMatchObject({ status: HTTP_STATUS.CONFLICT });
+    await expect(api.generateQuiz(lesson.id)).rejects.toMatchObject({
+      code: "QUIZ_BEING_MADE",
+      status: HTTP_STATUS.CONFLICT,
+    });
     await vi.waitFor(async () => expect(await statusOf(lesson.id)).toBe("READY"), { timeout: 3000 });
   });
 });
@@ -283,7 +291,7 @@ describe("lessons and words", () => {
       .createLesson({ title: "T", level: "EASY", topicNames: ["a", "b", "c", "d", "e", "f"], transcriptSource: "NONE" })
       .catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
-    expect(err.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(err).toMatchObject({ code: "INVALID_REQUEST", status: HTTP_STATUS.BAD_REQUEST });
   });
 
   it("adding a word leaves it out of the quiz until generated", async () => {
@@ -308,9 +316,9 @@ describe("lessons and words", () => {
     await expect(api.deleteVocab(word.id)).rejects.toMatchObject({ status: HTTP_STATUS.NOT_FOUND });
   });
 
-  it("suggests topics and series", async () => {
-    expect((await api.topics("sci")).map((t) => t.name)).toEqual(["Science"]);
-    expect(await api.series("short")).toEqual(["Short Reads"]);
+  it("gives topics and series as names in alphabetical order", async () => {
+    expect(await api.topics()).toEqual(["Brain", "Daily life", "Family", "Science", "Society"]);
+    expect(await api.series()).toEqual(["Short Reads", "Two Cups of Tea"]);
   });
 
   it("a lesson lists the words whose questions are stale or missing", async () => {
@@ -422,6 +430,20 @@ describe("a lesson from its link", () => {
     expect(lesson.vocab.map((v) => v.term)).toEqual(faces.vocab.map((v) => v.term));
   });
 
+  it("keeps the page it was made from as its link, whatever a later change sends", async () => {
+    server.resetHandlers(...createHandlers(createDb(), "http://localhost", { quizDelayMs: 0 }));
+    const lesson = await api.createLesson(fromLink({ source: "BBC Learning English" }));
+    expect(lesson.link).toBe(LINK);
+    await vi.waitFor(async () => expect((await api.getLesson(lesson.id)).status).toBe("READY"));
+
+    const changes = { source: "", link: "https://example.com/other", shareToken: "mine", ownerId: FRIEND };
+    const after = await api.updateLesson(lesson.id, changes);
+    expect(after).toMatchObject({ link: LINK, canEdit: true });
+    expect(after.source).toBeUndefined();
+    expect(after.shareToken).toBeUndefined();
+    expect((await api.getLesson(DIALOGUE)).link).toBeUndefined();
+  });
+
   it("keeps everything the owner typed", async () => {
     const lesson = await api.createLesson(
       fromLink({
@@ -446,7 +468,7 @@ describe("a lesson from its link", () => {
   it("suggests topics only from the owner's existing topics", async () => {
     const lesson = await api.createLesson(fromLink());
     expect(lesson.topics.map((t) => t.id)).toEqual(["top_science", "top_brain"]); // "Psychology" fits too but does not exist
-    expect((await api.topics()).map((t) => t.name)).not.toContain("Psychology");
+    expect(await api.topics()).not.toContain("Psychology");
 
     // An owner with none of the page's topics.
     server.resetHandlers(
@@ -458,7 +480,10 @@ describe("a lesson from its link", () => {
   it("answers an error for a page that cannot be read, and creates no lesson", async () => {
     server.resetHandlers(...createHandlers(createDb(), "http://localhost", { linkFails: true }));
     const before = (await api.listLessons()).length;
-    await expect(api.createLesson(fromLink())).rejects.toMatchObject({ status: HTTP_STATUS.UNPROCESSABLE_ENTITY });
+    await expect(api.createLesson(fromLink())).rejects.toMatchObject({
+      code: "PAGE_NOT_READABLE",
+      status: HTTP_STATUS.UNPROCESSABLE_ENTITY,
+    });
     expect((await api.listLessons()).length).toBe(before);
   });
 
@@ -499,20 +524,10 @@ describe("who is signed in", () => {
     server.resetHandlers(...createHandlers(db, "http://localhost", { quizDelayMs: 0 }));
   });
 
-  it("answers for Kim, who may add lessons", async () => {
-    expect(await api.me()).toEqual({ id: KIM, name: "Kim", canAddLessons: true });
-  });
-
-  it("answers for a second invited person, who may not add lessons", async () => {
+  it("answers with the person's name, first name and email", async () => {
+    expect(await api.me()).toEqual({ id: KIM, name: "Do Kim", firstName: "Kim", email: "kim@example.com" });
     db.signedInId = FRIEND;
-    expect(await api.me()).toMatchObject({ id: FRIEND, canAddLessons: false });
-  });
-
-  it("refuses someone not invited, on every endpoint", async () => {
-    db.signedInId = STRANGER;
-    await expect(api.me()).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
-    await expect(api.listLessons()).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
-    await expect(api.getLesson(DIALOGUE)).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
+    expect(await api.me()).toEqual({ id: FRIEND, name: "Tran Minh", firstName: "Minh", email: "minh@example.com" });
   });
 });
 
@@ -526,42 +541,47 @@ describe("signing in and out (mock Google)", () => {
 
   it("asks to sign in first (401) on every endpoint but signing in", async () => {
     signedOut();
-    await expect(api.me()).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
+    await expect(api.me()).rejects.toMatchObject({ code: "NOT_SIGNED_IN", status: HTTP_STATUS.UNAUTHORIZED });
     await expect(api.listLessons()).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
     await expect(api.dashboard("UTC")).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
   });
 
-  it("lets an invited account in, as that person", async () => {
+  it("signs in the account Google gives, as that person", async () => {
     signedOut(FRIEND);
-    expect(await api.signIn()).toMatchObject({ id: FRIEND, canAddLessons: false });
+    expect(await api.signIn(GOOGLE_CODE)).toMatchObject({ id: FRIEND });
     expect(db.signedInId).toBe(FRIEND);
     expect(await api.me()).toMatchObject({ id: FRIEND });
   });
 
   it("signs Kim in by default", async () => {
     signedOut();
-    expect(await api.signIn()).toEqual({ id: KIM, name: "Kim", canAddLessons: true });
+    expect(await api.signIn(GOOGLE_CODE)).toMatchObject({ id: KIM });
   });
 
-  it("refuses an account not on the invite list, which stays signed out", async () => {
-    signedOut(STRANGER);
-    await expect(api.signIn()).rejects.toMatchObject({
-      status: HTTP_STATUS.FORBIDDEN,
-      message: "This app is invite only. Ask admin for an invite.",
-    });
-    expect(db.signedInId).toBeUndefined();
-    await expect(api.me()).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
+  it("makes the account on a Google account's first sign-in, and only then (S7-AC2)", async () => {
+    signedOut(NEWCOMER);
+    const person = { id: NEWCOMER, name: "Le An", firstName: "An", email: "an@example.com" };
+    expect(await api.signIn(GOOGLE_CODE)).toEqual(person);
+    expect(await api.me()).toEqual(person);
+    expect(await api.listLessons()).toEqual([]);
+    expect((await api.dashboard("UTC")).totalAnswers).toBe(0);
+    await api.signOut();
+    await api.signIn(GOOGLE_CODE);
+    expect(db.people.filter((p) => p.id === NEWCOMER)).toHaveLength(1);
   });
 
-  it("refuses an account the mock does not know", async () => {
+  it("refuses an account Google does not know, which stays signed out", async () => {
     signedOut("user_unknown");
-    await expect(api.signIn()).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
+    await expect(api.signIn(GOOGLE_CODE)).rejects.toMatchObject({
+      code: "GOOGLE_SIGN_IN_FAILED",
+      status: HTTP_STATUS.UNAUTHORIZED,
+    });
     expect(db.signedInId).toBeUndefined();
   });
 
   it("signing out ends the session", async () => {
     signedOut();
-    await api.signIn();
+    await api.signIn(GOOGLE_CODE);
     await api.signOut();
     expect(db.signedInId).toBeUndefined();
     await expect(api.me()).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
@@ -588,26 +608,30 @@ describe("only the lesson owner changes a lesson", () => {
     expect((await api.updateLesson(DIALOGUE, { title: "New title" })).canEdit).toBe(true);
   });
 
-  it("canEdit is false for anyone else", async () => {
+  it("canEdit is false for a friend", async () => {
+    shareWith(db, FRIEND, DIALOGUE, READING);
     db.signedInId = FRIEND;
     expect((await api.getLesson(DIALOGUE)).canEdit).toBe(false);
     expect((await api.getLesson(READING)).canEdit).toBe(false);
   });
 
-  it("refuses every change from someone who is not the owner, and changes nothing", async () => {
+  it("refuses every change from a friend, and changes nothing", async () => {
+    shareWith(db, FRIEND, DIALOGUE, READING);
     db.signedInId = FRIEND;
     const before = JSON.stringify(db);
     const word = db.lessons.find((l) => l.id === DIALOGUE)!.vocab[0];
     const input = { term: "x", partOfSpeech: "NOUN" as const, meaning: "x", exampleExtra: "x", groupName: "x" };
     for (const call of [
-      () => api.createLesson(words),
+      () => api.deleteLesson(DIALOGUE),
+      () => api.shareLesson(DIALOGUE),
+      () => api.stopSharing(DIALOGUE),
       () => api.updateLesson(DIALOGUE, { title: "Mine now" }),
       () => api.addVocab(DIALOGUE, input),
       () => api.updateVocab(word.id, { meaning: "x" }),
       () => api.deleteVocab(word.id),
       () => api.generateQuiz(READING),
     ])
-      await expect(call()).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
+      await expect(call()).rejects.toMatchObject({ code: "NOT_OWNER", status: HTTP_STATUS.FORBIDDEN });
     expect(JSON.stringify(db)).toBe(before);
   });
 });
@@ -616,6 +640,7 @@ describe("results are private", () => {
   let db: MockDb;
   beforeEach(() => {
     db = createDb();
+    shareWith(db, FRIEND, DIALOGUE, NO_TRANSCRIPT);
     server.resetHandlers(...createHandlers(db, "http://localhost", { quizDelayMs: 0 }));
   });
   const summaryOf = async (id: string) => (await api.listLessons()).find((l) => l.id === id)!;
@@ -678,7 +703,10 @@ describe("results are private", () => {
   it("a run with a question that can no longer be asked cannot go on", async () => {
     // "sort out" (voc_003_03) has an unanswered question in the run; editing it makes that one stale.
     await api.updateVocab("voc_003_03", { meaning: "sắp xếp" });
-    await expect(api.resumeQuiz("ses_003_01")).rejects.toMatchObject({ status: HTTP_STATUS.CONFLICT });
+    await expect(api.resumeQuiz("ses_003_01")).rejects.toMatchObject({
+      code: "RUN_CHANGED",
+      status: HTTP_STATUS.CONFLICT,
+    });
   });
 
   it("never gives back someone else's run, or a review run", async () => {
@@ -703,7 +731,7 @@ describe("a second lesson owner", () => {
   const OWNER_2 = "user_owner_2";
   beforeEach(() => {
     db = createDb();
-    db.people.push({ id: OWNER_2, name: "Owner 2", canAddLessons: true, invited: true });
+    db.people.push({ id: OWNER_2, name: "Owner 2", firstName: "Owner", email: "owner2@example.com" });
     db.signedInId = OWNER_2;
     server.resetHandlers(...createHandlers(db, "http://localhost", { quizDelayMs: 0 }));
   });
@@ -733,6 +761,14 @@ describe("a second lesson owner", () => {
 });
 
 describe("POST /api/attempts", () => {
+  it("refuses a question of the same lesson that is not in the run", async () => {
+    const run = await api.startQuiz(DIALOGUE, "MULTIPLE_CHOICE");
+    const [outside] = await draw(DIALOGUE, "FILL_IN");
+    await expect(
+      api.createAttempt({ sessionId: run.sessionId, questionId: outside.id, userAnswer: "x", correct: false }),
+    ).rejects.toMatchObject({ code: "INVALID_REQUEST", status: HTTP_STATUS.BAD_REQUEST });
+  });
+
   it("refuses a question from another lesson than the run's", async () => {
     const run = await api.startQuiz(DIALOGUE, "MULTIPLE_CHOICE");
     const other = (await draw(NO_TRANSCRIPT, "MULTIPLE_CHOICE"))[0];
@@ -779,6 +815,7 @@ describe("review", () => {
   });
 
   it("another learner's answers change none of the counts", async () => {
+    shareWith(db, FRIEND, NO_TRANSCRIPT);
     db.signedInId = FRIEND;
     expect(await api.reviewWordCounts()).toEqual({ MY_MISTAKES: 0, EVERYTHING_STUDIED: 0, THIS_WEEK: 0 });
     const run = await api.startQuiz(NO_TRANSCRIPT, "MULTIPLE_CHOICE");
@@ -871,6 +908,7 @@ describe("review", () => {
   });
 
   it("a review is drawn from the signed-in learner's own mistake list", async () => {
+    shareWith(db, FRIEND, DIALOGUE);
     db.signedInId = FRIEND;
     await expect(api.startReview({ choice: "MY_MISTAKES", mode: "MIXED" })).rejects.toMatchObject({
       status: HTTP_STATUS.BAD_REQUEST,
@@ -1074,6 +1112,7 @@ describe("dashboard", () => {
   });
 
   it("another learner's answers change none of the numbers", async () => {
+    shareWith(db, FRIEND, DIALOGUE, NO_TRANSCRIPT);
     const before = await api.dashboard(SYDNEY);
     db.signedInId = FRIEND;
     expect(await api.dashboard(SYDNEY)).toMatchObject({

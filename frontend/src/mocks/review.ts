@@ -2,12 +2,13 @@ import { DAY_MS } from "../constants/time";
 import { MISTAKES_REVIEW_SIZE, pickReviewQuestions, REVIEW_SIZE } from "../features/quiz/picking/select";
 import { mistakeList } from "../lib/progress";
 import type { Question, QuizMode, ReviewChoice, ReviewWord, ReviewWordCounts, VocabEntry } from "../types";
+import { visibleLessons } from "./access";
 import type { MockDb, StoredLesson } from "./db";
 
 const WEEK_MS = 7 * DAY_MS;
 
-function reviewable(db: MockDb): StoredLesson[] {
-  return db.lessons.filter((l) => l.status === "READY");
+function reviewable(db: MockDb, userId: string): StoredLesson[] {
+  return visibleLessons(db, userId).filter((l) => l.status === "READY");
 }
 
 function wordsWithQuestions(db: MockDb, lessons: StoredLesson[]): VocabEntry[] {
@@ -25,7 +26,7 @@ export function reviewWordIds(
   nowMs = Date.now(),
 ): string[] {
   const answers = myAnswers(db, userId);
-  const lessons = reviewable(db);
+  const lessons = reviewable(db, userId);
   const words = wordsWithQuestions(db, lessons);
   const ids = (vs: VocabEntry[]) => vs.map((v) => v.id);
   switch (choice) {

@@ -2,6 +2,7 @@ export type LessonStatus = "GENERATING_QUIZ" | "READY" | "FAILED";
 export type Level = "EASY" | "MEDIUM" | "HARD";
 export type TranscriptSource = "LINK" | "PASTE" | "PDF" | "NONE";
 export type LanguageCode = "vi";
+export type Whose = "MINE" | "SHARED_WITH_ME";
 
 export type PartOfSpeech =
   "NOUN" | "VERB" | "ADJECTIVE" | "ADVERB" | "NOUN_PHRASE" | "VERB_PHRASE" | "PHRASAL_VERB" | "IDIOM" | "EXPRESSION";
@@ -24,6 +25,7 @@ export interface Lesson {
   topics: Topic[];
   series?: string;
   source?: string;
+  link?: string; // the page the lesson was made from
   media?: Media;
   nativeLanguage: LanguageCode;
   status: LessonStatus;
@@ -37,6 +39,8 @@ export interface Lesson {
   updatedAt: string;
   staleVocabIds: string[];
   canEdit: boolean;
+  shareToken?: string;
+  sharedBy?: string; // the owner's first name, on someone else's lesson
 }
 
 export interface TranscriptSegment {
@@ -77,6 +81,8 @@ export interface LessonSummary {
   lastScorePercent?: number;
   lastSessionFinished?: boolean;
   staleVocabCount: number;
+  sharingOn: boolean;
+  sharedBy?: string;
   createdAt: string;
 }
 

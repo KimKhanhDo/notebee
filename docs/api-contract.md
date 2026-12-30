@@ -216,20 +216,12 @@ Every error has the same shape: a `code` for the frontend to act on, and a `mess
 
 The contract changes only with Kim's approval. Change `openapi.yaml` first, then this page if a rule changed, and add a line below.
 
-The prototype's mock (`frontend/src/mocks`) and types (`frontend/src/types/`) still follow the version before this one. They are brought up to date in the "New screens" stage ([product.md](product.md), "Where the project is"):
+The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow this contract, except for two rules that Screens 2 of the [roadmap](../plans/roadmap.md) brings up to date:
 
-| What | In the prototype | In this contract |
+| What | In the mock | In this contract |
 |---|---|---|
-| Who can join | An invite list | Anyone with a Google account |
-| `SignedInPerson` | `canAddLessons` | Gone, everyone can. `firstName` and `email` are new |
-| Lessons and the lesson list | Everyone sees every lesson | `whose` filter, `sharedBy`, `sharingOn`, `shareToken` |
-| Topics | Objects with an id | A list of names, with the `whose` filter |
-| Making lessons and questions | No limits | Daily limits, and `timeZone` in the request |
-| A lesson's `link` | Not there, only the source | Kept apart from the source |
-| Errors | Only a `message` | `code` and `message` |
 | Learned words | Right the last 2 times | Right on 2 different days, at least once typed |
 | Picking questions in Mixed | The same mix for every word | More typing for words going well |
-| Sharing, own AI key, AI usage | Not there | New |
 
 | Date | Change |
 |---|---|

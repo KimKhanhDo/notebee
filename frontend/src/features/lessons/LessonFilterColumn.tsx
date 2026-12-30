@@ -24,7 +24,7 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
   const series = useSeries();
   const column = useRef<HTMLElement>(null);
 
-  const topic = optionsFor(topics.data?.map((t) => t.name) ?? [], filters.topic);
+  const topic = optionsFor(topics.data ?? [], filters.topic);
   const ser = optionsFor(series.data ?? [], filters.series);
 
   return (

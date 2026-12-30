@@ -20,8 +20,8 @@ describe("greeting", () => {
     expect(greeting(at(4, 59), "Kim")).toBe("Good evening, Kim");
   });
 
-  it("uses only the first name, and none when it is not known yet", () => {
-    expect(greeting(at(9), "  Kim Khanh Do ")).toBe("Good morning, Kim");
+  it("shows the first name it is given, and none when it is not known yet", () => {
+    expect(greeting(at(9), "Kim Khanh")).toBe("Good morning, Kim Khanh"); // a given name of two words
     expect(greeting(at(9), undefined)).toBe("Good morning");
     expect(greeting(at(9), "")).toBe("Good morning");
   });

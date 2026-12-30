@@ -5,7 +5,7 @@ import faces from "./data/lesson-faces-in-everyday-things.json";
 import phrasalVerbs from "./data/lesson-everyday-phrasal-verbs.json";
 
 export interface MockLessonFile {
-  lesson: Omit<StoredLesson, "ownerId">;
+  lesson: Omit<StoredLesson, "ownerId" | "openedWith">;
   questions: Question[];
   sessions: QuizSession[];
   attempts: Attempt[];

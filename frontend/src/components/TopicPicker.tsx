@@ -17,12 +17,12 @@ interface Props {
 }
 
 export function TopicPicker({ chosen, onChange, error }: Props) {
-  const topics = useTopics();
+  const topics = useTopics("MINE"); // an owner picks only from their own
   const [newTopic, setNewTopic] = useState("");
   const [addingTopic, setAddingTopic] = useState(false);
   const newTopicBox = useRef<HTMLInputElement>(null);
 
-  const existing = topics.data?.map((t) => t.name) ?? [];
+  const existing = topics.data ?? [];
   const names = [...existing, ...chosen.filter((n) => !existing.some((e) => sameName(e, n)))];
   const isTicked = (n: string) => chosen.some((t) => sameName(t, n));
   const full = chosen.length >= MAX_TOPICS;

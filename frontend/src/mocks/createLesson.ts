@@ -1,10 +1,11 @@
 import { MAX_TOPICS } from "../constants/limits";
 import type { CreateLessonRequest } from "../types";
-import { allTopics, type MockDb, newId, now, resolveTopics, type StoredLesson } from "./db";
+import { type MockDb, newId, now, type StoredLesson } from "./db";
 import { mockNotes, mockPageInfo, type PageInfo } from "./notes";
+import { ownTopics, resolveTopics } from "./topics";
 
 function suggestTopics(db: MockDb, names: string[], ownerId: string): string[] {
-  const existing = new Set(allTopics(db, ownerId).map((t) => t.name.toLowerCase()));
+  const existing = new Set(ownTopics(db, ownerId).map((t) => t.name.toLowerCase()));
   return names.filter((n) => existing.has(n.toLowerCase())).slice(0, MAX_TOPICS);
 }
 
@@ -26,7 +27,9 @@ export function lessonFromRequest(db: MockDb, body: CreateLessonRequest, ownerId
   return {
     id: newId("les"),
     ownerId,
+    openedWith: {},
     ...fillFromPage(body, page),
+    link: page && body.link!.trim(),
     level: body.level,
     topics: resolveTopics(db, topicNames, ownerId),
     nativeLanguage: "vi",

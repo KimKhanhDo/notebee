@@ -1,20 +1,22 @@
 import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
 import { HTTP_STATUS } from "../../constants/http";
-import type { SignedInPerson } from "../../types";
-import { KIM, signedIn } from "../db";
-import { error, INVITE_ONLY } from "./answers";
+import type { SignedInPerson, SignInRequest } from "../../types";
+import { GOOGLE_ACCOUNTS, KIM, signedIn } from "../db";
+import { badRequest, error } from "./answers";
 import type { MockContext } from "./context";
 
 export function accountHandlers({ db, base, options, me }: MockContext) {
   return [
-    http.post(`${base}${API_PATHS.signIn}`, async () => {
+    http.post(`${base}${API_PATHS.signIn}`, async ({ request }) => {
       await delay();
-      const person = db.people.find((p) => p.id === (options.googleAccount ?? KIM));
-      if (!person?.invited) return error(HTTP_STATUS.FORBIDDEN, INVITE_ONLY);
-      db.signedInId = person.id;
-      const { id, name, canAddLessons } = person;
-      return HttpResponse.json<SignedInPerson>({ id, name, canAddLessons });
+      const { code } = (await request.json()) as SignInRequest;
+      if (!code) return badRequest("code is required");
+      const account = GOOGLE_ACCOUNTS.find((a) => a.id === (options.googleAccount ?? KIM));
+      if (!account) return error("GOOGLE_SIGN_IN_FAILED", "Google did not accept the sign-in.");
+      if (!db.people.some((p) => p.id === account.id)) db.people.push({ ...account });
+      db.signedInId = account.id;
+      return HttpResponse.json<SignedInPerson>(account);
     }),
 
     http.post(`${base}${API_PATHS.signOut}`, async () => {
@@ -25,14 +27,12 @@ export function accountHandlers({ db, base, options, me }: MockContext) {
 
     // Answering nothing passes the request on to the handlers below.
     http.all(`${base}${API_PATHS.all}`, () => {
-      if (db.signedInId === undefined) return error(HTTP_STATUS.UNAUTHORIZED, "Sign in first.");
-      if (!signedIn(db)) return error(HTTP_STATUS.FORBIDDEN, INVITE_ONLY);
+      if (!signedIn(db)) return error("NOT_SIGNED_IN", "Sign in first.");
     }),
 
     http.get(`${base}${API_PATHS.me}`, async () => {
       await delay();
-      const { id, name, canAddLessons } = me();
-      return HttpResponse.json<SignedInPerson>({ id, name, canAddLessons });
+      return HttpResponse.json<SignedInPerson>(me());
     }),
   ];
 }

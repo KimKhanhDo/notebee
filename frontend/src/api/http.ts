@@ -1,10 +1,13 @@
 import { create, isAxiosError, type AxiosRequestConfig } from "axios";
+import { ERROR_CODES } from "../constants/errorCodes";
 import { HTTP_STATUS } from "../constants/http";
+import type { ErrorCode } from "../types";
 
 export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    public code?: ErrorCode,
   ) {
     super(message);
   }
@@ -45,7 +48,10 @@ async function send<T>(config: AxiosRequestConfig): Promise<T> {
 function toCallerError(error: unknown): unknown {
   if (!isAxiosError(error)) return error;
   const { response, cause } = error;
-  if (response) return new ApiError(response.status, messageIn(response.data) ?? response.statusText);
+  if (response) {
+    const message = messageIn(response.data) ?? response.statusText;
+    return new ApiError(response.status, message, codeIn(response.data));
+  }
   return cause instanceof Error ? cause : error; // no answer: screens show the browser's own message
 }
 
@@ -54,10 +60,17 @@ function messageIn(body: unknown): string | undefined {
   return typeof body.message === "string" ? body.message : undefined;
 }
 
+function codeIn(body: unknown): ErrorCode | undefined {
+  if (typeof body !== "object" || body === null || !("code" in body)) return undefined;
+  return ERROR_CODES.find((code) => code === body.code);
+}
+
 export const http = {
   get: <T>(url: string, params?: URLSearchParams) => send<T>({ method: "get", url, params }),
   // A FormData body needs no header of ours: the browser writes it, with the boundary.
-  post: <T>(url: string, data?: unknown, signal?: AbortSignal) => send<T>({ method: "post", url, data, signal }),
+  post: <T>(url: string, data?: unknown, signal?: AbortSignal, params?: URLSearchParams) =>
+    send<T>({ method: "post", url, data, signal, params }),
+  put: <T>(url: string, data?: unknown) => send<T>({ method: "put", url, data }),
   patch: <T>(url: string, data: unknown) => send<T>({ method: "patch", url, data }),
   delete: <T>(url: string) => send<T>({ method: "delete", url }),
 };

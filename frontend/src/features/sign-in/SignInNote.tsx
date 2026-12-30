@@ -5,19 +5,11 @@ const NOTE =
   "flex items-start gap-2.5 rounded-sm px-3.5 py-3 text-left text-[0.9375rem] leading-[1.45] text-ink [&_svg]:mt-px [&_svg]:size-5 [&_svg]:flex-none";
 
 interface Props {
-  refusal?: Error; // signing in refused this account: not on the invite list
   failure: Error | null;
   onTryAgain: () => void;
 }
 
-export function SignInNote({ refusal, failure, onTryAgain }: Props) {
-  if (refusal)
-    return (
-      <div className={`${NOTE} bg-red-tint [&_svg]:text-red-pen`} role="alert">
-        <Icon name="lock" />
-        <span>{refusal.message}</span>
-      </div>
-    );
+export function SignInNote({ failure, onTryAgain }: Props) {
   if (failure)
     return (
       <div className={`${NOTE} bg-paper shadow-[inset_0_0_0_1.5px_var(--rule)] [&_svg]:text-blue`} role="alert">
@@ -42,5 +34,5 @@ export function SignInNote({ refusal, failure, onTryAgain }: Props) {
         </div>
       </div>
     );
-  return <p className="text-sm text-ink-soft">Invite only.</p>;
+  return <p className="text-sm text-ink-soft">New here? Signing in with Google makes your account.</p>;
 }

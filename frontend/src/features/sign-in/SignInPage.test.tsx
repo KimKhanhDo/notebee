@@ -3,7 +3,7 @@ import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
-import { FRIEND, STRANGER } from "../../mocks/db";
+import { FRIEND, NEWCOMER } from "../../mocks/db";
 import { routes } from "../../routes";
 import { origin, renderRoutes } from "../../test/render";
 
@@ -45,16 +45,35 @@ describe("S7 Sign in", () => {
     await user.click(await signInButton());
     await screen.findByRole("heading", { name: GREETING, level: 1 });
     const sidebar = await screen.findByRole("navigation", { name: "Main" });
-    expect(within(sidebar).queryByRole("link", { name: "Add lesson" })).toBeNull();
+    expect(within(sidebar).getByText("Tran Minh")).toBeTruthy();
   });
 
-  it("someone not invited sees the invite-only message and stays on S7", async () => {
-    const { user, router, db } = renderRoutes(routes, { url: "/lessons", as: null, googleAccount: STRANGER });
+  it("a new Google account joins and lands on the dashboard as a new learner, with Add lesson (S7-AC2)", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/", as: null, googleAccount: NEWCOMER });
     await user.click(await signInButton());
-    expect((await screen.findByRole("alert")).textContent).toBe("This app is invite only. Ask admin for an invite.");
+    expect(await screen.findByRole("region", { name: "Start here" })).toBeTruthy();
+    const sidebar = screen.getByRole("navigation", { name: "Main" });
+    expect(within(sidebar).getByRole("link", { name: "Add lesson" })).toBeTruthy();
+    expect(router.state.location.pathname).toBe("/");
+  });
+
+  it("says why when Google refuses, and Try again comes back to the page that was opened (S7-AC4)", async () => {
+    const refuse = http.post(
+      `${origin}/api/auth/sign-in`,
+      () =>
+        HttpResponse.json(
+          { code: "GOOGLE_SIGN_IN_FAILED", message: "Google did not accept the sign-in." },
+          { status: HTTP_STATUS.UNAUTHORIZED },
+        ),
+      { once: true },
+    );
+    const { user, router } = renderRoutes(routes, { url: "/lessons", as: null, overrides: [refuse] });
+    await user.click(await signInButton());
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/^Could not sign in\. Google did not accept the sign-in\./);
     expect(router.state.location.pathname).toBe("/sign-in");
-    expect(screen.getByRole("button", { name: "Sign in with Google" })).toBeTruthy();
-    expect(db.signedInId).toBeUndefined();
+    await user.click(within(alert).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Lessons", level: 1 })).toBeTruthy();
   });
 
   it("says so when the app cannot be reached, and Try again checks again", async () => {
@@ -62,7 +81,7 @@ describe("S7 Sign in", () => {
     const me = http.get(`${origin}/api/me`, () =>
       down
         ? HttpResponse.error()
-        : HttpResponse.json({ message: "Not signed in" }, { status: HTTP_STATUS.UNAUTHORIZED }),
+        : HttpResponse.json({ code: "NOT_SIGNED_IN", message: "Sign in first." }, { status: HTTP_STATUS.UNAUTHORIZED }),
     );
     const { user } = renderRoutes(routes, { url: "/", as: null, overrides: [me] });
     const alert = await screen.findByRole("alert");
@@ -71,7 +90,7 @@ describe("S7 Sign in", () => {
     await user.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(await signInButton()).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getByText("Invite only.")).toBeTruthy();
+    expect(screen.getByText("New here? Signing in with Google makes your account.")).toBeTruthy();
   });
 
   it("says so when signing in cannot reach the app, and Try again signs in", async () => {
@@ -232,8 +251,6 @@ describe("Sign out", () => {
     await user.click(await signInButton());
     await screen.findByText("Studied lessons");
     expect(screen.getByText("Studied lessons").nextElementSibling?.textContent).toBe("0"); // the friend's
-    expect(
-      within(screen.getByRole("navigation", { name: "Main" })).queryByRole("link", { name: "Add lesson" }),
-    ).toBeNull();
+    expect(within(screen.getByRole("navigation", { name: "Main" })).getByText("Tran Minh")).toBeTruthy();
   });
 });

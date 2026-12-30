@@ -48,11 +48,10 @@ describe("sidebar", () => {
     }
   });
 
-  it("hides Add lesson from a person who may not add lessons", async () => {
+  it("offers Add lesson to every learner", async () => {
     renderRoutes(routes, { url: "/lessons", as: FRIEND });
     await screen.findByRole("heading", { name: "Lessons", level: 1 });
-    await screen.findByText(/A garden for all ages/);
-    expect(sidebarLinks()).toEqual(["Dashboard", "Lessons", "Review"]);
+    await waitFor(() => expect(sidebarLinks()).toEqual(["Dashboard", "Lessons", "Review", "Add lesson"]));
   });
 
   it("takes the learner to each screen", async () => {

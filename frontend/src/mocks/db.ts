@@ -1,33 +1,41 @@
-import type { Attempt, Lesson, LessonSummary, Question, QuizSession, SignedInPerson, Topic } from "../types";
-import { finishingAnswer } from "../lib/progress";
+import type { Attempt, Lesson, Question, QuizSession, SavedAiKey, SignedInPerson } from "../types";
 import { fixtures, type MockLessonFile } from "./fixtures";
 import { DAY_MS } from "../constants/time";
 
 export const KIM = "user_kim";
 export const FRIEND = "user_friend";
-export const STRANGER = "user_stranger";
+export const NEWCOMER = "user_newcomer";
 
-export interface MockPerson extends SignedInPerson {
-  invited: boolean;
-}
-
-const PEOPLE: MockPerson[] = [
-  { id: KIM, name: "Kim", canAddLessons: true, invited: true },
-  { id: FRIEND, name: "Friend", canAddLessons: false, invited: true },
-  { id: STRANGER, name: "Stranger", canAddLessons: false, invited: false },
+// The accounts Google knows. The newcomer has none on Notebee until their first sign-in.
+export const GOOGLE_ACCOUNTS: SignedInPerson[] = [
+  { id: KIM, name: "Do Kim", firstName: "Kim", email: "kim@example.com" },
+  { id: FRIEND, name: "Tran Minh", firstName: "Minh", email: "minh@example.com" },
+  { id: NEWCOMER, name: "Le An", firstName: "An", email: "an@example.com" },
 ];
 
-export type StoredLesson = Omit<Lesson, "staleVocabIds" | "canEdit"> & { ownerId: string };
+export type StoredLesson = Omit<Lesson, "staleVocabIds" | "canEdit" | "sharedBy"> & {
+  ownerId: string;
+  openedWith: Record<string, string>; // person id: the share token they opened
+  deleted?: boolean;
+};
 
 export type StoredSession = QuizSession;
 
+export interface AiUse {
+  userId: string;
+  kind: "LESSON" | "REMAKE";
+  at: string;
+}
+
 export interface MockDb {
-  people: MockPerson[];
+  people: SignedInPerson[];
   signedInId?: string;
   lessons: StoredLesson[];
   questions: Question[];
   sessions: StoredSession[];
   attempts: Attempt[];
+  aiKeys: Record<string, SavedAiKey>; // by person id
+  aiUse: AiUse[]; // only what the app's own AI account paid for
 }
 
 // Fixtures use +11:00 and now() writes UTC: in one form, timestamps sort as strings.
@@ -39,12 +47,14 @@ const copyInUtc = <T>(value: T): T =>
 export function createDb(files: MockLessonFile[] = fixtures): MockDb {
   const copy = copyInUtc(files);
   return {
-    people: PEOPLE.map((p) => ({ ...p })),
+    people: GOOGLE_ACCOUNTS.filter((p) => p.id !== NEWCOMER).map((p) => ({ ...p })),
     signedInId: KIM,
-    lessons: copy.map((f) => ({ ...f.lesson, ownerId: KIM })),
+    lessons: copy.map((f) => ({ ...f.lesson, ownerId: KIM, openedWith: {} })),
     questions: copy.flatMap((f) => f.questions),
     sessions: copy.flatMap((f) => f.sessions),
     attempts: copy.flatMap((f) => f.attempts),
+    aiKeys: {},
+    aiUse: [],
   };
 }
 
@@ -80,9 +90,8 @@ export function newId(prefix: string): string {
 
 export const now = () => new Date().toISOString();
 
-export function signedIn(db: MockDb): MockPerson | undefined {
-  const person = db.people.find((p) => p.id === db.signedInId);
-  return person?.invited ? person : undefined;
+export function signedIn(db: MockDb): SignedInPerson | undefined {
+  return db.people.find((p) => p.id === db.signedInId);
 }
 
 export function findLesson(db: MockDb, id: string): StoredLesson | undefined {
@@ -96,73 +105,4 @@ export function findVocabOwner(db: MockDb, vocabId: string): StoredLesson | unde
 export function vocabNeedingQuestions(db: MockDb, lesson: StoredLesson): string[] {
   const fresh = new Set(db.questions.filter((q) => !q.stale).map((q) => q.vocabId));
   return lesson.vocab.filter((v) => !fresh.has(v.id)).map((v) => v.id);
-}
-
-export function latestSession(
-  db: MockDb,
-  lesson: StoredLesson,
-  userId: string,
-): { session: QuizSession; attempts: Attempt[] } | undefined {
-  const sessionIds = new Set(
-    db.sessions.filter((s) => s.lessonId === lesson.id && s.userId === userId).map((s) => s.id),
-  );
-  const attempts = db.attempts.filter((a) => sessionIds.has(a.sessionId));
-  if (attempts.length === 0) return undefined;
-  const latest = attempts.reduce((a, b) => (b.answeredAt > a.answeredAt ? b : a));
-  const session = db.sessions.find((s) => s.id === latest.sessionId)!;
-  return { session, attempts: attempts.filter((a) => a.sessionId === session.id) };
-}
-
-export function lastScorePercent(db: MockDb, lesson: StoredLesson, userId: string): number | undefined {
-  const latest = latestSession(db, lesson, userId);
-  if (!latest) return undefined;
-  return Math.round((100 * latest.attempts.filter((a) => a.correct).length) / latest.attempts.length);
-}
-
-export function lastSessionFinished(db: MockDb, lesson: StoredLesson, userId: string): boolean | undefined {
-  const latest = latestSession(db, lesson, userId);
-  if (!latest) return undefined;
-  return finishingAnswer(latest.attempts, latest.session.questionCount) !== undefined;
-}
-
-export function toLesson(db: MockDb, lesson: StoredLesson, userId: string): Lesson {
-  const { ownerId, ...rest } = lesson;
-  return { ...rest, staleVocabIds: vocabNeedingQuestions(db, lesson), canEdit: ownerId === userId };
-}
-
-export function toSummary(db: MockDb, lesson: StoredLesson, userId: string): LessonSummary {
-  return {
-    id: lesson.id,
-    title: lesson.title,
-    description: lesson.description,
-    level: lesson.level,
-    topics: lesson.topics,
-    series: lesson.series,
-    status: lesson.status,
-    vocabCount: lesson.vocab.length,
-    lastScorePercent: lastScorePercent(db, lesson, userId),
-    lastSessionFinished: lastSessionFinished(db, lesson, userId),
-    staleVocabCount: vocabNeedingQuestions(db, lesson).length,
-    createdAt: lesson.createdAt,
-  };
-}
-
-export function allTopics(db: MockDb, ownerId?: string): Topic[] {
-  const byId = new Map<string, Topic>();
-  for (const l of db.lessons) if (!ownerId || l.ownerId === ownerId) for (const t of l.topics) byId.set(t.id, t);
-  return [...byId.values()];
-}
-
-export function resolveTopics(db: MockDb, names: string[], ownerId: string): Topic[] {
-  const existing = allTopics(db, ownerId);
-  const seen = new Set<string>();
-  const result: Topic[] = [];
-  for (const raw of names) {
-    const name = raw.trim();
-    const key = name.toLowerCase();
-    if (!name || seen.has(key)) continue;
-    seen.add(key);
-    result.push(existing.find((t) => t.name.toLowerCase() === key) ?? { id: newId("top"), name });
-  }
-  return result;
 }

@@ -4,8 +4,6 @@ Rules for the code in `frontend/`, on top of the [general ones](general.md). How
 
 **Built with:** React, TypeScript, Vite, React Router, TanStack Query (loading and caching data) and Tailwind. Tests use Vitest, Testing Library and MSW (the mock API).
 
-The types and the mock API do not follow all of this yet; Screens 1 in the [roadmap](../../plans/roadmap.md) brings them in line.
-
 ## Where code goes
 
 Code is grouped by **feature**, not by kind of file. Everything about the quiz sits together.

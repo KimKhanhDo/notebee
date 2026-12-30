@@ -4,10 +4,11 @@ import { delay, http, HttpResponse } from "msw";
 import { File as NodeFile } from "node:buffer";
 import { describe, expect, it } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
-import { createDb, FRIEND, type MockDb } from "../../mocks/db";
+import { createDb, FRIEND, KIM, type MockDb } from "../../mocks/db";
 import { createHandlers } from "../../mocks/handlers";
 import { LessonDetailPage } from "../lesson-detail/LessonDetailPage";
 import { origin, renderRoutes } from "../../test/render";
+import { shareWith } from "../../test/share";
 import { AddLessonPage } from "./AddLessonPage";
 
 const routes = [
@@ -28,12 +29,61 @@ const LINK = "https://www.bbc.co.uk/learningenglish/english/features/the-reading
 const otherWays = (user: User) => user.click(screen.getByRole("tab", { name: "Transcript" }));
 type User = ReturnType<typeof renderRoutes>["user"];
 
-describe("S2 Add lesson, for someone who may not add lessons", () => {
-  it("says so instead of showing the form", async () => {
-    renderRoutes(routes, { url: "/lessons/new", as: FRIEND });
-    expect(await screen.findByText("Only a lesson owner can add lessons.")).toBeTruthy();
-    expect(screen.queryByRole("textbox", { name: "Link" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Back to lessons" }).getAttribute("href")).toBe("/lessons");
+describe("S2 Add lesson, for every learner", () => {
+  it("shows the form to a friend too, with only their own topics and series to pick from", async () => {
+    const db = createDb();
+    const shared = db.lessons.find((l) => l.id === "les_001")!; // topic Society, series Two Cups of Tea
+    const own = { id: "les_minh", ownerId: FRIEND, topics: [{ id: "top_travel", name: "Travel" }] };
+    db.lessons.push({ ...shared, ...own, series: "Walks with Minh", vocab: [] });
+    shareWith(db, FRIEND, shared.id);
+    renderRoutes(routes, { url: "/lessons/new", db, as: FRIEND });
+
+    expect(await screen.findByRole("checkbox", { name: "Travel" })).toBeTruthy();
+    expect(screen.queryByRole("checkbox", { name: "Society" })).toBeNull();
+    const suggested = () => screen.queryAllByRole("option", { hidden: true }).map((o) => o.getAttribute("value"));
+    await waitFor(() => expect(suggested()).toEqual(["Walks with Minh"]));
+  });
+});
+
+describe("S2 Add lesson, when it is refused", () => {
+  const fillTranscript = async (user: User) => {
+    await fillInfo(user);
+    await otherWays(user);
+    await user.type(screen.getByRole("textbox", { name: "Transcript" }), "Some text.");
+    await user.click(createButton());
+  };
+
+  it("says the 2 free lessons are used on the 3rd of a day, and keeps the form (S2-AC17)", async () => {
+    const db = createDb();
+    const made = { userId: KIM, kind: "LESSON" as const, at: new Date().toISOString() };
+    db.aiUse = [made, made];
+    const before = db.lessons.length;
+    const { user } = open(db);
+    await fillTranscript(user);
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Could not create the lesson. You have used today's 2 free lessons. Come back tomorrow to add more.",
+    );
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Title" }).value).toBe("Faces everywhere");
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Transcript" }).value).toBe("Some text.");
+    expect(db.lessons).toHaveLength(before);
+  });
+
+  it("does not call a link unreadable when it is refused for another reason", async () => {
+    const refuse = http.post(`${origin}/api/lessons`, () =>
+      HttpResponse.json(
+        { code: "AI_KEY_NOT_WORKING", message: "Your AI key does not work." },
+        { status: HTTP_STATUS.UNPROCESSABLE_ENTITY },
+      ),
+    );
+    const { user } = open(createDb(), [refuse]);
+    await user.type(await screen.findByRole("textbox", { name: "Link" }), LINK);
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+    await user.click(createButton());
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Could not create the lesson. Your AI key does not work.",
+    );
   });
 });
 

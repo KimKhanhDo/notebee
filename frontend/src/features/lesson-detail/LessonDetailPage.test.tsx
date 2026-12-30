@@ -3,8 +3,9 @@ import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
-import { FRIEND } from "../../mocks/db";
+import { createDb, FRIEND } from "../../mocks/db";
 import { origin, renderRoutes } from "../../test/render";
+import { shareWith } from "../../test/share";
 import { LessonDetailPage } from "./LessonDetailPage";
 
 const routes = [
@@ -217,6 +218,13 @@ describe("S3 Lesson detail, read mode", () => {
   });
 });
 
+// Every fixture lesson, opened by the friend from its share link.
+function sharedDb() {
+  const db = createDb();
+  shareWith(db, FRIEND, "les_001", "les_002", "les_003");
+  return db;
+}
+
 describe("S3 Lesson detail, owner-only controls", () => {
   const heading = () => screen.findByRole("heading", { level: 1 });
 
@@ -245,7 +253,7 @@ describe("S3 Lesson detail, owner-only controls", () => {
     ["a lesson with words not in the quiz yet", NO_TRANSCRIPT],
   ])
     it(`someone who is not the owner sees no Edit, Create quiz, Try again or notice on ${name}`, async () => {
-      renderRoutes(routes, { url, as: FRIEND });
+      renderRoutes(routes, { url, db: sharedDb(), as: FRIEND });
       await heading();
       expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
       expect(screen.queryByRole("button", { name: /Create quiz|Creating quiz/ })).toBeNull();
@@ -254,7 +262,7 @@ describe("S3 Lesson detail, owner-only controls", () => {
     });
 
   it("someone who is not the owner can still start the quiz", async () => {
-    renderRoutes(routes, { url: DIALOGUE, as: FRIEND });
+    renderRoutes(routes, { url: DIALOGUE, db: sharedDb(), as: FRIEND });
     expect(await screen.findByRole("link", { name: "Start quiz" })).toBeTruthy();
   });
 });
@@ -272,7 +280,7 @@ describe("S3 Lesson detail, 🔊", () => {
         constructor(public text: string) {}
       },
     );
-    const { user } = renderRoutes(routes, { url: DIALOGUE, as: FRIEND });
+    const { user } = renderRoutes(routes, { url: DIALOGUE, db: sharedDb(), as: FRIEND });
     const vocab = await screen.findByRole("region", { name: "Vocabulary" });
     const buttons = within(vocab).getAllByRole("button", { name: /^Say / });
     expect(buttons).toHaveLength(within(vocab).getAllByRole("rowheader").length);

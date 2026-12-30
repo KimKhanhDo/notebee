@@ -2,17 +2,17 @@ import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
 import { HTTP_STATUS } from "../../constants/http";
 import type { VocabEntry, VocabInput } from "../../types";
+import { changeable } from "../access";
 import { findLesson, findVocabOwner, newId, now } from "../db";
-import { notFound, notOwner } from "./answers";
+import { notFound } from "./answers";
 import type { MockContext } from "./context";
 
-export function vocabHandlers({ db, base, owns }: MockContext) {
+export function vocabHandlers({ db, base, me }: MockContext) {
   return [
     http.post(`${base}${API_PATHS.lessonVocab(":id")}`, async ({ params, request }) => {
       await delay();
-      const lesson = findLesson(db, String(params.id));
-      if (!lesson) return notFound("Lesson");
-      if (!owns(lesson)) return notOwner();
+      const lesson = changeable(findLesson(db, String(params.id)), me().id);
+      if (lesson instanceof Response) return lesson;
       const input = (await request.json()) as VocabInput;
       const t = now();
       const entry: VocabEntry = {
@@ -31,10 +31,10 @@ export function vocabHandlers({ db, base, owns }: MockContext) {
     http.patch(`${base}${API_PATHS.vocab(":id")}`, async ({ params, request }) => {
       await delay();
       const id = String(params.id);
-      const lesson = findVocabOwner(db, id);
-      const entry = lesson?.vocab.find((v) => v.id === id);
-      if (!lesson || !entry) return notFound("Word");
-      if (!owns(lesson)) return notOwner();
+      const lesson = changeable(findVocabOwner(db, id), me().id, "Word");
+      if (lesson instanceof Response) return lesson;
+      const entry = lesson.vocab.find((v) => v.id === id);
+      if (!entry) return notFound("Word");
       const input = (await request.json()) as Partial<VocabInput>;
       const t = now();
       Object.assign(entry, input, { updatedAt: t });
@@ -46,9 +46,8 @@ export function vocabHandlers({ db, base, owns }: MockContext) {
     http.delete(`${base}${API_PATHS.vocab(":id")}`, async ({ params }) => {
       await delay();
       const id = String(params.id);
-      const lesson = findVocabOwner(db, id);
-      if (!lesson) return notFound("Word");
-      if (!owns(lesson)) return notOwner();
+      const lesson = changeable(findVocabOwner(db, id), me().id, "Word");
+      if (lesson instanceof Response) return lesson;
       lesson.vocab = lesson.vocab.filter((v) => v.id !== id);
       lesson.updatedAt = now();
       db.questions = db.questions.filter((q) => q.vocabId !== id);

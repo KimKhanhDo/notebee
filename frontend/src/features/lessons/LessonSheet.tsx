@@ -20,7 +20,6 @@ interface Props {
   page: number;
   onPage: (page: number) => void;
   onClearSearch: () => void;
-  canAddLessons: boolean;
 }
 
 export function LessonSheet({
@@ -33,7 +32,6 @@ export function LessonSheet({
   page,
   onPage,
   onClearSearch,
-  canAddLessons,
 }: Props) {
   const list = lessons ?? [];
   const current = pageOf(list.length, page);
@@ -59,13 +57,7 @@ export function LessonSheet({
           <NoMatch filters={shownFor} onClearSearch={onClearSearch} />
         ) : (
           <p className={NOTE}>
-            No lessons yet.
-            {canAddLessons && (
-              <>
-                {" "}
-                <Link to={PAGE_PATHS.addLesson}>Add lesson</Link>
-              </>
-            )}
+            No lessons yet. <Link to={PAGE_PATHS.addLesson}>Add lesson</Link>
           </p>
         ))}
 
