@@ -56,9 +56,9 @@ The code changes and the look does not.
 | Axios and constants | Requests go through one small file built on axios, and fixed values that repeat (status codes, paths, limits) have one home | Done |
 | Clean code rules | Clear rules for short, simple code with few comments ([general.md](../docs/standards/general.md)), which every review checks | Done |
 | CSS in one place | The hand-written styling that stays (colours and sizes, ruled paper, highlighter, form controls) in `src/styles/`, not spread over the screens. The quiz and review styling follows in Clean-up 8 | Next |
-| Read-through | The whole frontend read against the clean code rules. Kim gets a short list of what was found, then it is fixed in small pull requests. Once the code passes, lint limits how long and how complicated a file may get | Waiting |
-| Clean-up 8 | Quiz (S4) and Review (S6), with their two largest components split | Waiting |
-| Clean-up 9 | The old CSS files removed, together with the class names `button`, `link-button` and `level-tag` that only they still use, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, and the folders tidied | Waiting |
+| Read-through | The frontend, except Quiz and Review, read against the clean code rules. Kim gets a short list of what was found, then it is fixed in small pull requests. | Waiting |
+| Clean-up 8 | Quiz (S4) and Review (S6), with their two largest components split and the clean code rules followed | Waiting |
+| Clean-up 9 | The old CSS files removed, together with the class names `button`, `link-button` and `level-tag` that only they still use, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, lint limits on how long a file and how complicated a function may get, and the folders tidied | Waiting |
 
 Clean-up 4 to 8 move the styling to Tailwind and split long components on the way.
 

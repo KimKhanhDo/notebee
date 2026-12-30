@@ -53,7 +53,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 - **Tailwind classes, using Notebee's own values.** Colours, sizes and fonts are named once in the theme. Write `bg-paper`, not `bg-[#fbfbf8]`.
 - Colours have a light and a dark value under one name, so a component does not need its own dark mode rules.
 - When the same group of classes appears again and again, make a component, not a new CSS class.
-- Hand-written CSS is only for what Tailwind cannot do well, such as the ruled paper, with a comment saying why.
+- Hand-written CSS is only for what Tailwind cannot do well, such as the ruled paper.
 - The look follows [screens.md](../screens.md), "Look and feel". A visual change is shown to Kim as a mock-up before it is built.
 
 ## For everyone, on every device
