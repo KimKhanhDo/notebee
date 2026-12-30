@@ -1,12 +1,3 @@
-/* Outside the layers, so it beats Tailwind classes. It beats the padding in review.css too, as
-   main.tsx imports the styles after the router. */
-.paper-block {
-  background: var(--paper);
-  border-radius: var(--radius);
-  padding: var(--pad);
-  box-shadow: var(--shadow);
-}
-
 /* Give the text the same line height as the ruling. "local" makes the lines scroll with it. */
 @utility ruled-* {
   background-image: repeating-linear-gradient(
