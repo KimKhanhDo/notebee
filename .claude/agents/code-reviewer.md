@@ -23,7 +23,8 @@ Not your job: fixing anything, suggesting a different design, running the checks
 1. For each part of the diff, open the file and read the code around it. Search for who uses what changed.
 2. Compare the behaviour with the plan and the docs, line by line of "done when".
 3. Read the tests as a doubter: would they still pass if the code were wrong?
-4. Try to prove each finding wrong before you report it. Keep the ones that survive.
+4. Measure what the change adds against "Code" and "Comments" in the general standards: does a file or component now do several jobs, is something written twice, does a component hold a rule, is a comment needless?
+5. Try to prove each finding wrong before you report it. Keep the ones that survive.
 
 ## Answer
 

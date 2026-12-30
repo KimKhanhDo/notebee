@@ -27,7 +27,15 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 ## Components
 
 - **One job each.** A page fetches data and lays out its parts; the parts show what they are given. Above about 200 lines, look for a part to take out.
-- **Rules stay out of components.** Filtering, picking and checking are plain functions in their own `.ts` file.
+- **Three kinds of code, kept apart.** For the quiz, that means:
+
+  | Kind | Where | Example |
+  |---|---|---|
+  | Rules | Plain functions in their own `.ts` file | Is this answer right? |
+  | Data and state | Hooks | Load the run, save an answer |
+  | Looks | Components | Show the question and its options |
+
+- **A part gets what it needs through its props**, and says what happened through a callback such as `onAnswer`. It does not know where the data comes from, so it can be used and tested on its own.
 - **Do not store what can be worked out.** With `answers` in state, the score is calculated, not kept as a second state that can fall out of step.
 - **`useEffect` is for things outside React:** a timer, a browser event, the page title. It is not for working out values, and not for reacting to a click: do that in the click handler.
 - **What belongs in the address stays in the address:** the search, the filters and the page number, so that Back and a copied link work.
@@ -45,7 +53,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 - **Tailwind classes, using Notebee's own values.** Colours, sizes and fonts are named once in the theme. Write `bg-paper`, not `bg-[#fbfbf8]`.
 - Colours have a light and a dark value under one name, so a component does not need its own dark mode rules.
 - When the same group of classes appears again and again, make a component, not a new CSS class.
-- Hand-written CSS is only for what Tailwind cannot do well, such as the ruled paper, with a comment saying why.
+- Hand-written CSS is only for what Tailwind cannot do well, such as the ruled paper.
 - The look follows [screens.md](../screens.md), "Look and feel". A visual change is shown to Kim as a mock-up before it is built.
 
 ## For everyone, on every device

@@ -21,7 +21,7 @@ Read the doc for the task before building. What a doc says is agreed: build it a
 | [docs/api-contract.md](docs/api-contract.md) | The rules behind the requests: who sees and changes what, limits, sharing, deleting |
 | [docs/ai-content.md](docs/ai-content.md) | AI calls, content rules, reading pages and PDFs, automatic checks on AI output |
 | [docs/adr/](docs/adr/) | Why the big, hard-to-reverse decisions were made |
-| [docs/standards/general.md](docs/standards/general.md) | Code, tests, secrets, pull requests, commits. Read before any code change or commit |
+| [docs/standards/general.md](docs/standards/general.md) | Code, comments, tests, secrets, pull requests, commits. Read before any code change or commit |
 | [docs/standards/review.md](docs/standards/review.md) | What a code review reports and leaves out |
 | [docs/standards/frontend.md](docs/standards/frontend.md), [frontend/CLAUDE.md](frontend/CLAUDE.md) | Before changing `frontend/` |
 | [docs/standards/backend.md](docs/standards/backend.md) | Before changing `backend/` (not there yet) |

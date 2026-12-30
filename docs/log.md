@@ -12,7 +12,10 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** axios and constants. Requests go through `api/http.ts`, and fixed values are in `src/constants/`. Checked in the browser: signing in, Cancel while the notes are made, a lesson from a link and from a PDF, deleting a word.
   - **Learned:** axios uses XHR in a browser unless told otherwise, which goes around the mock's Cancel (`mocks/cancel.ts` wraps `fetch`), so `adapter: "fetch"` has to stay while the mock is in use. By default it also hands back the plain text of an answer that is not JSON; `http.ts` turns that into an error.
   - **For Backend 1:** a POST without a body (sign in, sign out, making a quiz) now says `Content-Type: application/x-www-form-urlencoded`, which axios adds.
-- **Next:** Clean-up 8, Quiz (S4) and Review (S6).
+- **Done:** the clean code rules, in "Code" and "Comments" of [general.md](standards/general.md) and "Components" of [frontend.md](standards/frontend.md). Both reviews now report untidy code that a change adds. What was there before is noticed in the plan of a piece ("Tidy up").
+  - The app does not follow them yet: about 1050 of its 8400 lines are comments. The Read-through deals with that.
+  - **For the Read-through:** the "Could not load" block is repeated on 5 pages, and `mocks/handlers.ts` is one function for every endpoint.
+- **Next:** CSS in one place, then the Read-through and Clean-up 8.
 
 ## 29/12/2026
 

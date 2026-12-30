@@ -12,14 +12,40 @@ What a tool can check, a tool checks: formatting, lint and types are settled by 
 
 ## Code
 
+Write the simplest code that does the job, so that someone new can read it from top to bottom and follow.
+
 - **Say what it does in the name.** `wordsToStudyAgain` needs no comment, `list2` does.
-- **Comments say why**, when the code cannot: a browser bug, a rule from the docs, a choice that looks odd. Delete a comment that repeats the code.
+- **One job each**, for a file, a function and a component. If saying what it does needs an "and", or a file needs headings to find your way around, split it.
 - **Rules live in plain functions.** Anything that decides something, such as which questions to ask or whether a word is learned, is a function that takes data and returns data. It does not touch the screen, the network, the database or the clock; the current time and any randomness are passed in. That makes it easy to test.
-- **Keep a file about one thing.** When a file needs headings to find your way around, split it.
-- **Share code on the second use, not before.** Two similar lines are fine. Do not build for a need nobody has yet.
+- **Keep functions short, and leave early.** Deal with the special cases first and return, so the main path is not buried inside `if` in `if`.
+- **Say each thing once.** On the second use, move shared code to one place. Share it only when it is the same idea and would change for the same reason: two lines that happen to look alike can stay apart.
+- **Build only what is needed now.** No option, setting or extra layer for a need nobody has yet, and none just to follow a pattern. A function that only passes its arguments on to another one can go, except between the three layers of the [backend](backend.md), which are always there.
 - **No `any`, and no `as` to silence an error.** Data from outside the app (a request, the AI, a web page) is `unknown` until it has been checked.
 - **Never hide an error.** Handle it where something useful can be done, or let it go up. An empty `catch` needs a comment saying why it is safe.
 - **A new package needs a reason** in the pull request: what it does that a few lines of our own could not.
+
+## Comments
+
+Most code needs none. Before writing one, try a better name or a smaller function.
+
+**Write one** only for what the code cannot say, with the reason:
+
+- a way around a bug in a browser or a package;
+- a choice that looks wrong but is on purpose, so that nobody "fixes" it.
+
+```ts
+// Safari zooms in on a field with smaller text.
+```
+
+**Leave out:**
+
+- an introduction at the top of a file;
+- what the next line does, in other words;
+- headings that divide a file into parts: split the file instead;
+- history and plans: what the code used to do, the piece it came from, what a later stage will change. Git and the roadmap hold those;
+- what the docs already explain. Where a rule from the docs makes the code look odd, name the section and stop there.
+
+This holds for tests, styling, settings and scripts too.
 
 ## Tests
 
