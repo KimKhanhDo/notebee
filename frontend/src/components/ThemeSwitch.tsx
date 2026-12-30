@@ -10,7 +10,7 @@ export function ThemeSwitch() {
   const name = useId();
   return (
     <fieldset className="m-0 flex w-full min-w-0 gap-[3px] rounded-sm border-0 bg-blue-tint p-[3px]">
-      <legend className="visually-hidden">Theme</legend>
+      <legend className="sr-only">Theme</legend>
       {THEME_CHOICES.map((c) => (
         // The current one is paper on the pale blue row, like "Kind of questions".
         <label
@@ -24,10 +24,10 @@ export function ThemeSwitch() {
             value={c}
             checked={choice === c}
             onChange={() => setThemeChoice(c)}
-            className="visually-hidden"
+            className="sr-only"
           />
           <Icon name={THEME_ICON[c]} />
-          <span className="visually-hidden">{THEME_LABEL[c]}</span>
+          <span className="sr-only">{THEME_LABEL[c]}</span>
         </label>
       ))}
     </fieldset>

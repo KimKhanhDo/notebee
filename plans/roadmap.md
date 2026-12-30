@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the frontend clean-up. The next piece is **CSS in one place**.
+**Now:** the frontend clean-up. The next piece is the **Read-through**.
 
 | Status | Meaning |
 |---|---|
@@ -55,8 +55,8 @@ The code changes and the look does not.
 | Clean-up 7 | Lesson (S3), the largest: reading first, then editing, in two pull requests | Done |
 | Axios and constants | Requests go through one small file built on axios, and fixed values that repeat (status codes, paths, limits) have one home | Done |
 | Clean code rules | Clear rules for short, simple code with few comments ([general.md](../docs/standards/general.md)), which every review checks | Done |
-| CSS in one place | The hand-written styling that stays (colours and sizes, ruled paper, highlighter, form controls) in `src/styles/`, not spread over the screens. The quiz and review styling follows in Clean-up 8 | Next |
-| Read-through | The frontend, except Quiz and Review, read against the clean code rules. Kim gets a short list of what was found, then it is fixed in small pull requests. | Waiting |
+| CSS in one place | The hand-written styling that stays (colours and sizes, ruled paper, highlighter, form controls) in `src/styles/`, not spread over the screens. The quiz and review styling follows in Clean-up 8 | Done |
+| Read-through | The frontend, except Quiz and Review, read against the clean code rules. Kim gets a short list of what was found, then it is fixed in small pull requests. | Next |
 | Clean-up 8 | Quiz (S4) and Review (S6), with their two largest components split and the clean code rules followed | Waiting |
 | Clean-up 9 | The old CSS files removed, together with the class names `button`, `link-button` and `level-tag` that only they still use, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, lint limits on how long a file and how complicated a function may get, and the folders tidied | Waiting |
 

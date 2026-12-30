@@ -1,6 +1,3 @@
-/* What Tailwind cannot do well in S3's read mode. Everything else is Tailwind classes in the
-   components. */
-
 /* The spacing that the parts, their sticky edges, their headings and their lists all read. As
    variables with phone values in one place, the sums below stay right at both sizes. */
 .lesson-reading {
@@ -92,82 +89,4 @@
   position: sticky;
   top: calc(var(--cap-top) + var(--section-radius));
   z-index: 5;
-}
-
-/* The drag bar: filled blue up to where the audio is. Its track and thumb are the browser's own
-   parts, one set for each engine. */
-.audio-player__bar::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(to right, var(--blue) var(--progress, 0%), var(--paper) var(--progress, 0%));
-}
-
-.audio-player__bar::-moz-range-track {
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(to right, var(--blue) var(--progress, 0%), var(--paper) var(--progress, 0%));
-}
-
-.audio-player__bar::-webkit-slider-thumb {
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: -4px;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: 0 0 0 3px var(--blue);
-}
-
-.audio-player__bar::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: 0 0 0 3px var(--blue);
-}
-
-/* The focus ring is on the thumb only. */
-.audio-player__bar:focus-visible {
-  box-shadow: none;
-}
-
-.audio-player__bar:focus-visible::-webkit-slider-thumb {
-  box-shadow:
-    0 0 0 3px var(--blue),
-    0 0 0 7px rgb(76 112 176 / 0.3);
-}
-
-/* Ruled paper: a line every 32px, which scrolls with the text, so each line of text sits on one. */
-.transcript {
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule-soft) 31px 32px) local,
-    var(--paper);
-  line-height: 32px;
-}
-
-/* The scroll bars of the transcript, the grammar and the study tips: thin, light blue, rounded, and
-   short of each end. The see-through ends of the thumb make it look shorter but keep it easy to grab. */
-.reading-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-
-.reading-scroll::-webkit-scrollbar-track {
-  margin-block: 60px;
-  background: transparent;
-}
-
-.reading-scroll::-webkit-scrollbar-thumb {
-  min-height: 100px;
-  border-block: 28px solid transparent;
-  border-radius: 3px / 31px; /* 31px tall = the see-through end + 3px, so the blue part is rounded */
-  background: var(--blue-light) padding-box;
-}
-
-/* Browsers without these (Firefox): a thin light blue bar. */
-@supports not selector(::-webkit-scrollbar) {
-  .reading-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: var(--blue-light) transparent;
-  }
 }

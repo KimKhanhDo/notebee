@@ -5,7 +5,6 @@ import { Icon } from "./Icon";
 import { useSignOut } from "./SignOut";
 import { SIDEBAR_ITEM } from "./sidebarItem";
 import { ThemeSwitch } from "./ThemeSwitch";
-import "./sidebar.css";
 import { PAGE_PATHS } from "../constants/pagePaths";
 
 const LINK = `${SIDEBAR_ITEM} bg-transparent text-ink-soft hover:text-ink aria-[current=page]:bg-blue-tint aria-[current=page]:text-blue-ink md:aria-[current=page]:font-extrabold`;
@@ -22,7 +21,7 @@ export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: 
   return (
     <>
       <nav
-        className="sidebar fixed right-0 bottom-0 left-0 z-10 border-t border-rule bg-paper px-1 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] md:sticky md:top-0 md:right-auto md:bottom-auto md:flex md:h-screen md:flex-[0_0_15rem] md:flex-col md:overflow-y-auto md:border-t-0 md:border-r-2 md:border-r-margin-line md:px-[18px] md:pt-0"
+        className="fixed right-0 bottom-0 left-0 z-10 border-t border-rule bg-paper px-1 pt-1.5 max-md:pb-[calc(6px+env(safe-area-inset-bottom))] md:sticky md:top-0 md:right-auto md:bottom-auto md:flex md:h-screen md:flex-[0_0_15rem] md:flex-col md:overflow-y-auto md:border-t-0 md:border-r-2 md:border-r-margin-line md:ruled-sidebar md:px-[18px] md:pt-0"
         aria-label="Main"
       >
         <p className="my-0 ml-1.5 hidden h-(--ruling-top) items-center gap-2.5 pb-1.5 text-lg font-extrabold text-blue-ink md:flex [&_svg]:size-[26px] [&_svg]:text-blue">

@@ -28,7 +28,7 @@ export function AudioPlayer({ audio, src, title }: { audio: AudioControl; src: s
           <span className={`${TIME} max-sm:hidden`}>{formatTime(audio.time)}</span>
           <input
             type="range"
-            className="audio-player__bar m-0 h-6 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent disabled:cursor-default"
+            className="m-0 audio-bar h-6 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent focus-visible:shadow-none! disabled:cursor-default"
             aria-label="Position in the audio"
             aria-valuetext={`${formatTime(audio.time)} of ${formatTime(audio.duration)}`}
             min={0}

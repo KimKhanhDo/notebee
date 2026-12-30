@@ -3,12 +3,11 @@
 import { Button, ButtonLink } from "../../components/Button";
 import type { MistakeWord } from "../../types";
 import { DashboardCard } from "./DashboardCard";
-import "./dashboard.css";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 
 // The number and its line centred, like the numbers in My progress.
 const TEXT = "m-0 flex flex-col items-center text-center text-ink-soft";
-const BLANK = "dashboard__blank h-[1.35em] bg-highlighter/38 text-md";
+const BLANK = "rounded-stroke h-[1.35em] bg-highlighter/38 text-md";
 
 interface Props {
   isNew: boolean;
@@ -48,7 +47,7 @@ export function NextUpCard({ isNew, mistakeListSize, mistakeWords }: Props) {
               >
                 {mistakeWords.map((w) => (
                   <li key={w.vocabId}>
-                    <span className="dashboard__word relative isolate px-px text-md font-bold text-on-highlighter">
+                    <span className="highlighter-stroke relative isolate px-px text-md font-bold text-on-highlighter">
                       {w.term}
                     </span>
                   </li>

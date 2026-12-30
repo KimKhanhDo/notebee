@@ -1,6 +1,6 @@
 {
   "printWidth": 120,
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./src/theme.css",
+  "tailwindStylesheet": "./src/styles/index.css",
   "tailwindPreserveWhitespace": true
 }

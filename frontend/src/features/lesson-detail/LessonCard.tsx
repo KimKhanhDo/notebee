@@ -2,6 +2,7 @@
 import type { RefObject } from "react";
 import { Button, ButtonLink } from "../../components/Button";
 import { Icon } from "../../components/Icon";
+import { Spinner } from "../../components/Spinner";
 import type { Lesson } from "../../types";
 import { AudioPlayer } from "./AudioPlayer";
 import { JumpRow, type Part } from "./JumpNav";
@@ -55,7 +56,7 @@ export function LessonCard({ lesson, generate, onEdit, audio, audioSrc, parts, r
             ) : (
               owner && (
                 <Button className={CARD_BUTTON} onClick={() => generate.mutate()} disabled={generating}>
-                  {generating && <span className="spinner spinner--on-blue" aria-hidden="true" />}
+                  {generating && <Spinner onBlue />}
                   {generating ? "Creating quiz..." : "Create quiz"}
                 </Button>
               )

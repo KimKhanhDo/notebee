@@ -46,7 +46,7 @@ export function ThemeButton() {
       {open && (
         <OverlayCard place="coverBar" role="dialog" title="Theme" onClose={close}>
           <fieldset className="m-0 border-0 p-0">
-            <legend className="visually-hidden">Theme</legend>
+            <legend className="sr-only">Theme</legend>
             {THEME_CHOICES.map((c) => (
               <label
                 key={c}
@@ -87,7 +87,7 @@ export function ThemeButton() {
                       close();
                     }
                   }}
-                  className="visually-hidden"
+                  className="sr-only"
                 />
                 <Icon name={THEME_ICON[c]} />
                 {THEME_LABEL[c]}

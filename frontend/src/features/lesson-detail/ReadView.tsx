@@ -10,7 +10,6 @@ import type { Generate } from "./QuizNotice";
 import { Section } from "./Section";
 import { useAudio } from "./useAudio";
 import { useJumpState } from "./useJumpState";
-import "./lesson-reading.css";
 
 interface Props {
   lesson: Lesson;

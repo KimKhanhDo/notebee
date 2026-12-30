@@ -7,8 +7,7 @@ import { router, sessionEnded } from "./router";
 import { mustExist } from "./lib/mustExist";
 import { startTheme } from "./lib/theme";
 import { guardAgainstTranslation } from "./translateGuard";
-import "./theme.css";
-import "./index.css";
+import "./styles/index.css";
 
 guardAgainstTranslation();
 startTheme();

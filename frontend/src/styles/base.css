@@ -1,0 +1,70 @@
+@layer base {
+  /* Sizes include padding and borders, so a button's min-height is its real height. */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 100%;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    accent-color: var(--blue);
+    caret-color: var(--blue);
+  }
+
+  body {
+    margin: 0;
+  }
+
+  ::selection {
+    background: var(--highlighter);
+    color: var(--on-highlighter);
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--blue);
+    text-underline-offset: 3px;
+  }
+
+  /* In a layer, so a rounded element keeps its own corners while focused. The ring itself is outside
+     the layers (below), so it wins over any shadow. */
+  :focus-visible {
+    border-radius: 6px;
+  }
+}
+
+/* The page itself takes the focus from "Skip to content" without a ring. */
+main:focus-visible {
+  box-shadow: none;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

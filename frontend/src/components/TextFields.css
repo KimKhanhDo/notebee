@@ -1,7 +1,0 @@
-/* The ruled paper of a TextArea. Hand-written: a repeating gradient that scrolls with the text, over the
-   paper, is too long to read as a class. */
-.lined {
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule-soft) 27px 28px) local,
-    var(--paper);
-}

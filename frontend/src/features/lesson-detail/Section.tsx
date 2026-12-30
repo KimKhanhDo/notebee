@@ -6,10 +6,10 @@ import type { ReactNode } from "react";
 // reaches into the part's right padding, so its scroll bar sits 10px from the part's edge, and the
 // text ends as far in as it starts.
 export const SCROLL_LIST =
-  "reading-scroll my-0 mr-[calc(10px-var(--section-pad-x))] ml-0 max-h-[540px] list-none overflow-y-auto overscroll-contain py-0 pr-[max(20px,calc(var(--section-pad-x)-16px))] pl-0";
+  "thin-scrollbar my-0 mr-[calc(10px-var(--section-pad-x))] ml-0 max-h-[540px] list-none overflow-y-auto overscroll-contain py-0 pr-[max(20px,calc(var(--section-pad-x)-16px))] pl-0";
 
 // A jumped-to heading is underlined instead of ringed; "!" because the ring of ":focus-visible" in
-// theme.css would win.
+// base.css would win.
 const HEADING =
   "text-lg font-extrabold text-blue-ink focus-visible:underline focus-visible:decoration-blue focus-visible:decoration-2 focus-visible:underline-offset-[6px] focus-visible:shadow-none!";
 

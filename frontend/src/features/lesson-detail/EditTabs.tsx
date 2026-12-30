@@ -60,9 +60,9 @@ export function EditTabs<K extends string>({ tabs, current, onChange: setCurrent
             {t.label}
             {t.count !== undefined && (
               <span className="inline-grid h-5 min-w-5.5 place-items-center rounded-pill bg-blue-tint px-1.5 text-[0.78rem] text-blue-ink group-aria-selected:bg-blue group-aria-selected:text-on-blue">
-                <span className="visually-hidden"> (</span>
+                <span className="sr-only"> (</span>
                 {t.count}
-                <span className="visually-hidden">)</span>
+                <span className="sr-only">)</span>
               </span>
             )}
           </button>

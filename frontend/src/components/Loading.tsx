@@ -10,7 +10,7 @@ const LINE = "block animate-loading-breathe rounded-[6px]";
 export function Loading({ shape = "page" }: { shape?: Shape }) {
   return (
     <div className="animate-loading-appear opacity-0">
-      <span className="visually-hidden">Loading...</span>
+      <span className="sr-only">Loading...</span>
       {shape === "dashboard" && (
         <div className="grid gap-(--gap) md:grid-cols-[1.35fr_1fr]" aria-hidden="true">
           <Block lines={3} className="" />

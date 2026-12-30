@@ -46,14 +46,14 @@ export function QuestionCard(props: Props) {
     >
       <p className="question-card__meta" id={`question-${q.id}-title`}>
         <span className="question-card__number">
-          <span className="visually-hidden">Question </span>
+          <span className="sr-only">Question </span>
           {number}
         </span>
-        <span className="visually-hidden"> · </span>
+        <span className="sr-only"> · </span>
         {QUESTION_TYPE_LABELS[q.type]}
         {lessonTitle && (
           <span className="question-card__lesson">
-            <span className="visually-hidden"> · from </span>
+            <span className="sr-only"> · from </span>
             <Icon name="lessons" />
             <span>{lessonTitle}</span>
           </span>
@@ -130,7 +130,7 @@ export function QuestionCard(props: Props) {
         <div className="question-card__result" role="status">
           {answer.correct ? (
             // The green and the tick already say it on screen; a screen reader still hears it.
-            <p className="visually-hidden">Correct!</p>
+            <p className="sr-only">Correct!</p>
           ) : (
             <div className="question-card__fix">
               <p>
