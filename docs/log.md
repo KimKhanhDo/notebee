@@ -20,7 +20,7 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **For Clean-up 8:** `paper-block` is a plain class only the quiz and the review use, so it goes with them. Like all plain CSS it wins over Tailwind classes on the same element: take it off before giving a card its own padding. Until then `main.tsx` has to import the styles after the router, or the padding on S4 and S6 changes.
 - **Done:** the reading part of the Read-through. No bug was found. What to fix is cut into Read-through 1 to 4 in the roadmap.
 - **Decided:** a lesson that cannot be loaded gets the dashboard's error card. Quiz and Review follow in Clean-up 8.
-- **Half-done:** Read-through 1, on the branch `read-through-1` (not pushed). Its plan is written ([read-through-1.md](../plans/read-through-1.md)) but not reviewed: go on at step 3 of `build-piece`. No code has changed yet.
+- **Half-done:** Read-through 1, on the branch `read-through-1` (not pushed). Its plan is written (`plans/read-through-1.md`) but not reviewed: go on at step 3 of `build-piece`. No code has changed yet.
 - **Next:** Read-through 1 to 4, then Clean-up 8.
 
 ## 29/12/2026
