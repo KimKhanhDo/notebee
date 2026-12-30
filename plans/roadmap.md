@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the frontend clean-up. The next piece is **Clean-up 8**: Quiz (S4) and Review (S6).
+**Now:** the frontend clean-up. The next piece is **CSS in one place**.
 
 | Status | Meaning |
 |---|---|
@@ -54,7 +54,10 @@ The code changes and the look does not.
 | Clean-up 6 | Add lesson (S2) | Done |
 | Clean-up 7 | Lesson (S3), the largest: reading first, then editing, in two pull requests | Done |
 | Axios and constants | Requests go through one small file built on axios, and fixed values that repeat (status codes, paths, limits) have one home | Done |
-| Clean-up 8 | Quiz (S4) and Review (S6) | Next |
+| Clean code rules | Clear rules for short, simple code with few comments ([general.md](../docs/standards/general.md)), which every review checks | Done |
+| CSS in one place | The hand-written styling that stays (colours and sizes, ruled paper, highlighter, form controls) in `src/styles/`, not spread over the screens. The quiz and review styling follows in Clean-up 8 | Next |
+| Read-through | The whole frontend read against the clean code rules. Kim gets a short list of what was found, then it is fixed in small pull requests. Once the code passes, lint limits how long and how complicated a file may get | Waiting |
+| Clean-up 8 | Quiz (S4) and Review (S6), with their two largest components split | Waiting |
 | Clean-up 9 | The old CSS files removed, together with the class names `button`, `link-button` and `level-tag` that only they still use, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, and the folders tidied | Waiting |
 
 Clean-up 4 to 8 move the styling to Tailwind and split long components on the way.

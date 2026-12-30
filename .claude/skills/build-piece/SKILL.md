@@ -8,10 +8,11 @@ The leader follows these steps. Who does what, and how to hand out work, is in `
 A round is one trip back to an agent, or one push to fix a check or a finding. After 3 rounds on the same step without success, mark the piece Blocked in the roadmap, note what was tried in the log, and ask Kim.
 
 1. **Check it may start.** The pieces before it are Done and "Kim decides first" is settled. From "New screens" on, explain the piece to Kim in Vietnamese and wait for a yes. A visual change needs a mock-up Kim has approved.
-2. **Plan.** Branch from an up-to-date `main`. Write `plans/<piece>.md`, such as `plans/clean-up-1.md`, in under a page:
+2. **Plan.** Branch from an up-to-date `main`. Read the files the piece will change, and the ones around them, against the standards: the reviews leave out what was there before, so this is where it gets noticed. Write `plans/<piece>.md`, such as `plans/clean-up-1.md`, in under a page:
    - **Goal:** what is different afterwards, and for whom.
    - **From the docs:** links to the sections and acceptance criteria it follows.
    - **Changes:** files, and the names of new functions.
+   - **Tidy up:** what in those files breaks the standards and gets fixed in this piece. Something large gets its own piece in the roadmap.
    - **Done when:** lines that can each be tested or checked.
    - **Tests:** which new tests are needed and what each would catch, and which existing ones become unnecessary. No new check on GitHub without a reason.
    - **Not in this piece.**

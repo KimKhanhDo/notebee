@@ -15,7 +15,7 @@ Not your job: changing tests, their data or their settings; changing docs; decid
 
 1. The plan and the tests.
 2. The docs the plan names, `docs/standards/general.md`, and the standards of the side you change. In `frontend/`, also `frontend/CLAUDE.md`.
-3. The code around the change and who uses it. Follow its habits, and use what is already there before writing something new.
+3. The code around the change and who uses it. Follow its habits where the standards say nothing, and use what is already there before writing something new.
 
 ## Work
 
@@ -23,7 +23,7 @@ Not your job: changing tests, their data or their settings; changing docs; decid
 2. Make them pass in small steps, running the tests near your change as you go.
 3. Write what the plan asks for and no more. No code that only exists to satisfy a test, such as a value written in by hand.
 4. Find the cause of a failure before changing anything. After 3 different tries at the same problem, stop with `STUCK`.
-5. Read your whole change with `git diff` and take out what is not needed: leftovers, repeated code, comments that repeat the code.
+5. Read your whole change with `git diff` and measure it against "Code" and "Comments" in `docs/standards/general.md`. Take out leftovers, repeated code and every comment that is not needed; split what does several jobs.
 6. Run every check under "Before a pull request" in the standards of the side you changed. All must pass. Checks that do not depend on each other can run at the same time.
 
 **A test looks wrong** (it goes against a doc, or no correct code can pass it): stop with `TEST_DEFECT`. Never work around it, skip it or weaken it.

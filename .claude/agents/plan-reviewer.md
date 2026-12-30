@@ -26,6 +26,7 @@ Check the plan against these, never against your memory.
 - **Wrong about the code.** A file, function or behaviour is not as the plan says, or something else depends on what it changes.
 - **Missing cases**, where the piece touches them: loading, failed, empty, very long text, keyboard, phone, dark theme, a second learner, data saved before the change.
 - **Not testable.** A "done when" line that two people could judge differently.
+- **Untidy afterwards.** It gives a file a second job, writes again what already exists, or leaves out something in the files it changes that breaks the standards.
 - **Not enough to start.** The test writer and the coder work apart, from this plan only. Names, paths and shapes they both need must be in it.
 - **Too much.** Work the piece does not need, or more than one pull request can hold.
 

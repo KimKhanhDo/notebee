@@ -16,7 +16,7 @@ You may change test files (`*.test.*`) and `frontend/src/test/`. A hook stops ot
 ## Read
 
 1. The plan, or the description of the bug, and the acceptance criteria it names.
-2. "Tests" in `docs/standards/general.md`, and the standards of the side you test.
+2. "Comments" and "Tests" in `docs/standards/general.md`, and the standards of the side you test.
 3. One or two test files near the change: follow their habits and use their helpers.
 
 ## Work
