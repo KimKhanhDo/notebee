@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND } from "../../mocks/db";
+import { routes as appRoutes } from "../../routes";
 import { origin, renderRoutes } from "../../test/render";
 import { LessonsPage } from "./LessonsPage";
 
@@ -381,6 +382,19 @@ describe("S1 Lessons, pages and the topic list", () => {
     await user.keyboard("{Enter}");
     expect(within(series).queryByRole("radio")).toBeNull();
     expect(document.activeElement).toBe(within(series).getByRole("button", { name: "All series" }));
+  });
+
+  it("keeps the list open on a press on its own padding, and still closes it with Escape (S1-AC14)", async () => {
+    // The real layout: its <main> can take the focus, which such a press gives it.
+    const { user } = renderRoutes(appRoutes, { url: "/lessons" });
+    const topic = await openFilter(user, "Topic");
+    await within(topic).findByRole("radio", { name: "Society" });
+    const toggle = within(topic).getByRole("button");
+    await user.click(document.getElementById(toggle.getAttribute("aria-controls")!)!); // the list, not an option
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    await user.keyboard("{Escape}");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(toggle);
   });
 
   it("shows a chosen topic from the address on the closed list, and checks it inside", async () => {

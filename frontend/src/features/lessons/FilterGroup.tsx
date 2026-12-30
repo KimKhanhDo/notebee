@@ -46,7 +46,7 @@ export function FilterGroup({ name, label, allLabel, options, value, onChange, d
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => {
-      if ((e.key === "Escape" || e.key === "Enter") && e.target instanceof Node && group.current?.contains(e.target)) {
+      if (e.key === "Escape" || e.key === "Enter") {
         e.preventDefault();
         setOpen(false);
         toggle.current?.focus();
