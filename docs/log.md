@@ -46,10 +46,11 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Limit:** the lint rule that keeps features apart knows subfolders one level deep. A folder inside one needs a pattern of its own.
 - **Done:** the first half of Screens 1. The mock's handlers and the types are split by subject, and the lint exceptions for them are gone. Nothing changed for a learner.
 - **Decided:** Kim approved Screens 1 in two pull requests. The mock gets every endpoint of the contract now; the screens that use them come in Screens 3 to 8. "Learned words" and picking harder questions stay in Screens 2.
-- **Done:** the second half of Screens 1. The mock, the requests and the types follow the new contract. A learner notices four things: any Google account can sign in, everyone has "Add lesson", each person sees only their own and shared lessons, and a 3rd lesson on one day is refused with a plain line. Sharing, deleting, the own key and the limits work in the mock but have no screens yet. Not opened in a browser.
+- **Done:** the second half of Screens 1. The mock, the requests and the types follow the new contract. A learner notices four things: any Google account can sign in, everyone has "Add lesson", each person sees only their own and shared lessons, and a 3rd lesson on one day is refused with a plain line. Sharing, deleting, the own key and the limits work in the mock but have no screens yet. Checked in Chrome on a laptop: signing in, two lessons from a link, and the refusal of the third. Not opened at 390 px.
   - **Decided from the glossary:** work paid by an own key does not count towards the daily limits, also after the key is removed.
   - **For Screens 3 and 6:** a request that fails is tried 3 more times, also when trying again cannot help ("no longer shared", "not found"), so those messages show only after some seconds. That is not new.
   - **For Screens 4:** the mock checks the limits after the wait for the notes, so a refusal shows after the waiting screen. A link or PDF with `too-long` in its name is too long.
+  - **For Screens 5 and 7:** `QuizPage.tsx` shows the error page when the lesson is asked for again and refused, also in the middle of a run. Once a lesson can be unshared or deleted, that would break S3-AC30.
   - **For Screens 5:** the link to a lesson's original page (S3-AC31) was in no piece; the roadmap has it there now.
 - **Next:** Screens 2. Explain it to Kim and wait for a yes.
 
