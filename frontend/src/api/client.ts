@@ -1,4 +1,3 @@
-// Typed client for the API in docs/api-contract.md. MSW answers in dev (P2-P3); the real backend from P4.
 import type {
   Attempt,
   CreateAttemptRequest,
@@ -22,14 +21,9 @@ import type {
   VocabInput,
 } from "../types";
 import { API_PATHS } from "../constants/apiPaths";
+import { toSearchParams } from "../lib/searchParams";
+import { deviceTimeZone } from "./deviceTimeZone";
 import { http } from "./http";
-
-// Only the params that are set. Also used for the S1 page URL.
-export function toSearchParams(params: Record<string, string | undefined>): URLSearchParams {
-  const p = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) if (v) p.set(k, v);
-  return p;
-}
 
 export interface LessonFilters {
   q?: string;
@@ -38,23 +32,8 @@ export interface LessonFilters {
   series?: string;
 }
 
-// The device's IANA time zone; UTC when the device does not say or names one the runtime does not know.
-export function deviceTimeZone(): string {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  try {
-    if (zone) {
-      new Intl.DateTimeFormat("en", { timeZone: zone });
-      return zone;
-    }
-  } catch {
-    // an unknown zone such as "Etc/Unknown"
-  }
-  return "UTC";
-}
-
 export const api = {
   me: () => http.get<SignedInPerson>(API_PATHS.me),
-  // Mock sign-in in P3: the mock picks the Google account. P4 sends Google's credential here.
   signIn: () => http.post<SignedInPerson>(API_PATHS.signIn),
   signOut: () => http.post<void>(API_PATHS.signOut),
   listLessons: (f: LessonFilters = {}) => http.get<LessonSummary[]>(API_PATHS.lessons, toSearchParams({ ...f })),

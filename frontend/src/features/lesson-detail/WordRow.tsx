@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
-import { partOfSpeechLabel } from "../../lib/lesson";
+import { partOfSpeechLabel } from "../../lib/partOfSpeech";
 import type { VocabEntry } from "../../types";
 import { CELL, CELL_BASE, PHONE_HIDDEN, ROW } from "./vocabTable";
 

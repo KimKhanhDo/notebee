@@ -1,6 +1,6 @@
 // One line above the title: level, topics, series, source. Missing items are left out.
 import { LevelTag } from "../../components/LevelTag";
-import { sourceDisplay } from "../../lib/lesson";
+import { sourceDisplay } from "./sourceDisplay";
 import type { Lesson } from "../../types";
 
 // The series and the source follow a dot. On a phone each has a line of its own and no dot: the two

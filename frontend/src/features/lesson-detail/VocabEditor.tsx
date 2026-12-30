@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import { refresh } from "../../api/queries";
 import { Icon } from "../../components/Icon";
-import { groupVocab } from "../../lib/lesson";
+import { groupVocab } from "./groupVocab";
 import type { Lesson, VocabEntry, VocabInput } from "../../types";
 import { AddLine } from "./AddLine";
 import { DeleteWordAsk } from "./DeleteWordAsk";

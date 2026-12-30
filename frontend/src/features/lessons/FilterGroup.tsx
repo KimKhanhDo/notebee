@@ -1,5 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { useOutside } from "../../components/useOutside";
+import type { ReactNode, Ref } from "react";
 
 // A line between groups, drawn as a background: a border would run through the legend.
 const GROUP =
@@ -7,115 +6,18 @@ const GROUP =
 // Floated, which takes the legend out of the fieldset's border, so it sits in the group like a heading.
 const LEGEND = "float-left mb-2 ml-3 w-full p-0 text-[0.9375rem] font-black text-ink";
 
-interface FilterGroupProps {
-  name: string;
+interface Props {
   label: string;
-  allLabel: string; // the "no filter" option
-  options: { value: string; label: string }[];
-  value: string;
-  onChange: (value: string) => void;
-  dropdown?: boolean; // one line with the chosen option, opening the list under it
+  children: ReactNode;
+  className?: string;
+  ref?: Ref<HTMLFieldSetElement>;
 }
 
-export function FilterGroup({ name, label, allLabel, options, value, onChange, dropdown = false }: FilterGroupProps) {
-  const rows = [{ value: "", label: allLabel }, ...options];
-  const chosen = rows.find((o) => o.value === value) ?? rows[0];
-  const listId = useId();
-  const group = useRef<HTMLFieldSetElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-
-  const close = (refocus: boolean) => {
-    setOpen(false);
-    if (refocus) toggle.current?.focus();
-  };
-
-  // Open: the chosen option is scrolled into the list's view and takes the focus.
-  useEffect(() => {
-    const el = list.current;
-    if (!open || !el) return;
-    const input = el.querySelector<HTMLInputElement>("input:checked") ?? el.querySelector("input");
-    const option = input?.closest("label");
-    if (option) el.scrollTop = option.offsetTop - (el.clientHeight - option.offsetHeight) / 2; // the list is its offset parent
-    input?.focus();
-  }, [open]);
-
-  useOutside(group, open, () => setOpen(false));
-
-  useEffect(() => {
-    if (!open) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.key === "Enter") {
-        e.preventDefault();
-        setOpen(false);
-        toggle.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
-  }, [open]);
-
-  const radios = rows.map((o) => (
-    <label
-      key={o.value}
-      className="option-tick relative clear-both block cursor-pointer rounded-[10px] py-[7px] pr-3 pl-7.5 font-semibold text-ink-soft transition-[background-color] hover:bg-rule-soft has-checked:font-bold has-checked:text-ink has-focus-visible:[box-shadow:var(--focus)]"
-    >
-      <input
-        className="pointer-events-none absolute opacity-0"
-        type="radio"
-        name={name}
-        value={o.value}
-        checked={o.value === value}
-        onChange={() => onChange(o.value)}
-        // A press chooses and closes; the arrow keys (detail 0) move the choice and keep it open.
-        onClick={dropdown ? (e) => e.detail > 0 && close(true) : undefined}
-      />
-      {o.label}
-    </label>
-  ));
-
-  if (!dropdown) {
-    return (
-      <fieldset className={GROUP}>
-        <legend className={LEGEND}>{label}</legend>
-        {radios}
-      </fieldset>
-    );
-  }
-
+export function FilterGroup({ label, children, className = "", ref }: Props) {
   return (
-    // The list opens over the column below it.
-    <fieldset ref={group} className={`${GROUP} relative`}>
+    <fieldset ref={ref} className={`${GROUP} ${className}`}>
       <legend className={LEGEND}>{label}</legend>
-      <button
-        ref={toggle}
-        type="button"
-        // No change on hover. Open: the same blue border as the search box.
-        className="clear-both flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-rule bg-paper px-3 py-1.5 text-left [font-family:inherit] text-[length:inherit] leading-[inherit] font-semibold text-ink-soft transition-[border-color] aria-expanded:border-blue"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setOpen(!open)}
-      >
-        <span className={value ? "truncate font-bold text-ink" : "truncate"}>{chosen.label}</span>
-        <svg
-          className={`size-3.5 flex-none fill-none stroke-current stroke-[2.4] [stroke-linecap:round] [stroke-linejoin:round] ${open ? "rotate-180" : ""}`}
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-      {/* About 6 options show; more scroll inside the list. No display class: it would beat "hidden". */}
-      <div
-        ref={list}
-        id={listId}
-        className="absolute top-[calc(100%+6px)] right-0 left-0 z-20 max-h-[calc(6*2.4rem+16px)] [scrollbar-width:thin] [scrollbar-color:color-mix(in_srgb,var(--ink-soft)_35%,transparent)_transparent] overflow-y-auto overscroll-contain rounded-sm bg-paper p-2 shadow-[0_12px_32px_rgb(20_30_60/0.16),0_0_0_1px_var(--rule)]"
-        hidden={!open}
-      >
-        {radios}
-      </div>
+      {children}
     </fieldset>
   );
 }

@@ -1,7 +1,7 @@
 // S3's read mode: the lesson card, the slim bar that stays once the card has gone, then each part on
 // its own paper block, Grammar and Study tips side by side on a wide screen.
 import { useMemo, useRef } from "react";
-import { playerSource } from "../../lib/lesson";
+import { playerSource } from "./playerSource";
 import type { Lesson } from "../../types";
 import { JumpBar } from "./JumpNav";
 import { LessonCard } from "./LessonCard";
