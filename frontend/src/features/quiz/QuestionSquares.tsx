@@ -17,8 +17,9 @@ interface Props {
 
 export function QuestionSquares({ questions, answers, nextOpen, onSquare }: Props) {
   return (
+    // The padding, taken off the margins again, keeps the sideways scroll from cutting off the focus ring.
     <ol
-      className="m-0 mt-4 mb-4.5 grid list-none grid-cols-[repeat(7,1fr)] gap-1.25 p-0 max-[60rem]:mt-3 max-[60rem]:mb-3.5 max-[60rem]:flex max-[60rem]:[scrollbar-width:none] max-[60rem]:gap-1.5 max-[60rem]:overflow-x-auto"
+      className="m-0 mt-4 mb-4.5 grid list-none grid-cols-[repeat(7,1fr)] gap-1.25 p-0 max-[60rem]:-mx-1 max-[60rem]:mt-2 max-[60rem]:mb-2.5 max-[60rem]:flex max-[60rem]:scroll-px-1 max-[60rem]:[scrollbar-width:none] max-[60rem]:gap-1.5 max-[60rem]:overflow-x-auto max-[60rem]:p-1"
       aria-label="Questions"
     >
       {questions.map((q, i) => {
