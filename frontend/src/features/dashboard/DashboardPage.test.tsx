@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // S5 Dashboard (screens.md, "S5 - Dashboard"), rendered through the app's own routes.
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
@@ -159,6 +159,29 @@ describe("S5 Dashboard", () => {
     expect(document.activeElement).toBe(info);
     await user.click(info);
     await user.click(screen.getByRole("heading", { level: 1 })); // a press outside closes it too
+    expect(info.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("keeps the (i) card open on a press on its text, also after leaving the window and back; Tab closes it", async () => {
+    const { user } = await open();
+    const info = screen.getByRole("button", { name: "What these numbers mean" });
+    await user.click(info);
+    await user.tab();
+    expect(info.getAttribute("aria-expanded")).toBe("false");
+    await user.click(info);
+    await user.click(screen.getByText(/words you got right/));
+    expect(info.getAttribute("aria-expanded")).toBe("true");
+
+    // Another window, later: the browser takes the focus from the element that has it, then gives it back.
+    await new Promise((resolve) => setTimeout(resolve, 50)); // the press is well over
+    const focused = document.activeElement!;
+    fireEvent.blur(focused); // with focusout
+    fireEvent(window, new FocusEvent("blur"));
+    fireEvent(window, new FocusEvent("focus"));
+    fireEvent.focus(focused); // with focusin
+    expect(info.getAttribute("aria-expanded")).toBe("true");
+
+    await user.tab();
     expect(info.getAttribute("aria-expanded")).toBe("false");
   });
 
