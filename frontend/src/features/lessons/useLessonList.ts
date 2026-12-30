@@ -6,7 +6,7 @@ import { QUIZ_CHECK_MS } from "../../constants/time";
 import { hasFilters } from "./filters";
 
 export function useLessonList(filters: LessonFilters) {
-  const lessons = useQuery({
+  const query = useQuery({
     ...lessonListQuery(filters),
     // Keep the old rows (or the old "No lessons match") on screen until the new list arrives,
     // so changing a filter or the search never flashes "Loading..." or an empty sheet (S1-AC15).
@@ -17,11 +17,18 @@ export function useLessonList(filters: LessonFilters) {
 
   // An empty list kept from an older search had a search or filter: a library with no lessons
   // has only one key, so it is never a placeholder.
-  const noMatch = hasFilters(filters) || lessons.isPlaceholderData;
+  const noMatch = hasFilters(filters) || query.isPlaceholderData;
   // The search and filters of the list on screen: while a new list loads, the old one (and its
   // "No lessons match" line) stays, so the line names the search it belongs to.
   const [shownFor, setShownFor] = useState(filters);
-  if (lessons.isSuccess && !lessons.isPlaceholderData && shownFor !== filters) setShownFor(filters);
+  if (query.isSuccess && !query.isPlaceholderData && shownFor !== filters) setShownFor(filters);
 
-  return { lessons, shownFor, noMatch };
+  return {
+    lessons: query.data,
+    error: query.error,
+    isOldList: query.isPlaceholderData,
+    retry: () => query.refetch(),
+    shownFor,
+    noMatch,
+  };
 }

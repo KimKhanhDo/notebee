@@ -25,7 +25,7 @@ export function LessonsPage() {
   const head = useRef<HTMLDivElement>(null);
 
   useHeadHeight(head, top);
-  const { lessons, shownFor, noMatch } = useLessonList(filters);
+  const { lessons, error, isOldList, retry, shownFor, noMatch } = useLessonList(filters);
   const goToPage = (page: number) => {
     const next = filtersToParams(filters);
     if (page > 1) next.set("page", String(page));
@@ -86,6 +86,9 @@ export function LessonsPage() {
         />
         <LessonSheet
           lessons={lessons}
+          error={error}
+          isOldList={isOldList}
+          onRetry={retry}
           noMatch={noMatch}
           shownFor={shownFor}
           page={pageFromParams(params)}

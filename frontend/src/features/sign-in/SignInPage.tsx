@@ -11,7 +11,7 @@ export function SignInPage() {
   const next = afterSignIn(params.get("next"));
   const { signedIn, busy, refusal, failure, signIn, tryAgain } = useSignIn(next);
 
-  if (signedIn) return <Navigate to={next} replace />; // already signed in
+  if (signedIn) return <Navigate to={next} replace />;
 
   return (
     <div className="grid min-h-dvh grid-cols-1 grid-rows-[auto_1fr] bg-ground md:grid-cols-2 md:grid-rows-none">
