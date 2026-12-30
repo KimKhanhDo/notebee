@@ -1,7 +1,5 @@
-// S2 "Other ways" (S2-AC7): three rows in one card on the right, Transcript (pasted text), Upload PDF and Word
-// list (no transcript), working as tabs; the chosen way's box takes the place of the link in the card.
-// Arrow keys, Home and End move between the cards.
 import { useRef, useState, type KeyboardEvent } from "react";
+import { nextTab } from "../../lib/nextTab";
 import type { OtherWay, TranscriptDraft } from "./create";
 import { panelId, tabId, WAYS } from "./ways";
 
@@ -23,15 +21,9 @@ export function OtherWayCards({ id, transcript, onChoose, nudge }: Props) {
   // Once a way is chosen, the arrow keys choose the next one too; before that they only move between
   // the cards, and Enter or Space chooses one.
   function onKeyDown(e: KeyboardEvent, i: number) {
-    const last = WAYS.length - 1;
-    const next = {
-      ArrowDown: i === last ? 0 : i + 1,
-      ArrowRight: i === last ? 0 : i + 1,
-      ArrowUp: i === 0 ? last : i - 1,
-      ArrowLeft: i === 0 ? last : i - 1,
-      Home: 0,
-      End: last,
-    }[e.key];
+    // The cards are stacked, so Up and Down move too.
+    const key = { ArrowUp: "ArrowLeft", ArrowDown: "ArrowRight" }[e.key] ?? e.key;
+    const next = nextTab(key, i, WAYS.length);
     if (next === undefined) return;
     e.preventDefault();
     if (chosen) onChoose(WAYS[next].value);

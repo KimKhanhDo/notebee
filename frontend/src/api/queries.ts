@@ -1,5 +1,3 @@
-// Every TanStack Query key and query, and what each change must refresh. Screens use these and
-// never type a key by hand: a mistyped key gives no type error, only stale data on screen.
 import {
   MutationCache,
   QueryCache,
@@ -13,6 +11,7 @@ import { HTTP_STATUS } from "../constants/http";
 import { api, type LessonFilters } from "./client";
 import { ApiError } from "./http";
 
+// Never type a key by hand: a mistyped key gives no type error, only stale data on screen.
 // ["lessons"] is the prefix of every lesson list, so invalidating it refreshes S1 for any filters.
 export const queryKeys = {
   me: ["me"] as const,
@@ -94,10 +93,6 @@ export const refresh = {
   lessonSaved(qc: QueryClient, lesson: Lesson) {
     qc.setQueryData(queryKeys.lesson(lesson.id), lesson);
     return qc.invalidateQueries({ queryKey: queryKeys.lessons });
-  },
-  // A new lesson (S2) can also bring a new topic or series name.
-  lessonCreated(qc: QueryClient, lesson: Lesson) {
-    return refresh.lessonInfoSaved(qc, lesson);
   },
   // Lesson info can add a topic or a series name, so the pickers and filters reload too.
   lessonInfoSaved(qc: QueryClient, lesson: Lesson) {

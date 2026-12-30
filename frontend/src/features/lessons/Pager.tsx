@@ -1,5 +1,4 @@
-// S1 pages under the list (S1-AC13): "1-8 of 47 lessons", round Previous and Next,
-// and the page numbers, the current one circled in blue pen.
+import { counted } from "../../lib/format";
 import { pageButtons, type Page } from "./pages";
 
 const BUTTON = "relative inline-grid cursor-pointer place-items-center rounded-[50%] bg-transparent [font:inherit]";
@@ -20,13 +19,12 @@ interface Props {
 export function Pager({ total, current, onPage }: Props) {
   const { page, pageCount, start, end } = current;
   return (
-    // At the foot of the sheet.
     <nav
       className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-rule pt-4 pr-7 pb-5 pl-(--text-x) max-md:pt-3 max-md:pr-4 max-md:pb-4"
       aria-label="Pages"
     >
       <p className="m-0 text-sm font-bold text-ink-soft">
-        {start + 1}-{end} of {total} {total === 1 ? "lesson" : "lessons"}
+        {start + 1}-{end} of {counted(total, "lesson")}
       </p>
       {pageCount > 1 && (
         <div className="flex items-center gap-1">

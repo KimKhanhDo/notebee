@@ -1,10 +1,6 @@
-// S5 Dashboard, the home page (screens.md, "S5 - Dashboard"): the learner's own streak, studied
-// lessons, learned words and mistake list, the lesson to continue, and answers this week.
-// A new learner sees "Start here" in place of Continue, and a Next up with nothing to review yet;
-// a learner who has answered before but has nothing to continue sees "Welcome back".
 import { useState } from "react";
 import { useDashboard, useMe } from "../../api/queries";
-import { Button } from "../../components/Button";
+import { LoadError } from "../../components/LoadError";
 import { Loading } from "../../components/Loading";
 import { ThemeButton } from "../../components/ThemeButton";
 import type { Dashboard } from "../../types";
@@ -28,21 +24,17 @@ export function DashboardPage() {
       </div>
       {dashboard.isPending && <Loading shape="dashboard" />}
       {dashboard.isError && (
-        <div role="alert" className="rounded-(--radius) bg-paper p-(--pad) shadow-paper">
-          <p>Could not load your progress: {dashboard.error.message}</p>
-          <Button size="medium" onClick={() => dashboard.refetch()}>
-            Try again
-          </Button>
-        </div>
+        <LoadError
+          message={`Could not load your progress: ${dashboard.error.message}`}
+          onRetry={() => dashboard.refetch()}
+        />
       )}
       {dashboard.data && <DashboardView {...dashboard.data} />}
     </section>
   );
 }
 
-// screens.md, S5 "Layout". Phone: one column in the order Continue, streak, Next up, My progress.
-// Medium: Next up moves under the main column. Wide: Next up on the right, one card as tall as both
-// rows beside it, so the top and the foot of every row line up.
+// screens.md, S5 "Layout".
 function DashboardView({
   streak,
   studiedLessons,

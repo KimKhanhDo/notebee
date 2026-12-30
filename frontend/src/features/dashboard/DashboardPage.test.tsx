@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 // S5 Dashboard (screens.md, "S5 - Dashboard"), rendered through the app's own routes.
 import { screen, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, KIM, type MockDb } from "../../mocks/db";
 import { routes } from "../../routes";
-import { renderRoutes } from "../../test/render";
+import { origin, renderRoutes } from "../../test/render";
 
 const DIALOGUE = "les_001";
 const NO_TRANSCRIPT = "les_003";
@@ -158,6 +160,18 @@ describe("S5 Dashboard", () => {
     await user.click(info);
     await user.click(screen.getByRole("heading", { level: 1 })); // a press outside closes it too
     expect(info.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("shows an error with Try again when the progress fails to load", async () => {
+    const fail = http.get(
+      `${origin}/api/dashboard`,
+      () => HttpResponse.json({ message: "Server is down" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
+      { once: true },
+    );
+    const { user } = renderRoutes(routes, { url: "/", overrides: [fail] });
+    expect((await screen.findByRole("alert")).textContent).toContain("Could not load your progress: Server is down");
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("region", { name: "My progress" })).toBeTruthy();
   });
 
   it("Continue opens the lesson with the most recent unfinished quiz run in S4, with its tag", async () => {

@@ -1,13 +1,9 @@
-// Stand-in for AI call 2 (question generation) in the mock phase. Produces one
-// question per type from the word's own data so new and edited words show up in
-// quizzes. Quality is not the point: real questions come from the AI in P5.
+import { escapeRegExp } from "../lib/escapeRegExp";
 import type { Lesson, Question, QuestionType, VocabEntry } from "../types";
 import { newId, now } from "./db";
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 function blankOut(sentence: string, term: string): string {
-  const re = new RegExp(escape(term), "i");
+  const re = new RegExp(escapeRegExp(term), "i");
   return re.test(sentence) ? sentence.replace(re, "___") : `___ (mock: example does not contain "${term}")`;
 }
 
@@ -41,7 +37,7 @@ export function mockQuestionsFor(word: VocabEntry, lesson: Pick<Lesson, "vocab">
     make("NATIVE_TO_EN_CHOICE", { nativePrompt: word.meaning, options: options(word, others, (v) => v.term) }),
     make("EN_TO_NATIVE", { prompt: word.term, answer: word.meaning, options: options(word, others, (v) => v.meaning) }),
     make("CONTEXT_MEANING", {
-      prompt: word.exampleExtra.replace(new RegExp(escape(word.term), "i"), (m) => `**${m}**`),
+      prompt: word.exampleExtra.replace(new RegExp(escapeRegExp(word.term), "i"), (m) => `**${m}**`),
       answer: word.meaning,
       options: options(word, others, (v) => v.meaning),
     }),

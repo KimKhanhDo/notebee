@@ -1,8 +1,7 @@
-// The link to the lesson page: the main field of S2, with a link icon inside it.
 import type { Ref } from "react";
+import { Icon } from "../../components/Icon";
 import { TextInput } from "../../components/TextFields";
 import { RequiredStar } from "../../components/Field";
-import { LinkIcon } from "./icons";
 
 interface Props {
   id: string;
@@ -22,7 +21,7 @@ export function LinkField({ id, value, hidden, invalid, onChange, ref }: Props) 
         <RequiredStar />
       </label>
       <div className="relative [&_svg]:pointer-events-none [&_svg]:absolute [&_svg]:top-1/2 [&_svg]:left-4 [&_svg]:size-5 [&_svg]:-translate-y-1/2 [&_svg]:text-blue">
-        <LinkIcon />
+        <Icon name="link" />
         {/* Taller than the other boxes; "!" because the box has its own height, padding and size. */}
         <TextInput
           id={id}

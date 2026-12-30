@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { formatShortDate } from "./format";
+import { counted, formatShortDate } from "./format";
+
+describe("counted", () => {
+  it("adds an s to the noun unless the count is 1", () => {
+    expect(counted(1, "word")).toBe("1 word");
+    expect(counted(3, "word")).toBe("3 words");
+    expect(counted(0, "word")).toBe("0 words");
+  });
+});
 
 describe("formatShortDate", () => {
   const now = new Date("2026-12-14T10:00:00+11:00");

@@ -1,5 +1,3 @@
-// S1 Lessons (screens.md, "S1 - Lessons"): a ruled sheet of lesson rows, 8 a page, always as tall
-// as 8 rows, with the search and "Add lesson" on top and the filter column on the right.
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -11,7 +9,7 @@ import { PAGE_SIZE, pageFromParams, pageOf } from "./pages";
 import { Pager } from "./Pager";
 import { useSearchText } from "./useSearchText";
 import { Loading } from "../../components/Loading";
-import { Button } from "../../components/Button";
+import { LoadError } from "../../components/LoadError";
 import { LessonsBar } from "./LessonsBar";
 import { NoMatch } from "./NoMatch";
 import { NOTE } from "./note";
@@ -133,11 +131,12 @@ export function LessonsPage() {
           {lessons.isPending && <Loading shape="rows" />}
 
           {lessons.isError && (
-            <div role="alert" className={NOTE}>
-              <p>Could not load lessons: {lessons.error.message}</p>
-              <Button className="mt-3" onClick={() => lessons.refetch()}>
-                Try again
-              </Button>
+            <div className={NOTE}>
+              <LoadError
+                look="plain"
+                message={`Could not load lessons: ${lessons.error.message}`}
+                onRetry={() => lessons.refetch()}
+              />
             </div>
           )}
 
@@ -162,7 +161,6 @@ export function LessonsPage() {
                 {shown.map((l, i) => (
                   <LessonRow key={l.id} lesson={l} number={current.start + i + 1} />
                 ))}
-                {/* the empty ruled lines of a page that is not full */}
                 {Array.from({ length: PAGE_SIZE - shown.length }, (_, i) => (
                   <BlankRow key={`blank-${i}`} />
                 ))}

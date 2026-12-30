@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { activePart } from "./jump";
-import { notInQuiz, wordCount } from "./words";
+import { notInQuiz } from "./words";
 
 const LINE = 100;
 
@@ -53,13 +53,6 @@ describe("activePart", () => {
     expect(activePart(parts, LINE, true)).toBe("tips");
     expect(activePart(parts, LINE, true, "grammar")).toBe("grammar");
     expect(activePart(parts, LINE, true, "vocabulary")).toBe("tips"); // scrolled away from it since
-  });
-});
-
-describe("wordCount", () => {
-  it("says word or words", () => {
-    expect(wordCount(1)).toBe("1 word");
-    expect(wordCount(3)).toBe("3 words");
   });
 });
 

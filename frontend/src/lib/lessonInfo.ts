@@ -1,4 +1,3 @@
-// Lesson info form: the rules shared by S2 (Add lesson) and S3 edit mode (screens.md, S2-AC1 to S2-AC6, S3-AC12).
 import { MAX_DESCRIPTION, MAX_TOPICS } from "../constants/limits";
 import { youtubeEmbedUrl } from "./lesson";
 import type { Lesson, Level, Media, UpdateLessonRequest } from "../types";
@@ -41,7 +40,7 @@ export function validateInfo(d: LessonInfoDraft, { titleRequired = true } = {}):
   return errors;
 }
 
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 // Ticks a new topic, or the existing one with that name. Refused when empty or 5 are already ticked.
 export function addTopic(ticked: string[], name: string): string[] {

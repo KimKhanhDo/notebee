@@ -23,7 +23,7 @@
 **Tests:**
 
 - Failing first: `counted` in `lib/format.test.ts` (it replaces the `wordCount` test in `jump.test.ts`) and `nextTab` in `lib/nextTab.test.ts`, with Home, End, going round and an unknown key.
-- Passing before and after, because nothing guards this behaviour today: the dashboard's load error with a working "Try again"; the filter list closing on a press outside and on Enter; the (i) card closing on Escape after a press on its text, if no test has it yet.
+- Passing before and after, because nothing guards this behaviour today: the dashboard's load error with a working "Try again"; the filter list closing on a press outside and on Enter.
 - "Try again" on a lesson is covered (`LessonDetailPage.test.tsx`). The new card is only a look: no test.
 
-**Not in this piece:** Quiz and Review, which get the card in Clean-up 8. The "This lesson does not exist." message. Splitting files (Read-through 2 and 3).
+**Not in this piece:** Quiz and Review, which get the card in Clean-up 8. The "This lesson does not exist." message. Splitting files (Read-through 2 and 3). A bug that is there today: a press on the text of the (i) card closes it, because `main` takes the focus. It is fixed on its own, so `useOutside` keeps both `pointerdown` and `focusin` as they are.
