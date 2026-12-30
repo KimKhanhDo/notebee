@@ -139,6 +139,7 @@
 
   --font-sans: var(--font);
   --shadow-paper: var(--shadow);
+  --shadow-lift: var(--lift);
   --shadow-card: inset 0 0 0 1.5px var(--blue-light), 0 8px 28px -8px rgb(31 42 68 / 0.35);
   --default-transition-duration: 160ms;
   --default-transition-timing-function: var(--ease);
@@ -184,6 +185,7 @@
   --gap: 24px;
   --pad: 24px;
   --shadow: 0 1px 2px rgb(31 42 68 / 0.06), 0 6px 18px -10px rgb(31 42 68 / 0.18);
+  --lift: 0 2px 4px rgb(31 42 68 / 0.08), 0 16px 30px -12px rgb(31 42 68 / 0.38);
   --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue); /* at least 3:1 against paper */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -223,5 +225,6 @@
   --honey-line: #887036;
 
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 22px -12px rgb(0 0 0 / 0.6);
+  --lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 30px -12px rgb(0 0 0 / 0.75);
   --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue);
 }

@@ -34,7 +34,11 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Changed on purpose:** what cannot be loaded on S4 and S6 gets the error card with "Try again". The question squares, "Show mistakes" while pressed, "Show answers" while open, and an option under the pointer show the focus ring, which their own line used to hide. With motion turned off on the device, the quiz jumps to the next question instead of gliding.
   - **For the second half:** `review.css`, `ReviewPage.tsx` and the class `paper-block`, which only they still use. `.review-lesson .level-tag` in `review.css` becomes a `className`, and then the class name `level-tag` can go; `button` and `link-button` are gone already.
   - **Learned:** with `Math.random` fixed before the app starts, the quiz can be compared this way too.
-- **Next:** the second half of Clean-up 8.
+- **Done:** the second half of Clean-up 8, the choices on S6. `review.css`, `paper-block` and `level-tag` are gone, `ReviewPage.tsx` is split, and its rules are in `reviewRules.ts`. The old and the new app were compared element by element in 17 states (light and dark, 1280 and 390 px, with hover, focus, ticked lessons and a new learner): the same.
+  - **Learned:** the disk of this Mac ignores capitals, so `ReviewChoices.tsx` and `reviewChoices.ts` cannot stand side by side: an import finds the wrong one here and the right one on GitHub.
+  - **For Clean-up 9:** in dark, the white tick in the tick boxes on S6 is hard to see on the light blue, about 2.2 to 1. The topic boxes use the darker `--on-blue` there. Changing it is a change in the look, so Kim sees it first.
+- **Next:** Clean-up 9.
+- **Waiting for Kim:** may the tick on S6 become dark in dark mode, as in the topic boxes?
 
 ## 29/12/2026
 
