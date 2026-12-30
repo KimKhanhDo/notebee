@@ -44,7 +44,9 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Changed on purpose:** in dark, the tick in the lesson boxes on S6 is dark, as in the topic boxes. Kim approved it.
   - **For Screens 1:** `types.ts` and `mocks/handlers.ts` are left out of the limits in `.oxlintrc.json`. Take those exceptions out once they are split.
   - **Limit:** the lint rule that keeps features apart knows subfolders one level deep. A folder inside one needs a pattern of its own.
-- **Next:** Screens 1. It is explained to Kim and approved before it starts.
+- **Done:** the first half of Screens 1. The mock's handlers and the types are split by subject, and the lint exceptions for them are gone. Nothing changed for a learner.
+- **Decided:** Kim approved Screens 1 in two pull requests. The mock gets every endpoint of the contract now; the screens that use them come in Screens 3 to 8. "Learned words" and picking harder questions stay in Screens 2.
+- **Next:** the second half of Screens 1, the new contract in the mock and the types.
 
 ## 29/12/2026
 

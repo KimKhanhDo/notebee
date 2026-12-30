@@ -16,6 +16,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 | `components/` | Components, and hooks, used by two or more features |
 | `lib/` | Plain functions used by two or more features |
 | `api/` | The only code that talks to the server |
+| `types/` | The types of what the server sends and gets, one file for each subject |
 | `constants/` | Fixed values used in more than one place: status codes, API and page paths, limits, times |
 | `styles/` | The theme (colours, sizes, fonts) and all hand-written CSS |
 | `mocks/` | The mock API and its made-up lessons |
