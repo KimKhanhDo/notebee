@@ -6,7 +6,7 @@ import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND } from "../../mocks/db";
 import { routes as appRoutes } from "../../routes";
 import { origin, renderRoutes } from "../../test/render";
-import { shareWith } from "../../test/share";
+import { sharedDb, shareWith } from "../../test/share";
 import { LessonsPage } from "./LessonsPage";
 
 const routes = [
@@ -28,13 +28,6 @@ const openFilter = async (user: User, name: "Topic" | "Series") => {
 };
 const choose = async (user: User, name: "Topic" | "Series", option: string) =>
   user.click(await within(await openFilter(user, name)).findByRole("radio", { name: option }));
-
-// Every fixture lesson, opened by the friend from its share link.
-function sharedDb() {
-  const db = createDb();
-  shareWith(db, FRIEND, "les_001", "les_002", "les_003");
-  return db;
-}
 
 const FACES = "Faces in everyday things";
 const VERBS = "Everyday phrasal verbs";

@@ -3,9 +3,9 @@ import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
-import { createDb, FRIEND } from "../../mocks/db";
+import { FRIEND } from "../../mocks/db";
 import { origin, renderRoutes } from "../../test/render";
-import { shareWith } from "../../test/share";
+import { sharedDb } from "../../test/share";
 import { LessonDetailPage } from "./LessonDetailPage";
 
 const routes = [
@@ -217,13 +217,6 @@ describe("S3 Lesson detail, read mode", () => {
     await screen.findByRole("heading", { level: 1, name: "A garden for all ages" });
   });
 });
-
-// Every fixture lesson, opened by the friend from its share link.
-function sharedDb() {
-  const db = createDb();
-  shareWith(db, FRIEND, "les_001", "les_002", "les_003");
-  return db;
-}
 
 describe("S3 Lesson detail, owner-only controls", () => {
   const heading = () => screen.findByRole("heading", { level: 1 });
