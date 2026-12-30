@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the frontend clean-up is finished. The next piece is **Screens 1**, the first of the new screens. Kim approves it before it starts.
+**Now:** the frontend clean-up is finished. **Screens 1**, the first of the new screens, is being built in two pull requests: the mock and the types split (done), then the new contract. Kim approved both.
 
 | Status | Meaning |
 |---|---|
@@ -72,7 +72,7 @@ Everything the new plan adds, still on the mock API.
 
 | Piece | What a learner can do afterwards | Status |
 |---|---|---|
-| Screens 1 | Nothing new to see: the mock API and the types follow the new contract. The mock is split by subject on the way: today one function of about 300 lines answers every request. The mock and `types.ts` then follow the lint limits too | Next |
+| Screens 1 | Nothing new to see: the mock API and the types follow the new contract. In two pull requests: the mock and the types split by subject, within the lint limits (done), then the new contract | Next |
 | Screens 2 | Take a quiz that asks about every word in the lesson and gets harder as words go well. "Learned words" follows its new meaning | Waiting |
 | Screens 3 | Open Settings (S8): choose the theme, see the account, add and remove an own AI key | Waiting |
 | Screens 4 | See on Add lesson (S2) how many free lessons are left, and what to do when a text, list or file is too long | Waiting |

@@ -216,7 +216,7 @@ Every error has the same shape: a `code` for the frontend to act on, and a `mess
 
 The contract changes only with Kim's approval. Change `openapi.yaml` first, then this page if a rule changed, and add a line below.
 
-The prototype's mock (`frontend/src/mocks`) and types (`frontend/src/types.ts`) still follow the version before this one. They are brought up to date in the "New screens" stage ([product.md](product.md), "Where the project is"):
+The prototype's mock (`frontend/src/mocks`) and types (`frontend/src/types/`) still follow the version before this one. They are brought up to date in the "New screens" stage ([product.md](product.md), "Where the project is"):
 
 | What | In the prototype | In this contract |
 |---|---|---|

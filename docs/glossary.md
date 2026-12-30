@@ -4,7 +4,7 @@ Notebee has its own small vocabulary: a "quiz run", a "mistake list", a "stale" 
 
 How to use it:
 - When you write about one of these things, use the word in **bold**. The words under _Avoid_ mean something else here, or are too vague.
-- A name in `code` is what the same thing is called in the code (`frontend/src/types.ts`).
+- A name in `code` is what the same thing is called in the code (`frontend/src/types/`).
 - If you need a word that is not here, you may be inventing a new idea. Check with Kim before you use it.
 
 ## People
