@@ -3,7 +3,7 @@ import { API_PATHS } from "../constants/apiPaths";
 import { HTTP_STATUS } from "../constants/http";
 import { MAX_DESCRIPTION, MAX_TOPICS } from "../constants/limits";
 import { isQuizMode } from "../features/quiz/modes";
-import { pickQuestions } from "../features/quiz/select";
+import { pickQuestions } from "../features/quiz/picking/select";
 import type {
   ApiError,
   Attempt,

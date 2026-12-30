@@ -1,5 +1,5 @@
 import { DAY_MS } from "../constants/time";
-import { MISTAKES_REVIEW_SIZE, pickReviewQuestions, REVIEW_SIZE } from "../features/quiz/select";
+import { MISTAKES_REVIEW_SIZE, pickReviewQuestions, REVIEW_SIZE } from "../features/quiz/picking/select";
 import { mistakeList } from "../lib/progress";
 import type { Question, QuizMode, ReviewChoice, ReviewWord, ReviewWordCounts, VocabEntry } from "../types";
 import type { MockDb, StoredLesson } from "./db";

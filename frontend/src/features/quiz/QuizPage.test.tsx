@@ -6,9 +6,9 @@ import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, type MockDb } from "../../mocks/db";
 import { origin, renderRoutes, server } from "../../test/render";
 import type { QuizMode } from "../../types";
-import { hintLines } from "./hint";
+import { hintLines } from "./run/hint";
 import { QuizPage } from "./QuizPage";
-import { ReviewPage } from "./ReviewPage";
+import { ReviewPage } from "./review/ReviewPage";
 
 const routes = [
   { path: "/lessons/:id", element: <p>Lesson page</p> },

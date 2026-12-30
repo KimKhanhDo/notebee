@@ -6,7 +6,7 @@ import { AddLessonPage } from "./features/lesson-form/AddLessonPage";
 import { LessonDetailPage } from "./features/lesson-detail/LessonDetailPage";
 import { LessonsPage } from "./features/lessons/LessonsPage";
 import { QuizPage } from "./features/quiz/QuizPage";
-import { ReviewPage } from "./features/quiz/ReviewPage";
+import { ReviewPage } from "./features/quiz/review/ReviewPage";
 import { SignInPage } from "./features/sign-in/SignInPage";
 import { Layout } from "./Layout";
 

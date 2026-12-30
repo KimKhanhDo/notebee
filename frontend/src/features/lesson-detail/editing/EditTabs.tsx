@@ -1,0 +1,82 @@
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { nextTab } from "../../../lib/nextTab";
+
+export interface Tab<K extends string> {
+  key: K;
+  label: string;
+  count?: number;
+  panel: ReactNode;
+}
+
+interface Props<K extends string> {
+  tabs: Tab<K>[];
+  current: K;
+  onChange: (key: K) => void;
+}
+
+// All four corners are set, so a focused tab keeps them.
+const TAB =
+  "group inline-flex min-h-11 flex-none cursor-pointer items-center gap-1.5 rounded-[14px_14px_0_0] bg-rule-soft px-5 pt-2.5 pb-3 text-[0.95rem] font-extrabold text-ink-soft transition-[background-color] hover:not-aria-selected:bg-rule aria-selected:bg-paper aria-selected:text-ink max-sm:px-3 max-sm:pt-[9px] max-sm:pb-2.5 max-sm:text-[0.88rem]";
+
+export function EditTabs<K extends string>({ tabs, current, onChange: setCurrent }: Props<K>) {
+  const id = useId();
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function onKeyDown(e: KeyboardEvent, i: number) {
+    const next = nextTab(e.key, i, tabs.length);
+    if (next === undefined) return;
+    e.preventDefault();
+    setCurrent(tabs[next].key);
+    buttons.current[next]?.focus();
+  }
+
+  // Hidden panels stay mounted, so a half-typed field or an open word form is kept.
+  return (
+    <div>
+      <div
+        role="tablist"
+        aria-label="Parts of the lesson"
+        className="flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-4.5 max-sm:gap-1 max-sm:px-1.5"
+      >
+        {tabs.map((t, i) => (
+          <button
+            key={t.key}
+            ref={(el) => {
+              buttons.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`${id}-tab-${t.key}`}
+            aria-selected={t.key === current}
+            aria-controls={`${id}-panel-${t.key}`}
+            tabIndex={t.key === current ? 0 : -1}
+            className={TAB}
+            onClick={() => setCurrent(t.key)}
+            onKeyDown={(e) => onKeyDown(e, i)}
+          >
+            {t.label}
+            {t.count !== undefined && (
+              <span className="inline-grid h-5 min-w-5.5 place-items-center rounded-pill bg-blue-tint px-1.5 text-[0.78rem] text-blue-ink group-aria-selected:bg-blue group-aria-selected:text-on-blue">
+                <span className="sr-only"> (</span>
+                {t.count}
+                <span className="sr-only">)</span>
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      {tabs.map((t) => (
+        <div
+          key={t.key}
+          role="tabpanel"
+          id={`${id}-panel-${t.key}`}
+          aria-labelledby={`${id}-tab-${t.key}`}
+          hidden={t.key !== current}
+          className="rounded-(--radius) bg-paper p-(--pad) shadow-paper"
+        >
+          {t.panel}
+        </div>
+      ))}
+    </div>
+  );
+}

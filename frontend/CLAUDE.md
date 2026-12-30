@@ -2,9 +2,9 @@
 
 The rules for this code are in [docs/standards/frontend.md](../docs/standards/frontend.md), on top of [docs/standards/general.md](../docs/standards/general.md). Read both before changing code here. This page holds only what those rules and the code do not tell you.
 
-## Prototype and standards
+## Before you change code
 
-The prototype does not follow every standard yet. Until its clean-up piece in the [roadmap](../plans/roadmap.md) is done:
+What is easy to get wrong here:
 
 - Tailwind knows only the values named in `src/styles/theme.css`, so `bg-red-500` gives nothing. Lint reports an unknown class in a `className` and in constants with an upper-case name (`BUTTON`, `VARIANT`), so keep class texts there. It does not read an array of objects, such as `COLUMNS`. An upper-case constant in a `.tsx` file that holds other text has to be left out in `.oxlintrc.json`.
 - Tailwind's reset (Preflight) is on: headings, lists, buttons and paragraphs have no margin, size, weight or border until a class gives them one, and an `<svg>` or `<img>` is a block.
@@ -12,7 +12,7 @@ The prototype does not follow every standard yet. Until its clean-up piece in th
 - Plain CSS rules win over Tailwind classes on the same element, because they are outside its layers: `lesson-reading.css`, and the ring of `:focus-visible` in `base.css`. An `@utility` is inside them and does not: do not set the same property with it and with another class on one element. When a component moves to Tailwind, take its old class off, and check the classes that stay for rules that used to lose.
 - Buttons are `Button`, `ButtonLink` and `TextButton` (`components/Button.tsx`), a card over the page is an `OverlayCard`, and the boxes of a form are `TextInput`, `TextArea` and `SelectBox` (`components/TextFields.tsx`). To change one, use `size`, `variant` or `className`.
 - `features/quiz/` holds both S4 Quiz and S6 Review, because a review runs like a quiz (`QuizRunView`).
-- `src/types.ts`, the mock and the quiz rules (`features/quiz/select.ts`, `lib/progress.ts`) follow the contract and rules from before the new plan. The docs are right, the code is behind: [api-contract.md](../docs/api-contract.md), "Changing the contract" lists the differences.
+- `src/types.ts`, the mock and the quiz rules (`features/quiz/picking/select.ts`, `lib/progress.ts`) follow the contract and rules from before the new plan. The docs are right, the code is behind: [api-contract.md](../docs/api-contract.md), "Changing the contract" lists the differences.
 
 ## Newer than your training data
 

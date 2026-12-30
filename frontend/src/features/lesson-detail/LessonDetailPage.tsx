@@ -7,8 +7,8 @@ import { lessonQuery, refresh } from "../../api/queries";
 import { LessonLoadError } from "../../components/LessonLoadError";
 import { Loading } from "../../components/Loading";
 import type { Lesson } from "../../types";
-import { EditView } from "./EditView";
-import { ReadView } from "./ReadView";
+import { EditView } from "./editing/EditView";
+import { ReadView } from "./reading/ReadView";
 
 export function LessonDetailPage() {
   const { id = "" } = useParams();
