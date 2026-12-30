@@ -45,6 +45,10 @@
     "import/no-duplicates": "error",
     "eqeqeq": "error",
     "no-console": "error",
+    "complexity": ["error", 15],
+    // Blank lines and comments count.
+    "max-lines": ["error", { "max": 200 }],
+    "max-lines-per-function": ["error", { "max": 150 }],
     "unicorn/no-array-sort": "off",
     "unicorn/no-array-reverse": "off",
     "unicorn/consistent-function-scoping": "off",
@@ -89,6 +93,24 @@
       }
     },
     {
+      // One folder down, another feature is two folders up.
+      "files": ["src/features/*/*/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [{ "name": "axios", "message": "Use http from src/api/http.ts." }],
+            "patterns": [
+              {
+                "group": ["../../*/**", "!../../../**", "**/features/**"],
+                "message": "A feature does not import from another feature."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/api/http.ts"],
       "rules": {
         "no-restricted-imports": "off"
@@ -111,6 +133,28 @@
       "files": ["**/*.test.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.{ts,tsx,mjs}"],
+      "rules": {
+        "max-lines": "off",
+        "max-lines-per-function": "off"
+      }
+    },
+    {
+      // Still over the limits.
+      "files": ["src/types.ts"],
+      "rules": {
+        "max-lines": "off"
+      }
+    },
+    {
+      "files": ["src/mocks/handlers.ts"],
+      "rules": {
+        "max-lines": "off",
+        "max-lines-per-function": "off",
+        "complexity": "off"
       }
     },
     {

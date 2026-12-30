@@ -73,7 +73,7 @@ Processing:
 
 ## 5. Automatic checks
 
-Run on everything the AI returns. Prototype: `frontend/scripts/check-mocks.mjs`, which runs them on the mock data today and moves to the backend when the AI calls are built.
+Run on everything the AI returns. Prototype: `frontend/scripts/check-mocks.mjs` and the checks in `frontend/scripts/mock-checks/`, which run on the mock data today and move to the backend when the AI calls are built.
 
 **Notes**
 - Each transcript segment's text (whitespace normalised) must appear in the source text (the page, the PDF or the pasted text). The AI must not edit the speech.

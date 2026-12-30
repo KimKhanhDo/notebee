@@ -40,8 +40,11 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** the first half of Clean-up 9. Tailwind's reset (Preflight) is on, the classes that only undid the browser's styling are gone, and lint fails on an unknown class name. The old and the new app were compared element by element in 1278 states (S1 to S7, light and dark, 1280 and 390 px, with hover, focus, errors and open cards), in Chrome: no visible difference. Not checked in Safari or on an iPhone.
   - **Learned:** Preflight takes away the flash an iPhone shows on a tap; `base.css` gives it back.
   - The old CSS files were already gone after Clean-up 8.
-- **Next:** the second half of Clean-up 9: lint limits on the length of files and functions and on complexity, and the folders. Tried with a complexity limit of 15 and 200 lines a file: over it are `QuizPage`, `WordForm`, `ReviewChoices`, `pickReviewQuestions` in `select.ts`, `check-mocks.mjs`, and `types.ts` and `mocks/handlers.ts`, which Screens 1 splits. The folders `lesson-detail` and `quiz` hold over 40 files each. If they get subfolders, the lint rule that keeps features apart has to follow: its pattern counts the `../`.
-- **Waiting for Kim:** may the tick on S6 become dark in dark mode, as in the topic boxes?
+- **Done:** the second half of Clean-up 9, and with it the frontend clean-up. Lint stops files over 200 lines, functions over 150 and complexity over 15; what was over is split. `lesson-detail` and `quiz` have subfolders by subject. Checked in Chrome on a laptop: S6 in light and dark, a review, a quiz continued and restarted, S3 reading and editing a word. Not opened at 390 px, because no styling changed but the tick.
+  - **Changed on purpose:** in dark, the tick in the lesson boxes on S6 is dark, as in the topic boxes. Kim approved it.
+  - **For Screens 1:** `types.ts` and `mocks/handlers.ts` are left out of the limits in `.oxlintrc.json`. Take those exceptions out once they are split.
+  - **Limit:** the lint rule that keeps features apart knows subfolders one level deep. A folder inside one needs a pattern of its own.
+- **Next:** Screens 1. It is explained to Kim and approved before it starts.
 
 ## 29/12/2026
 

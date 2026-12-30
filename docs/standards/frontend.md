@@ -4,7 +4,7 @@ Rules for the code in `frontend/`, on top of the [general ones](general.md). How
 
 **Built with:** React, TypeScript, Vite, React Router, TanStack Query (loading and caching data) and Tailwind. Tests use Vitest, Testing Library and MSW (the mock API).
 
-The prototype does not follow all of this yet. The "Frontend clean-up" stage in the [roadmap](../../plans/roadmap.md) brings it in line; new code follows it from the start.
+The types and the mock API do not follow all of this yet; Screens 1 in the [roadmap](../../plans/roadmap.md) brings them in line.
 
 ## Where code goes
 
@@ -22,12 +22,13 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 
 - New code starts in the feature that needs it, and moves to `components/` or `lib/` when a second feature does.
 - A feature does not import from another feature.
+- A feature with many files gets subfolders by subject, one level deep, such as `run/` and `review/` in `quiz/`. They may import from each other. The page, and what belongs to no single subject, stays at the top.
 - **Fixed values are named once.** Write `HTTP_STATUS.NOT_FOUND`, not `404`, and `PAGE_PATHS.lesson(id)`, not `/lessons/${id}`. A value that only one feature uses stays in that feature. Tailwind classes, and texts used once, stay where they are.
 - A test sits beside the file it tests: `filters.ts`, `filters.test.ts`.
 
 ## Components
 
-- **One job each.** A page fetches data and lays out its parts; the parts show what they are given. Above about 200 lines, look for a part to take out.
+- **One job each.** A page fetches data and lays out its parts; the parts show what they are given. Lint stops a file over 200 lines, a function over 150, and a function with too many branches (`complexity`, over 15). Then look for a part to take out; do not raise the limit. Test files have no limit on length.
 - **Three kinds of code, kept apart.** For the quiz, that means:
 
   | Kind | Where | Example |
