@@ -51,7 +51,7 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
     },
   });
 
-  // "Done" must wait: the stale words are up to date only once a save is done.
+  // "Cancel" must wait: the stale words are up to date only once a save or delete is done.
   const working = save.isPending || remove.isPending;
   useEffect(() => {
     onBusyChange(working);
