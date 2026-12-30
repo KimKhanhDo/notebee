@@ -1,38 +1,29 @@
-// S4 Quiz (screens.md, "S4 - Quiz"): a Mixed run starts as soon as the page opens; changing
-// the kind of questions starts a new run. From the dashboard's "Continue" (?run=<sessionId>) it goes
-// on with that unfinished run instead, in its kind, with the answers already given (S5-AC6).
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { lessonQuery, quizRunQuery, resumedRunQuery } from "../../api/queries";
+import { LessonLoadError } from "../../components/LessonLoadError";
+import { LoadError } from "../../components/LoadError";
+import { Loading } from "../../components/Loading";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 import type { QuizMode } from "../../types";
 import { DEFAULT_KIND } from "./modes";
 import { QuizRunView } from "./QuizRunView";
-import { Loading } from "../../components/Loading";
-import { PAGE_PATHS } from "../../constants/pagePaths";
-
-// A run is drawn or read once: no refetch on focus or reconnect, and gcTime 0 so a kind chosen
-// again starts a fresh run.
-const ONCE = {
-  staleTime: Infinity,
-  gcTime: 0,
-  retry: false,
-  refetchOnWindowFocus: false,
-  refetchOnReconnect: false,
-} as const;
+import { QuizTitle } from "./QuizTitle";
+import { ASK_ONCE } from "./runQuery";
 
 export function QuizPage() {
   const { id = "" } = useParams();
   const [params, setParams] = useSearchParams();
-  const resumeId = params.get("run");
+  const resumeId = params.get("run"); // from "Continue" on the dashboard (S5-AC6)
   const lesson = useQuery(lessonQuery(id));
   const [kind, setKind] = useState<QuizMode>(DEFAULT_KIND);
   const ready = lesson.data?.status === "READY";
 
-  const resumed = useQuery({ ...resumedRunQuery(resumeId ?? ""), enabled: ready && !!resumeId, ...ONCE });
+  const resumed = useQuery({ ...resumedRunQuery(resumeId ?? ""), enabled: ready && !!resumeId, ...ASK_ONCE });
   // Starting a run is a POST, but a query fits: it runs once per page and kind (also under
   // StrictMode), and "Restart" refetches while the current run stays on screen.
-  const started = useQuery({ ...quizRunQuery(id, kind), enabled: ready && !resumeId, ...ONCE });
+  const started = useQuery({ ...quizRunQuery(id, kind), enabled: ready && !resumeId, ...ASK_ONCE });
   // A run of another lesson (an old or edited address) is not opened under this lesson's title.
   const otherLesson = !!resumed.data && resumed.data.lessonId !== id;
   const run = resumeId ? resumed : started;
@@ -45,24 +36,17 @@ export function QuizPage() {
   }
 
   if (lesson.isPending) return <Loading />;
-  if (lesson.isError)
-    return (
-      <div role="alert">
-        <p>Could not load lesson: {lesson.error.message}</p>
-        <Link to={PAGE_PATHS.lessons}>Back to lessons</Link>
-      </div>
-    );
+  if (lesson.isError) return <LessonLoadError error={lesson.error} onRetry={() => lesson.refetch()} />;
 
   const title = (
-    <div className="quiz-title">
-      <h1 aria-label={`Quiz: ${lesson.data.title}`}>{lesson.data.title}</h1>
-      <p>{[lesson.data.series, "Lesson quiz"].filter(Boolean).join(" · ")}</p>
-    </div>
+    <QuizTitle title={lesson.data.title} label={`Quiz: ${lesson.data.title}`}>
+      {[lesson.data.series, "Lesson quiz"].filter(Boolean).join(" · ")}
+    </QuizTitle>
   );
 
   if (!ready)
     return (
-      <section className="quiz quiz--lesson">
+      <section data-medium-wide>
         {title}
         <p>This lesson has no quiz yet.</p>
         <Link to={PAGE_PATHS.lesson(id)}>Back to lesson</Link>
@@ -70,24 +54,20 @@ export function QuizPage() {
     );
 
   return (
-    <section className="quiz quiz--lesson">
+    <section data-medium-wide>
       {(!run.data || otherLesson) && title}
       {resumeId && (resumed.isError || otherLesson) && (
-        <div role="alert">
-          <p>
-            Could not open this quiz run: {resumed.isError ? resumed.error.message : "it belongs to another lesson."}
-          </p>
-          <button type="button" onClick={() => startNew(kind)}>
-            Start a new quiz
-          </button>
+        <div className="my-4">
+          <LoadError
+            message={`Could not open this quiz run: ${resumed.isError ? resumed.error.message : "it belongs to another lesson."}`}
+            action="Start a new quiz"
+            onRetry={() => startNew(kind)}
+          />
         </div>
       )}
       {!resumeId && started.isError && (
-        <div role="alert">
-          <p>Could not start the quiz: {started.error.message}</p>
-          <button type="button" onClick={() => started.refetch()}>
-            Try again
-          </button>
+        <div className="my-4">
+          <LoadError message={`Could not start the quiz: ${started.error.message}`} onRetry={() => started.refetch()} />
         </div>
       )}
       {run.isPending && !run.isError && <p>Loading questions...</p>}

@@ -62,12 +62,19 @@
 
   --animate-bee-bob: bee-bob 2.4s ease-in-out infinite;
   --animate-highlighter-swipe: highlighter-swipe 900ms var(--ease) 300ms forwards;
+  --animate-quiz-draw: quiz-draw 900ms var(--ease) 250ms forwards;
   --animate-honey-fill: honey-fill 3.2s ease-in-out infinite alternate;
   --animate-honey-pot: honey-pot 3.2s ease-in-out infinite alternate;
 
   @keyframes bee-bob {
     50% {
       transform: translateY(-8px) rotate(-4deg);
+    }
+  }
+
+  @keyframes quiz-draw {
+    to {
+      stroke-dashoffset: 0;
     }
   }
 
@@ -125,6 +132,10 @@
   --color-highlighter: var(--highlighter);
   --color-grammar-marker: var(--grammar-marker);
   --color-on-highlighter: var(--on-highlighter);
+  --color-field: var(--field);
+  --color-honey-ink: var(--honey-ink);
+  --color-honey-tint: var(--honey-tint);
+  --color-honey-line: var(--honey-line);
 
   --font-sans: var(--font);
   --shadow-paper: var(--shadow);
@@ -163,6 +174,10 @@
   --highlighter: #ffe45c;
   --grammar-marker: #cfe4ff;
   --on-highlighter: #1f2a44;
+  --field: #ffffff; /* an option, an answer box, a square: white on the paper */
+  --honey-ink: #8a5a0b;
+  --honey-tint: #fdf1cf;
+  --honey-line: #efd28a;
 
   --font: "Nunito Variable", "Nunito", system-ui, sans-serif;
 
@@ -202,6 +217,10 @@
   --highlighter: #eed34c;
   --grammar-marker: #3a5783;
   --on-highlighter: #20201c;
+  --field: #3d3d39;
+  --honey-ink: #eac67a;
+  --honey-tint: #473d29;
+  --honey-line: #887036;
 
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 22px -12px rgb(0 0 0 / 0.6);
   --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue);

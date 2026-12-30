@@ -1,7 +1,3 @@
-// The 💡 hint for a question, worked out from the word (screens.md, "Worked out by the frontend, not stored").
-// In Vietnamese. It never gives away the answer: no meaning when the meaning is shown or is the answer,
-// no word count when the word itself is shown. A typed question's answer box already shows the letter
-// boxes, so its hint gives the first letters instead of the word count.
 import { partOfSpeechLabel } from "../../lib/partOfSpeech";
 import type { Question, QuestionType, VocabEntry } from "../../types";
 import { isTyped } from "./modes";
@@ -15,8 +11,7 @@ const words = (text: string) => text.trim().split(/\s+/).filter(Boolean);
 
 export const wordCount = (text: string) => words(text).length;
 
-// The letter boxes shown in a typed question's answer box: each letter is a "_", words are further apart, and
-// punctuation stays. "fill a void" -> "_ _ _ _   _   _ _ _ _", "can't" -> "_ _ _'_".
+// "fill a void" -> "_ _ _ _   _   _ _ _ _", "can't" -> "_ _ _'_".
 export const letterBlanks = (answer: string) =>
   words(answer)
     .map((w) =>
@@ -32,7 +27,7 @@ const firstLetters = (answer: string) =>
     .map((w) => `${Array.from(w)[0]}...`)
     .join(" ");
 
-// Lines of the hint, e.g. ["Phrasal verb · 2 từ", "Nghĩa: tham gia cùng"].
+// e.g. ["Phrasal verb · 2 từ", "Nghĩa: tham gia cùng"]
 export function hintLines(question: Question, word: VocabEntry): string[] {
   const label = partOfSpeechLabel(word.partOfSpeech);
   const lines = [WORD_HIDDEN.includes(question.type) ? `${label} · ${wordCount(question.answer)} từ` : label];

@@ -10,6 +10,7 @@ const QUIET = "bg-paper shadow-[inset_0_0_0_1.5px_var(--rule)] hover:not-disable
 const VARIANT = {
   primary: "bg-blue text-on-blue hover:not-disabled:bg-blue-hover",
   quiet: `${QUIET} text-blue-ink`,
+  soft: "bg-blue-tint text-blue-ink hover:not-disabled:bg-blue-light",
   danger: "bg-red-pen text-on-blue hover:not-disabled:brightness-92",
   // A Delete repeated on every row stays grey, so the list is not a column of red.
   dangerQuiet: `${QUIET} text-ink-soft hover:not-disabled:text-red-pen`,
@@ -19,6 +20,7 @@ const SIZE = {
   normal: "min-h-11 rounded-sm px-5 py-2 text-[length:inherit]",
   medium: "min-h-10 rounded-sm px-4.5 py-2 text-sm pointer-coarse:min-h-11",
   small: "min-h-9 rounded-[10px] px-3 py-[5px] text-sm",
+  pill: "min-h-9.5 rounded-pill px-3.75 py-1.5 text-[0.92rem]",
   compact:
     "min-h-11 rounded-sm px-5 py-2 text-[length:inherit] md:min-h-9 md:rounded-[10px] md:px-4 md:py-1.5 md:text-[0.92rem]",
 };

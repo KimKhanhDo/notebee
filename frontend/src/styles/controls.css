@@ -117,3 +117,26 @@
     }
   }
 }
+
+@utility progress-bar {
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--blue-tint);
+
+  &::-webkit-progress-bar {
+    background: var(--blue-tint);
+  }
+
+  &::-webkit-progress-value {
+    border-radius: var(--radius-pill);
+    background: var(--blue);
+    transition: width 500ms var(--ease);
+  }
+
+  &::-moz-progress-bar {
+    border-radius: var(--radius-pill);
+    background: var(--blue);
+  }
+}
