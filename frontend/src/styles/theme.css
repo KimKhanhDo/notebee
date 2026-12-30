@@ -30,7 +30,7 @@
 
   --color-scrim: rgb(31 42 68);
 
-  --color-honey: #f2b631;
+  --color-honey: #f2b631; /* the honey on the S2 waiting card */
 }
 
 @theme {
@@ -150,11 +150,11 @@
   --blue-hover: #3f619e;
   --blue-tint: #e5ebf5;
   --blue-ink: #34558f; /* at least 4.5:1 on blue-tint */
-  --blue-light: #c8d5ec;
+  --blue-light: #c8d5ec; /* chart bars that are not today */
   --on-blue: #ffffff;
   --on-blue-soft: #dce5f5;
-  --slate: #7489ab;
-  --slate-ink: #46597a; /* at least 4.5:1 on paper */
+  --slate: #7489ab; /* the bar and band beside a vocabulary group's name */
+  --slate-ink: #46597a; /* a vocabulary group's name, at least 4.5:1 on paper */
 
   --red-pen: #d2302c;
   --red-tint: #fbe9e8;

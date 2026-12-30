@@ -4,6 +4,7 @@ import { Loading } from "./components/Loading";
 import { Sidebar } from "./components/Sidebar";
 import { signInUrl } from "./features/sign-in/next";
 
+// A page asks for more width, or a head that stays at the very top, with a data-* attribute named here.
 const MAIN =
   "mx-auto w-full max-w-[44rem] has-data-lesson-wide:max-w-[60rem] has-data-medium-wide:max-w-[64rem] has-data-wide:max-w-[76rem] min-w-0 flex-1 px-4 pt-6 has-data-flush-top:pt-0 pb-[calc(96px+env(safe-area-inset-bottom))] md:px-8 md:pt-8 md:pb-12";
 
