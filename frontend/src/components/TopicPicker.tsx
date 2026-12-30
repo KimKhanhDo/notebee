@@ -3,7 +3,8 @@ import { useRef, useState } from "react";
 import { useTopics } from "../api/queries";
 import { FieldError, TextInput } from "./TextFields";
 import { FieldNote } from "./Field";
-import { addTopic, MAX_TOPICS } from "../lib/lessonInfo";
+import { MAX_TOPICS } from "../constants/limits";
+import { addTopic } from "../lib/lessonInfo";
 
 // Our own tick box: 16px with a thin line; ticked, it fills blue and a thin white tick grows in. The
 // tick is nudged up so its middle sits in the middle of the box.

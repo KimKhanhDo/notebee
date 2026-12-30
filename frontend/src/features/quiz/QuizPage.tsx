@@ -9,6 +9,7 @@ import type { QuizMode } from "../../types";
 import { DEFAULT_KIND } from "./modes";
 import { QuizRunView } from "./QuizRunView";
 import { Loading } from "../../components/Loading";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 
 // A run is drawn or read once: no refetch on focus or reconnect, and gcTime 0 so a kind chosen
 // again starts a fresh run.
@@ -48,7 +49,7 @@ export function QuizPage() {
     return (
       <div role="alert">
         <p>Could not load lesson: {lesson.error.message}</p>
-        <Link to="/lessons">Back to lessons</Link>
+        <Link to={PAGE_PATHS.lessons}>Back to lessons</Link>
       </div>
     );
 
@@ -64,7 +65,7 @@ export function QuizPage() {
       <section className="quiz quiz--lesson">
         {title}
         <p>This lesson has no quiz yet.</p>
-        <Link to={`/lessons/${id}`}>Back to lesson</Link>
+        <Link to={PAGE_PATHS.lesson(id)}>Back to lesson</Link>
       </section>
     );
 
@@ -95,7 +96,7 @@ export function QuizPage() {
           key={run.data.sessionId} // a new run starts with fresh answers
           heading={title}
           vocab={lesson.data.vocab}
-          back={{ to: `/lessons/${id}`, label: "Back to lesson" }}
+          back={{ to: PAGE_PATHS.lesson(id), label: "Back to lesson" }}
           showReview
           run={run.data}
           answersSoFar={resumeId ? resumed.data?.answers : undefined}

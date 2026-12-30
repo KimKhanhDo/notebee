@@ -3,13 +3,14 @@ import type { QueryClient } from "@tanstack/react-query";
 import { Navigate, Outlet, ScrollRestoration, useLocation, type DataRouter, type RouteObject } from "react-router";
 import { Sidebar } from "./components/Sidebar";
 import { refresh, useMe } from "./api/queries";
+import { PAGE_PATHS } from "./constants/pagePaths";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { AddLessonPage } from "./features/lesson-form/AddLessonPage";
 import { LessonDetailPage } from "./features/lesson-detail/LessonDetailPage";
 import { LessonsPage } from "./features/lessons/LessonsPage";
 import { QuizPage } from "./features/quiz/QuizPage";
 import { ReviewPage } from "./features/quiz/ReviewPage";
-import { signInUrl, SIGN_IN_PATH } from "./features/sign-in/next";
+import { signInUrl } from "./features/sign-in/next";
 import { SignInPage } from "./features/sign-in/SignInPage";
 import { Loading } from "./components/Loading";
 import { PageError } from "./components/PageError";
@@ -18,7 +19,7 @@ import { PageError } from "./components/PageError";
 // go to S7, which remembers the page. Nothing to do on S7 itself, which expects the 401.
 export function sessionEnded(router: Pick<DataRouter, "state" | "navigate">, qc: QueryClient) {
   const { location } = router.state;
-  if (location.pathname === SIGN_IN_PATH) return;
+  if (location.pathname === PAGE_PATHS.signIn) return;
   refresh.signedOut(qc);
   void router.navigate(signInUrl(location), { replace: true });
 }
@@ -69,7 +70,7 @@ function Layout() {
 
 // Screens S1-S7 (docs/screens.md, "Screens").
 export const routes: RouteObject[] = [
-  { path: SIGN_IN_PATH, element: <SignInPage />, errorElement: <PageError alone /> }, // S7
+  { path: PAGE_PATHS.signIn, element: <SignInPage />, errorElement: <PageError alone /> }, // S7
   {
     element: <Layout />,
     errorElement: <PageError alone />, // the layout itself broke
@@ -77,12 +78,12 @@ export const routes: RouteObject[] = [
       {
         errorElement: <PageError />, // a page broke: the card takes its place, the sidebar stays
         children: [
-          { path: "/", element: <DashboardPage /> }, // S5
-          { path: "/lessons", element: <LessonsPage /> }, // S1
-          { path: "/lessons/new", element: <AddLessonPage /> }, // S2
-          { path: "/lessons/:id", element: <LessonDetailPage /> }, // S3
-          { path: "/lessons/:id/quiz", element: <QuizPage /> }, // S4
-          { path: "/review", element: <ReviewPage /> }, // S6
+          { path: PAGE_PATHS.dashboard, element: <DashboardPage /> }, // S5
+          { path: PAGE_PATHS.lessons, element: <LessonsPage /> }, // S1
+          { path: PAGE_PATHS.addLesson, element: <AddLessonPage /> }, // S2
+          { path: PAGE_PATHS.lesson(":id"), element: <LessonDetailPage /> }, // S3
+          { path: PAGE_PATHS.quiz(":id"), element: <QuizPage /> }, // S4
+          { path: PAGE_PATHS.review, element: <ReviewPage /> }, // S6
         ],
       },
     ],

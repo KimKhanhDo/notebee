@@ -4,6 +4,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { File as NodeFile } from "node:buffer";
 import { describe, expect, it } from "vitest";
+import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, type MockDb } from "../../mocks/db";
 import { createHandlers } from "../../mocks/handlers";
 import { LessonDetailPage } from "../lesson-detail/LessonDetailPage";
@@ -172,7 +173,7 @@ describe("S2 Add lesson, other ways", () => {
 
   it("goes back to the form with everything kept when the notes cannot be made", async () => {
     const fail = http.post(`${origin}/api/lessons`, () =>
-      HttpResponse.json({ message: "The AI is busy" }, { status: 503 }),
+      HttpResponse.json({ message: "The AI is busy" }, { status: HTTP_STATUS.SERVICE_UNAVAILABLE }),
     );
     const { user } = open(createDb(), [fail]);
     await fillInfo(user);
@@ -206,7 +207,7 @@ describe("S2 Add lesson, other ways", () => {
 
   it("keeps the chosen PDF in the file picker when the notes cannot be made", async () => {
     const fail = http.post(`${origin}/api/lessons`, () =>
-      HttpResponse.json({ message: "The AI is busy" }, { status: 503 }),
+      HttpResponse.json({ message: "The AI is busy" }, { status: HTTP_STATUS.SERVICE_UNAVAILABLE }),
     );
     const { user } = open(createDb(), [fail]);
     await fillInfo(user);

@@ -4,7 +4,8 @@ import { useId } from "react";
 import { useSeries } from "../api/queries";
 import { FieldError, TextInput } from "./TextFields";
 import { Field, TitleField } from "./Field";
-import { MAX_DESCRIPTION, type InfoErrors, type LessonInfoDraft } from "../lib/lessonInfo";
+import { MAX_DESCRIPTION } from "../constants/limits";
+import type { InfoErrors, LessonInfoDraft } from "../lib/lessonInfo";
 import { LevelField } from "./LevelField";
 import { TopicPicker } from "./TopicPicker";
 

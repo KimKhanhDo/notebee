@@ -2,7 +2,7 @@
 // Unhandled requests fail the test.
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll } from "vitest";
-import { setApiBaseUrl } from "../api/client";
+import { setApiBaseUrl } from "../api/http";
 
 export function startMockServer(base: string) {
   const server = setupServer();

@@ -3,6 +3,7 @@
 // sits in the middle of the whole screen.
 import pencil from "../assets/pencil.png";
 import { Button, ButtonLink } from "./Button";
+import { PAGE_PATHS } from "../constants/pagePaths";
 
 export function PageError({ alone = false }: { alone?: boolean }) {
   // At the top level there is no layout around it: the whole screen, with the page's side margins.
@@ -44,7 +45,7 @@ export function PageError({ alone = false }: { alone?: boolean }) {
           <Button size="compact" onClick={() => window.location.reload()}>
             Try again
           </Button>
-          <ButtonLink variant="quiet" size="compact" to="/">
+          <ButtonLink variant="quiet" size="compact" to={PAGE_PATHS.dashboard}>
             Go to dashboard
           </ButtonLink>
         </div>

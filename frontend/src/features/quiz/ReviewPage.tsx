@@ -17,6 +17,7 @@ import { QuizRunView } from "./QuizRunView";
 import "./review.css";
 import { Loading } from "../../components/Loading";
 import { Button } from "../../components/Button";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 
 const CHOICES: { value: ReviewChoice; label: string; text: string; picture: string }[] = [
   { value: "MY_MISTAKES", label: "My mistakes", text: "Words you keep getting wrong", picture: bullseye },
@@ -263,7 +264,7 @@ function ReviewRunSection({
           key={run.data.sessionId} // a new run starts with fresh answers
           heading={heading}
           vocab={run.data.vocab}
-          back={{ to: "/", label: "Back to dashboard" }}
+          back={{ to: PAGE_PATHS.dashboard, label: "Back to dashboard" }}
           panelAction={change}
           showReview={false}
           run={run.data}

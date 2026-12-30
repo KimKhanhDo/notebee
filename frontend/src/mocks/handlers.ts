@@ -1,8 +1,9 @@
 // MSW handlers for the API in docs/api-contract.md, backed by an in-memory MockDb.
 // They should behave like the real backend (P4) so the frontend needs no changes.
 import { delay, http, HttpResponse } from "msw";
-import { UNREADABLE_PAGE_STATUS } from "../api/client";
-import { MAX_TOPICS } from "../lib/lessonInfo";
+import { API_PATHS } from "../constants/apiPaths";
+import { HTTP_STATUS } from "../constants/http";
+import { MAX_DESCRIPTION, MAX_TOPICS } from "../constants/limits";
 import { isQuizMode } from "../features/quiz/modes";
 import { pickQuestions } from "../features/quiz/select";
 import type {
@@ -55,10 +56,10 @@ import { wasCancelled } from "./cancel";
 
 // Plain Response, so the handler's typed body stays the success DTO.
 const error = (status: number, message: string) => Response.json({ message } satisfies ApiError, { status });
-const notFound = (what: string) => error(404, `${what} not found`);
-const badRequest = (message: string) => error(400, message);
+const notFound = (what: string) => error(HTTP_STATUS.NOT_FOUND, `${what} not found`);
+const badRequest = (message: string) => error(HTTP_STATUS.BAD_REQUEST, message);
 export const INVITE_ONLY = "This app is invite only. Ask admin for an invite.";
-const notOwner = () => error(403, "Only the lesson owner can change this lesson.");
+const notOwner = () => error(HTTP_STATUS.FORBIDDEN, "Only the lesson owner can change this lesson.");
 const has = (text: string | undefined, q: string) => !!text && text.toLowerCase().includes(q);
 
 // Draws a run with the question selection function, using the learner's past answers on the
@@ -150,35 +151,35 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
   return [
     // Signing in stands in for Google until P4: the account comes from `googleAccount`.
     // Only an account on the invite list gets a session.
-    http.post(`${base}/api/auth/sign-in`, async () => {
+    http.post(`${base}${API_PATHS.signIn}`, async () => {
       await delay();
       const person = db.people.find((p) => p.id === (options.googleAccount ?? KIM));
-      if (!person?.invited) return error(403, INVITE_ONLY);
+      if (!person?.invited) return error(HTTP_STATUS.FORBIDDEN, INVITE_ONLY);
       db.signedInId = person.id;
       const { id, name, canAddLessons } = person;
       return HttpResponse.json<SignedInPerson>({ id, name, canAddLessons });
     }),
 
-    http.post(`${base}/api/auth/sign-out`, async () => {
+    http.post(`${base}${API_PATHS.signOut}`, async () => {
       await delay();
       db.signedInId = undefined;
-      return new HttpResponse(null, { status: 204 });
+      return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
     }),
 
     // Every other request comes from a signed-in person on the invite list: 401 when nobody is
     // signed in, 403 for anyone not invited. Answering nothing passes the request on.
-    http.all(`${base}/api/*`, () => {
-      if (db.signedInId === undefined) return error(401, "Sign in first.");
-      if (!signedIn(db)) return error(403, INVITE_ONLY);
+    http.all(`${base}${API_PATHS.all}`, () => {
+      if (db.signedInId === undefined) return error(HTTP_STATUS.UNAUTHORIZED, "Sign in first.");
+      if (!signedIn(db)) return error(HTTP_STATUS.FORBIDDEN, INVITE_ONLY);
     }),
 
-    http.get(`${base}/api/me`, async () => {
+    http.get(`${base}${API_PATHS.me}`, async () => {
       await delay();
       const { id, name, canAddLessons } = me();
       return HttpResponse.json<SignedInPerson>({ id, name, canAddLessons });
     }),
 
-    http.get(`${base}/api/lessons`, async ({ request }) => {
+    http.get(`${base}${API_PATHS.lessons}`, async ({ request }) => {
       await delay();
       const p = new URL(request.url).searchParams;
       const q = p.get("q")?.trim().toLowerCase();
@@ -196,11 +197,11 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       return HttpResponse.json<LessonSummary[]>(sorted.map((l) => toSummary(db, l, me().id)));
     }),
 
-    http.post(`${base}/api/lessons`, async ({ request }) => {
-      if (!me().canAddLessons) return error(403, "Only a lesson owner can add lessons.");
+    http.post(`${base}${API_PATHS.lessons}`, async ({ request }) => {
+      if (!me().canAddLessons) return error(HTTP_STATUS.FORBIDDEN, "Only a lesson owner can add lessons.");
       await delay(notesDelayMs);
       // Cancel on the waiting screen: the notes are dropped and no lesson is made (S2-AC15).
-      if (wasCancelled(request)) return error(499, "Cancelled");
+      if (wasCancelled(request)) return error(HTTP_STATUS.CLIENT_CLOSED_REQUEST, "Cancelled");
       let body: CreateLessonRequest;
       if (request.headers.get("content-type")?.includes("multipart/form-data")) {
         // PROPOSED: field "data" holds the CreateLessonRequest JSON, field "file" the PDF.
@@ -216,23 +217,23 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
         if (!body.link?.trim()) return badRequest("Link is required");
         // A link with "unreadable" in it fails too, so the case can be seen in the browser.
         if (linkFails || body.link.includes("unreadable"))
-          return error(UNREADABLE_PAGE_STATUS, "Could not read this page");
+          return error(HTTP_STATUS.UNPROCESSABLE_ENTITY, "Could not read this page");
       } else if (!body.title?.trim()) return badRequest("Title is required");
       if (body.topicNames.length > MAX_TOPICS) return badRequest(`At most ${MAX_TOPICS} topics`);
       const lesson = lessonFromRequest(db, body, me().id);
       db.lessons.push(lesson);
       const created = toLesson(db, lesson, me().id);
       void makeQuestions(db, lesson, options); // notes and quiz in one step; S3 checks until READY or FAILED
-      return HttpResponse.json<Lesson>(created, { status: 201 });
+      return HttpResponse.json<Lesson>(created, { status: HTTP_STATUS.CREATED });
     }),
 
-    http.get(`${base}/api/lessons/:id`, async ({ params }) => {
+    http.get(`${base}${API_PATHS.lesson(":id")}`, async ({ params }) => {
       await delay();
       const lesson = findLesson(db, String(params.id));
       return lesson ? HttpResponse.json<Lesson>(toLesson(db, lesson, me().id)) : notFound("Lesson");
     }),
 
-    http.patch(`${base}/api/lessons/:id`, async ({ params, request }) => {
+    http.patch(`${base}${API_PATHS.lesson(":id")}`, async ({ params, request }) => {
       await delay();
       const lesson = findLesson(db, String(params.id));
       if (!lesson) return notFound("Lesson");
@@ -240,7 +241,8 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       const { topicNames, media, ...rest } = (await request.json()) as UpdateLessonRequest;
       if (topicNames && topicNames.length > MAX_TOPICS) return badRequest(`At most ${MAX_TOPICS} topics`);
       if (rest.title !== undefined && !rest.title.trim()) return badRequest("Title is required");
-      if (rest.description && rest.description.length > 150) return badRequest("Description is at most 150 characters");
+      if (rest.description && rest.description.length > MAX_DESCRIPTION)
+        return badRequest(`Description is at most ${MAX_DESCRIPTION} characters`);
       Object.assign(lesson, rest, { updatedAt: now() });
       // An empty string clears an optional text field; media: null removes the media.
       for (const key of ["description", "series", "source", "summary"] as const)
@@ -251,7 +253,7 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       return HttpResponse.json<Lesson>(toLesson(db, lesson, me().id));
     }),
 
-    http.post(`${base}/api/lessons/:id/vocab`, async ({ params, request }) => {
+    http.post(`${base}${API_PATHS.lessonVocab(":id")}`, async ({ params, request }) => {
       await delay();
       const lesson = findLesson(db, String(params.id));
       if (!lesson) return notFound("Lesson");
@@ -268,10 +270,10 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       };
       lesson.vocab.push(entry);
       lesson.updatedAt = t;
-      return HttpResponse.json<VocabEntry>(entry, { status: 201 });
+      return HttpResponse.json<VocabEntry>(entry, { status: HTTP_STATUS.CREATED });
     }),
 
-    http.patch(`${base}/api/vocab/:id`, async ({ params, request }) => {
+    http.patch(`${base}${API_PATHS.vocab(":id")}`, async ({ params, request }) => {
       await delay();
       const id = String(params.id);
       const lesson = findVocabOwner(db, id);
@@ -287,7 +289,7 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       return HttpResponse.json<VocabEntry>(entry);
     }),
 
-    http.delete(`${base}/api/vocab/:id`, async ({ params }) => {
+    http.delete(`${base}${API_PATHS.vocab(":id")}`, async ({ params }) => {
       await delay();
       const id = String(params.id);
       const lesson = findVocabOwner(db, id);
@@ -297,21 +299,22 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       lesson.updatedAt = now();
       // Questions go, attempts stay for history (screens.md, "S3 - Lesson detail").
       db.questions = db.questions.filter((q) => q.vocabId !== id);
-      return new HttpResponse(null, { status: 204 });
+      return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
     }),
 
-    http.post(`${base}/api/lessons/:id/quiz/generate`, async ({ params }) => {
+    http.post(`${base}${API_PATHS.generateQuiz(":id")}`, async ({ params }) => {
       const lesson = findLesson(db, String(params.id));
       if (!lesson) return notFound("Lesson");
       if (!owns(lesson)) return notOwner();
       // "Create quiz" after FAILED, and "Done" or "Try again" after edits.
-      if (lesson.status === "GENERATING_QUIZ") return error(409, "The questions are already being made.");
+      if (lesson.status === "GENERATING_QUIZ")
+        return error(HTTP_STATUS.CONFLICT, "The questions are already being made.");
       const ids = await makeQuestions(db, lesson, options);
-      if (!ids) return error(503, "Could not make the questions.");
+      if (!ids) return error(HTTP_STATUS.SERVICE_UNAVAILABLE, "Could not make the questions.");
       return HttpResponse.json<GenerateQuizResponse>({ lesson: toLesson(db, lesson, me().id), generatedVocabIds: ids });
     }),
 
-    http.post(`${base}/api/lessons/:id/quiz`, async ({ params, request }) => {
+    http.post(`${base}${API_PATHS.quiz(":id")}`, async ({ params, request }) => {
       await delay();
       const lesson = findLesson(db, String(params.id));
       if (!lesson) return notFound("Lesson");
@@ -329,12 +332,12 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
         startedAt: now(),
       };
       db.sessions.push(session);
-      return HttpResponse.json<QuizRun>({ sessionId: session.id, questions }, { status: 201 });
+      return HttpResponse.json<QuizRun>({ sessionId: session.id, questions }, { status: HTTP_STATUS.CREATED });
     }),
 
     // "Continue" on S5: a lesson quiz run of the signed-in person, with each question's latest answer.
     // The questions are the run's as drawn, so the run can still be finished.
-    http.get(`${base}/api/quiz-sessions/:id`, async ({ params }) => {
+    http.get(`${base}${API_PATHS.quizSession(":id")}`, async ({ params }) => {
       await delay();
       const session = db.sessions.find((s) => s.id === String(params.id) && s.userId === me().id);
       if (!session?.lessonId) return notFound("Quiz session");
@@ -350,7 +353,7 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       // run cannot go on (a question already answered may have gone stale; it is only shown).
       const cannotAsk =
         questions.length < session.questionIds.length || questions.some((q) => q.stale && !latest.has(q.id));
-      if (cannotAsk) return error(409, "Some words of this quiz run were changed since it started.");
+      if (cannotAsk) return error(HTTP_STATUS.CONFLICT, "Some words of this quiz run were changed since it started.");
       return HttpResponse.json<ResumedQuizRun>({
         sessionId: session.id,
         lessonId: session.lessonId,
@@ -361,20 +364,20 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
     }),
 
     // Days follow the learner's clock: the request names their time zone.
-    http.get(`${base}/api/dashboard`, async ({ request }) => {
+    http.get(`${base}${API_PATHS.dashboard}`, async ({ request }) => {
       await delay();
       const timeZone = new URL(request.url).searchParams.get("timeZone");
       if (!isTimeZone(timeZone)) return badRequest("timeZone must be an IANA time zone, e.g. Australia/Sydney");
       return HttpResponse.json<Dashboard>(dashboard(db, me().id, timeZone));
     }),
 
-    http.get(`${base}/api/review/word-counts`, async () => {
+    http.get(`${base}${API_PATHS.reviewWordCounts}`, async () => {
       await delay();
       return HttpResponse.json<ReviewWordCounts>(reviewWordCounts(db, me().id));
     }),
 
     // A review run belongs to no lesson, so its answers change no lesson's last score or tag.
-    http.post(`${base}/api/review`, async ({ request }) => {
+    http.post(`${base}${API_PATHS.review}`, async ({ request }) => {
       await delay();
       const { choice, mode, lessonIds } = (await request.json()) as StartReviewRequest;
       if (!isReviewChoice(choice)) return badRequest("Unknown review choice");
@@ -393,10 +396,10 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
         questionIds: questions.map((q) => q.id),
       };
       db.sessions.push(session);
-      return HttpResponse.json<ReviewRun>({ sessionId: session.id, questions, vocab }, { status: 201 });
+      return HttpResponse.json<ReviewRun>({ sessionId: session.id, questions, vocab }, { status: HTTP_STATUS.CREATED });
     }),
 
-    http.post(`${base}/api/attempts`, async ({ request }) => {
+    http.post(`${base}${API_PATHS.attempts}`, async ({ request }) => {
       await delay();
       const body = (await request.json()) as CreateAttemptRequest;
       const question = db.questions.find((q) => q.id === body.questionId);
@@ -418,16 +421,16 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
         answeredAt: now(),
       };
       db.attempts.push(attempt);
-      return HttpResponse.json<Attempt>(attempt, { status: 201 });
+      return HttpResponse.json<Attempt>(attempt, { status: HTTP_STATUS.CREATED });
     }),
 
-    http.get(`${base}/api/topics`, async ({ request }) => {
+    http.get(`${base}${API_PATHS.topics}`, async ({ request }) => {
       await delay();
       const q = new URL(request.url).searchParams.get("q")?.trim().toLowerCase() ?? "";
       return HttpResponse.json<Topic[]>(allTopics(db).filter((t) => has(t.name, q) || !q));
     }),
 
-    http.get(`${base}/api/series`, async ({ request }) => {
+    http.get(`${base}${API_PATHS.series}`, async ({ request }) => {
       await delay();
       const q = new URL(request.url).searchParams.get("q")?.trim().toLowerCase() ?? "";
       const names = [...new Set(db.lessons.map((l) => l.series).filter((s): s is string => !!s))];

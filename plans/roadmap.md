@@ -53,6 +53,7 @@ The code changes and the look does not.
 | Clean-up 5 | Lessons (S1) | Done |
 | Clean-up 6 | Add lesson (S2) | Done |
 | Clean-up 7 | Lesson (S3), the largest: reading first, then editing, in two pull requests | Done |
+| Axios and constants | Requests go through one small file built on axios, and fixed values that repeat (status codes, paths, limits) have one home | Done |
 | Clean-up 8 | Quiz (S4) and Review (S6) | Next |
 | Clean-up 9 | The old CSS files removed, together with the class names `button`, `link-button` and `level-tag` that only they still use, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, and the folders tidied | Waiting |
 

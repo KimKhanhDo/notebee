@@ -15,6 +15,8 @@ import { Button } from "../../components/Button";
 import { LessonsBar } from "./LessonsBar";
 import { NoMatch } from "./NoMatch";
 import { NOTE } from "./note";
+import { PAGE_PATHS } from "../../constants/pagePaths";
+import { QUIZ_CHECK_MS } from "../../constants/time";
 
 const FILTERS_ID = "lesson-filters";
 
@@ -49,7 +51,7 @@ export function LessonsPage() {
     // so changing a filter or the search never flashes "Loading..." or an empty sheet (S1-AC15).
     placeholderData: keepPreviousData,
     // While a lesson's quiz is being made, check again until its row can drop "No quiz yet".
-    refetchInterval: (q) => (q.state.data?.some((l) => l.status === "GENERATING_QUIZ") ? 2000 : false),
+    refetchInterval: (q) => (q.state.data?.some((l) => l.status === "GENERATING_QUIZ") ? QUIZ_CHECK_MS : false),
   });
 
   const list = lessons.data ?? [];
@@ -148,7 +150,7 @@ export function LessonsPage() {
                 {canAddLessons && (
                   <>
                     {" "}
-                    <Link to="/lessons/new">Add lesson</Link>
+                    <Link to={PAGE_PATHS.addLesson}>Add lesson</Link>
                   </>
                 )}
               </p>

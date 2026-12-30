@@ -9,6 +9,9 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** the second half of Clean-up 7, editing a lesson. All 1026 pictures of the old and the new app are the same. 110 of them are new: more of edit mode's hover, focus and error states.
   - The lesson info fields, which S2 and S3 share, are in `components/` and their rules in `lib/lessonInfo.ts`. No feature imports from another any more, and lint checks it.
   - **Learned:** the note under Clean-up 3 about the 6px corners of `:focus-visible` no longer holds. They are in Tailwind's base layer now, so any class wins over them; only the ring itself (`outline` and `box-shadow`) is outside the layers.
+- **Done:** axios and constants. Requests go through `api/http.ts`, and fixed values are in `src/constants/`. Checked in the browser: signing in, Cancel while the notes are made, a lesson from a link and from a PDF, deleting a word.
+  - **Learned:** axios uses XHR in a browser unless told otherwise, which goes around the mock's Cancel (`mocks/cancel.ts` wraps `fetch`), so `adapter: "fetch"` has to stay while the mock is in use. By default it also hands back the plain text of an answer that is not JSON; `http.ts` turns that into an error.
+  - **For Backend 1:** a POST without a body (sign in, sign out, making a quiz) now says `Content-Type: application/x-www-form-urlencoded`, which axios adds.
 - **Next:** Clean-up 8, Quiz (S4) and Review (S6).
 
 ## 29/12/2026

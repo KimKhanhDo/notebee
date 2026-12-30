@@ -3,6 +3,7 @@
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { HTTP_STATUS } from "../../constants/http";
 import { FRIEND, STRANGER } from "../../mocks/db";
 import { routes } from "../../routes";
 import { origin, renderRoutes } from "../../test/render";
@@ -61,7 +62,9 @@ describe("S7 Sign in", () => {
   it("says so when the app cannot be reached, and Try again checks again", async () => {
     let down = true;
     const me = http.get(`${origin}/api/me`, () =>
-      down ? HttpResponse.error() : HttpResponse.json({ message: "Not signed in" }, { status: 401 }),
+      down
+        ? HttpResponse.error()
+        : HttpResponse.json({ message: "Not signed in" }, { status: HTTP_STATUS.UNAUTHORIZED }),
     );
     const { user } = renderRoutes(routes, { url: "/", as: null, overrides: [me] });
     const alert = await screen.findByRole("alert");
@@ -99,7 +102,7 @@ describe("S7 Sign in", () => {
 
   it("says what the app answered when signing in fails for another reason", async () => {
     const fail = http.post(`${origin}/api/auth/sign-in`, () =>
-      HttpResponse.json({ message: "Server error" }, { status: 500 }),
+      HttpResponse.json({ message: "Server error" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
     );
     const { user } = renderRoutes(routes, { url: "/", as: null, overrides: [fail] });
     await user.click(await signInButton());
@@ -177,7 +180,7 @@ describe("Sign out", () => {
 
   it("says so when signing out fails, and stays", async () => {
     const fail = http.post(`${origin}/api/auth/sign-out`, () =>
-      HttpResponse.json({ message: "Server error" }, { status: 500 }),
+      HttpResponse.json({ message: "Server error" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
     );
     const { user, router } = renderRoutes(routes, { url: "/lessons", overrides: [fail] });
     const sidebar = await screen.findByRole("navigation", { name: "Main" });

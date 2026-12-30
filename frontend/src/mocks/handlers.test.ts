@@ -1,6 +1,8 @@
 // Exercises the mock API through the real client, as the screens will.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, ApiError, UNREADABLE_PAGE_STATUS } from "../api/client";
+import { api } from "../api/client";
+import { ApiError } from "../api/http";
+import { HTTP_STATUS } from "../constants/http";
 import type { CreateLessonRequest, QuizMode, QuizRun } from "../types";
 import { CHOICE_TYPES, FILL_IN_TYPES } from "../features/quiz/modes";
 import { createDb, FRIEND, KIM, STRANGER, type MockDb } from "./db";
@@ -61,11 +63,11 @@ describe("quiz", () => {
   });
 
   it("refuses to start a run on a lesson with no questions", async () => {
-    await expect(draw(READING, "MULTIPLE_CHOICE")).rejects.toMatchObject({ status: 400 });
+    await expect(draw(READING, "MULTIPLE_CHOICE")).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
   });
 
   it("rejects an unknown mode", async () => {
-    await expect(draw(DIALOGUE, "X" as never)).rejects.toMatchObject({ status: 400 });
+    await expect(draw(DIALOGUE, "X" as never)).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
   });
 
   it("editing a word hides its questions until generate runs", async () => {
@@ -138,7 +140,7 @@ describe("quiz", () => {
     const [q] = await draw(DIALOGUE, "MULTIPLE_CHOICE");
     await expect(
       api.createAttempt({ sessionId: "ses_unknown", questionId: q.id, userAnswer: "x", correct: false }),
-    ).rejects.toMatchObject({ status: 404 });
+    ).rejects.toMatchObject({ status: HTTP_STATUS.NOT_FOUND });
   });
 });
 
@@ -167,7 +169,7 @@ describe("notes and quiz in one step", () => {
     expect(lesson.status).toBe("GENERATING_QUIZ");
     await vi.waitFor(async () => expect(await statusOf(lesson.id)).toBe("FAILED"), { timeout: 3000 });
     expect((await api.getLesson(lesson.id)).vocab.map((v) => v.term)).toEqual(["get by", "run out of"]);
-    await expect(api.startQuiz(lesson.id, "MIXED")).rejects.toMatchObject({ status: 400 });
+    await expect(api.startQuiz(lesson.id, "MIXED")).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
   });
 
   it("Create quiz after FAILED fails again while question making is told to fail, and the lesson stays FAILED", async () => {
@@ -178,7 +180,7 @@ describe("notes and quiz in one step", () => {
 
   it("refuses to start making questions again while they are being made", async () => {
     const lesson = await api.createLesson(words);
-    await expect(api.generateQuiz(lesson.id)).rejects.toMatchObject({ status: 409 });
+    await expect(api.generateQuiz(lesson.id)).rejects.toMatchObject({ status: HTTP_STATUS.CONFLICT });
     await vi.waitFor(async () => expect(await statusOf(lesson.id)).toBe("READY"), { timeout: 3000 });
   });
 });
@@ -282,7 +284,7 @@ describe("lessons and words", () => {
       .createLesson({ title: "T", level: "EASY", topicNames: ["a", "b", "c", "d", "e", "f"], transcriptSource: "NONE" })
       .catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
-    expect(err.status).toBe(400);
+    expect(err.status).toBe(HTTP_STATUS.BAD_REQUEST);
   });
 
   it("adding a word leaves it out of the quiz until generated", async () => {
@@ -304,7 +306,7 @@ describe("lessons and words", () => {
     await api.deleteVocab(word.id);
     expect((await api.getLesson(DIALOGUE)).vocab.some((v) => v.id === word.id)).toBe(false);
     expect((await draw(DIALOGUE, "FILL_IN")).some((q) => q.vocabId === word.id)).toBe(false);
-    await expect(api.deleteVocab(word.id)).rejects.toMatchObject({ status: 404 });
+    await expect(api.deleteVocab(word.id)).rejects.toMatchObject({ status: HTTP_STATUS.NOT_FOUND });
   });
 
   it("suggests topics and series", async () => {
@@ -329,7 +331,7 @@ describe("lessons and words", () => {
     expect(lesson.series).toBeUndefined();
     expect(lesson.media).toBeUndefined();
     expect(lesson.topics.map((t) => t.name)).toEqual(["Family"]);
-    await expect(api.updateLesson(DIALOGUE, { title: " " })).rejects.toMatchObject({ status: 400 });
+    await expect(api.updateLesson(DIALOGUE, { title: " " })).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
   });
 
   it("PATCH replaces grammar and tips, clears an empty summary, and leaves the questions alone", async () => {
@@ -342,7 +344,7 @@ describe("lessons and words", () => {
   });
 
   it("returns 404 for an unknown lesson", async () => {
-    await expect(api.getLesson("nope")).rejects.toMatchObject({ status: 404 });
+    await expect(api.getLesson("nope")).rejects.toMatchObject({ status: HTTP_STATUS.NOT_FOUND });
   });
 });
 
@@ -457,14 +459,14 @@ describe("a lesson from its link", () => {
   it("answers an error for a page that cannot be read, and creates no lesson", async () => {
     server.resetHandlers(...createHandlers(createDb(), "http://localhost", { linkFails: true }));
     const before = (await api.listLessons()).length;
-    await expect(api.createLesson(fromLink())).rejects.toMatchObject({ status: UNREADABLE_PAGE_STATUS });
+    await expect(api.createLesson(fromLink())).rejects.toMatchObject({ status: HTTP_STATUS.UNPROCESSABLE_ENTITY });
     expect((await api.listLessons()).length).toBe(before);
   });
 
   it('cannot read a link with "unreadable" in it, so the case can be tried in the browser', async () => {
     const before = (await api.listLessons()).length;
     await expect(api.createLesson(fromLink({ link: "https://example.com/unreadable" }))).rejects.toMatchObject({
-      status: UNREADABLE_PAGE_STATUS,
+      status: HTTP_STATUS.UNPROCESSABLE_ENTITY,
     });
     expect((await api.listLessons()).length).toBe(before);
   });
@@ -477,15 +479,17 @@ describe("a lesson from its link", () => {
     const base = { level: "EASY" as const, topicNames: [] };
     await expect(
       api.createLesson({ ...base, transcriptSource: "PASTE", transcriptText: "Some text." }),
-    ).rejects.toMatchObject({ status: 400 });
-    await expect(api.createLesson({ ...base, transcriptSource: "PDF" }, pdf)).rejects.toMatchObject({ status: 400 });
+    ).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
+    await expect(api.createLesson({ ...base, transcriptSource: "PDF" }, pdf)).rejects.toMatchObject({
+      status: HTTP_STATUS.BAD_REQUEST,
+    });
     await expect(api.createLesson({ ...base, transcriptSource: "NONE", terms: ["get by"] })).rejects.toMatchObject({
-      status: 400,
+      status: HTTP_STATUS.BAD_REQUEST,
     });
   });
 
   it("refuses a link request without a link", async () => {
-    await expect(api.createLesson(fromLink({ link: " " }))).rejects.toMatchObject({ status: 400 });
+    await expect(api.createLesson(fromLink({ link: " " }))).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
   });
 });
 
@@ -507,9 +511,9 @@ describe("who is signed in", () => {
 
   it("refuses someone not invited, on every endpoint", async () => {
     db.signedInId = STRANGER;
-    await expect(api.me()).rejects.toMatchObject({ status: 403 });
-    await expect(api.listLessons()).rejects.toMatchObject({ status: 403 });
-    await expect(api.getLesson(DIALOGUE)).rejects.toMatchObject({ status: 403 });
+    await expect(api.me()).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
+    await expect(api.listLessons()).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
+    await expect(api.getLesson(DIALOGUE)).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
   });
 });
 
@@ -523,9 +527,9 @@ describe("signing in and out (mock Google)", () => {
 
   it("asks to sign in first (401) on every endpoint but signing in", async () => {
     signedOut();
-    await expect(api.me()).rejects.toMatchObject({ status: 401 });
-    await expect(api.listLessons()).rejects.toMatchObject({ status: 401 });
-    await expect(api.dashboard("UTC")).rejects.toMatchObject({ status: 401 });
+    await expect(api.me()).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
+    await expect(api.listLessons()).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
+    await expect(api.dashboard("UTC")).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
   });
 
   it("lets an invited account in, as that person", async () => {
@@ -543,16 +547,16 @@ describe("signing in and out (mock Google)", () => {
   it("refuses an account not on the invite list, which stays signed out", async () => {
     signedOut(STRANGER);
     await expect(api.signIn()).rejects.toMatchObject({
-      status: 403,
+      status: HTTP_STATUS.FORBIDDEN,
       message: "This app is invite only. Ask admin for an invite.",
     });
     expect(db.signedInId).toBeUndefined();
-    await expect(api.me()).rejects.toMatchObject({ status: 401 });
+    await expect(api.me()).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
   });
 
   it("refuses an account the mock does not know", async () => {
     signedOut("user_unknown");
-    await expect(api.signIn()).rejects.toMatchObject({ status: 403 });
+    await expect(api.signIn()).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
     expect(db.signedInId).toBeUndefined();
   });
 
@@ -561,7 +565,7 @@ describe("signing in and out (mock Google)", () => {
     await api.signIn();
     await api.signOut();
     expect(db.signedInId).toBeUndefined();
-    await expect(api.me()).rejects.toMatchObject({ status: 401 });
+    await expect(api.me()).rejects.toMatchObject({ status: HTTP_STATUS.UNAUTHORIZED });
   });
 });
 
@@ -604,7 +608,7 @@ describe("only the lesson owner changes a lesson", () => {
       () => api.deleteVocab(word.id),
       () => api.generateQuiz(READING),
     ])
-      await expect(call()).rejects.toMatchObject({ status: 403 });
+      await expect(call()).rejects.toMatchObject({ status: HTTP_STATUS.FORBIDDEN });
     expect(JSON.stringify(db)).toBe(before);
   });
 });
@@ -650,7 +654,7 @@ describe("results are private", () => {
     const [q] = kimRun.questions;
     await expect(
       api.createAttempt({ sessionId: kimRun.sessionId, questionId: q.id, userAnswer: "x", correct: false }),
-    ).rejects.toMatchObject({ status: 404 });
+    ).rejects.toMatchObject({ status: HTTP_STATUS.NOT_FOUND });
   });
 
   it("gives back a lesson quiz run to go on with: its questions in order, its kind, the answers so far", async () => {
@@ -676,15 +680,15 @@ describe("results are private", () => {
   it("a run with a question that can no longer be asked cannot go on", async () => {
     // "sort out" (voc_003_03) has an unanswered question in the run; editing it makes that one stale.
     await api.updateVocab("voc_003_03", { meaning: "sắp xếp" });
-    await expect(api.resumeQuiz("ses_003_01")).rejects.toMatchObject({ status: 409 });
+    await expect(api.resumeQuiz("ses_003_01")).rejects.toMatchObject({ status: HTTP_STATUS.CONFLICT });
   });
 
   it("never gives back someone else's run, or a review run", async () => {
     db.signedInId = FRIEND;
-    await expect(api.resumeQuiz("ses_003_01")).rejects.toMatchObject({ status: 404 });
+    await expect(api.resumeQuiz("ses_003_01")).rejects.toMatchObject({ status: HTTP_STATUS.NOT_FOUND });
     db.signedInId = KIM;
     const review = await api.startReview({ choice: "EVERYTHING_STUDIED", mode: "MIXED" });
-    await expect(api.resumeQuiz(review.sessionId)).rejects.toMatchObject({ status: 404 });
+    await expect(api.resumeQuiz(review.sessionId)).rejects.toMatchObject({ status: HTTP_STATUS.NOT_FOUND });
   });
 
   it("picks questions from the signed-in person's own answers only", async () => {
@@ -736,7 +740,7 @@ describe("POST /api/attempts", () => {
     const other = (await draw(NO_TRANSCRIPT, "MULTIPLE_CHOICE"))[0];
     await expect(
       api.createAttempt({ sessionId: run.sessionId, questionId: other.id, userAnswer: "x", correct: false }),
-    ).rejects.toMatchObject({ status: 400 });
+    ).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
   });
 });
 
@@ -845,30 +849,36 @@ describe("review", () => {
   it("refuses an answer to a question that is not in the review run", async () => {
     const run = await api.startReview({ choice: "MY_MISTAKES", mode: "FILL_IN" });
     const other = (await api.startQuiz(NO_TRANSCRIPT, "MULTIPLE_CHOICE")).questions[0];
-    await expect(answerIn(run, other.id, true)).rejects.toMatchObject({ status: 400 });
+    await expect(answerIn(run, other.id, true)).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
   });
 
   it("refuses a choice with nothing to review, an empty pick and an unknown choice", async () => {
-    await expect(api.startReview({ choice: "THIS_WEEK", mode: "MIXED" })).rejects.toMatchObject({ status: 400 });
-    await expect(api.startReview({ choice: "PICKED_LESSONS", lessonIds: [], mode: "MIXED" })).rejects.toMatchObject({
-      status: 400,
+    await expect(api.startReview({ choice: "THIS_WEEK", mode: "MIXED" })).rejects.toMatchObject({
+      status: HTTP_STATUS.BAD_REQUEST,
     });
-    await expect(api.startReview({ choice: "X" as never, mode: "MIXED" })).rejects.toMatchObject({ status: 400 });
+    await expect(api.startReview({ choice: "PICKED_LESSONS", lessonIds: [], mode: "MIXED" })).rejects.toMatchObject({
+      status: HTTP_STATUS.BAD_REQUEST,
+    });
+    await expect(api.startReview({ choice: "X" as never, mode: "MIXED" })).rejects.toMatchObject({
+      status: HTTP_STATUS.BAD_REQUEST,
+    });
     await expect(
       api.startReview({ choice: "PICKED_LESSONS", lessonIds: DIALOGUE as never, mode: "MIXED" }),
     ).rejects.toMatchObject({
-      status: 400,
+      status: HTTP_STATUS.BAD_REQUEST,
       message: "lessonIds must be a list of lesson ids",
     });
     // A lesson that is not READY gives no words.
     await expect(
       api.startReview({ choice: "PICKED_LESSONS", lessonIds: [READING], mode: "MIXED" }),
-    ).rejects.toMatchObject({ status: 400 });
+    ).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
   });
 
   it("a review is drawn from the signed-in learner's own mistake list", async () => {
     db.signedInId = FRIEND;
-    await expect(api.startReview({ choice: "MY_MISTAKES", mode: "MIXED" })).rejects.toMatchObject({ status: 400 });
+    await expect(api.startReview({ choice: "MY_MISTAKES", mode: "MIXED" })).rejects.toMatchObject({
+      status: HTTP_STATUS.BAD_REQUEST,
+    });
   });
 });
 
@@ -1094,7 +1104,7 @@ describe("dashboard", () => {
   });
 
   it("refuses a missing or unknown time zone", async () => {
-    await expect(api.dashboard("")).rejects.toMatchObject({ status: 400 });
-    await expect(api.dashboard("Mars/Olympus")).rejects.toMatchObject({ status: 400 });
+    await expect(api.dashboard("")).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
+    await expect(api.dashboard("Mars/Olympus")).rejects.toMatchObject({ status: HTTP_STATUS.BAD_REQUEST });
   });
 });
