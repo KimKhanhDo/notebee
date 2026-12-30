@@ -291,10 +291,6 @@
   gap: 16px;
 }
 
-.review-go .kind-switch {
-  flex: 0 1 26rem;
-}
-
 .review-go__start {
   min-width: 170px;
   margin-left: auto;
@@ -342,10 +338,6 @@
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
-  }
-
-  .review-go .kind-switch {
-    flex: none;
   }
 
   .review-go__start {

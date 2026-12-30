@@ -1,19 +1,13 @@
-// One question on S4: prompt, hint, then 4 options to tap or a box to type in, and the result once answered.
-import { useState } from "react";
-import honeyPot from "../../assets/honey-pot.png";
-import { BoldText } from "../../components/BoldText";
 import { Icon } from "../../components/Icon";
 import type { Question, VocabEntry } from "../../types";
-import { hintLines, letterBlanks } from "./hint";
-import { Cross, Tick } from "./marks";
+import { AnswerResult } from "./AnswerResult";
+import { BoldText } from "./BoldText";
+import { letterBlanks } from "./hint";
 import { isTyped, QUESTION_TYPE_LABELS, sentenceInHint } from "./modes";
-import { TextButton } from "../../components/Button";
-
-export interface AnswerState {
-  userAnswer: string; // the option tapped or the text typed
-  correct: boolean;
-  save: "saving" | "saved" | "failed";
-}
+import { Options } from "./Options";
+import { QuestionHint } from "./QuestionHint";
+import { cardId, type AnswerState } from "./run";
+import { TypedAnswer } from "./TypedAnswer";
 
 // Options are in Vietnamese when the answer is a meaning.
 const NATIVE_OPTIONS = new Set<Question["type"]>(["EN_TO_NATIVE", "CONTEXT_MEANING"]);
@@ -32,165 +26,71 @@ interface Props {
 
 export function QuestionCard(props: Props) {
   const { number, question: q, options, word, lessonTitle, answer, onAnswer, onRetrySave, readOnly } = props;
-  const [showHint, setShowHint] = useState(false);
-  const typed = isTyped(q);
-  const sentence = <BoldText text={q.prompt} />;
+  const titleId = `${cardId(q.id)}-title`;
   const optionLang = NATIVE_OPTIONS.has(q.type) ? "vi" : undefined;
-  const example = word?.exampleFromLesson ?? word?.exampleExtra;
+  const prompt = `m-0 leading-[1.55] font-bold [&_strong]:font-extrabold [&_strong]:text-blue-ink ${readOnly ? "mb-3 text-base" : "mb-4 text-[1.08rem] max-[60rem]:text-base"}`;
 
   return (
     <article
-      id={`question-${q.id}`}
-      className={`paper-block question-card${readOnly ? " question-card--read" : ""}`}
-      aria-labelledby={`question-${q.id}-title`}
+      id={cardId(q.id)}
+      className={`scroll-mt-18 rounded-(--radius) bg-paper shadow-paper max-[60rem]:p-4.5 ${readOnly ? "px-5.5 py-4.5" : "px-6 py-5.5"}`}
+      aria-labelledby={titleId}
     >
-      <p className="question-card__meta" id={`question-${q.id}-title`}>
-        <span className="question-card__number">
+      <p
+        className="m-0 mb-2.5 flex items-center gap-2.5 text-[0.82rem] font-bold text-ink-soft max-sm:flex-wrap max-sm:gap-y-1"
+        id={titleId}
+      >
+        <span className="grid h-7 min-w-7 place-items-center rounded-[9px] bg-blue-tint px-1.5 text-[0.85rem] font-black text-blue-ink tabular-nums">
           <span className="sr-only">Question </span>
           {number}
         </span>
         <span className="sr-only"> · </span>
         {QUESTION_TYPE_LABELS[q.type]}
         {lessonTitle && (
-          <span className="question-card__lesson">
+          <span className="ml-auto inline-flex max-w-[55%] min-w-0 items-center gap-1.5 text-[0.8rem] max-sm:ml-9.5 max-sm:max-w-none max-sm:basis-full [&_svg]:size-3.75 [&_svg]:flex-none">
             <span className="sr-only"> · from </span>
             <Icon name="lessons" />
-            <span>{lessonTitle}</span>
+            <span className="truncate">{lessonTitle}</span>
           </span>
         )}
       </p>
       {q.nativePrompt && (
-        <p className="question-card__prompt" lang="vi">
+        <p className={prompt} lang="vi">
           {q.nativePrompt}
         </p>
       )}
       {/* Under "Show answers" there is no hint, so the sentence it held shows here. */}
-      {(!sentenceInHint(q) || readOnly) && <p className="question-card__prompt">{sentence}</p>}
-
-      {word && !readOnly && (
-        <div className="hint">
-          <button
-            type="button"
-            className="hint__button"
-            aria-expanded={showHint}
-            onClick={() => setShowHint((s) => !s)}
-          >
-            <img src={honeyPot} alt="" width="20" height="20" />
-            <span>Hint</span>
-          </button>
-          {showHint && (
-            <p className="hint__box" lang="vi">
-              {hintLines(q, word).map((line, i) => (
-                <span key={i} className="hint__line">
-                  {line}
-                </span>
-              ))}
-              {sentenceInHint(q) && (
-                <span className="hint__line hint__line--sentence" lang="en">
-                  {sentence}
-                </span>
-              )}
-            </p>
-          )}
-        </div>
+      {(!sentenceInHint(q) || readOnly) && (
+        <p className={prompt}>
+          <BoldText text={q.prompt} />
+        </p>
       )}
 
-      {typed ? (
+      {word && !readOnly && <QuestionHint question={q} word={word} />}
+
+      {isTyped(q) ? (
         <TypedAnswer letterBoxes={letterBlanks(q.answer)} answer={answer} onAnswer={onAnswer} />
       ) : (
-        <div
-          className={`options${options.some((o) => o.length > 28) ? " options--long" : ""}`}
-          role="group"
-          aria-label={`Options for question ${number}`}
-        >
-          {options.map((o) => {
-            const right = !!answer && o === q.answer;
-            const wrong = !!answer && !right && o === answer.userAnswer;
-            const state = !answer ? "" : right ? "option--correct" : wrong ? "option--wrong" : "option--other";
-            return (
-              <button
-                key={o}
-                type="button"
-                lang={optionLang}
-                className={`option ${state}`}
-                disabled={!!answer}
-                aria-pressed={answer?.userAnswer === o}
-                onClick={() => onAnswer(o)}
-              >
-                <span>{o}</span>
-                {right && <Tick className="mark mark--right" />}
-                {wrong && <Cross className="mark mark--wrong" />}
-              </button>
-            );
-          })}
-        </div>
+        <Options
+          label={`Options for question ${number}`}
+          options={options}
+          rightAnswer={q.answer}
+          answer={answer}
+          lang={optionLang}
+          readOnly={readOnly}
+          onAnswer={onAnswer}
+        />
       )}
 
       {answer && (
-        <div className="question-card__result" role="status">
-          {answer.correct ? (
-            // The green and the tick already say it on screen; a screen reader still hears it.
-            <p className="sr-only">Correct!</p>
-          ) : (
-            <div className="question-card__fix">
-              <p>
-                Not quite. Correct answer: <strong lang={optionLang}>{q.answer}</strong>
-              </p>
-              {example && (
-                <p className="question-card__example">
-                  Example: <BoldText text={example} />
-                </p>
-              )}
-            </div>
-          )}
-          {answer.save === "failed" && (
-            <p className="question-card__unsaved" role="alert">
-              This answer was not saved. <TextButton onClick={onRetrySave}>Try again</TextButton>
-            </p>
-          )}
-        </div>
+        <AnswerResult
+          answer={answer}
+          rightAnswer={q.answer}
+          lang={optionLang}
+          example={word?.exampleFromLesson ?? word?.exampleExtra}
+          onRetrySave={onRetrySave}
+        />
       )}
     </article>
-  );
-}
-
-// A typed answer: the empty box shows the letter boxes, faded, until the learner types. Enter sends
-// the answer; Enter on an empty box does nothing. Read-only once answered.
-function TypedAnswer({ letterBoxes, answer, onAnswer }: { letterBoxes: string } & Pick<Props, "answer" | "onAnswer">) {
-  const [text, setText] = useState("");
-  const state = !answer ? "" : answer.correct ? "typed-answer--correct" : "typed-answer--wrong";
-  return (
-    <form
-      className="typed-answer"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!answer && text.trim()) onAnswer(text.trim());
-      }}
-    >
-      <label>
-        <span className="typed-answer__label">Your answer</span>
-        <span className="typed-answer__box">
-          <input
-            type="text"
-            className={state}
-            value={answer ? answer.userAnswer : text}
-            placeholder={letterBoxes}
-            readOnly={!!answer}
-            onChange={(e) => setText(e.target.value)}
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="done"
-          />
-          {!answer && !text && (
-            <span className="typed-answer__enter" aria-hidden="true">
-              Press <kbd>Enter</kbd>
-            </span>
-          )}
-          {answer && (answer.correct ? <Tick className="mark mark--right" /> : <Cross className="mark mark--wrong" />)}
-        </span>
-      </label>
-    </form>
   );
 }

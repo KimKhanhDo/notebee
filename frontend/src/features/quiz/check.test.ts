@@ -24,7 +24,6 @@ describe("isCorrect, typed answers", () => {
 });
 
 describe("isCorrect, meaning to word", () => {
-  // The English sentence is only in the hint, so the learner may give the word as listed.
   it("also accepts the word as listed when only the meaning is shown", () => {
     expect(isCorrect(question("NATIVE_TO_EN_TYPING", "running late"), "Run late", "run late")).toBe(true);
     expect(isCorrect(question("NATIVE_TO_EN_TYPING", "running late"), "running late", "run late")).toBe(true);

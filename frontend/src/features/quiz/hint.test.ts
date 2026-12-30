@@ -30,7 +30,6 @@ describe("hintLines", () => {
     ]);
   });
 
-  // The answer box already shows the letter boxes, so no word count; the first letters help instead.
   it("gives word type, meaning and first letters for a typed question", () => {
     expect(hintLines(question("FILL_TYPING"), word)).toEqual([
       "Phrasal verb",

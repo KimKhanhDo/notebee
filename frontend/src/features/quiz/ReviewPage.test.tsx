@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// S6 Review (screens.md, "S6 - Review").
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createDb, FRIEND, type MockDb } from "../../mocks/db";
@@ -40,7 +39,7 @@ describe("S6 Review", () => {
     expect(choice(/^My mistakes$/).disabled).toBe(false);
     expect(choice(/^Everything I've studied$/).disabled).toBe(false);
     expect(choice(/^This week's lessons$/).disabled).toBe(true);
-    expect(choice(/^Pick lessons$/).disabled).toBe(false); // lessons to tick
+    expect(choice(/^Pick lessons$/).disabled).toBe(false);
     expect(screen.queryByText(/\d+ words?\b/)).toBeNull();
   });
 
@@ -57,7 +56,6 @@ describe("S6 Review", () => {
     expect(session.mode).toBe("MIXED");
     const mistakes = new Set(["voc_001_02", "voc_001_03", "voc_001_04"]);
     expect(session.questionIds.every((id) => mistakes.has(db.questions.find((q) => q.id === id)!.vocabId))).toBe(true);
-    // In the panel, "Change what to review" takes the place of the way back.
     expect(screen.getByRole("button", { name: "Change what to review" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Back to dashboard" })).toBeNull();
     // 3 mistake words: a "My mistakes" run stops at 10 questions, not 30.
@@ -88,7 +86,7 @@ describe("S6 Review", () => {
       expect.arrayContaining([expect.stringMatching(/^Everyday phrasal verbs/i)]),
     );
     expect(boxes).toHaveLength(2); // the FAILED lesson is not listed
-    expect(startButton().disabled).toBe(true); // nothing ticked yet
+    expect(startButton().disabled).toBe(true);
 
     const les3 = db.lessons.find((l) => l.id === "les_003")!;
     await user.click(within(lessons).getByRole("checkbox", { name: new RegExp(`^${les3.title}`) }));

@@ -1,13 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { api } from "../../api/client";
-import { ApiError } from "../../api/http";
-import { HTTP_STATUS } from "../../constants/http";
-import { PAGE_PATHS } from "../../constants/pagePaths";
 import { QUIZ_CHECK_MS } from "../../constants/time";
 import { lessonQuery, refresh } from "../../api/queries";
-import { LoadError } from "../../components/LoadError";
+import { LessonLoadError } from "../../components/LessonLoadError";
 import { Loading } from "../../components/Loading";
 import type { Lesson } from "../../types";
 import { EditView } from "./EditView";
@@ -23,17 +20,7 @@ export function LessonDetailPage() {
 
   if (lesson.isPending) return <Loading />;
 
-  if (lesson.isError) {
-    const missing = lesson.error instanceof ApiError && lesson.error.status === HTTP_STATUS.NOT_FOUND;
-    if (!missing)
-      return <LoadError message={`Could not load lesson: ${lesson.error.message}`} onRetry={() => lesson.refetch()} />;
-    return (
-      <div role="alert">
-        <p>This lesson does not exist.</p>
-        <Link to={PAGE_PATHS.lessons}>Back to lessons</Link>
-      </div>
-    );
-  }
+  if (lesson.isError) return <LessonLoadError error={lesson.error} onRetry={() => lesson.refetch()} />;
 
   return <LessonView lesson={lesson.data} />;
 }

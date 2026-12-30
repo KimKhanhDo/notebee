@@ -14,10 +14,14 @@ import type { LessonSummary, QuizMode, ReviewChoice, StartReviewRequest } from "
 import { KindSwitch } from "./KindSwitch";
 import { DEFAULT_KIND } from "./modes";
 import { QuizRunView } from "./QuizRunView";
+import { QuizTitle } from "./QuizTitle";
+import { ASK_ONCE } from "./runQuery";
 import "./review.css";
 import { Loading } from "../../components/Loading";
 import { Button } from "../../components/Button";
+import { LoadError } from "../../components/LoadError";
 import { PAGE_PATHS } from "../../constants/pagePaths";
+import { counted } from "../../lib/format";
 
 const CHOICES: { value: ReviewChoice; label: string; text: string; picture: string }[] = [
   { value: "MY_MISTAKES", label: "My mistakes", text: "Words you keep getting wrong", picture: bullseye },
@@ -41,7 +45,7 @@ export function ReviewPage() {
     setRequest(r);
   };
   return (
-    <section className="quiz quiz--review">
+    <section data-medium-wide>
       {request ? (
         <ReviewRunSection request={request} onChange={(r) => (r ? start(r) : setRequest(null))} />
       ) : (
@@ -65,12 +69,7 @@ function ReviewChoices({
   const [lessonIds, setLessonIds] = useState<string[]>(initial?.lessonIds ?? []);
   const idBase = useId();
 
-  const title = (
-    <div className="quiz-title">
-      <h1>Review</h1>
-      <p>Up to 30 questions from across your lessons.</p>
-    </div>
-  );
+  const title = <QuizTitle title="Review">Up to 30 questions from across your lessons.</QuizTitle>;
 
   if (counts.isPending || lessons.isPending)
     return (
@@ -83,11 +82,11 @@ function ReviewChoices({
     return (
       <>
         {title}
-        <div role="alert">
-          <p>Could not load what to review: {(counts.error ?? lessons.error)?.message}</p>
-          <button type="button" onClick={() => void Promise.all([counts.refetch(), lessons.refetch()])}>
-            Try again
-          </button>
+        <div className="my-4">
+          <LoadError
+            message={`Could not load what to review: ${(counts.error ?? lessons.error)?.message}`}
+            onRetry={() => Promise.all([counts.refetch(), lessons.refetch()])}
+          />
         </div>
       </>
     );
@@ -197,7 +196,7 @@ function ReviewChoices({
       )}
 
       <div className="review-go">
-        <KindSwitch kind={kind} onChange={setKind} />
+        <KindSwitch kind={kind} onChange={setKind} className="flex-[0_1_26rem] max-sm:flex-none" />
         <Button type="submit" className="review-go__start" disabled={!canStart}>
           Start
         </Button>
@@ -213,29 +212,16 @@ function ReviewRunSection({
   request: StartReviewRequest;
   onChange: (request: StartReviewRequest | null) => void;
 }) {
-  // As on S4: a query runs once per request, "Restart" refetches the next 30, and gcTime 0 makes
-  // a kind chosen again start a fresh run.
-  const run = useQuery({
-    ...reviewRunQuery(request),
-    staleTime: Infinity,
-    gcTime: 0,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-
+  const run = useQuery({ ...reviewRunQuery(request), ...ASK_ONCE }); // "Restart" refetches the next 30
   const total = run.data?.questions.length;
   const heading = (
-    <div className="quiz-title">
-      <h1>Review</h1>
-      <p>
-        {choiceLabel(request.choice)}
-        {total !== undefined && ` · ${total} ${total === 1 ? "question" : "questions"}`}
-      </p>
-    </div>
+    <QuizTitle title="Review">
+      {choiceLabel(request.choice)}
+      {total !== undefined && ` · ${counted(total, "question")}`}
+    </QuizTitle>
   );
   const change = (
-    <Button variant="quiet" className="quiz-panel__back" onClick={() => onChange(null)}>
+    <Button variant="quiet" onClick={() => onChange(null)}>
       <Icon name="swap" />
       Change what to review
     </Button>
@@ -245,13 +231,12 @@ function ReviewRunSection({
     <>
       {!run.data && heading}
       {run.isError && (
-        <div role="alert">
-          <p>Could not start the review: {run.error.message}</p>
-          <button type="button" onClick={() => run.refetch()}>
-            Try again
-          </button>
+        <>
+          <div className="my-4">
+            <LoadError message={`Could not start the review: ${run.error.message}`} onRetry={() => run.refetch()} />
+          </div>
           {change}
-        </div>
+        </>
       )}
       {run.isPending && !run.isError && (
         <>

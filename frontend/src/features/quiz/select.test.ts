@@ -1,4 +1,3 @@
-// Question selection (screens.md, "How questions are picked"). Written before the code.
 import { describe, expect, it } from "vitest";
 import type { Question, QuestionType } from "../../types";
 import { CHOICE_TYPES, FILL_IN_TYPES } from "./modes";
@@ -6,7 +5,6 @@ import { MISTAKES_REVIEW_SIZE, pickQuestions, pickReviewQuestions, REVIEW_SIZE, 
 
 const ALL_TYPES = [...FILL_IN_TYPES, ...CHOICE_TYPES];
 
-// Small seeded generator so a run can be repeated.
 function seeded(seed: number): () => number {
   let s = seed >>> 0;
   return () => {
@@ -660,10 +658,8 @@ describe("pickReviewQuestions", () => {
       random: seeded(3),
     });
     expect(run).toHaveLength(10);
-    // Every word is asked, 2 or 3 times each, and none sits next to itself.
     for (const v of vocabIds) expect(countOf(run, v)).toBeGreaterThanOrEqual(2);
     expect(minGap(run)).toBeGreaterThanOrEqual(3);
-    // With 12 mistake words, the first 10 in the order get 1 question each.
     const many = studied(12);
     const big = pickReviewQuestions({
       ...many,

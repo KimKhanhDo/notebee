@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-// S4 Quiz (screens.md, "S4 - Quiz", S4-AC1 to S4-AC14).
 import { screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, type MockDb } from "../../mocks/db";
 import { origin, renderRoutes, server } from "../../test/render";
 import type { QuizMode } from "../../types";
+import { hintLines } from "./hint";
 import { QuizPage } from "./QuizPage";
 import { ReviewPage } from "./ReviewPage";
 
@@ -29,8 +29,7 @@ const kindRadio = (kind: keyof typeof KIND_LABELS) =>
     name: KIND_LABELS[kind],
   });
 
-// Opening S4 starts a run; wait for its questions. For another kind, choose it in the switch and
-// wait for that run (the old run leaves the screen as soon as the kind changes).
+// The old run leaves the screen as soon as the kind changes, so any card after that is the new run's.
 async function start(
   url: string,
   { db = createDb(), kind = "MIXED", as }: { db?: MockDb; kind?: QuizMode; as?: string } = {},
@@ -83,6 +82,20 @@ describe("S4 Quiz", () => {
     expect(screen.queryByRole("article")).toBeNull();
   });
 
+  it("offers to try again when the lesson cannot be loaded, and then opens the quiz", async () => {
+    const failOnce = http.get(
+      `${origin}/api/lessons/les_001`,
+      () => HttpResponse.json({ message: "Something broke" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
+      { once: true },
+    );
+    const { user } = renderRoutes(routes, { url: DIALOGUE, overrides: [failOnce] });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Could not load lesson");
+
+    await user.click(within(alert).getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+  });
+
   it("goes back to the lesson", async () => {
     const { user, router } = await start(DIALOGUE);
     await user.click(screen.getByRole("link", { name: "Back to lesson" }));
@@ -127,6 +140,14 @@ describe("S4 Quiz, Fill-in", () => {
     await waitFor(() =>
       expect(db.attempts.at(-1)).toMatchObject({ questionId: q.id, userAnswer: q.answer.toUpperCase(), correct: true }),
     );
+  });
+
+  it("puts the cursor in the next typed box after Enter (S4-AC4)", async () => {
+    const db = createDb();
+    const { user } = await start(DIALOGUE, { db, kind: "FILL_IN" });
+    const [first, second] = cards();
+    await user.type(box(first), `${questionOf(db, first).answer}{Enter}`);
+    expect(document.activeElement).toBe(box(second));
   });
 
   it("counts an accepted answer as correct", async () => {
@@ -252,13 +273,45 @@ describe("S4 Quiz, multiple choice", () => {
   });
 
   it("shows a 💡 hint on request", async () => {
-    const { user } = await start(DIALOGUE, { kind: "MULTIPLE_CHOICE" });
+    const db = createDb();
+    const { user } = await start(DIALOGUE, { db, kind: "MULTIPLE_CHOICE" });
     const card = cards()[0];
+    const q = questionOf(db, card);
+    const word = db.lessons.flatMap((l) => l.vocab).find((v) => v.id === q.vocabId)!;
+    const firstLine = hintLines(q, word)[0];
     const hint = within(card).getByRole("button", { name: "Hint" });
     expect(hint.getAttribute("aria-expanded")).toBe("false");
+    expect(within(card).queryByText(firstLine)).toBeNull();
     await user.click(hint);
     expect(hint.getAttribute("aria-expanded")).toBe("true");
-    expect(card.querySelector(".hint__line")).not.toBeNull();
+    expect(within(card).getByText(firstLine)).toBeTruthy();
+  });
+
+  it("goes to the next question without gliding when motion is turned off (S4-AC4)", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    // jsdom cannot scroll and has no scrollIntoView of its own.
+    const scrolls: { id: string; behavior?: ScrollBehavior }[] = [];
+    Element.prototype.scrollIntoView = function (this: Element, how?: boolean | ScrollIntoViewOptions) {
+      scrolls.push({ id: this.id, behavior: typeof how === "object" ? how.behavior : undefined });
+    };
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+    });
+    const db = createDb();
+    const { user } = await start(DIALOGUE, { db, kind: "MULTIPLE_CHOICE" });
+    const [first, second] = cards();
+    scrolls.length = 0;
+    await tapOption(user, db, first, true);
+
+    const toNext = scrolls.filter((s) => s.id === second.id);
+    expect(toNext).not.toHaveLength(0);
+    expect(toNext.map((s) => s.behavior)).not.toContain("smooth");
   });
 
   it("Show mistakes shows only the questions answered wrong", async () => {
@@ -290,7 +343,6 @@ describe("S4 Quiz, multiple choice", () => {
 });
 
 describe("S4 end-of-quiz screen", () => {
-  // Answers every question of the run: wrong for the questions of the given words, right for the rest.
   async function finish(user: User, db: MockDb, wrongTerms: string[] = []) {
     const lesson = db.lessons.find((l) => l.id === "les_003")!;
     const wrongIds = new Set(lesson.vocab.filter((v) => wrongTerms.includes(v.term)).map((v) => v.id));
@@ -307,7 +359,7 @@ describe("S4 end-of-quiz screen", () => {
     await screen.findByRole("heading", { name: "Quiz finished" });
     expect(screen.getByText("89%")).toBeTruthy();
     expect(screen.getByText("8 / 9 correct")).toBeTruthy();
-    expect(cards()).toHaveLength(0); // the questions make way for the result, until "Show answers"
+    expect(cards()).toHaveLength(0);
   });
 
   it("lists a word answered wrong twice once, with its meaning", async () => {
@@ -392,10 +444,21 @@ describe("S4 end-of-quiz screen", () => {
     for (const card of cards())
       for (const b of within(card).queryAllByRole("button", { name: /^(?!Hint$)/ }))
         expect(b).toHaveProperty("disabled", true);
-    expect(screen.getByRole("heading", { name: "Quiz finished" })).toBeTruthy(); // the result stays on top
+    expect(screen.getByRole("heading", { name: "Quiz finished" })).toBeTruthy();
 
     await user.click(show);
     expect(cards()).toHaveLength(0);
+  });
+
+  it("shows the answers when a numbered square is pressed", async () => {
+    const db = createDb();
+    const { user } = await start(NO_TRANSCRIPT, { db, kind: "MULTIPLE_CHOICE" });
+    const total = cards().length;
+    await finish(user, db);
+
+    await user.click(screen.getByRole("button", { name: "Question 1, right" }));
+    expect(cards()).toHaveLength(total);
+    expect(screen.getByRole("button", { name: "Show answers" }).getAttribute("aria-expanded")).toBe("true");
   });
 
   it("moves the focus to the result", async () => {
@@ -445,7 +508,6 @@ describe("S4 going on with an unfinished run (Continue on S5)", () => {
     expect(kindRadio("MIXED").checked).toBe(true);
     const ids = db.sessions.find((s) => s.id === "ses_003_01")!.questionIds;
     expect(cards().map((c) => questionOf(db, c).id)).toEqual(ids);
-    // The answered ones show their answers ("Correct!") and cannot be answered again; the rest are open.
     expect(screen.getAllByText("Correct!")).toHaveLength(3);
     const tapped = within(cards()[0]).getByRole("button", { name: "running late" });
     expect(tapped.getAttribute("aria-pressed")).toBe("true");

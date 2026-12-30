@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { scrollBehavior } from "../../lib/scrollBehavior";
 import { activePart } from "./jump";
 import type { Part } from "./JumpNav";
 
 function jumpTo(id: string) {
   const heading = document.getElementById(id);
   if (!heading) return;
-  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  heading.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  heading.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   heading.focus({ preventScroll: true });
 }
 

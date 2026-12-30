@@ -1,15 +1,15 @@
-// The end-of-quiz screen (screens.md, S4-AC11 to S4-AC14): the score block (trophy, the % circled
-// in red pen, "12 / 15 correct", a short red-pen word), the buttons "Review" (a lesson quiz only),
-// "Restart", "Show answers" and "Back to lesson" ("Back to dashboard" in a review), then the words
-// answered wrong with their meanings (and, in a review, their lessons).
 import { useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router";
-import trophy from "../../assets/trophy.png";
-import { praiseFor } from "./praise";
-import type { BackLink, RunWord } from "./QuizRunView";
-import type { RunResult } from "./result";
 import { Button, TextButton } from "../../components/Button";
 import { PAGE_PATHS } from "../../constants/pagePaths";
+import type { RunResult } from "./result";
+import type { BackLink, RunWord } from "./run";
+import { ScoreBlock } from "./ScoreBlock";
+import { StudyAgain } from "./StudyAgain";
+
+// On a phone the first button has a row of its own, and the others share the next.
+const ACTION = "max-sm:flex-1 max-sm:first:basis-full";
+const MAIN_ACTION = "px-5! font-extrabold!";
 
 interface Props {
   back: BackLink;
@@ -39,96 +39,76 @@ export function QuizResult(props: Props) {
     onToggleAnswers,
     answersId,
   } = props;
-  // The question that held the focus is gone: move it here so the score is read out next.
   const navigate = useNavigate();
+  // The question that held the focus is gone: move it here so the score is read out next.
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
-  const wrong = result.wrongWords.length;
+  const note = "m-0 mx-7 mb-4.5 text-[0.9rem] font-bold max-sm:mx-4.5 max-sm:mb-3.5";
 
   return (
-    <section className="quiz-result" aria-labelledby="quiz-result-heading">
-      <div className="paper-block quiz-score">
+    <section className="grid gap-4" aria-labelledby="quiz-result-heading">
+      <div className="rounded-(--radius) bg-paper shadow-paper">
         <h2 id="quiz-result-heading" className="sr-only" ref={heading} tabIndex={-1}>
           Quiz finished
         </h2>
-        <div className="quiz-score__top">
-          <img className="quiz-score__trophy" src={trophy} alt="" width="112" height="112" />
-          <div className="quiz-score__numbers">
-            <span className="quiz-score__circled">
-              <span className="quiz-score__percent">{result.percent}%</span>
-              <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                <path d="M30 18C70 2 168 4 190 38c16 26-20 52-88 56C40 97 6 78 10 50 13 31 40 15 80 10" />
-              </svg>
-            </span>
-            <p className="quiz-score__of">
-              {result.correct} / {result.total} correct
-            </p>
-          </div>
-          <p className="quiz-score__praise pen">{praiseFor(result.percent)}</p>
-        </div>
+        <ScoreBlock percent={result.percent} correct={result.correct} total={result.total} />
 
         {saving && (
-          <p className="quiz-score__note" role="status">
+          <p className={`${note} text-ink-soft`} role="status">
             Saving answers...
           </p>
         )}
         {!saving && unsaved > 0 && (
-          <p className="quiz-score__note quiz-score__note--alert" role="alert">
+          <p className={`${note} text-red-pen`} role="alert">
             {unsaved === 1 ? "1 answer was" : `${unsaved} answers were`} not saved.{" "}
-            <TextButton onClick={onRetrySaves}>Try again</TextButton>
+            <TextButton className="font-extrabold! text-blue-ink!" onClick={onRetrySaves}>
+              Try again
+            </TextButton>
           </p>
         )}
 
-        <div className="quiz-score__actions">
+        <div className="flex flex-wrap items-center gap-2.5 px-7 pt-4.5 pb-5.5 [border-top:1px_dashed_var(--rule)] max-sm:gap-2 max-sm:px-4.5 max-sm:pt-3.5 max-sm:pb-4">
           {/* Held back while answers are saving, so S6 counts them. */}
           {showReview && (
-            <Button onClick={() => navigate(PAGE_PATHS.review)} disabled={saving}>
+            <Button
+              size="pill"
+              className={`${MAIN_ACTION} ${ACTION}`}
+              onClick={() => navigate(PAGE_PATHS.review)}
+              disabled={saving}
+            >
               Review
             </Button>
           )}
           {/* In a review there is no "Review" button, so "Restart" is the main one. */}
-          <Button className={showReview ? "button--soft" : ""} onClick={onRestart} disabled={restarting || saving}>
+          <Button
+            variant={showReview ? "soft" : "primary"}
+            size="pill"
+            className={showReview ? ACTION : `${MAIN_ACTION} ${ACTION}`}
+            onClick={onRestart}
+            disabled={restarting || saving}
+          >
             Restart
           </Button>
           <Button
-            className="button--soft"
+            variant="soft"
+            size="pill"
+            className={`aria-expanded:bg-paper aria-expanded:shadow-[inset_0_0_0_1px_var(--blue)] aria-expanded:hover:bg-blue-light ${ACTION}`}
             aria-expanded={showAnswers}
             aria-controls={answersId}
             onClick={onToggleAnswers}
           >
             Show answers
           </Button>
-          <Link className="quiz-score__back" to={back.to}>
+          <Link
+            className="ml-auto px-1 py-1.5 text-[0.92rem] font-bold text-ink-soft underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 hover:text-blue-ink hover:decoration-current max-sm:m-0 max-sm:basis-full max-sm:text-center"
+            to={back.to}
+          >
             {back.label}
           </Link>
         </div>
       </div>
 
-      {wrong > 0 && (
-        <div className="paper-block quiz-again">
-          <h3>
-            Words to study again{" "}
-            <span className="quiz-again__count pen">
-              {wrong}
-              <svg viewBox="0 0 34 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                <path d="M8 5C17 1 30 3 31 13c1 9-9 14-17 14C6 27 2 21 3 14 4 9 9 6 15 5" />
-              </svg>
-            </span>
-          </h3>
-          <ul aria-label="Words to study again">
-            {result.wrongWords.map((v) => (
-              <li key={v.id}>
-                <strong>
-                  <span className="highlight">{v.term}</span>
-                  <span className="sr-only">: </span>
-                </strong>
-                <span lang="vi">{v.meaning}</span>
-                {v.lessonTitle && <span className="quiz-again__lesson">{v.lessonTitle}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {result.wrongWords.length > 0 && <StudyAgain words={result.wrongWords} />}
     </section>
   );
 }
