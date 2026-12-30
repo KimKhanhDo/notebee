@@ -5,31 +5,31 @@ import { Button } from "../../components/Button";
 export function WaitingCard({ what, onCancel }: { what: string; onCancel?: () => void }) {
   return (
     <section
-      className="mx-auto mt-12 mb-0 max-w-[39rem] rounded-(--radius) bg-paper p-(--pad) text-center shadow-paper"
+      className="mx-auto mt-12 max-w-[39rem] rounded-(--radius) bg-paper p-(--pad) text-center shadow-paper"
       role="status"
     >
       <img
-        className="mx-auto mt-0 mb-1.5 block size-30 animate-bee-bob motion-reduce:animate-none"
+        className="mx-auto mb-1.5 size-30 animate-bee-bob motion-reduce:animate-none"
         src={honeybee}
         alt=""
         width={120}
         height={120}
       />
-      <h1 className="mt-0 mb-1.5 text-xl">
+      <h1 className="mb-1.5 text-xl font-bold">
         <span className="animate-highlighter-swipe box-decoration-clone px-[9px] highlighter-swipe motion-reduce:animate-none motion-reduce:bg-size-[100%_100%]">
           Making your notes...
         </span>
       </h1>
-      <p className="mx-auto mt-0 mb-5.5 max-w-[46ch] text-ink-soft">
+      <p className="mx-auto mb-5.5 max-w-[46ch] text-ink-soft">
         This can take up to a minute. The lesson opens when the notes are ready.
       </p>
       {what && (
-        <span className="mt-0 mb-5.5 inline-block max-w-full truncate rounded-pill bg-blue-tint px-3.5 py-1.5 text-[0.88rem] font-bold text-blue-ink">
+        <span className="mb-5.5 inline-block max-w-full truncate rounded-pill bg-blue-tint px-3.5 py-1.5 text-[0.88rem] font-bold text-blue-ink">
           {what}
         </span>
       )}
       {/* It only loops: the app cannot know how far the AI has got. */}
-      <div className="relative mx-auto my-0 h-10 max-w-75" aria-hidden="true">
+      <div className="relative mx-auto h-10 max-w-75" aria-hidden="true">
         <span className="absolute right-0 bottom-1.5 left-0 h-2 overflow-hidden rounded-pill bg-blue-tint">
           <span className="block h-full w-[12%] animate-honey-fill rounded-[inherit] bg-[linear-gradient(90deg,var(--highlighter),var(--color-honey))] motion-reduce:w-[45%] motion-reduce:animate-none" />
         </span>

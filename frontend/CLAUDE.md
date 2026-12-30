@@ -6,7 +6,8 @@ The rules for this code are in [docs/standards/frontend.md](../docs/standards/fr
 
 The prototype does not follow every standard yet. Until its clean-up piece in the [roadmap](../plans/roadmap.md) is done:
 
-- Tailwind knows only the values named in `src/styles/theme.css`: `bg-red-500` gives nothing, without a warning. Its reset (Preflight) is off until Clean-up 9, so headings, lists and buttons keep the browser's margins and borders unless a class removes them.
+- Tailwind knows only the values named in `src/styles/theme.css`, so `bg-red-500` gives nothing. Lint reports an unknown class in a `className` and in constants with an upper-case name (`BUTTON`, `VARIANT`), so keep class texts there. It does not read an array of objects, such as `COLUMNS`. An upper-case constant in a `.tsx` file that holds other text has to be left out in `.oxlintrc.json`.
+- Tailwind's reset (Preflight) is on: headings, lists, buttons and paragraphs have no margin, size, weight or border until a class gives them one, and an `<svg>` or `<img>` is a block.
 - Leave a space between a class name and `${`: Tailwind does not see the class in `` `rounded-sm${on ? " x" : ""}` ``, so it has no styling unless another file happens to use it too.
 - Plain CSS rules win over Tailwind classes on the same element, because they are outside its layers: `lesson-reading.css`, and the ring of `:focus-visible` in `base.css`. An `@utility` is inside them and does not: do not set the same property with it and with another class on one element. When a component moves to Tailwind, take its old class off, and check the classes that stay for rules that used to lose.
 - Buttons are `Button`, `ButtonLink` and `TextButton` (`components/Button.tsx`), a card over the page is an `OverlayCard`, and the boxes of a form are `TextInput`, `TextArea` and `SelectBox` (`components/TextFields.tsx`). To change one, use `size`, `variant` or `className`.

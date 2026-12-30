@@ -1,23 +1,13 @@
 @layer base {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
   html {
     background: var(--ground);
     color: var(--ink);
     font-family: var(--font);
     font-size: 100%;
-    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     accent-color: var(--blue);
     caret-color: var(--blue);
-  }
-
-  body {
-    margin: 0;
+    -webkit-tap-highlight-color: initial; /* Preflight's "transparent" shows nothing for a tap on a phone */
   }
 
   ::selection {
@@ -39,6 +29,7 @@
 
   a {
     color: var(--blue);
+    text-decoration: underline;
     text-underline-offset: 3px;
   }
 

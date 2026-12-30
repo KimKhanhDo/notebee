@@ -13,8 +13,8 @@ interface Props {
 export function LevelField({ level, onChange, error }: Props) {
   const name = useId();
   return (
-    <fieldset className="m-0 border-0 p-0" aria-invalid={!!error || undefined}>
-      <legend className="mb-1.5 p-0 text-[0.88rem] font-extrabold">
+    <fieldset aria-invalid={!!error || undefined}>
+      <legend className="mb-1.5 text-[0.88rem] font-extrabold">
         Level
         <RequiredStar />
       </legend>
@@ -24,7 +24,7 @@ export function LevelField({ level, onChange, error }: Props) {
         {LEVELS.map((l) => (
           <label key={l.value} className="group relative max-sm:flex-1">
             <input
-              className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
+              className="peer absolute inset-0 cursor-pointer opacity-0"
               type="radio"
               name={name}
               value={l.value}

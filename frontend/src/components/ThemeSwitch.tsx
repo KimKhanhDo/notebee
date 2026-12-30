@@ -7,7 +7,7 @@ export function ThemeSwitch() {
   const choice = useThemeChoice();
   const name = useId();
   return (
-    <fieldset className="m-0 flex w-full min-w-0 gap-[3px] rounded-sm border-0 bg-blue-tint p-[3px]">
+    <fieldset className="flex w-full min-w-0 gap-[3px] rounded-sm bg-blue-tint p-[3px]">
       <legend className="sr-only">Theme</legend>
       {THEME_CHOICES.map((c) => (
         <label

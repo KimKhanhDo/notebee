@@ -45,7 +45,7 @@ export function ReviewRunSection({ request, onChange }: Props) {
       )}
       {run.isPending && !run.isError && (
         <>
-          <p>Loading questions...</p>
+          <p className="my-4">Loading questions...</p>
           {change}
         </>
       )}

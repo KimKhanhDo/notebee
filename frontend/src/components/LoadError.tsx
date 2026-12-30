@@ -11,7 +11,7 @@ export function LoadError({ message, onRetry, action = "Try again", look = "card
   const card = look === "card";
   return (
     <div role="alert" className={card ? "rounded-(--radius) bg-paper p-(--pad) shadow-paper" : undefined}>
-      <p>{message}</p>
+      <p className="my-4">{message}</p>
       <Button size={card ? "medium" : "normal"} className={card ? undefined : "mt-3"} onClick={onRetry}>
         {action}
       </Button>

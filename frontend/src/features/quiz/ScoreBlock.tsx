@@ -29,11 +29,11 @@ export function ScoreBlock({ percent, correct, total }: { percent: number; corre
             />
           </svg>
         </span>
-        <p className="m-0 mt-4.5 text-[1.1rem] font-bold text-ink-soft max-sm:mt-4">
+        <p className="mt-4.5 text-[1.1rem] font-bold text-ink-soft max-sm:mt-4">
           {correct} / {total} correct
         </p>
       </div>
-      <p className="m-0 mt-1.5 ml-auto [transform:rotate(-5deg)] self-start pen text-[1.8rem] whitespace-nowrap max-sm:absolute max-sm:top-23 max-sm:right-5 max-sm:m-0 max-sm:text-[1.4rem]">
+      <p className="mt-1.5 ml-auto [transform:rotate(-5deg)] self-start pen text-[1.8rem] whitespace-nowrap max-sm:absolute max-sm:top-23 max-sm:right-5 max-sm:m-0 max-sm:text-[1.4rem]">
         {praiseFor(percent)}
       </p>
     </div>

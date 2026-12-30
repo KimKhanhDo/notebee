@@ -63,7 +63,7 @@ export function ReviewChoices({ initial, onStart }: Props) {
       {title}
 
       {hasAnsweredNothing(counts.data) && (
-        <p className="m-0 flex items-center gap-3.5 rounded-sm bg-blue-tint px-4.5 py-3.5 font-bold text-blue-ink">
+        <p className="flex items-center gap-3.5 rounded-sm bg-blue-tint px-4.5 py-3.5 font-bold text-blue-ink">
           <img className="size-8.5 flex-none" src={honeybee} alt="" width="34" height="34" />
           Answer a few questions in a lesson first. Your words will show up here.
         </p>

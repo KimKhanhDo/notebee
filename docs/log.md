@@ -37,7 +37,10 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** the second half of Clean-up 8, the choices on S6. `review.css`, `paper-block` and `level-tag` are gone, `ReviewPage.tsx` is split, and its rules are in `reviewRules.ts`. The old and the new app were compared element by element in 17 states (light and dark, 1280 and 390 px, with hover, focus, ticked lessons and a new learner): the same.
   - **Learned:** the disk of this Mac ignores capitals, so `ReviewChoices.tsx` and `reviewChoices.ts` cannot stand side by side: an import finds the wrong one here and the right one on GitHub.
   - **For Clean-up 9:** in dark, the white tick in the tick boxes on S6 is hard to see on the light blue, about 2.2 to 1. The topic boxes use the darker `--on-blue` there. Changing it is a change in the look, so Kim sees it first.
-- **Next:** Clean-up 9.
+- **Done:** the first half of Clean-up 9. Tailwind's reset (Preflight) is on, the classes that only undid the browser's styling are gone, and lint fails on an unknown class name. The old and the new app were compared element by element in 1278 states (S1 to S7, light and dark, 1280 and 390 px, with hover, focus, errors and open cards), in Chrome: no visible difference. Not checked in Safari or on an iPhone.
+  - **Learned:** Preflight takes away the flash an iPhone shows on a tap; `base.css` gives it back.
+  - The old CSS files were already gone after Clean-up 8.
+- **Next:** the second half of Clean-up 9: lint limits on the length of files and functions and on complexity, and the folders. Tried with a complexity limit of 15 and 200 lines a file: over it are `QuizPage`, `WordForm`, `ReviewChoices`, `pickReviewQuestions` in `select.ts`, `check-mocks.mjs`, and `types.ts` and `mocks/handlers.ts`, which Screens 1 splits. The folders `lesson-detail` and `quiz` hold over 40 files each. If they get subfolders, the lint rule that keeps features apart has to follow: its pattern counts the `../`.
 - **Waiting for Kim:** may the tick on S6 become dark in dark mode, as in the topic boxes?
 
 ## 29/12/2026

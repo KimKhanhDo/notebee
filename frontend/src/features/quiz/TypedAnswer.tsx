@@ -4,7 +4,7 @@ import type { AnswerState } from "./run";
 
 // 16px on a touch screen, or iPhone Safari zooms in on the box. No Enter sign there, so less room for it.
 const BOX =
-  "h-10.5 w-full rounded-sm border-none py-0 pr-30 pl-3.5 [font-family:inherit] text-[0.98rem] leading-[inherit] placeholder:font-bold placeholder:tracking-[0.12em] placeholder:text-[color-mix(in_srgb,var(--ink-soft)_85%,transparent)] pointer-coarse:text-base [@media(hover:none)_and_(pointer:coarse)]:pr-11";
+  "h-10.5 w-full rounded-sm pr-30 pl-3.5 text-[0.98rem] placeholder:font-bold placeholder:tracking-[0.12em] placeholder:text-[color-mix(in_srgb,var(--ink-soft)_85%,transparent)] pointer-coarse:text-base [@media(hover:none)_and_(pointer:coarse)]:pr-11";
 
 // "!": the ring of ":focus-visible" in base.css is outside Tailwind's layers and would hide the box's line.
 const LOOK = {
@@ -33,7 +33,7 @@ export function TypedAnswer({ letterBoxes, answer, onAnswer }: Props) {
       }}
     >
       <label className="block">
-        <span className="m-0 mb-1.5 block text-[0.82rem] font-extrabold text-ink-soft">Your answer</span>
+        <span className="mb-1.5 block text-[0.82rem] font-extrabold text-ink-soft">Your answer</span>
         <span className="relative block">
           <input
             type="text"

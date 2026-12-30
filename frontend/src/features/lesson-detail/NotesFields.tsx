@@ -33,15 +33,15 @@ export function GrammarFields({ draft, onChange }: Props) {
     setPoints(draft.grammar.map((g, j) => (j === i ? { ...g, ...changes } : g)));
 
   return (
-    <fieldset className={`m-0 border-x-0 border-b-0 px-0 pb-0 ${DIVIDED}`}>
+    <fieldset className={DIVIDED}>
       {/* Floated legends sit inside their boxes, under the line, not on it; what follows clears them. */}
-      <legend className={`float-left mx-0 mt-0 mb-3 w-full p-0 ${HEADING}`}>Grammar</legend>
+      <legend className={`float-left mb-3 w-full ${HEADING}`}>Grammar</legend>
       {draft.grammar.map((g, i) => (
         <fieldset
           key={i}
-          className="relative clear-both mx-0 mt-3 mb-0 rounded-[16px] border-0 px-4 pt-3.5 pb-4 shadow-[inset_0_0_0_1.5px_var(--rule)]"
+          className="relative clear-both mt-3 rounded-[16px] px-4 pt-3.5 pb-4 shadow-[inset_0_0_0_1.5px_var(--rule)]"
         >
-          <legend className="float-left mb-3 p-0 font-hand text-[1.15rem] text-blue">Grammar point {i + 1}</legend>
+          <legend className="float-left mb-3 font-hand text-[1.15rem] text-blue">Grammar point {i + 1}</legend>
           <Button
             variant="dangerQuiet"
             size="small"

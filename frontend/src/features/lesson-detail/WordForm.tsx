@@ -38,11 +38,11 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
 
   return (
     <form
-      className="mx-0 mt-2 mb-2.5 grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3.5 rounded-[16px] bg-paper p-4.5 shadow-[inset_0_0_0_2px_var(--blue),0_8px_24px_-14px_rgb(31_42_68/0.35)] [&>[role=alert]]:col-span-full [&>[role=alert]]:m-0"
+      className="mt-2 mb-2.5 grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3.5 rounded-[16px] bg-paper p-4.5 shadow-[inset_0_0_0_2px_var(--blue),0_8px_24px_-14px_rgb(31_42_68/0.35)] [&>[role=alert]]:col-span-full [&>[role=alert]]:m-0"
       onSubmit={submit}
       aria-label={word ? `Edit ${word.term}` : "New word"}
     >
-      <p className="col-span-full m-0 font-black" aria-hidden="true">
+      <p className="col-span-full font-black" aria-hidden="true">
         {word ? `Edit "${word.term}"` : "New word"}
       </p>
       <label className={BOX_LABEL}>
@@ -89,7 +89,7 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
         </datalist>
       </label>
       {error && <FieldError alert>{error}</FieldError>}
-      <div className="col-span-full m-0 flex flex-wrap items-center gap-2.5">
+      <div className="col-span-full flex flex-wrap items-center gap-2.5">
         <Button type="submit" disabled={saving}>
           {saving ? "Saving..." : word ? "Save word" : "Add word"}
         </Button>

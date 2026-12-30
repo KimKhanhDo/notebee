@@ -62,7 +62,7 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
       {/* Invisible, not removed, so the column does not move when it appears. */}
       <button
         type="button"
-        className="mt-[18px] mr-0 mb-0 ml-3 inline-flex flex-none cursor-pointer items-center gap-[7px] self-start rounded-pill border-0 bg-blue py-2 pr-4 pl-[13px] [font-family:inherit] text-sm leading-[1.2] font-bold text-on-blue transition-[background-color] hover:bg-blue-hover disabled:invisible"
+        className="mt-[18px] ml-3 inline-flex flex-none cursor-pointer items-center gap-[7px] self-start rounded-pill bg-blue py-2 pr-4 pl-[13px] text-sm leading-[1.2] font-bold text-on-blue transition-[background-color] hover:bg-blue-hover disabled:invisible"
         onClick={() => {
           onClear();
           // The button hides once pressed: keep a keyboard user in the filters.
@@ -82,7 +82,7 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
         Clear filters
       </button>
       {(topics.isError || series.isError) && (
-        <p role="alert" className="mx-3 mt-3 mb-0 text-sm text-red-pen">
+        <p role="alert" className="mx-3 mt-3 text-sm text-red-pen">
           Could not load the topic or series list.{" "}
           <TextButton
             onClick={() => {

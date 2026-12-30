@@ -19,7 +19,7 @@ export function QuestionSquares({ questions, answers, nextOpen, onSquare }: Prop
   return (
     // The padding, taken off the margins again, keeps the sideways scroll from cutting off the focus ring.
     <ol
-      className="m-0 mt-4 mb-4.5 grid list-none grid-cols-[repeat(7,1fr)] gap-1.25 p-0 max-[60rem]:-mx-1 max-[60rem]:mt-2 max-[60rem]:mb-2.5 max-[60rem]:flex max-[60rem]:scroll-px-1 max-[60rem]:[scrollbar-width:none] max-[60rem]:gap-1.5 max-[60rem]:overflow-x-auto max-[60rem]:p-1"
+      className="mt-4 mb-4.5 grid grid-cols-[repeat(7,1fr)] gap-1.25 max-[60rem]:-mx-1 max-[60rem]:mt-2 max-[60rem]:mb-2.5 max-[60rem]:flex max-[60rem]:scroll-px-1 max-[60rem]:[scrollbar-width:none] max-[60rem]:gap-1.5 max-[60rem]:overflow-x-auto max-[60rem]:p-1"
       aria-label="Questions"
     >
       {questions.map((q, i) => {
@@ -30,7 +30,7 @@ export function QuestionSquares({ questions, answers, nextOpen, onSquare }: Prop
           <li key={q.id} className="max-[60rem]:flex-[0_0_40px]">
             <button
               type="button"
-              className={`grid h-8 w-full cursor-pointer place-items-center rounded-[8px] border-none p-0 [font-family:inherit] text-[0.78rem] leading-[inherit] font-extrabold tabular-nums transition-[background-color,box-shadow] duration-200 max-[60rem]:h-10 max-[60rem]:text-[0.85rem] ${LOOK[state]}`}
+              className={`grid h-8 w-full cursor-pointer place-items-center rounded-[8px] text-[0.78rem] font-extrabold tabular-nums transition-[background-color,box-shadow] duration-200 max-[60rem]:h-10 max-[60rem]:text-[0.85rem] ${LOOK[state]}`}
               aria-label={`Question ${i + 1}${said}`}
               onClick={() => onSquare(q)}
             >

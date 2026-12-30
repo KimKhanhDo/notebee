@@ -71,7 +71,7 @@ export function LessonSheet({
 
       {list.length > 0 && (
         <>
-          <ol className="m-0 list-none p-0" aria-label="Lesson list">
+          <ol aria-label="Lesson list">
             {shown.map((l, i) => (
               <LessonRow key={l.id} lesson={l} number={current.start + i + 1} />
             ))}

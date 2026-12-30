@@ -4,7 +4,7 @@ export function StudyAgain({ words }: { words: RunWord[] }) {
   const withLessons = words.some((v) => v.lessonTitle); // in a review
   return (
     <div className="rounded-(--radius) bg-paper p-(--pad) shadow-paper">
-      <h3 className="m-0 mb-1.5 flex items-center gap-2.5 text-md font-extrabold">
+      <h3 className="mb-1.5 flex items-center gap-2.5 text-md font-extrabold">
         Words to study again{" "}
         <span className="relative inline-grid h-7.5 w-8.5 place-items-center pen text-[1.25rem]">
           {words.length}
@@ -19,7 +19,7 @@ export function StudyAgain({ words }: { words: RunWord[] }) {
           </svg>
         </span>
       </h3>
-      <ul className="m-0 list-none p-0" aria-label="Words to study again">
+      <ul aria-label="Words to study again">
         {words.map((v) => (
           <li
             key={v.id}

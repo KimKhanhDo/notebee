@@ -53,8 +53,8 @@ export function AddLessonForm() {
         />
       )}
       <section data-medium-wide hidden={waiting}>
-        <div className="mt-0 mb-4.5 flex items-center justify-between gap-4">
-          <h1 className="m-0 font-extrabold text-blue-ink">Add lesson</h1>
+        <div className="mb-4.5 flex items-center justify-between gap-4">
+          <h1 className="text-[2em] font-extrabold text-blue-ink">Add lesson</h1>
           {/* The negative margins make a bigger tap area without moving the word. */}
           <Link
             className="font-bold text-blue-ink no-underline hover:underline pointer-coarse:-mx-2 pointer-coarse:-my-2.5 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:px-2"
@@ -103,11 +103,11 @@ export function AddLessonForm() {
             </div>
 
             <section className="mt-6 pt-5 [border-top:1px_dashed_var(--rule)]" aria-labelledby={`${id}-info`}>
-              <div className="mt-0 mb-3.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h2 id={`${id}-info`} className="m-0 text-base font-black">
+              <div className="mb-3.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 id={`${id}-info`} className="text-base font-black">
                   Lesson info
                 </h2>
-                <p className="m-0 text-[0.85rem] font-semibold text-ink-soft">
+                <p className="text-[0.85rem] font-semibold text-ink-soft">
                   {withLink ? "Optional: left empty, it is filled in from the page" : "Optional"}
                 </p>
               </div>
@@ -125,7 +125,7 @@ export function AddLessonForm() {
               <Button type="submit" disabled={!ready} aria-describedby={`${id}-missing`} ref={createBox}>
                 Create lesson
               </Button>
-              <p id={`${id}-missing`} className="m-0 text-[0.88rem] font-semibold text-ink-soft" aria-live="polite">
+              <p id={`${id}-missing`} className="text-[0.88rem] font-semibold text-ink-soft" aria-live="polite">
                 {missing ?? "Takes about a minute."}
               </p>
             </div>

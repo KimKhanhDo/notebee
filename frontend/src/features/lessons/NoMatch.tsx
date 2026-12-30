@@ -7,12 +7,12 @@ export function NoMatch({ filters, onClearSearch }: { filters: LessonFilters; on
   // No button here: "Clear filters" above is the way out.
   if (!filters.q) return <p className={NOTE}>No lessons match these filters.</p>;
   const filtered = countChosen(filters) > 0;
-  // "!" because TextButton sets its own colour and font.
+  // "!" because TextButton sets its own colour.
   return (
     <p className={NOTE}>
       No lessons match <strong className="text-ink">"{filters.q}"</strong>
       {filtered ? " with these filters." : "."}{" "}
-      <TextButton className="font-bold! text-blue-ink! underline-offset-3" onClick={onClearSearch}>
+      <TextButton className="font-bold text-blue-ink! underline-offset-3" onClick={onClearSearch}>
         Clear search
       </TextButton>
     </p>

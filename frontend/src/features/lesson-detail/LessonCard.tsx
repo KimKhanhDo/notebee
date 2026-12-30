@@ -12,7 +12,7 @@ import { VideoPlayer } from "./VideoPlayer";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 
 // "!" where Button's own size says otherwise.
-const CARD_BUTTON = "h-9 min-h-9! gap-1.5! px-3.5! py-0! text-[0.88rem]! [&_svg]:size-[15px]!";
+const CARD_BUTTON = "h-9 min-h-9! gap-1.5! px-3.5! py-0! text-[0.88rem] [&_svg]:size-[15px]!";
 
 interface Props {
   lesson: Lesson;
@@ -36,8 +36,8 @@ export function LessonCard({ lesson, generate, onEdit, audio, audioSrc, parts, r
         <div className="flex items-start gap-6 max-sm:flex-col max-sm:gap-4">
           <div className="min-w-0 flex-1">
             <LessonInfo lesson={lesson} />
-            <h1 className="mx-0 mt-7 mb-2 text-xl font-black text-blue-ink max-sm:text-[1.55rem]">{lesson.title}</h1>
-            {lesson.description && <p className="m-0 max-w-[60ch] text-ink-soft">{lesson.description}</p>}
+            <h1 className="mt-7 mb-2 text-xl font-black text-blue-ink max-sm:text-[1.55rem]">{lesson.title}</h1>
+            {lesson.description && <p className="max-w-[60ch] text-ink-soft">{lesson.description}</p>}
           </div>
           <div className="flex flex-none gap-2.5 max-sm:w-full max-sm:*:flex-1">
             {owner && (

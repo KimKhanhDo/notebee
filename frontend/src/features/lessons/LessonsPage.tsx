@@ -47,7 +47,7 @@ export function LessonsPage() {
         className="sticky top-0 z-5 flex flex-col gap-4 bg-ground pt-8 shadow-[-24px_0_0_var(--ground),24px_0_0_var(--ground)] max-md:contents"
         ref={head}
       >
-        <h1 className="m-0 text-xl font-extrabold text-blue-ink max-md:pt-5 max-md:pb-3">Lessons</h1>
+        <h1 className="text-xl font-extrabold text-blue-ink max-md:pt-5 max-md:pb-3">Lessons</h1>
         <LessonsBar
           text={search.text}
           onText={search.setText}

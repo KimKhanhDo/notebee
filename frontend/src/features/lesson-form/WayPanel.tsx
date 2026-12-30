@@ -9,7 +9,7 @@ import { PdfDrop } from "./PdfDrop";
 import { panelId, tabId, WAYS } from "./ways";
 
 const NAME = "text-[1.05rem] font-black";
-const COUNT = "mt-1 mb-0 text-right text-[0.8rem] font-semibold text-ink-soft";
+const COUNT = "mt-1 text-right text-[0.8rem] font-semibold text-ink-soft";
 
 interface Props {
   id: string;
@@ -27,7 +27,7 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: Props) {
   // or the link is used: a file input's selection cannot be set back from state.
   return (
     <div id={panelId(id)} role="tabpanel" aria-labelledby={tabId(id, transcript.tab)} hidden={!transcript.otherWay}>
-      <div className="mt-0 mb-2.5 flex flex-wrap items-center gap-2.5">
+      <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
         <span className="grid size-7 place-items-center rounded-[8px] bg-blue-tint text-blue [&_svg]:size-4">
           {way.icon}
         </span>

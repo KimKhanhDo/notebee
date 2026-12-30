@@ -103,7 +103,7 @@ export function QuizRunView(props: Props) {
         />
         {showAnswers && (
           <section aria-labelledby="run-answers-heading">
-            <h2 className="mx-0 mt-2 mb-3 text-md font-extrabold text-ink-soft" id="run-answers-heading">
+            <h2 className="mt-2 mb-3 text-md font-extrabold text-ink-soft" id="run-answers-heading">
               Your answers
             </h2>
             <QuestionList {...cards} questions={run.questions} readOnly id="run-answers" />
@@ -115,7 +115,7 @@ export function QuizRunView(props: Props) {
     main = (
       <>
         {visible.length === 0 && (
-          <p className="m-0 rounded-(--radius) bg-paper p-(--pad) text-center text-ink-soft shadow-paper">
+          <p className="rounded-(--radius) bg-paper p-(--pad) text-center text-ink-soft shadow-paper">
             <b className="mb-1 block text-[1.05rem] text-ink">No mistakes so far.</b> Press "Show mistakes" again to see
             every question.
           </p>

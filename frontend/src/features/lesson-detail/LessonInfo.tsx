@@ -8,7 +8,7 @@ const TEXT = "text-ink-soft max-sm:basis-full sm:before:mr-1.5 sm:before:ml-0.5 
 export function LessonInfo({ lesson }: { lesson: Lesson }) {
   const source = lesson.source ? sourceDisplay(lesson.source) : undefined;
   return (
-    <ul className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0 text-sm" aria-label="Lesson info">
+    <ul className="flex flex-wrap items-center gap-1.5 text-sm" aria-label="Lesson info">
       <li>
         <LevelTag level={lesson.level} className="text-[0.78rem]" />
       </li>

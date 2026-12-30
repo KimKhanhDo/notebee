@@ -40,7 +40,7 @@ export function useSignOut() {
     button: (
       <button
         type="button"
-        className={`${SIDEBAR_ITEM} ${asking ? "bg-rule-soft text-ink" : "bg-transparent text-ink-soft hover:text-ink"}`}
+        className={`${SIDEBAR_ITEM} ${asking ? "bg-rule-soft text-ink" : "text-ink-soft hover:text-ink"}`}
         onClick={press}
         disabled={signOut.isPending}
         ref={signOutButton}

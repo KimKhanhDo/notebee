@@ -2,7 +2,7 @@ import type { TranscriptSegment } from "../../types";
 import { VocabText } from "./VocabText";
 
 const BOX =
-  "thin-scrollbar m-0 max-h-[440px] overflow-y-auto rounded-sm bg-paper ruled-[32px] px-4 py-1.5 leading-[32px] shadow-[inset_0_0_0_1.5px_var(--rule-soft)] max-sm:max-h-[360px]";
+  "thin-scrollbar max-h-[440px] overflow-y-auto rounded-sm bg-paper ruled-[32px] px-4 py-1.5 leading-[32px] shadow-[inset_0_0_0_1.5px_var(--rule-soft)] max-sm:max-h-[360px]";
 
 // mb-[32px] is one ruled line.
 const PARAGRAPH =
@@ -21,7 +21,7 @@ export function Transcript({ segments, terms }: { segments: TranscriptSegment[];
             className="grid grid-cols-[5.5rem_1fr] gap-2.5 max-sm:grid-cols-[1fr] max-sm:gap-0 max-sm:pb-1"
           >
             <dt className="font-extrabold text-blue-ink">{s.speaker}</dt>
-            <dd className="m-0 font-read">
+            <dd className="font-read">
               <VocabText text={s.text} terms={terms} highlight />
             </dd>
           </div>
@@ -31,7 +31,7 @@ export function Transcript({ segments, terms }: { segments: TranscriptSegment[];
   }
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll box: the keyboard must reach it to scroll
-    <ol className={`${BOX} list-none [counter-reset:para]`} tabIndex={0} aria-label="Transcript">
+    <ol className={`${BOX} [counter-reset:para]`} tabIndex={0} aria-label="Transcript">
       {sorted.map((s) => (
         <li key={s.order} className={PARAGRAPH}>
           <span>

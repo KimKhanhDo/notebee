@@ -9,8 +9,8 @@ export function AddLessonPage() {
   if (me.data && !me.data.canAddLessons)
     return (
       <section>
-        <h1>Add lesson</h1>
-        <p>Only a lesson owner can add lessons.</p>
+        <h1 className="my-[0.67em] text-[2em] font-bold">Add lesson</h1>
+        <p className="my-4">Only a lesson owner can add lessons.</p>
         <Link to={PAGE_PATHS.lessons}>Back to lessons</Link>
       </section>
     );

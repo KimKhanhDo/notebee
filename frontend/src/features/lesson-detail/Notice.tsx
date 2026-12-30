@@ -19,7 +19,7 @@ export function Notice({ tone, small = false, children }: Props) {
   const Box = tone === "error" ? "p" : "div";
   return (
     <Box
-      className={`mx-0 mb-0 flex items-center font-bold [&>p]:m-0 [&>svg]:flex-none ${TONE[tone]} ${small ? SMALL : NORMAL}`}
+      className={`flex items-center font-bold [&>svg]:flex-none ${TONE[tone]} ${small ? SMALL : NORMAL}`}
       role={tone === "error" ? "alert" : "status"}
     >
       {children}

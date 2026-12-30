@@ -6,25 +6,25 @@ const CARD =
 
 const BAR_CARD = {
   card: "px-5 pt-5 pb-4 md:hidden",
-  text: "mt-0 mb-4 text-ink-soft",
+  text: "mb-4 text-ink-soft",
 };
 
 const PLACE = {
   // z 9 and 11: the bottom bar (z 10) stays undimmed and usable.
-  aboveBar: { ...BAR_CARD, scrim: "z-9 bg-scrim/28 md:hidden", layer: "z-11", title: "mt-0 mb-1 text-lg" },
+  aboveBar: { ...BAR_CARD, scrim: "z-9 bg-scrim/28 md:hidden", layer: "z-11", title: "mb-1 text-lg font-bold" },
   // Over the bottom bar too, so "Sign out?" cannot open on top of this card.
   coverBar: {
     ...BAR_CARD,
     scrim: "z-11 bg-scrim/28 md:hidden",
     layer: "z-12",
-    title: "mx-1.5 mt-0 mb-2 text-lg font-extrabold text-ink",
+    title: "mx-1.5 mb-2 text-lg font-extrabold text-ink",
   },
   centred: {
     scrim: "z-20 bg-scrim/30 backdrop-blur-[2.5px]",
     layer: "z-21",
     card: "px-7 py-6 text-center md:top-1/2 md:right-auto md:bottom-auto md:left-1/2 md:w-95 md:-translate-x-1/2 md:-translate-y-1/2",
-    title: "mt-0 mb-1.5 text-lg",
-    text: "mx-auto mt-0 mb-5 max-w-[32ch] text-ink-soft",
+    title: "mb-1.5 text-lg font-bold",
+    text: "mx-auto mb-5 max-w-[32ch] text-ink-soft",
   },
 };
 

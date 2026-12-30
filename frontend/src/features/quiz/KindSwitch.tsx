@@ -12,13 +12,13 @@ interface Props {
 export function KindSwitch({ kind, onChange, disabled, className = "" }: Props) {
   const name = useId();
   return (
-    <fieldset className={`m-0 min-w-0 border-none p-0 disabled:opacity-60 ${className}`} disabled={disabled}>
-      <legend className="m-0 mb-1.5 p-0 text-[0.82rem] font-extrabold text-ink-soft">Kind of questions</legend>
+    <fieldset className={`min-w-0 disabled:opacity-60 ${className}`} disabled={disabled}>
+      <legend className="mb-1.5 text-[0.82rem] font-extrabold text-ink-soft">Kind of questions</legend>
       <div className="flex gap-1 rounded-sm bg-blue-tint p-1">
         {QUIZ_KINDS.map((k) => (
           <label key={k.value} className="group relative flex-1">
             <input
-              className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
+              className="peer absolute inset-0 cursor-pointer opacity-0"
               type="radio"
               name={name}
               value={k.value}

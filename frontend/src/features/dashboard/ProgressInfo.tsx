@@ -32,7 +32,7 @@ export function ProgressInfo() {
       <button
         type="button"
         ref={button}
-        className="grid size-9 cursor-pointer place-items-center rounded-pill border-0 bg-transparent p-0 text-ink-soft transition-[background-color,color] duration-150 hover:bg-blue-tint hover:text-blue-ink aria-expanded:bg-blue-tint aria-expanded:text-blue-ink [&_svg]:size-6"
+        className="grid size-9 cursor-pointer place-items-center rounded-pill text-ink-soft transition-[background-color,color] duration-150 hover:bg-blue-tint hover:text-blue-ink aria-expanded:bg-blue-tint aria-expanded:text-blue-ink [&_svg]:size-6"
         aria-label="What these numbers mean"
         aria-expanded={open}
         aria-controls={cardId}
@@ -47,7 +47,7 @@ export function ProgressInfo() {
         hidden={!open}
       >
         {MEANINGS.map(([name, meaning]) => (
-          <p key={name} className="mt-0 mb-2.5 text-sm leading-normal last:mb-0">
+          <p key={name} className="mb-2.5 text-sm leading-normal last:mb-0">
             <strong className="text-blue-ink">{name}:</strong> {meaning}
           </p>
         ))}

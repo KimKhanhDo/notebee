@@ -71,7 +71,7 @@ export function EditView({ lesson, onLeave }: Props) {
   return (
     <article className="flex flex-col gap-[18px]" data-lesson-wide>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="m-0 text-xl font-black">Edit lesson</h1>
+        <h1 className="text-xl font-black">Edit lesson</h1>
         <span className="font-bold text-ink-soft">{lesson.title}</span>
         <div className="ml-auto flex gap-2.5">
           <Button variant="quiet" onClick={cancel} disabled={save.isPending || wordBusy} ref={cancelButton}>
@@ -91,7 +91,7 @@ export function EditView({ lesson, onLeave }: Props) {
         />
       )}
       {wordFormOpen && (
-        <p className="mx-0 -mt-1.5 mb-0 flex items-center justify-end gap-2.5 text-[0.88rem] font-semibold text-ink-soft max-sm:justify-start [&_svg]:size-4 [&_svg]:flex-none">
+        <p className="-mt-1.5 flex items-center justify-end gap-2.5 text-[0.88rem] font-semibold text-ink-soft max-sm:justify-start [&_svg]:size-4 [&_svg]:flex-none">
           <Icon name="info" />
           Save or cancel the word you are editing before pressing Done.
         </p>

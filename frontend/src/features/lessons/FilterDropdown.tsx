@@ -49,7 +49,7 @@ export function FilterDropdown({ name, label, allLabel, options, value, onChange
         ref={toggle}
         type="button"
         // No change on hover.
-        className="clear-both flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-rule bg-paper px-3 py-1.5 text-left [font-family:inherit] text-[length:inherit] leading-[inherit] font-semibold text-ink-soft transition-[border-color] aria-expanded:border-blue"
+        className="clear-both flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-rule bg-paper px-3 py-1.5 text-left font-semibold text-ink-soft transition-[border-color] aria-expanded:border-blue"
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen(!open)}
@@ -64,7 +64,6 @@ export function FilterDropdown({ name, label, allLabel, options, value, onChange
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
-      {/* No display class: it would beat "hidden". */}
       <div
         ref={list}
         id={listId}
