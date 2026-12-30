@@ -16,10 +16,12 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 | `components/` | Components used by two or more features |
 | `lib/` | Plain functions used by two or more features |
 | `api/` | The only code that talks to the server |
+| `constants/` | Fixed values used in more than one place: status codes, API and page paths, limits, times |
 | `mocks/` | The mock API and its made-up lessons |
 
 - New code starts in the feature that needs it, and moves to `components/` or `lib/` when a second feature does.
 - A feature does not import from another feature.
+- **Fixed values are named once.** Write `HTTP_STATUS.NOT_FOUND`, not `404`, and `PAGE_PATHS.lesson(id)`, not `/lessons/${id}`. A value that only one feature uses stays in that feature. Tailwind classes, and texts used once, stay where they are.
 - A test sits beside the file it tests: `filters.ts`, `filters.test.ts`.
 
 ## Components
@@ -32,7 +34,8 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 
 ## Data from the server
 
-- Components never call `fetch`. Requests live in `api/client.ts`; what is cached, and what is refreshed after a change, lives in `api/queries.ts`.
+- Components never send a request themselves. Requests live in `api/client.ts`; what is cached, and what is refreshed after a change, lives in `api/queries.ts`.
+- `api/http.ts` is the only file that uses axios. `http.get`, `post`, `patch` and `delete` give back the answer's body, so nobody unwraps it again, and an error from the server arrives as an `ApiError`.
 - Server data stays in TanStack Query. It is not copied into `useState`, except as the starting value of a form.
 - Types follow [openapi.yaml](../openapi.yaml). Decide what to do from an error's `code`, never from its message.
 - Every screen handles all four cases: loading, failed, empty and full.
@@ -62,6 +65,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 | Screens | What a learner can see and do, on the mock API | Testing Library |
 
 - Find things the way a person does: by role, label or text, never by class name.
+- Paths and limits are typed out in tests, not taken from `constants/`: the app and the mock share those values, so only a test notices a wrong one. Status codes use `HTTP_STATUS`.
 - No test compares how a screen looks. After a change in styling, open the screens it touches. A few pixels of difference are fine; Kim reports what looks wrong in daily use.
 - Mock data follows the same contract and [content rules](../ai-content.md) as real data. After changing it, run `npm run check-mocks`.
 

@@ -4,6 +4,7 @@ import { Button, ButtonLink } from "../../components/Button";
 import type { MistakeWord } from "../../types";
 import { DashboardCard } from "./DashboardCard";
 import "./dashboard.css";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 
 // The number and its line centred, like the numbers in My progress.
 const TEXT = "m-0 flex flex-col items-center text-center text-ink-soft";
@@ -73,7 +74,7 @@ export function NextUpCard({ isNew, mistakeListSize, mistakeWords }: Props) {
             Review
           </Button>
         ) : (
-          <ButtonLink to="/review" className="font-extrabold!">
+          <ButtonLink to={PAGE_PATHS.review} className="font-extrabold!">
             Review
           </ButtonLink>
         )}

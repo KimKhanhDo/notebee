@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { api } from "../api/client";
 import { refresh } from "../api/queries";
-import { SIGN_IN_PATH } from "../features/sign-in/next";
+import { PAGE_PATHS } from "../constants/pagePaths";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { OverlayCard } from "./OverlayCard";
@@ -20,7 +20,7 @@ export function useSignOut() {
       // Forget the person's data, then go to S7 in the same tick, before any screen renders again:
       // S7 then asks the server afresh who is signed in.
       refresh.signedOut(qc);
-      void navigate(SIGN_IN_PATH, { replace: true });
+      void navigate(PAGE_PATHS.signIn, { replace: true });
     },
   });
   const { pathname } = useLocation();

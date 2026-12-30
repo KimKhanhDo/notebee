@@ -3,6 +3,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse, type RequestHandler } from "msw";
 import { describe, expect, it } from "vitest";
+import { HTTP_STATUS } from "../../constants/http";
 import { createDb, type MockDb } from "../../mocks/db";
 import { origin, renderRoutes } from "../../test/render";
 import { AddLessonPage } from "../lesson-form/AddLessonPage";
@@ -389,7 +390,7 @@ describe("S3: words not in the quiz yet", () => {
     const db = createDb();
     const fail = http.post(
       `${origin}/api/lessons/:id/quiz/generate`,
-      () => HttpResponse.json({ message: "AI is busy" }, { status: 503 }),
+      () => HttpResponse.json({ message: "AI is busy" }, { status: HTTP_STATUS.SERVICE_UNAVAILABLE }),
       {
         once: true,
       },

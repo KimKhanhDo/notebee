@@ -2,6 +2,7 @@
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { HTTP_STATUS } from "../../constants/http";
 import { FRIEND } from "../../mocks/db";
 import { origin, renderRoutes } from "../../test/render";
 import { LessonDetailPage } from "./LessonDetailPage";
@@ -206,7 +207,7 @@ describe("S3 Lesson detail, read mode", () => {
   it("shows an error with Try again when the lesson fails to load", async () => {
     const fail = http.get(
       `${origin}/api/lessons/:id`,
-      () => HttpResponse.json({ message: "Server is down" }, { status: 500 }),
+      () => HttpResponse.json({ message: "Server is down" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
       {
         once: true,
       },

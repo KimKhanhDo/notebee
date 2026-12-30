@@ -5,7 +5,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
-import { api, ApiError } from "../../api/client";
+import { api } from "../../api/client";
+import { ApiError } from "../../api/http";
+import { HTTP_STATUS } from "../../constants/http";
+import { PAGE_PATHS } from "../../constants/pagePaths";
+import { QUIZ_CHECK_MS } from "../../constants/time";
 import { lessonQuery, refresh } from "../../api/queries";
 import { Loading } from "../../components/Loading";
 import type { Lesson } from "../../types";
@@ -17,19 +21,19 @@ export function LessonDetailPage() {
   const lesson = useQuery({
     ...lessonQuery(id),
     // While the first quiz is being made, check again until it is READY or FAILED.
-    refetchInterval: (q) => (q.state.data?.status === "GENERATING_QUIZ" ? 2000 : false),
+    refetchInterval: (q) => (q.state.data?.status === "GENERATING_QUIZ" ? QUIZ_CHECK_MS : false),
   });
   useListRefreshOnStatusChange(lesson.data?.status);
 
   if (lesson.isPending) return <Loading />;
 
   if (lesson.isError) {
-    const missing = lesson.error instanceof ApiError && lesson.error.status === 404;
+    const missing = lesson.error instanceof ApiError && lesson.error.status === HTTP_STATUS.NOT_FOUND;
     return (
       <div role="alert">
         <p>{missing ? "This lesson does not exist." : `Could not load lesson: ${lesson.error.message}`}</p>
         {missing ? (
-          <Link to="/lessons">Back to lessons</Link>
+          <Link to={PAGE_PATHS.lessons}>Back to lessons</Link>
         ) : (
           <button type="button" onClick={() => lesson.refetch()}>
             Try again

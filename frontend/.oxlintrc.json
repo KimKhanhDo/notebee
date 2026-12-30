@@ -43,6 +43,8 @@
     "unicorn/consistent-function-scoping": "off",
     "import/no-unassigned-import": "off",
     "no-new": "off",
+    // Requests go through src/api/http.ts, which alone knows axios.
+    "no-restricted-imports": ["error", { "paths": [{ "name": "axios", "message": "Use http from src/api/http.ts." }] }],
     "jsx-a11y/prefer-tag-over-role": "off",
     "jsx-a11y/control-has-associated-label": "off",
     "vitest/no-conditional-expect": "off",
@@ -57,6 +59,7 @@
         "no-restricted-imports": [
           "error",
           {
+            "paths": [{ "name": "axios", "message": "Use http from src/api/http.ts." }],
             "patterns": [
               {
                 "group": ["../*/**", "!../../**", "**/features/**"],
@@ -65,6 +68,12 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "files": ["src/api/http.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
       }
     },
     {

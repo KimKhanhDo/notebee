@@ -2,6 +2,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND } from "../../mocks/db";
 import { origin, renderRoutes } from "../../test/render";
 import { LessonsPage } from "./LessonsPage";
@@ -278,7 +279,7 @@ describe("S1 Lessons", () => {
   it("shows an error with Try again when the list fails to load", async () => {
     const fail = http.get(
       `${origin}/api/lessons`,
-      () => HttpResponse.json({ message: "Server is down" }, { status: 500 }),
+      () => HttpResponse.json({ message: "Server is down" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
       {
         once: true,
       },

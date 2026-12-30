@@ -9,6 +9,7 @@ import { LessonInfo } from "./LessonInfo";
 import { QuizNotice, type Generate } from "./QuizNotice";
 import type { AudioControl } from "./useAudio";
 import { VideoPlayer } from "./VideoPlayer";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 
 // Edit, Start quiz and Create quiz: smaller than the page's main buttons, so they do not crowd the
 // title. "!" where Button's own size says otherwise.
@@ -48,7 +49,7 @@ export function LessonCard({ lesson, generate, onEdit, audio, audioSrc, parts, r
               </Button>
             )}
             {hasQuiz ? (
-              <ButtonLink className={CARD_BUTTON} to={`/lessons/${lesson.id}/quiz`}>
+              <ButtonLink className={CARD_BUTTON} to={PAGE_PATHS.quiz(lesson.id)}>
                 Start quiz
               </ButtonLink>
             ) : (

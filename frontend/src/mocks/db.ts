@@ -3,6 +3,7 @@
 import type { Attempt, Lesson, LessonSummary, Question, QuizSession, SignedInPerson, Topic } from "../types";
 import { finishingAnswer } from "../lib/progress";
 import { fixtures, type MockLessonFile } from "./fixtures";
+import { DAY_MS } from "../constants/time";
 
 // The people the mock knows. The browser starts signed out and "Sign in with Google" signs Kim in;
 // tests switch with `db.signedInId`.
@@ -55,8 +56,6 @@ export function createDb(files: MockLessonFile[] = fixtures): MockDb {
     attempts: copy.flatMap((f) => f.attempts),
   };
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // The calendar day of a moment in a time zone, as a day count.
 const dayNumber = (ms: number, timeZone: string) =>

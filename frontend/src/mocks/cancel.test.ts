@@ -10,7 +10,8 @@ afterEach(() => {
 function copySentRequests() {
   const sent: Request[] = [];
   globalThis.fetch = async (input, init) => {
-    sent.push(new Request(input, { method: init?.method, headers: init?.headers }));
+    // `signal: null`, or a copy made from a Request would follow its signal.
+    sent.push(new Request(input, { method: init?.method, headers: init?.headers, signal: null }));
     return new Response("{}");
   };
   return sent;
@@ -38,15 +39,20 @@ describe("wasCancelled", () => {
     expect(wasCancelled(sent[1])).toBe(false);
   });
 
-  it("keeps the request's own headers", async () => {
+  it("keeps the headers and the Cancel of a Request object, which is how axios calls fetch", async () => {
     const sent = copySentRequests();
     trackCancels();
-    await fetch("http://localhost/api/lessons", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      signal: new AbortController().signal,
-    });
+    const stop = new AbortController();
+    await fetch(
+      new Request("http://localhost/api/lessons", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        signal: stop.signal,
+      }),
+    );
     expect(sent[0].headers.get("content-type")).toBe("application/json");
+    stop.abort();
+    expect(wasCancelled(sent[0])).toBe(true);
   });
 
   it("sees a request aborted in Node, where the handler gets the signal itself", () => {

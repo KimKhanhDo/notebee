@@ -6,8 +6,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { api, ApiError, UNREADABLE_PAGE_STATUS } from "../../api/client";
+import { api } from "../../api/client";
+import { ApiError } from "../../api/http";
 import { refresh, useMe } from "../../api/queries";
+import { HTTP_STATUS } from "../../constants/http";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 import { Button } from "../../components/Button";
 import {
   canCreate,
@@ -67,11 +70,11 @@ export function AddLessonPage() {
     },
     onSuccess: async (lesson, attempt) => {
       await refresh.lessonCreated(queryClient, lesson);
-      if (!attempt.signal.aborted) void navigate(`/lessons/${lesson.id}`);
+      if (!attempt.signal.aborted) void navigate(PAGE_PATHS.lesson(lesson.id));
     },
     onError: (err, attempt) => {
       if (attempt.signal.aborted) return; // cancelled: the form is already back
-      if (sourceOf(transcript) === "LINK" && err instanceof ApiError && err.status === UNREADABLE_PAGE_STATUS)
+      if (sourceOf(transcript) === "LINK" && err instanceof ApiError && err.status === HTTP_STATUS.UNPROCESSABLE_ENTITY)
         setFailure(UNREADABLE_PAGE);
       else setFailure({ title: "Could not create the lesson.", text: err.message });
     },
@@ -85,7 +88,7 @@ export function AddLessonPage() {
       <section>
         <h1>Add lesson</h1>
         <p>Only a lesson owner can add lessons.</p>
-        <Link to="/lessons">Back to lessons</Link>
+        <Link to={PAGE_PATHS.lessons}>Back to lessons</Link>
       </section>
     );
 
@@ -124,7 +127,7 @@ export function AddLessonPage() {
           {/* A finger needs about 44px: the tap area grows around the word, which stays where it was. */}
           <Link
             className="font-bold text-blue-ink no-underline hover:underline pointer-coarse:-mx-2 pointer-coarse:-my-2.5 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:px-2"
-            to="/lessons"
+            to={PAGE_PATHS.lessons}
           >
             Cancel
           </Link>

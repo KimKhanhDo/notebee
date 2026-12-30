@@ -9,7 +9,9 @@ import {
   type QueryClientConfig,
 } from "@tanstack/react-query";
 import type { Lesson, QuizMode, SignedInPerson, StartReviewRequest } from "../types";
-import { api, ApiError, NOT_INVITED_STATUS, NOT_SIGNED_IN_STATUS, type LessonFilters } from "./client";
+import { HTTP_STATUS } from "../constants/http";
+import { api, type LessonFilters } from "./client";
+import { ApiError } from "./http";
 
 // ["lessons"] is the prefix of every lesson list, so invalidating it refreshes S1 for any filters.
 export const queryKeys = {
@@ -51,7 +53,7 @@ export const useDashboard = () => useQuery({ queryKey: queryKeys.dashboard, quer
 
 // Nobody is signed in, or the account is not invited: S7 is the only way on.
 export const isSignedOut = (error: unknown) =>
-  error instanceof ApiError && (error.status === NOT_SIGNED_IN_STATUS || error.status === NOT_INVITED_STATUS);
+  error instanceof ApiError && (error.status === HTTP_STATUS.UNAUTHORIZED || error.status === HTTP_STATUS.FORBIDDEN);
 
 // The signed-in person, fetched once: it changes only by signing in or out (`refresh.signedIn`, `refresh.signedOut`).
 // `retryOnMount: false` keeps a failure the app already waited for (S7 after the other screens) instead of fetching again.
@@ -62,7 +64,7 @@ export const useMe = ({ retryOnMount = true }: { retryOnMount?: boolean } = {}) 
 // the person to S7. Refusals from sign-in are never retried.
 export function createQueryClient(onSessionEnded: () => void, config: QueryClientConfig = {}): QueryClient {
   const onError = (error: unknown) => {
-    if (error instanceof ApiError && error.status === NOT_SIGNED_IN_STATUS) onSessionEnded();
+    if (error instanceof ApiError && error.status === HTTP_STATUS.UNAUTHORIZED) onSessionEnded();
   };
   return new QueryClient({
     ...config,

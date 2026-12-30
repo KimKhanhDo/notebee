@@ -2,7 +2,8 @@
 // on the invite list get in; then the person lands on the page they opened, or the dashboard.
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { api, ApiError } from "../../api/client";
+import { api } from "../../api/client";
+import { ApiError } from "../../api/http";
 import { isSignedOut, refresh, useMe } from "../../api/queries";
 import { Icon } from "../../components/Icon";
 import { GoogleMark } from "./GoogleMark";

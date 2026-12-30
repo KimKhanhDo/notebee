@@ -3,6 +3,7 @@
 import { ButtonLink } from "../../components/Button";
 import type { ContinueLesson } from "../../types";
 import { DashboardCard } from "./DashboardCard";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 
 const CARD = "flex flex-col items-start";
 const TITLE = "mt-0 mb-2.5 text-lg leading-tight font-extrabold text-balance";
@@ -18,7 +19,7 @@ export function ContinueCard({ lesson, isNew }: { lesson: ContinueLesson | undef
           {isNew ? "Open a lesson, read its notes, then take the quiz." : "Read its notes, then take the quiz."}
         </p>
         <div className={`${FOOT} flex pt-5`}>
-          <ButtonLink to="/lessons" size="medium">
+          <ButtonLink to={PAGE_PATHS.lessons} size="medium">
             Lessons
           </ButtonLink>
         </div>
@@ -45,7 +46,7 @@ export function ContinueCard({ lesson, isNew }: { lesson: ContinueLesson | undef
           <p className="m-0 text-sm font-semibold text-ink-soft tabular-nums">
             {lesson.answeredCount} of {questions}
           </p>
-          <ButtonLink to={`/lessons/${lesson.id}/quiz?run=${lesson.sessionId}`} size="medium">
+          <ButtonLink to={`${PAGE_PATHS.quiz(lesson.id)}?run=${lesson.sessionId}`} size="medium">
             Continue
           </ButtonLink>
         </div>

@@ -6,6 +6,7 @@ import { useSignOut } from "./SignOut";
 import { SIDEBAR_ITEM } from "./sidebarItem";
 import { ThemeSwitch } from "./ThemeSwitch";
 import "./sidebar.css";
+import { PAGE_PATHS } from "../constants/pagePaths";
 
 const LINK = `${SIDEBAR_ITEM} bg-transparent text-ink-soft hover:text-ink aria-[current=page]:bg-blue-tint aria-[current=page]:text-blue-ink md:aria-[current=page]:font-extrabold`;
 
@@ -15,7 +16,7 @@ const ROW = "md:h-(--ruling) md:items-center md:pb-px";
 export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: boolean }) {
   // "Lessons" is the current part on the list, a lesson and its quiz; "Add lesson" has its own item.
   const { pathname } = useLocation();
-  const inLessons = pathname.startsWith("/lessons") && pathname !== "/lessons/new";
+  const inLessons = pathname.startsWith(PAGE_PATHS.lessons) && pathname !== PAGE_PATHS.addLesson;
   const signOut = useSignOut();
 
   return (
@@ -42,26 +43,26 @@ export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: 
         </p>
         <ul className="m-0 flex list-none justify-around p-0 md:flex-1 md:flex-col md:justify-start">
           <li className={`md:flex ${ROW}`}>
-            <NavLink to="/" end className={LINK}>
+            <NavLink to={PAGE_PATHS.dashboard} end className={LINK}>
               <Icon name="home" />
               Dashboard
             </NavLink>
           </li>
           <li className={`md:flex ${ROW}`}>
-            <Link to="/lessons" className={LINK} aria-current={inLessons ? "page" : undefined}>
+            <Link to={PAGE_PATHS.lessons} className={LINK} aria-current={inLessons ? "page" : undefined}>
               <Icon name="lessons" />
               Lessons
             </Link>
           </li>
           <li className={`md:flex ${ROW}`}>
-            <NavLink to="/review" className={LINK}>
+            <NavLink to={PAGE_PATHS.review} className={LINK}>
               <Icon name="review" />
               Review
             </NavLink>
           </li>
           {canAddLessons && (
             <li className={`md:flex ${ROW}`}>
-              <NavLink to="/lessons/new" className={LINK}>
+              <NavLink to={PAGE_PATHS.addLesson} className={LINK}>
                 <Icon name="add" />
                 Add lesson
               </NavLink>

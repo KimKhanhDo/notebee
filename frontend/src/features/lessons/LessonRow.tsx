@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { formatShortDate } from "../../lib/format";
 import type { LessonSummary } from "../../types";
 import { lessonStatus, type LessonStatusPill } from "./status";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 
 // A rule between rows.
 const ROW = "border-rule-soft not-first:border-t";
@@ -33,7 +34,7 @@ export function LessonRow({ lesson, number }: { lesson: LessonSummary; number: n
             would win. */}
         <Link
           className="group relative grid min-h-[calc(var(--row-h)-1px)] grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-x-4 py-5 pr-7 pl-(--text-x) text-inherit no-underline focus-visible:rounded-none focus-visible:shadow-[inset_0_0_0_2px_var(--blue)]! max-md:min-h-0 max-md:grid-cols-[minmax(0,1fr)] max-md:py-3 max-md:pr-4"
-          to={`/lessons/${lesson.id}`}
+          to={PAGE_PATHS.lesson(lesson.id)}
           aria-labelledby={titleId}
           aria-describedby={described}
         >

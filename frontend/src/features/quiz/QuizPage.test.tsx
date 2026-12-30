@@ -3,6 +3,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
+import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, type MockDb } from "../../mocks/db";
 import { origin, renderRoutes, server } from "../../test/render";
 import type { QuizMode } from "../../types";
@@ -410,9 +411,13 @@ describe("S4 end-of-quiz screen", () => {
     const [last, ...rest] = [...cards()].reverse();
     for (const card of rest.reverse()) await tapOption(user, db, card, true);
     server.use(
-      http.post(`${origin}/api/attempts`, () => HttpResponse.json({ message: "Offline" }, { status: 503 }), {
-        once: true,
-      }),
+      http.post(
+        `${origin}/api/attempts`,
+        () => HttpResponse.json({ message: "Offline" }, { status: HTTP_STATUS.SERVICE_UNAVAILABLE }),
+        {
+          once: true,
+        },
+      ),
     );
     await tapOption(user, db, last, true);
 

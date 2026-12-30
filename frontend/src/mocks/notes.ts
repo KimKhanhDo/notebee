@@ -4,6 +4,7 @@ import type { CreateLessonRequest, VocabEntry } from "../types";
 import type { StoredLesson } from "./db";
 import { newId } from "./db";
 import { fixtures } from "./fixtures";
+import { MAX_DESCRIPTION } from "../constants/limits";
 
 export type Notes = Pick<StoredLesson, "description" | "transcript" | "summary" | "vocab" | "grammar" | "tips">;
 
@@ -43,8 +44,6 @@ function pickWords(text: string): string[] {
   const longest = new Set([...words].sort((a, b) => b.length - a.length).slice(0, MAX_WORDS));
   return words.filter((w) => longest.has(w));
 }
-
-const MAX_DESCRIPTION = 150; // the description limit on S2 and S3
 
 // Cut at the last space that leaves room for "...", so no word is cut in half.
 function shorten(text: string, max: number): string {

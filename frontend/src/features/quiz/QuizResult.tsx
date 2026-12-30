@@ -9,6 +9,7 @@ import { praiseFor } from "./praise";
 import type { BackLink, RunWord } from "./QuizRunView";
 import type { RunResult } from "./result";
 import { Button, TextButton } from "../../components/Button";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 
 interface Props {
   back: BackLink;
@@ -81,7 +82,7 @@ export function QuizResult(props: Props) {
         <div className="quiz-score__actions">
           {/* Held back while answers are saving, so S6 counts them. */}
           {showReview && (
-            <Button onClick={() => navigate("/review")} disabled={saving}>
+            <Button onClick={() => navigate(PAGE_PATHS.review)} disabled={saving}>
               Review
             </Button>
           )}

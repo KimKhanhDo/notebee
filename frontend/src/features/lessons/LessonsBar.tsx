@@ -1,6 +1,7 @@
 // The top of S1: the search box, the phone's "Filters" button with the number chosen, and "Add lesson".
 // On a phone only this bar stays on screen, and "Add lesson" is in the bottom bar instead.
 import { ButtonLink } from "../../components/Button";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 
 // The paper box of the search and of "Filters".
 const BOX = "rounded-(--radius) border border-transparent bg-paper shadow-paper transition-[border-color]";
@@ -55,7 +56,7 @@ export function LessonsBar({ text, onText, filtersId, filtersOpen, onToggleFilte
         )}
       </button>
       {canAddLessons && (
-        <ButtonLink className="justify-self-center max-md:hidden" to="/lessons/new">
+        <ButtonLink className="justify-self-center max-md:hidden" to={PAGE_PATHS.addLesson}>
           Add lesson
         </ButtonLink>
       )}

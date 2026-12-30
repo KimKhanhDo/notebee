@@ -1,11 +1,12 @@
 // Review (S6) in the mock API: which words each choice holds for a learner, and drawing a run.
 // Results are private: only the learner's own answers and runs are read.
+import { DAY_MS } from "../constants/time";
 import { MISTAKES_REVIEW_SIZE, pickReviewQuestions, REVIEW_SIZE } from "../features/quiz/select";
 import { mistakeList } from "../lib/progress";
 import type { Question, QuizMode, ReviewChoice, ReviewWord, ReviewWordCounts, VocabEntry } from "../types";
 import type { MockDb, StoredLesson } from "./db";
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const WEEK_MS = 7 * DAY_MS;
 
 // The words a review can ask about: those of the READY lessons the learner can see (every lesson
 // until sharing comes, after P6) with at least one fresh question. So a choice never counts a word
