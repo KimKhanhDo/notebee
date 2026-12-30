@@ -17,7 +17,6 @@ interface Props {
 
 export function QuestionSquares({ questions, answers, nextOpen, onSquare }: Props) {
   return (
-    // On a phone, one row that scrolls sideways, with squares of 40px so that a finger finds one.
     <ol
       className="m-0 mt-4 mb-4.5 grid list-none grid-cols-[repeat(7,1fr)] gap-1.25 p-0 max-[60rem]:mt-3 max-[60rem]:mb-3.5 max-[60rem]:flex max-[60rem]:[scrollbar-width:none] max-[60rem]:gap-1.5 max-[60rem]:overflow-x-auto"
       aria-label="Questions"

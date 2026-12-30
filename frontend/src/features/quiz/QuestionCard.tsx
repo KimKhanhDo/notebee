@@ -36,7 +36,6 @@ export function QuestionCard(props: Props) {
       className={`scroll-mt-18 rounded-(--radius) bg-paper shadow-paper max-[60rem]:p-4.5 ${readOnly ? "px-5.5 py-4.5" : "px-6 py-5.5"}`}
       aria-labelledby={titleId}
     >
-      {/* On a phone the lesson's name gets its own line, under the question type, so that it all fits. */}
       <p
         className="m-0 mb-2.5 flex items-center gap-2.5 text-[0.82rem] font-bold text-ink-soft max-sm:flex-wrap max-sm:gap-y-1"
         id={titleId}

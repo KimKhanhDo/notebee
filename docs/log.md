@@ -32,8 +32,7 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **For Screens 1 and Clean-up 9:** `types.ts`, `mocks/handlers.ts` and `scripts/check-mocks.mjs` are long and lost their headings. Screens 1 splits the mock and the types; Clean-up 9 looks at the script.
 - **Done:** the first half of Clean-up 8, the quiz run (S4, and S6 while a review runs). `quiz.css` is gone and the large components are split. The old and the new app were compared element by element in 35 states (light and dark, 1280 and 390 px, with hover, focus, answers and the end screen): the same, but for the focus ring below.
   - **Changed on purpose:** what cannot be loaded on S4 and S6 gets the error card with "Try again". The question squares, "Show mistakes" while pressed, "Show answers" while open, and an option under the pointer show the focus ring, which their own line used to hide. With motion turned off on the device, the quiz jumps to the next question instead of gliding.
-  - **For the second half:** `review.css`, `ReviewPage.tsx` and the class `paper-block`, which only they still use. `.review-lesson .level-tag` in `review.css` becomes a `className`.
-  - **For Clean-up 9:** no rule uses the class names `button` and `link-button` any more.
+  - **For the second half:** `review.css`, `ReviewPage.tsx` and the class `paper-block`, which only they still use. `.review-lesson .level-tag` in `review.css` becomes a `className`, and then the class name `level-tag` can go; `button` and `link-button` are gone already.
   - **Learned:** with `Math.random` fixed before the app starts, the quiz can be compared this way too.
 - **Next:** the second half of Clean-up 8.
 

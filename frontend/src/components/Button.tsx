@@ -1,9 +1,8 @@
 import type { ComponentProps } from "react";
 import { Link } from "react-router";
 
-// "button" and "link-button" have no rules of their own: screens not on Tailwind restyle through them.
 const BASE =
-  "button inline-flex cursor-pointer items-center justify-center gap-2 border-0 [font-family:inherit] leading-[inherit] font-bold no-underline transition-[background-color,translate] not-disabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-[17px] [&_svg]:flex-none";
+  "inline-flex cursor-pointer items-center justify-center gap-2 border-0 [font-family:inherit] leading-[inherit] font-bold no-underline transition-[background-color,translate] not-disabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-[17px] [&_svg]:flex-none";
 
 const QUIET = "bg-paper shadow-[inset_0_0_0_1.5px_var(--rule)] hover:not-disabled:bg-blue-tint";
 
@@ -48,7 +47,7 @@ export function TextButton({ className = "", ...props }: Omit<ComponentProps<"bu
     <button
       {...props}
       type="button"
-      className={`link-button cursor-pointer border-0 bg-transparent p-0 text-blue underline [font:inherit] ${className}`.trim()}
+      className={`cursor-pointer border-0 bg-transparent p-0 text-blue underline [font:inherit] ${className}`.trim()}
     />
   );
 }
