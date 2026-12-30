@@ -2,7 +2,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { File as NodeFile } from "node:buffer";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, KIM, type MockDb } from "../../mocks/db";
 import { createHandlers } from "../../mocks/handlers";
@@ -54,6 +54,9 @@ describe("S2 Add lesson, when it is refused", () => {
   };
 
   it("says the 2 free lessons are used on the 3rd of a day, and keeps the form (S2-AC17)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T01:00:00.000Z"));
+    onTestFinished(() => void vi.useRealTimers());
     const db = createDb();
     const made = { userId: KIM, kind: "LESSON" as const, at: new Date().toISOString() };
     db.aiUse = [made, made];

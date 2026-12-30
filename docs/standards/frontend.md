@@ -44,7 +44,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 ## Data from the server
 
 - Components never send a request themselves. Requests live in `api/client.ts`; what is cached, and what is refreshed after a change, lives in `api/queries.ts`.
-- `api/http.ts` is the only file that uses axios. `http.get`, `post`, `patch` and `delete` give back the answer's body, so nobody unwraps it again, and an error from the server arrives as an `ApiError`.
+- `api/http.ts` is the only file that uses axios. `http.get`, `post`, `put`, `patch` and `delete` give back the answer's body, so nobody unwraps it again, and an error from the server arrives as an `ApiError`.
 - Server data stays in TanStack Query. It is not copied into `useState`, except as the starting value of a form.
 - Types follow [openapi.yaml](../openapi.yaml). Decide what to do from an error's `code`, never from its message.
 - Every screen handles all four cases: loading, failed, empty and full.
