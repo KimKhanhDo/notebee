@@ -48,7 +48,7 @@ export function QuizResult(props: Props) {
   return (
     <section className="quiz-result" aria-labelledby="quiz-result-heading">
       <div className="paper-block quiz-score">
-        <h2 id="quiz-result-heading" className="visually-hidden" ref={heading} tabIndex={-1}>
+        <h2 id="quiz-result-heading" className="sr-only" ref={heading} tabIndex={-1}>
           Quiz finished
         </h2>
         <div className="quiz-score__top">
@@ -64,7 +64,7 @@ export function QuizResult(props: Props) {
               {result.correct} / {result.total} correct
             </p>
           </div>
-          <p className="pen quiz-score__praise">{praiseFor(result.percent)}</p>
+          <p className="quiz-score__praise pen">{praiseFor(result.percent)}</p>
         </div>
 
         {saving && (
@@ -120,7 +120,7 @@ export function QuizResult(props: Props) {
               <li key={v.id}>
                 <strong>
                   <span className="highlight">{v.term}</span>
-                  <span className="visually-hidden">: </span>
+                  <span className="sr-only">: </span>
                 </strong>
                 <span lang="vi">{v.meaning}</span>
                 {v.lessonTitle && <span className="quiz-again__lesson">{v.lessonTitle}</span>}

@@ -1,0 +1,62 @@
+/* Outside the layers, so it beats Tailwind classes. It beats the quiz's padding too, as main.tsx imports
+   the styles after the router. */
+.paper-block {
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: var(--pad);
+  box-shadow: var(--shadow);
+}
+
+/* ruled-[28px] draws a line every 28px; give the text the same line height, so each line sits on one.
+   "local" makes the lines scroll with the text. */
+@utility ruled-* {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(--value([length]) - 1px),
+    var(--rule-soft) calc(--value([length]) - 1px) --value([length])
+  );
+  background-attachment: local;
+}
+
+/* The brand sits in the unruled top margin, then every row (name, each item) fills one 52px ruling,
+   so the lines run between the rows and never through a label. The bottom padding rounds the column
+   to whole rulings, so Sign out at the foot sits on the ruling too. */
+@utility ruled-sidebar {
+  --ruling: 52px;
+  --ruling-top: 76px;
+  padding-bottom: calc(100vh - var(--ruling-top) - round(down, 100vh - var(--ruling-top) - 20px, var(--ruling)));
+  background-image:
+    linear-gradient(var(--paper), var(--paper)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--ruling) - 1px), var(--rule-soft) 0 var(--ruling));
+  background-position:
+    0 0,
+    0 var(--ruling-top);
+  background-size:
+    100% var(--ruling-top),
+    100% var(--ruling);
+  background-repeat: no-repeat, repeat;
+  background-attachment: local;
+}
+
+/* Ruled blue paper with the red margin line. */
+@utility ruled-sign-in {
+  background-image:
+    linear-gradient(to right, transparent 0 63px, var(--margin-line) 63px 65px, transparent 65px),
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--blue-light) 31px 32px);
+
+  /* Narrower lines on a phone. */
+  @variant max-md {
+    background-image:
+      linear-gradient(to right, transparent 0 31px, var(--margin-line) 31px 33px, transparent 33px),
+      repeating-linear-gradient(to bottom, transparent 0 27px, var(--blue-light) 27px 28px);
+  }
+}
+
+@utility squared {
+  --squares: color-mix(in srgb, var(--rule) 50%, var(--paper));
+  background-image:
+    linear-gradient(var(--squares) 1px, transparent 1px), linear-gradient(90deg, var(--squares) 1px, transparent 1px);
+  background-size:
+    100% 22px,
+    22px 22px;
+}

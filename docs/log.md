@@ -15,7 +15,10 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** the clean code rules, in "Code" and "Comments" of [general.md](standards/general.md) and "Components" of [frontend.md](standards/frontend.md). Both reviews now report untidy code that a change adds. What was there before is noticed in the plan of a piece ("Tidy up").
   - The app does not follow them yet: about 1050 of its 8400 lines are comments. The Read-through deals with that.
   - **For the Read-through:** the "Could not load" block is repeated on 5 pages, and `mocks/handlers.ts` is one function for every endpoint.
-- **Next:** CSS in one place, then the Read-through and Clean-up 8.
+- **Done:** CSS in one place. All hand-written CSS but the quiz's and the review's is in `src/styles/`, mostly as Tailwind utilities. The old and the new app were compared element by element (S1 to S7, light and dark, laptop and iPhone size): no visible difference.
+  - **Changed on purpose:** in Firefox the audio bar shows a ring when it has the focus, as in other browsers. It was not tried in Firefox itself.
+  - **For Clean-up 8:** `paper-block` is a plain class only the quiz and the review use, so it goes with them. Like all plain CSS it wins over Tailwind classes on the same element: take it off before giving a card its own padding. Until then `main.tsx` has to import the styles after the router, or the padding on S4 and S6 changes.
+- **Next:** the Read-through, then Clean-up 8.
 
 ## 29/12/2026
 

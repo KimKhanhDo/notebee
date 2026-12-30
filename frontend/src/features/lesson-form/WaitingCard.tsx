@@ -1,12 +1,11 @@
 // While AI call 1 makes the notes: the bee, the heading under a yellow highlighter, what the notes
 // are made from, and a honey pot rolling along a track. No steps or percentage: the app cannot know
 // how far the AI has got. Cancel goes back to the form; only while the notes are being made, as once
-// the lesson exists it is opening. With less motion everything stands still: the heading highlighted
-// (lesson-form.css) and some honey on the track.
+// the lesson exists it is opening. With less motion everything stands still: the heading highlighted and
+// some honey on the track.
 import honeyPot from "../../assets/honey-pot.png";
 import honeybee from "../../assets/honeybee.png";
 import { Button } from "../../components/Button";
-import "./lesson-form.css";
 
 export function WaitingCard({ what, onCancel }: { what: string; onCancel?: () => void }) {
   return (
@@ -22,7 +21,7 @@ export function WaitingCard({ what, onCancel }: { what: string; onCancel?: () =>
         height={120}
       />
       <h1 className="mt-0 mb-1.5 text-xl">
-        <span className="add-lesson-wait__swipe animate-highlighter-swipe box-decoration-clone px-[9px] motion-reduce:animate-none">
+        <span className="animate-highlighter-swipe box-decoration-clone px-[9px] highlighter-swipe motion-reduce:animate-none motion-reduce:bg-size-[100%_100%]">
           Making your notes...
         </span>
       </h1>

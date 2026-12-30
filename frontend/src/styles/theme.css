@@ -1,16 +1,3 @@
-/* The Notebee look (docs/screens.md, build order step 8): "School notebook, calm blue".
-   Ruled paper, calm ballpoint blue for actions, red pen only for marks, yellow highlighter on vocabulary.
-   Every colour, size and font the screens use comes from here, in light and dark. */
-/* No Preflight (Tailwind's reset) yet: it would change the screens that still use hand-written CSS. */
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities) source(".");
-@import "@fontsource-variable/nunito";
-@import "@fontsource/itim";
-@import "@fontsource/be-vietnam-pro/400.css";
-@import "@fontsource/be-vietnam-pro/600.css";
-@import "@fontsource/be-vietnam-pro/700.css";
-
 /* Tailwind's "dark:" follows the learner's choice, as the variables do, not the device's setting. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -29,7 +16,6 @@
 /* Values that live here rather than in :root. "static" keeps each one in the build even when no
    class uses it, because the hand-written CSS reads them. */
 @theme static {
-  /* Type */
   --font-hand: "Itim", "Nunito Variable", cursive;
   --font-read: "Be Vietnam Pro", "Nunito Variable", system-ui, sans-serif; /* the English text being learned */
   --text-sm: 0.875rem;
@@ -40,10 +26,10 @@
   --text-2xl: 2.75rem;
   --text-3xl: 4rem;
 
-  /* Shape */
   --radius: 22px;
   --radius-sm: 12px;
   --radius-pill: 999px;
+  --radius-stroke: 0.14em 0.32em 0.18em 0.4em / 0.45em 0.25em 0.5em 0.3em; /* the uneven corners of a highlighter stroke */
 
   /* What dims the page behind a card; each card picks how much (bg-scrim/30). */
   --color-scrim: rgb(31 42 68);
@@ -51,7 +37,6 @@
   --color-honey: #f2b631; /* the deep end of the honey on the S2 waiting card */
 }
 
-/* The fade in and the breathing of the placeholders while a page loads (Loading.tsx). */
 @theme {
   --animate-loading-appear: loading-appear 240ms var(--ease) 300ms forwards;
   --animate-loading-breathe: loading-breathe 1.4s ease-in-out infinite alternate;
@@ -68,9 +53,7 @@
     }
   }
 
-  /* S7: the bee that drifts, and the slow ring on the busy Google button. */
   --animate-sign-in-bee: sign-in-bee 4.8s var(--ease) infinite alternate;
-  --animate-sign-in-spin: sign-in-spin 1.6s linear infinite;
 
   @keyframes sign-in-bee {
     from {
@@ -81,14 +64,6 @@
     }
   }
 
-  @keyframes sign-in-spin {
-    to {
-      rotate: 360deg;
-    }
-  }
-
-  /* S2's waiting card: the bee bobs, the highlighter swipes once, and a honey pot rolls along a
-     track, leaving honey behind it, then rolls back. */
   --animate-bee-bob: bee-bob 2.4s ease-in-out infinite;
   --animate-highlighter-swipe: highlighter-swipe 900ms var(--ease) 300ms forwards;
   --animate-honey-fill: honey-fill 3.2s ease-in-out infinite alternate;
@@ -166,7 +141,6 @@
 :root {
   color-scheme: light;
 
-  /* Paper */
   --ground: #eef1f5; /* the desk the pages sit on */
   --paper: #fbfbf8; /* blocks, cards, the sidebar */
   --paper-hover: #f4eedd; /* a row under the pointer: warm paper */
@@ -175,7 +149,6 @@
   --rule-soft: #e9edf5;
   --margin-line: #e8a3a0; /* the red margin line of an exercise book */
 
-  /* Ink */
   --ink: #1f2a44; /* text */
   --ink-soft: #5d6781; /* secondary text, at least 4.5:1 on paper and ground */
   --blue: #4c70b0; /* ballpoint blue: buttons, progress, current item */
@@ -188,7 +161,6 @@
   --slate: #7489ab; /* grey-blue: the bar and band beside a vocabulary group's name */
   --slate-ink: #46597a; /* a vocabulary group's name, at least 4.5:1 on paper */
 
-  /* Marks */
   --red-pen: #d2302c; /* only marks: streak circle, mistakes, wrong answers */
   --red-tint: #fbe9e8;
   --green-tick: #2f7d52; /* right answers */
@@ -197,10 +169,8 @@
   --grammar-marker: #cfe4ff; /* grammar patterns */
   --on-highlighter: #1f2a44;
 
-  /* Type: the text sizes and the other fonts are in the theme above */
   --font: "Nunito Variable", "Nunito", system-ui, sans-serif;
 
-  /* Space and depth */
   --gap: 24px;
   --pad: 24px;
   --shadow: 0 1px 2px rgb(31 42 68 / 0.06), 0 6px 18px -10px rgb(31 42 68 / 0.18);
@@ -208,8 +178,7 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Evening study at the desk: the same notebook in warm pencil graphite, dark but never near black
-   (chosen on 26/12, option C2). data-theme on <html> comes from the learner's choice, or from the
+/* Dark, but never near black. data-theme on <html> comes from the learner's choice, or from the
    device for "Same as device" (lib/theme.ts). */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -243,155 +212,4 @@
 
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 22px -12px rgb(0 0 0 / 0.6);
   --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue);
-}
-
-@layer base {
-  /* Sizes include padding and borders, so a button's min-height is its real height. */
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  html {
-    background: var(--ground);
-    color: var(--ink);
-    font-family: var(--font);
-    font-size: 100%;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-    accent-color: var(--blue);
-    caret-color: var(--blue);
-  }
-
-  ::selection {
-    background: var(--highlighter);
-    color: var(--on-highlighter);
-  }
-
-  h1,
-  h2,
-  h3 {
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-  }
-
-  /* No single word left alone on the last line of a paragraph. */
-  p {
-    text-wrap: pretty;
-  }
-
-  a {
-    color: var(--blue);
-    text-underline-offset: 3px;
-  }
-
-  /* In a layer, so a rounded element keeps its own corners while focused. The ring itself is outside
-     the layers (below), so it wins over any shadow. */
-  :focus-visible {
-    border-radius: 6px;
-  }
-}
-
-/* The page itself takes the focus from "Skip to content" without a ring. */
-main:focus-visible {
-  box-shadow: none;
-}
-
-:focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
-}
-
-/* Something is on its way: a ring turning in ballpoint blue. */
-.spinner {
-  display: inline-block;
-  flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2.5px solid var(--blue-light);
-  border-top-color: var(--blue);
-  animation: spin 0.9s linear infinite;
-}
-
-.spinner--on-blue {
-  border-color: rgb(255 255 255 / 0.4);
-  border-top-color: var(--on-blue);
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* A block of the page: paper on the desk. */
-.paper-block {
-  background: var(--paper);
-  border-radius: var(--radius);
-  padding: var(--pad);
-  box-shadow: var(--shadow);
-}
-
-/* Red pen: short handwritten marks only. */
-.pen {
-  font-family: var(--font-hand);
-  font-weight: 400;
-  color: var(--red-pen);
-}
-
-/* Highlighter on a word: covers the whole word, hugs it, softly rounded. Yellow at 70% so a
-   paragraph with many words stays calm; other markers set --marker. */
-.highlight,
-.marker {
-  padding: 0 0.12em;
-  border-radius: 0.3em 0.15em;
-  background: linear-gradient(transparent 10%, var(--marker) 10% 92%, transparent 92%);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-.highlight {
-  --marker: color-mix(in srgb, var(--highlighter) 70%, transparent);
-}
-
-/* Full strength on dark paper, with dark ink on it, so the word stays readable. */
-:root[data-theme="dark"] .highlight {
-  --marker: var(--highlighter);
-  color: var(--on-highlighter);
-}
-
-/* The Notebee name: a stroke of highlighter under "bee", a little tilted, as if drawn by hand. */
-.brand-bee {
-  position: relative;
-  isolation: isolate;
-}
-
-.brand-bee::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 50% -0.1em 2% -0.06em;
-  border-radius: 0.35em 0.2em;
-  background: color-mix(in srgb, var(--highlighter) 85%, transparent);
-  transform: rotate(-1.5deg);
-}
-
-/* On dark paper a see-through stroke turns muddy, so it becomes a full-strength stroke under the
-   letters instead, leaving the light blue letters clear (chosen on 26/12). */
-:root[data-theme="dark"] .brand-bee::before {
-  inset: 78% -0.08em -4% -0.04em;
-  border-radius: 0.3em 0.15em;
-  background: var(--highlighter);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0ms !important;
-    animation-duration: 0ms !important;
-  }
 }

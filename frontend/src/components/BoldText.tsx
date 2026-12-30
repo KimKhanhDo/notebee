@@ -13,7 +13,7 @@ export function BoldText({ text }: { text: string }) {
             {p.text.split(/(_{3,})/).map((part, j) =>
               j % 2 === 1 ? (
                 <span key={j} className="blank">
-                  <span className="visually-hidden">blank</span>
+                  <span className="sr-only">blank</span>
                 </span>
               ) : (
                 part

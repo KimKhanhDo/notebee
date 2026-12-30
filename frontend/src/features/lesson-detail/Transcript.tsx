@@ -5,7 +5,7 @@ import type { TranscriptSegment } from "../../types";
 import { VocabText } from "./VocabText";
 
 const BOX =
-  "transcript reading-scroll m-0 max-h-[440px] overflow-y-auto rounded-sm px-4 py-1.5 shadow-[inset_0_0_0_1.5px_var(--rule-soft)] max-sm:max-h-[360px]";
+  "thin-scrollbar m-0 max-h-[440px] overflow-y-auto rounded-sm bg-paper ruled-[32px] px-4 py-1.5 leading-[32px] shadow-[inset_0_0_0_1.5px_var(--rule-soft)] max-sm:max-h-[360px]";
 
 // The space between paragraphs is one ruled line.
 const PARAGRAPH =

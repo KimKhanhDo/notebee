@@ -4,6 +4,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import type { api } from "../../api/client";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
+import { Spinner } from "../../components/Spinner";
 import type { Lesson } from "../../types";
 import { Notice } from "./Notice";
 import { notInQuiz } from "./words";
@@ -38,7 +39,7 @@ export function QuizNotice({ lesson, generate, generating }: Props) {
   if (generate.isPending)
     return (
       <Notice tone="wait" small>
-        <span className="spinner" aria-hidden="true" />
+        <Spinner />
         <p>
           Making new questions for {stale === 1 ? "1 word" : `${stale} words`}... The quiz works meanwhile, without
           them.

@@ -1,15 +1,14 @@
 // The streak: the number of days circled in red pen, on squared paper.
 import { DashboardCard } from "./DashboardCard";
-import "./dashboard.css";
 
 // The words sit beside the circled number as one unit.
 const LINE = "flex items-center py-2 text-xl leading-[1.2]";
 
 export function StreakCard({ streak, isNew }: { streak: number; isNew: boolean }) {
   return (
-    <DashboardCard id="dashboard-streak" title="Streak" className="dashboard__streak flex flex-col">
+    <DashboardCard id="dashboard-streak" title="Streak" className="flex flex-col squared">
       {streak > 0 ? (
-        <p className={`pen my-auto flex-wrap ${LINE}`}>
+        <p className={`my-auto flex-wrap pen ${LINE}`}>
           <StreakCircle n={streak} />{" "}
           {/* When the words do not fit on one line they break into two even lines next to the number,
               never leaving a lone word under it. */}
@@ -21,11 +20,10 @@ export function StreakCard({ streak, isNew }: { streak: number; isNew: boolean }
         // At 0 the number still gets its red-pen circle, with the way to start one under it.
         // A new learner gets a grey dashed circle instead: a streak not started, not a bad mark.
         <div className="my-auto">
-          {/* "!" because ".pen", outside Tailwind's layers, would win over the grey. */}
-          <p className={`pen m-0 flex-nowrap ${LINE}${isNew ? " text-ink-soft!" : ""}`}>
+          <p className={`${isNew ? "font-hand text-ink-soft" : "pen"} m-0 flex-nowrap ${LINE}`}>
             <StreakCircle n={0} dashed={isNew} />{" "}
             <span className="min-w-0 flex-none text-balance">
-              days<span className="visually-hidden">. </span>
+              days<span className="sr-only">. </span>
             </span>
           </p>
           <p className="mt-1 mb-0 text-sm leading-normal font-semibold text-balance text-ink-soft">

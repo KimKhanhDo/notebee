@@ -6,6 +6,7 @@ import { api } from "../../api/client";
 import { ApiError } from "../../api/http";
 import { isSignedOut, refresh, useMe } from "../../api/queries";
 import { Icon } from "../../components/Icon";
+import { Spinner } from "../../components/Spinner";
 import { GoogleMark } from "./GoogleMark";
 import { afterSignIn } from "./next";
 import { SignInArt } from "./SignInArt";
@@ -63,7 +64,7 @@ export function SignInPage() {
           <p className="mx-auto my-0 max-w-[30ch] text-[1.0625rem] text-ink-soft">
             Your English notes, quizzes and reviews in one notebook.
           </p>
-          {/* The same size while busy. "!" on the focus look: the ring of ":focus-visible" in theme.css,
+          {/* The same size while busy. "!" on the focus look: the ring of ":focus-visible" in base.css,
               outside Tailwind's layers, would win over it. */}
           <button
             type="button"
@@ -76,10 +77,7 @@ export function SignInPage() {
                 changes only the span's insides, and React can still swap the span. */}
             {busy ? (
               <>
-                <span
-                  className="size-4.5 flex-none animate-sign-in-spin rounded-full border-[2.5px] border-blue-light border-t-blue"
-                  aria-hidden="true"
-                />
+                <Spinner slow />
                 <span>Signing in...</span>
               </>
             ) : (

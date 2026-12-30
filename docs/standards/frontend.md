@@ -17,6 +17,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 | `lib/` | Plain functions used by two or more features |
 | `api/` | The only code that talks to the server |
 | `constants/` | Fixed values used in more than one place: status codes, API and page paths, limits, times |
+| `styles/` | The theme (colours, sizes, fonts) and all hand-written CSS |
 | `mocks/` | The mock API and its made-up lessons |
 
 - New code starts in the feature that needs it, and moves to `components/` or `lib/` when a second feature does.
@@ -53,7 +54,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 - **Tailwind classes, using Notebee's own values.** Colours, sizes and fonts are named once in the theme. Write `bg-paper`, not `bg-[#fbfbf8]`.
 - Colours have a light and a dark value under one name, so a component does not need its own dark mode rules.
 - When the same group of classes appears again and again, make a component, not a new CSS class.
-- Hand-written CSS is only for what Tailwind cannot do well, such as the ruled paper.
+- Hand-written CSS is only for what Tailwind cannot do well, such as the ruled paper. It lives in `styles/`, as a Tailwind `@utility`, so it is used like any other class: `ruled-[28px]`, `md:ruled-sidebar`. Only rules that reach across several elements are plain CSS, such as the parts of a lesson that stay at the top (`lesson-reading.css`).
 - The look follows [screens.md](../screens.md), "Look and feel". A visual change is shown to Kim as a mock-up before it is built.
 
 ## For everyone, on every device

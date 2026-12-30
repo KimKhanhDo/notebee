@@ -30,7 +30,7 @@ export function LessonsBar({ text, onText, filtersId, filtersOpen, onToggleFilte
           <path d="m20 20-3.5-3.5" />
         </svg>
         {/* The left padding lines the text up with the row titles. No ring of its own: the box turns
-            blue. "!" because the ring of ":focus-visible" in theme.css would win. */}
+            blue. "!" because the ring of ":focus-visible" in base.css would win. */}
         <input
           className="w-full min-w-0 flex-1 border-0 bg-transparent py-3.5 pr-5.5 pl-11 [font-family:inherit] text-[1.0625rem] leading-[inherit] text-ink placeholder:text-ink-soft focus-visible:shadow-none! max-md:py-2.5 max-md:pr-4 max-md:pl-10.5"
           type="search"
@@ -51,7 +51,7 @@ export function LessonsBar({ text, onText, filtersId, filtersOpen, onToggleFilte
         {chosen > 0 && (
           <span className="rounded-pill bg-blue px-[7px] text-[0.75rem] text-on-blue">
             {chosen}
-            <span className="visually-hidden"> chosen</span>
+            <span className="sr-only"> chosen</span>
           </span>
         )}
       </button>

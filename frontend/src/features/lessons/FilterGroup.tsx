@@ -1,6 +1,5 @@
 // One filter of the S1 column: a radio group, or a drop-down list of radios.
 import { useEffect, useId, useRef, useState } from "react";
-import "./lessons.css";
 
 // A line between groups, drawn as a background: a border would run through the legend.
 const GROUP =
@@ -67,10 +66,9 @@ export function FilterGroup({ name, label, allLabel, options, value, onChange, d
   }, [open]);
 
   const radios = rows.map((o) => (
-    // "lesson-filters__option" draws the tick on the chosen one (lessons.css).
     <label
       key={o.value}
-      className="lesson-filters__option relative clear-both block cursor-pointer rounded-[10px] py-[7px] pr-3 pl-7.5 font-semibold text-ink-soft transition-[background-color] hover:bg-rule-soft has-checked:font-bold has-checked:text-ink has-focus-visible:[box-shadow:var(--focus)]"
+      className="option-tick relative clear-both block cursor-pointer rounded-[10px] py-[7px] pr-3 pl-7.5 font-semibold text-ink-soft transition-[background-color] hover:bg-rule-soft has-checked:font-bold has-checked:text-ink has-focus-visible:[box-shadow:var(--focus)]"
     >
       <input
         className="pointer-events-none absolute opacity-0"

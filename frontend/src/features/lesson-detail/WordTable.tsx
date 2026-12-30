@@ -32,7 +32,7 @@ export function WordTable({ headingId, name, words, className, children }: Props
                 Meaning
               </th>
               <th scope="col" className={`w-44 ${HEAD}`}>
-                <span className="visually-hidden">Actions</span>
+                <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>

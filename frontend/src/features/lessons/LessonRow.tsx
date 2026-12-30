@@ -30,7 +30,7 @@ export function LessonRow({ lesson, number }: { lesson: LessonSummary; number: n
       <article aria-labelledby={titleId}>
         {/* At least one ruled line tall; a row without a description keeps its text at the top. Under the
             pointer the paper stays plain: a blue line under the title fades in, and the number turns
-            blue. Focus is a line inside the row; "!" because the ring of ":focus-visible" in theme.css
+            blue. Focus is a line inside the row; "!" because the ring of ":focus-visible" in base.css
             would win. */}
         <Link
           className="group relative grid min-h-[calc(var(--row-h)-1px)] grid-cols-[minmax(0,1fr)_auto] content-start items-center gap-x-4 py-5 pr-7 pl-(--text-x) text-inherit no-underline focus-visible:rounded-none focus-visible:shadow-[inset_0_0_0_2px_var(--blue)]! max-md:min-h-0 max-md:grid-cols-[minmax(0,1fr)] max-md:py-3 max-md:pr-4"

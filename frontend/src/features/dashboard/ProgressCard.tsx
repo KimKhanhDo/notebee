@@ -49,10 +49,10 @@ export function ProgressCard({ studiedLessons, learnedWords, answersPerDay }: Pr
                   >
                     {/* An empty day shows no "0" over its bar (today keeps its number); screen readers still hear it. */}
                     <span
-                      className={`flex-none text-sm leading-(--count-h) font-extrabold tabular-nums ${b.answers === 0 && !today ? "visually-hidden" : ""}`}
+                      className={`flex-none text-sm leading-(--count-h) font-extrabold tabular-nums ${b.answers === 0 && !today ? "sr-only" : ""}`}
                     >
                       {b.answers}
-                      <span className="visually-hidden"> {b.answers === 1 ? "answer" : "answers"}</span>
+                      <span className="sr-only"> {b.answers === 1 ? "answer" : "answers"}</span>
                     </span>
                     <span
                       className={`h-[calc((9rem-var(--count-h)-4px)*var(--percent)/100)] min-h-[3px] w-full flex-none rounded-t-[8px] rounded-b-[4px] ${today ? "bg-blue" : "bg-blue-light"}`}
