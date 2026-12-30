@@ -4,17 +4,17 @@ const HEAD = "border-b-[1.5px] border-rule px-2.5 py-2 text-left text-[0.78rem] 
 
 interface Column {
   label: string;
-  width?: string; // a Tailwind class
-  hidden?: boolean; // the label is only read out
+  width?: string;
+  readOutOnly?: boolean;
 }
 
 export function VocabTableHead({ columns }: { columns: Column[] }) {
   return (
     <thead className={PHONE_HIDDEN}>
       <tr>
-        {columns.map(({ label, width = "", hidden }) => (
+        {columns.map(({ label, width = "", readOutOnly }) => (
           <th key={label} scope="col" className={`${width} ${HEAD}`}>
-            {hidden ? <span className="sr-only">{label}</span> : label}
+            {readOutOnly ? <span className="sr-only">{label}</span> : label}
           </th>
         ))}
       </tr>

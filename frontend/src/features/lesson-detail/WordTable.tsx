@@ -7,7 +7,7 @@ const COLUMNS = [
   { label: "Word / phrase", width: "w-[34%]" },
   { label: "Word type", width: "w-[14%]" },
   { label: "Meaning", width: "w-[20%]" },
-  { label: "Actions", width: "w-44", hidden: true },
+  { label: "Actions", width: "w-44", readOutOnly: true },
 ];
 
 interface Props {

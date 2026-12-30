@@ -5,8 +5,7 @@ import { partOfSpeechLabel } from "../../lib/lesson";
 import type { VocabEntry } from "../../types";
 import { CELL, CELL_BASE, PHONE_HIDDEN, ROW } from "./vocabTable";
 
-// On a phone the type and meaning sit under the word, and the buttons show only their icons. The line
-// under a word belongs to its row there, so the last row keeps it.
+// On a phone the line under a word belongs to its row, so the last row keeps it.
 const PHONE_ROW = `${ROW} max-sm:gap-x-2.5 max-sm:gap-y-0.5`;
 const MIDDLE_CELL = `${CELL} align-middle`;
 

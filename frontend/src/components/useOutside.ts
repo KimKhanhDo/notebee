@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, type RefObject } from "react";
 
-// Calls `onOutside` for a press or the focus outside `ref`, while `active`.
 export function useOutside(ref: RefObject<Element | null>, active: boolean, onOutside: () => void) {
   const leave = useEffectEvent(onOutside);
   useEffect(() => {
