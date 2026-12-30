@@ -1,12 +1,9 @@
 // @vitest-environment jsdom
-// A translation extension (TransOver, Google Translate) moves words into its own elements, so React
-// later removes or inserts beside a node that is no longer where it left it.
 import { describe, expect, it } from "vitest";
 import { guardAgainstTranslation } from "./translateGuard";
 
 guardAgainstTranslation();
 
-// A parent with a text node that an extension has moved into its own wrapper.
 function wrappedText() {
   const parent = document.createElement("button");
   const words = document.createTextNode("Sign in with Google");

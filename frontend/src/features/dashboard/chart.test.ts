@@ -1,8 +1,7 @@
-// The S5 chart of answers on each of the last 7 days.
 import { describe, expect, it } from "vitest";
 import { chartBars } from "./chart";
 
-const week = (counts: number[]) => counts.map((answers, i) => ({ date: `2026-12-0${i + 1}`, answers })); // 1 Dec (a Tuesday) to 7 Dec
+const week = (counts: number[]) => counts.map((answers, i) => ({ date: `2026-12-0${i + 1}`, answers })); // 1 Dec 2026 is a Tuesday
 
 describe("chartBars", () => {
   it("labels each day with its weekday, and the last one Today", () => {

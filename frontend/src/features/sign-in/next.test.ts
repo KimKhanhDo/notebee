@@ -1,4 +1,3 @@
-// Where S7 sends the person after signing in (screens.md, S7-AC1).
 import { describe, expect, it } from "vitest";
 import { afterSignIn, signInUrl } from "./next";
 

@@ -1,4 +1,3 @@
-// A learner's progress per word (glossary.md, "Progress").
 import { describe, expect, it } from "vitest";
 import { answersPerDay, dayOf, finishingAnswer, learnedWords, mistakeList, streak, type WordAnswer } from "./progress";
 
@@ -90,7 +89,7 @@ describe("finishingAnswer", () => {
       ans("q1", "2026-12-01T01:00:00Z"),
       ans("q3", "2026-12-03T01:00:00Z"),
     ];
-    expect(finishingAnswer(run, 3)).toEqual(ans("q3", "2026-12-03T01:00:00Z")); // started 1 Dec, finished 3 Dec
+    expect(finishingAnswer(run, 3)).toEqual(ans("q3", "2026-12-03T01:00:00Z"));
   });
 
   it("counts each question once, right or wrong", () => {
@@ -144,7 +143,6 @@ describe("streak", () => {
   it("a late-night answer counts for that day by the learner's clock", () => {
     const list = [at("2026-12-01T12:30:00Z"), at("2026-12-02T12:30:00Z")]; // 23:30 on 1 Dec and 2 Dec in Sydney
     expect(streak(list, SYDNEY, now)).toBe(2);
-    // 00:30 on 3 Dec in Sydney is still 2 Dec in UTC.
     const late = [at("2026-12-01T13:30:00Z"), at("2026-12-02T13:30:00Z")]; // 00:30 on 2 Dec and 3 Dec in Sydney
     expect(streak(late, SYDNEY, now)).toBe(2);
     expect(streak(late, "UTC", now)).toBe(2); // 1 Dec and 2 Dec by UTC, today 3 Dec UTC has none yet

@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// S3 edit mode (screens.md, "S3 - Lesson detail", S3-AC3 and S3-AC5 to S3-AC13).
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse, type RequestHandler } from "msw";
 import { describe, expect, it } from "vitest";
@@ -72,7 +71,7 @@ describe("S3 edit mode: lesson info", () => {
     expect(field("Title").value).toBe("Old and young together");
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-    await user.keyboard("{Escape}"); // Escape keeps editing too
+    await user.keyboard("{Escape}");
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" }));
 
@@ -96,7 +95,7 @@ describe("S3 edit mode: lesson info", () => {
     const db = createDb();
     let release = () => {};
     const gate = new Promise<void>((resolve) => (release = resolve));
-    // Holds the word save, then lets the mock API's own handler answer it.
+    // Returning nothing lets the mock API answer.
     const slow = http.patch(`${origin}/api/vocab/:id`, async () => {
       await gate;
     });
@@ -135,7 +134,7 @@ describe("S3 edit mode: lesson info", () => {
     await openTab(user, /^Words/);
     await user.click(screen.getByRole("button", { name: "Edit generation" }));
     const cancels = screen.getAllByRole("button", { name: "Cancel" });
-    await user.click(cancels[0]); // the edit mode's, in the header, comes first
+    await user.click(cancels[0]); // the edit mode's, in the header
     const ask = screen.getByRole("alertdialog", { name: "Discard your changes?" });
     expect(ask.textContent).toContain("The word you are editing will be lost.");
     expect(ask.textContent).not.toContain("Lesson info");
@@ -199,7 +198,7 @@ describe("S3 edit mode: lesson info", () => {
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "C" }).checked).toBe(true);
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Science" }).disabled).toBe(true);
     expect(newTopic).toHaveProperty("disabled", true);
-    await user.click(screen.getByRole("checkbox", { name: "A" })); // untick one
+    await user.click(screen.getByRole("checkbox", { name: "A" }));
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Science" }).disabled).toBe(false);
   });
 });
@@ -253,14 +252,14 @@ describe("S3 edit mode: words", () => {
     const { user } = await openEdit(DIALOGUE, db);
     await editWord(user, "generation", "thế hệ (nhóm người cùng độ tuổi)");
     expect(within(row("generation")).getByText("Not in quiz yet")).toBeTruthy();
-    expect(freshQuestions(db, "voc_001_01")).toHaveLength(0); // hidden from quizzes until then
+    expect(freshQuestions(db, "voc_001_01")).toHaveLength(0);
 
     await done(user);
     await readMode("A garden for all ages");
-    expect(screen.getByRole("link", { name: "Start quiz" })).toBeTruthy(); // usable while generating
+    expect(screen.getByRole("link", { name: "Start quiz" })).toBeTruthy();
     await waitFor(() => expect(freshQuestions(db, "voc_001_01")).toHaveLength(8), GENERATING);
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
-    // Only the edited word was regenerated.
+    // Another word's questions, left alone.
     expect(db.questions.filter((q) => q.id.startsWith("q_001_02"))).toHaveLength(8);
   });
 
@@ -426,7 +425,7 @@ describe("S3: words not in the quiz yet", () => {
     const button = await screen.findByRole<HTMLButtonElement>("button", { name: "Creating quiz..." });
     expect(button.disabled).toBe(true);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Edit" }).disabled).toBe(true);
-    lesson.status = "READY"; // the server finishes
+    lesson.status = "READY";
     expect(await screen.findByRole("link", { name: "Start quiz" }, { timeout: 4000 })).toBeTruthy();
   });
 

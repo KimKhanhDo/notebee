@@ -6,7 +6,6 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-// Stands in for the browser: the handler gets a copy of the request without its signal.
 function copySentRequests() {
   const sent: Request[] = [];
   globalThis.fetch = async (input, init) => {

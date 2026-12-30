@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
-// The sidebar on every screen (screens.md, "Sidebar"), and the way back to the dashboard from a review.
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createDb, FRIEND } from "./mocks/db";
 import { routes } from "./routes";
 import { renderRoutes } from "./test/render";
 
-// The S5 heading greets the learner by the time of day (screens.md, S5-AC9).
 const GREETING = /^Good (morning|afternoon|evening)/;
 
 const sidebar = () => screen.getByRole("navigation", { name: "Main" });

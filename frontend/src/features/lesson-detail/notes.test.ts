@@ -1,4 +1,3 @@
-// S3 edit mode: the summary, grammar and study tips (screens.md, S3-4, S3-AC13).
 import { describe, expect, it } from "vitest";
 import type { Lesson } from "../../types";
 import { emptyGrammarPoint, notesChanges, notesDraftFromLesson } from "./notes";

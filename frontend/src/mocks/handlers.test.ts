@@ -1,4 +1,3 @@
-// Exercises the mock API through the real client, as the screens will.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/client";
 import { ApiError } from "../api/http";
@@ -226,7 +225,7 @@ describe("lessons and words", () => {
       expect(v.exampleFromLesson?.toLowerCase()).toContain(v.term.toLowerCase());
       expect(lesson.summary?.toLowerCase()).toContain(v.term.toLowerCase());
     }
-    expect(lesson.summary).not.toContain("**"); // notes are plain text; S3 works out the bold words
+    expect(lesson.summary).not.toContain("**");
     expect(lesson.tips.length).toBeGreaterThan(0);
   });
 
@@ -276,7 +275,7 @@ describe("lessons and words", () => {
     expect(lesson.summary).toBe(faces.summary);
     expect(lesson.grammar).toEqual(faces.grammar);
     expect(lesson.vocab.map((v) => v.term)).toEqual(faces.vocab.map((v) => v.term));
-    expect(lesson.vocab.some((v) => faces.vocab.some((f) => f.id === v.id))).toBe(false); // new ids
+    expect(lesson.vocab.some((v) => faces.vocab.some((f) => f.id === v.id))).toBe(false);
   });
 
   it("rejects more than 5 topics", async () => {
@@ -352,7 +351,7 @@ describe("answers record their word and question type", () => {
   let db: ReturnType<typeof createDb>;
   beforeEach(() => {
     db = createDb();
-    db.attempts = []; // start with no history, so only this test's answers count
+    db.attempts = []; // only this test's answers count
     server.resetHandlers(...createHandlers(db, "http://localhost", { quizDelayMs: 0 }));
   });
 
@@ -376,7 +375,7 @@ describe("answers record their word and question type", () => {
 
     await api.updateVocab(q.vocabId, { meaning: "nghĩa mới" });
     await api.generateQuiz(DIALOGUE);
-    expect(db.questions.some((x) => x.id === q.id)).toBe(false); // the answered question is gone
+    expect(db.questions.some((x) => x.id === q.id)).toBe(false);
 
     // 3 of 6 choice types are taken per word: only the wrong answer makes this type certain every time.
     for (let i = 0; i < 10; i++) {
@@ -449,7 +448,7 @@ describe("a lesson from its link", () => {
     expect(lesson.topics.map((t) => t.id)).toEqual(["top_science", "top_brain"]); // "Psychology" fits too but does not exist
     expect((await api.topics()).map((t) => t.name)).not.toContain("Psychology");
 
-    // An owner with none of the page's topics gets no suggestions, and no topic is created.
+    // An owner with none of the page's topics.
     server.resetHandlers(
       ...createHandlers(createDb(fixtures.filter((f) => f.lesson.id === NO_TRANSCRIPT)), "http://localhost"),
     );
@@ -667,7 +666,6 @@ describe("results are private", () => {
       { questionId: "q_003_03_nc", userAnswer: "sort out", correct: true },
     ]);
 
-    // A run started through the API keeps its drawn order, and an answer given again counts once, the latest.
     const run = await api.startQuiz(DIALOGUE, "MULTIPLE_CHOICE");
     const [q] = run.questions;
     await api.createAttempt({ sessionId: run.sessionId, questionId: q.id, userAnswer: "a", correct: false });
@@ -751,7 +749,6 @@ describe("review", () => {
     server.resetHandlers(...createHandlers(db, "http://localhost", { quizDelayMs: 0 }));
   });
   const summaryOf = async (id: string) => (await api.listLessons()).find((l) => l.id === id)!;
-  // Answers one question of a run, right or wrong.
   const answerIn = (run: QuizRun, questionId: string, correct: boolean) =>
     api.createAttempt({ sessionId: run.sessionId, questionId, userAnswer: correct ? "right" : "wrong", correct });
   const ofWord = (run: QuizRun, vocabId: string) => run.questions.find((q) => q.vocabId === vocabId)!.id;
@@ -775,7 +772,7 @@ describe("review", () => {
 
   it("counts only words a review can ask: not those with only stale questions, nor those of a lesson that is not READY", async () => {
     const word = (await api.getLesson(DIALOGUE)).vocab.find((v) => v.id === "voc_001_02")!;
-    await api.updateVocab(word.id, { meaning: "nghĩa mới" }); // its questions turn stale
+    await api.updateVocab(word.id, { meaning: "nghĩa mới" });
     expect(await api.reviewWordCounts()).toEqual({ MY_MISTAKES: 2, EVERYTHING_STUDIED: 12, THIS_WEEK: 0 });
     db.lessons.find((l) => l.id === DIALOGUE)!.status = "GENERATING_QUIZ";
     expect(await api.reviewWordCounts()).toEqual({ MY_MISTAKES: 0, EVERYTHING_STUDIED: 3, THIS_WEEK: 0 }); // les_003's words
@@ -827,7 +824,6 @@ describe("review", () => {
     const session = db.sessions.find((s) => s.id === run.sessionId)!;
     expect(session.lessonId).toBeUndefined();
     expect(session.questionCount).toBe(30);
-    // The run brings its words, from both lessons.
     expect(new Set(run.vocab.map((v) => v.id))).toEqual(new Set(run.questions.map((q) => q.vocabId)));
   });
 
@@ -893,7 +889,6 @@ describe("dashboard", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  // An answer stored at a given moment, in a run of the signed-in learner.
   let n = 0;
   const answerAt = (answeredAt: string, { vocabId = "voc_001_01", correct = true, sessionId = "ses_x" } = {}) =>
     db.attempts.push({
@@ -907,7 +902,6 @@ describe("dashboard", () => {
       userId: db.signedInId!,
       answeredAt: new Date(answeredAt).toISOString(),
     });
-  // A one-question quiz run of the signed-in learner, finished by an answer at the given moment.
   const finishAt = (answeredAt: string) => {
     const sessionId = `ses_f_${n}`;
     db.sessions.push({
@@ -1032,7 +1026,6 @@ describe("dashboard", () => {
     await answerIn(second, second.questions[1].id);
     expect((await api.dashboard(SYDNEY)).continueLesson?.answeredCount).toBe(2);
 
-    // Finishing that run leaves the other unfinished one.
     for (const q of second.questions.slice(1)) await answerIn(second, q.id);
     d = await api.dashboard(SYDNEY);
     expect(d.continueLesson).toMatchObject({ id: NO_TRANSCRIPT, lastScorePercent: 0 });

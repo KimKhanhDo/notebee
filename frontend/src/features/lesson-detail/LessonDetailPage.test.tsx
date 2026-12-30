@@ -25,7 +25,6 @@ describe("S3 Lesson detail, read mode", () => {
     renderRoutes(routes, { url: DIALOGUE });
     await screen.findByRole("heading", { level: 1, name: "A garden for all ages" });
     expect(sectionTitles()).toEqual(["Summary", "Transcript", "Vocabulary", "Grammar", "Study tips"]);
-    // The player comes before the summary.
     const player = screen.getByTitle(/^Video:/);
     expect(player.compareDocumentPosition(section("Summary")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -71,7 +70,6 @@ describe("S3 Lesson detail, read mode", () => {
     const audio = await screen.findByLabelText(/^Audio:/);
     expect(audio.tagName).toBe("AUDIO");
     expect(audio.getAttribute("src")).toBe("https://example.com/audio/faces-in-everyday-things.mp3");
-    // The app's own controls, not the browser's grey player.
     expect(audio.hasAttribute("controls")).toBe(false);
     expect(screen.getByRole("button", { name: "Play audio" })).toBeTruthy();
     expect(screen.getByRole("slider", { name: "Position in the audio" })).toBeTruthy();
@@ -164,7 +162,7 @@ describe("S3 Lesson detail, read mode", () => {
     const generation = cells("generation");
     const [type, meaning, example] = generation.querySelectorAll("td");
     expect([type.textContent, meaning.textContent]).toEqual(["Noun", "thế hệ"]);
-    // The lesson example first, then the extra example.
+    // The lesson's example, then the extra one.
     expect(
       within(example as HTMLElement)
         .getAllByRole("listitem")
@@ -173,7 +171,7 @@ describe("S3 Lesson detail, read mode", () => {
       "A generation is a group of people who are about the same age.",
       "My grandparents' generation didn't grow up with smartphones.",
     ]);
-    expect(within(vocab).queryByText("From source")).toBeNull(); // fromSource is not shown
+    expect(within(vocab).queryByText("From source")).toBeNull();
   });
 
   it("shows only the extra example when there is no transcript", async () => {

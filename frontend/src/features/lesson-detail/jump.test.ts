@@ -30,14 +30,14 @@ describe("activePart", () => {
 
   it("is the part just jumped to while its top is on screen above the line, even with a short part", () => {
     const parts = [
-      { id: "summary", top: 20 }, // a short part, just jumped to
-      { id: "transcript", top: 80 }, // the next part has passed the line too
+      { id: "summary", top: 20 },
+      { id: "transcript", top: 80 }, // past the line too
       { id: "vocabulary", top: 900 },
     ];
     expect(activePart(parts, LINE, false, "summary")).toBe("summary");
     expect(activePart(parts, LINE, false)).toBe("transcript");
     const later = [
-      { id: "summary", top: -300 }, // scrolled on: the jump no longer counts
+      { id: "summary", top: -300 },
       { id: "transcript", top: 40 },
       { id: "vocabulary", top: 600 },
     ];
@@ -52,7 +52,7 @@ describe("activePart", () => {
     ];
     expect(activePart(parts, LINE, true)).toBe("tips");
     expect(activePart(parts, LINE, true, "grammar")).toBe("grammar");
-    expect(activePart(parts, LINE, true, "vocabulary")).toBe("tips"); // scrolled away from it since
+    expect(activePart(parts, LINE, true, "vocabulary")).toBe("tips");
   });
 });
 
