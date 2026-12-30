@@ -216,11 +216,12 @@ Every error has the same shape: a `code` for the frontend to act on, and a `mess
 
 The contract changes only with Kim's approval. Change `openapi.yaml` first, then this page if a rule changed, and add a line below.
 
-The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow this contract, except for two rules that Screens 2 of the [roadmap](../plans/roadmap.md) brings up to date:
+The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow this contract, except for the quiz rules below, which Screens 2 of the [roadmap](../plans/roadmap.md) brings up to date (all of them are in [screens.md](screens.md), "How questions are picked", and the [glossary](glossary.md)):
 
 | What | In the mock | In this contract |
 |---|---|---|
 | Learned words | Right the last 2 times | Right on 2 different days, at least once typed |
+| Length of a lesson quiz | Up to 3 questions for every word, however many words | At most 30 questions, or 1 for each word when there are over 30 words |
 | Picking questions in Mixed | The same mix for every word | More typing for words going well |
 
 | Date | Change |

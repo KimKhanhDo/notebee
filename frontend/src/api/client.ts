@@ -69,8 +69,8 @@ export const api = {
   addVocab: (lessonId: string, body: VocabInput) => http.post<VocabEntry>(API_PATHS.lessonVocab(lessonId), body),
   updateVocab: (id: string, body: Partial<VocabInput>) => http.patch<VocabEntry>(API_PATHS.vocab(id), body),
   deleteVocab: (id: string) => http.delete<void>(API_PATHS.vocab(id)),
-  generateQuiz: (lessonId: string, timeZone?: string) =>
-    http.post<GenerateQuizResponse>(API_PATHS.generateQuiz(lessonId), undefined, undefined, inZone(timeZone)),
+  generateQuiz: (lessonId: string) =>
+    http.post<GenerateQuizResponse>(API_PATHS.generateQuiz(lessonId), undefined, undefined, inZone()),
   resumeQuiz: (sessionId: string) => http.get<ResumedQuizRun>(API_PATHS.quizSession(sessionId)),
   startQuiz: (lessonId: string, mode: QuizMode) =>
     http.post<QuizRun>(API_PATHS.quiz(lessonId), { mode } satisfies StartQuizRequest),

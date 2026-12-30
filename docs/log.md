@@ -52,6 +52,8 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **For Screens 4:** the mock checks the limits after the wait for the notes, so a refusal shows after the waiting screen. A link or PDF with `too-long` in its name is too long.
   - **For Screens 5 and 7:** `QuizPage.tsx` shows the error page when the lesson is asked for again and refused, also in the middle of a run. Once a lesson can be unshared or deleted, that would break S3-AC30.
   - **For Screens 5:** the link to a lesson's original page (S3-AC31) was in no piece; the roadmap has it there now.
+- **Half-done:** Screens 1, second half, on branch `screens-1-contract`, pull request 29, step 8 of `build-piece`. The code is finished. The review on GitHub found 2 small things, both fixed in the last commit, which is not pushed yet; after that fix `tsc` passes, but 1 test of the quiz's end screen failed in the last run. It may depend on timing (all 674 passed before the fix, which does not touch the quiz); nobody has looked into it yet.
+  - **Left:** find out why that test failed; run lint, format:check, the tests, the build and check-doc-links; take this "Half-done" entry out; push; answer the 2 comments; merge once both checks pass.
 - **Next:** Screens 2. Explain it to Kim and wait for a yes.
 
 ## 29/12/2026

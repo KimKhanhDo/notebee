@@ -2,7 +2,7 @@
 
 A stand-in for the backend, made with MSW. It answers the frontend's requests in the browser and in tests, with made-up lessons kept in memory: reloading the page starts again.
 
-It follows [openapi.yaml](../../../docs/openapi.yaml), except for the two rules listed in [api-contract.md](../../../docs/api-contract.md), "Changing the contract".
+It follows [openapi.yaml](../../../docs/openapi.yaml), except for the quiz rules listed in [api-contract.md](../../../docs/api-contract.md), "Changing the contract".
 
 ## What is where
 
