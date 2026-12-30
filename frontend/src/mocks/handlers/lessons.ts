@@ -13,7 +13,7 @@ import { makeQuestions } from "../makeQuestions";
 import { resolveTopics } from "../topics";
 import { titleRequired } from "./answers";
 import type { MockContext } from "./context";
-import { badInfo, readLessonRequest } from "./lessonRequest";
+import { badInfo, badLevel, readLessonRequest } from "./lessonRequest";
 import { timeZoneIn, whoseIn } from "./query";
 
 // Never `link`, `ownerId` or `shareToken`. `media` and `topicNames` are handled on their own.
@@ -28,7 +28,9 @@ export function lessonHandlers({ db, base, options, me }: MockContext) {
       if (whose instanceof Response) return whose;
       const p = new URL(request.url).searchParams;
       const q = p.get("q")?.trim().toLowerCase();
-      const level = p.get("level");
+      const level = p.get("level") ?? undefined;
+      const refused = badLevel(level);
+      if (refused) return refused;
       const topic = p.get("topic")?.toLowerCase();
       const series = p.get("series")?.toLowerCase();
       const lessons = visibleLessons(db, me().id, whose).filter(

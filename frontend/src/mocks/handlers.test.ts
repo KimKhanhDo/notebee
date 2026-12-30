@@ -778,6 +778,38 @@ describe("POST /api/attempts", () => {
   });
 });
 
+describe("a request the contract does not allow", () => {
+  let db: MockDb;
+  beforeEach(() => {
+    db = createDb();
+    server.resetHandlers(...createHandlers(db, "http://localhost", { quizDelayMs: 0 }));
+  });
+  const refused = { code: "INVALID_REQUEST", status: HTTP_STATUS.BAD_REQUEST };
+
+  it("refuses an incomplete new word or change of a word, and saves nothing", async () => {
+    const word = db.lessons.find((l) => l.id === DIALOGUE)!.vocab[0];
+    const input = { term: "x", partOfSpeech: "NOUN" as const, meaning: "x", exampleExtra: "x", groupName: "x" };
+    const before = JSON.stringify(db);
+    for (const call of [
+      () => api.addVocab(DIALOGUE, { ...input, term: "" }),
+      () => api.addVocab(DIALOGUE, { ...input, meaning: undefined as never }), // left out of the JSON
+      () => api.updateVocab(word.id, {}),
+      () => api.updateVocab(word.id, { term: "" }),
+    ])
+      await expect(call()).rejects.toMatchObject(refused);
+    expect(JSON.stringify(db)).toBe(before);
+  });
+
+  it("refuses an answer without `correct`, saving nothing, and a lesson list of an unknown level", async () => {
+    const run = await api.startQuiz(DIALOGUE, "MULTIPLE_CHOICE");
+    const answer = { sessionId: run.sessionId, questionId: run.questions[0].id, userAnswer: "x" };
+    const before = JSON.stringify(db);
+    await expect(api.createAttempt({ ...answer, correct: undefined as never })).rejects.toMatchObject(refused);
+    expect(JSON.stringify(db)).toBe(before);
+    await expect(api.listLessons({ level: "EXPERT" as never })).rejects.toMatchObject(refused);
+  });
+});
+
 describe("review", () => {
   let db: MockDb;
   beforeEach(() => {

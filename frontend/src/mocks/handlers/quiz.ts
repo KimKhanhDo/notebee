@@ -71,6 +71,9 @@ export function quizHandlers({ db, base, me }: MockContext) {
     http.post(`${base}${API_PATHS.attempts}`, async ({ request }) => {
       await delay();
       const body = (await request.json()) as CreateAttemptRequest;
+      const texts = [body.sessionId, body.questionId, body.userAnswer];
+      if (texts.some((text) => typeof text !== "string") || typeof body.correct !== "boolean")
+        return badRequest("Required: sessionId, questionId, userAnswer, correct");
       const question = db.questions.find((q) => q.id === body.questionId);
       if (!question) return notFound("Question");
       const session = db.sessions.find((s) => s.id === body.sessionId && s.userId === me().id);

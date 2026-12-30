@@ -74,7 +74,7 @@ export const api = {
   resumeQuiz: (sessionId: string) => http.get<ResumedQuizRun>(API_PATHS.quizSession(sessionId)),
   startQuiz: (lessonId: string, mode: QuizMode) =>
     http.post<QuizRun>(API_PATHS.quiz(lessonId), { mode } satisfies StartQuizRequest),
-  dashboard: (timeZone = deviceTimeZone()) => http.get<Dashboard>(API_PATHS.dashboard, toSearchParams({ timeZone })),
+  dashboard: (timeZone?: string) => http.get<Dashboard>(API_PATHS.dashboard, inZone(timeZone)),
   reviewWordCounts: () => http.get<ReviewWordCounts>(API_PATHS.reviewWordCounts),
   startReview: (body: StartReviewRequest) => http.post<ReviewRun>(API_PATHS.review, body),
   createAttempt: (body: CreateAttemptRequest) => http.post<Attempt>(API_PATHS.attempts, body),

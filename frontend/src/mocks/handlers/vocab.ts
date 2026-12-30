@@ -1,11 +1,21 @@
 import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
 import { HTTP_STATUS } from "../../constants/http";
+import { PARTS_OF_SPEECH } from "../../lib/partOfSpeech";
 import type { VocabEntry, VocabInput } from "../../types";
 import { changeable } from "../access";
 import { findLesson, findVocabOwner, newId, now } from "../db";
-import { notFound } from "./answers";
+import { badRequest, notFound } from "./answers";
 import type { MockContext } from "./context";
+
+const REQUIRED = ["term", "partOfSpeech", "meaning", "exampleExtra", "groupName"] as const;
+
+// The checks that adding and changing a word share. A field that is left out passes.
+function badWord({ term, partOfSpeech }: Partial<VocabInput>): Response | undefined {
+  if (term === "") return badRequest("The word or phrase is empty");
+  if (partOfSpeech !== undefined && !PARTS_OF_SPEECH.includes(partOfSpeech)) return badRequest("Unknown word type");
+  return undefined;
+}
 
 export function vocabHandlers({ db, base, me }: MockContext) {
   return [
@@ -14,6 +24,9 @@ export function vocabHandlers({ db, base, me }: MockContext) {
       const lesson = changeable(findLesson(db, String(params.id)), me().id);
       if (lesson instanceof Response) return lesson;
       const input = (await request.json()) as VocabInput;
+      if (REQUIRED.some((key) => typeof input[key] !== "string")) return badRequest(`Required: ${REQUIRED.join(", ")}`);
+      const refused = badWord(input);
+      if (refused) return refused;
       const t = now();
       const entry: VocabEntry = {
         ...input,
@@ -36,6 +49,9 @@ export function vocabHandlers({ db, base, me }: MockContext) {
       const entry = lesson.vocab.find((v) => v.id === id);
       if (!entry) return notFound("Word");
       const input = (await request.json()) as Partial<VocabInput>;
+      if (Object.keys(input).length === 0) return badRequest("There is nothing to change");
+      const refused = badWord(input);
+      if (refused) return refused;
       const t = now();
       Object.assign(entry, input, { updatedAt: t });
       lesson.updatedAt = t;

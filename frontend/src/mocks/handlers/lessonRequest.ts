@@ -20,10 +20,15 @@ async function readUpload(request: Request): Promise<Upload | Response> {
   return { body: JSON.parse(data) as CreateLessonRequest, pdf: typeof file === "string" ? {} : file };
 }
 
+export function badLevel(level: string | undefined): Response | undefined {
+  if (level === undefined || LEVELS.some((l) => l.value === level)) return undefined;
+  return badRequest("level must be EASY, MEDIUM or HARD");
+}
+
 // The checks that creating and changing a lesson share. A field that is left out passes.
 export function badInfo({ level, topicNames, description }: UpdateLessonRequest): Response | undefined {
-  if (level !== undefined && !LEVELS.some((l) => l.value === level))
-    return badRequest("level must be EASY, MEDIUM or HARD");
+  const refused = badLevel(level);
+  if (refused) return refused;
   if (topicNames && topicNames.length > MAX_TOPICS) return badRequest(`At most ${MAX_TOPICS} topics`);
   if (description && description.length > MAX_DESCRIPTION)
     return badRequest(`Description is at most ${MAX_DESCRIPTION} characters`);
