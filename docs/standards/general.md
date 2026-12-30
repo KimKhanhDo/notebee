@@ -28,13 +28,16 @@ Write the simplest code that does the job, so that someone new can read it from 
 
 Most code needs none. Before writing one, try a better name or a smaller function.
 
-**Write one** only for what the code cannot say, with the reason:
+**Write one** only for what the code cannot say:
 
-- a way around a bug in a browser or a package;
-- a choice that looks wrong but is on purpose, so that nobody "fixes" it.
+- a way around a bug in a browser or a package, with the reason;
+- a choice that looks wrong but is on purpose, so that nobody "fixes" it;
+- a few words on a value whose name and type cannot say what it is, such as its unit or what a test value stands for.
 
 ```ts
 // Safari zooms in on a field with smaller text.
+
+const MAX_DESCRIPTION = 150; // characters
 ```
 
 **Leave out:**
