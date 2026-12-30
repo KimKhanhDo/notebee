@@ -45,7 +45,9 @@ Some actions open a card over the page: "Share this lesson" on S3, "Discard your
 
 ### When a page breaks
 
-If a page fails to load, a card takes its place, centred, with the sidebar still beside it (or in the middle of the whole screen when the whole app breaks). It shows a cracked pencil, "Something went wrong on this page", "Try again, or go back to the dashboard." and the buttons "Try again" and "Go to dashboard". The card has a soft shadow and no border, like the cards that open over a page.
+If a page breaks while it is being shown, a card takes its place, centred, with the sidebar still beside it (or in the middle of the whole screen when the whole app breaks). It shows a cracked pencil, "Something went wrong on this page", "Try again, or go back to the dashboard." and the buttons "Try again" and "Go to dashboard". The card has a soft shadow and no border, like the cards that open over a page.
+
+When only the data cannot be loaded, the page itself still works. On S5 and S3, a paper card says what could not be loaded and why, with a "Try again" button. On S1 the same words and button stand on the list's own sheet.
 
 ## 3. Screens
 
