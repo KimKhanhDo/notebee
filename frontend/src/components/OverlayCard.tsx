@@ -1,8 +1,6 @@
-// A card over the dimmed page, with a title. It opens on the safe choice: the checked one, or else its
-// first button. Escape or a press on the dimmed page closes it; the caller gives the focus back.
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
-// On a phone every card sits just above the bottom bar, as wide as the page's content.
+// 76px puts the card just above the phone's bottom bar.
 const CARD =
   "fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] left-4 rounded-(--radius) bg-paper shadow-card";
 
@@ -12,16 +10,15 @@ const BAR_CARD = {
 };
 
 const PLACE = {
-  // Phone only; the bottom bar (z 10) stays as it is, undimmed and usable.
+  // z 9 and 11: the bottom bar (z 10) stays undimmed and usable.
   aboveBar: { ...BAR_CARD, scrim: "z-9 bg-scrim/28 md:hidden", layer: "z-11", title: "mt-0 mb-1 text-lg" },
-  // Phone only; over the bar too, so "Sign out?" cannot open on top of this card.
+  // Over the bottom bar too, so "Sign out?" cannot open on top of this card.
   coverBar: {
     ...BAR_CARD,
     scrim: "z-11 bg-scrim/28 md:hidden",
     layer: "z-12",
     title: "mx-1.5 mt-0 mb-2 text-lg font-extrabold text-ink",
   },
-  // In the middle of a wide screen too, with the page blurred.
   centred: {
     scrim: "z-20 bg-scrim/30 backdrop-blur-[2.5px]",
     layer: "z-21",
@@ -36,7 +33,8 @@ interface Props {
   role: "dialog" | "alertdialog";
   title: string;
   text?: string;
-  picture?: ReactNode; // above the title
+  picture?: ReactNode;
+  // The caller gives the focus back.
   onClose: () => void;
   children: ReactNode;
 }
@@ -47,6 +45,7 @@ export function OverlayCard({ place, role, title, text, picture, onClose, childr
   const look = PLACE[place];
 
   useEffect(() => {
+    // The checked choice, or else the first button, so put the safe choice first.
     card.current?.querySelector<HTMLElement>("input:checked, button")?.focus();
   }, []);
 

@@ -1,5 +1,3 @@
-// S3's own audio player (screens.md, S3 "Layout"): play / pause, a bar to drag, the time. One
-// <audio> element plays; the slim jump bar shows a second play / pause button for the same audio.
 import { formatTime } from "./audio";
 import { PlayButton } from "./PlayButton";
 import type { AudioControl } from "./useAudio";
@@ -24,7 +22,6 @@ export function AudioPlayer({ audio, src, title }: { audio: AudioControl; src: s
       ) : (
         <>
           <PlayButton audio={audio} title="audio" />
-          {/* On a phone the time so far shows once, after the bar. */}
           <span className={`${TIME} max-sm:hidden`}>{formatTime(audio.time)}</span>
           <input
             type="range"

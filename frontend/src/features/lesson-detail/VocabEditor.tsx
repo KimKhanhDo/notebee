@@ -1,5 +1,3 @@
-// Vocabulary in S3 edit mode: edit, add and delete words. Each change is saved at once;
-// "Done" then makes questions for the changed words (screens.md, "S3 - Lesson detail").
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
@@ -16,13 +14,12 @@ import { WordTable } from "./WordTable";
 
 interface Props {
   lesson: Lesson;
-  onFormOpenChange: (open: boolean) => void; // "Done" waits while a word form is open
-  onBusyChange: (busy: boolean) => void; // "Cancel" waits while a word is being saved or deleted
+  onFormOpenChange: (open: boolean) => void;
+  onBusyChange: (busy: boolean) => void;
 }
 
 type Open = { kind: "edit"; id: string } | { kind: "add" } | { kind: "delete"; id: string } | null;
 
-// A line under or above the word tables, saying where the quiz stands.
 const NOTE =
   "mx-0 flex items-center gap-2.5 text-[0.88rem] font-semibold text-ink-soft [&_svg]:size-4 [&_svg]:flex-none";
 
@@ -54,7 +51,7 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
     },
   });
 
-  // Leaving edit mode reads the lesson's stale words, which are up to date only once a save is done.
+  // "Done" must wait: the stale words are up to date only once a save is done.
   const working = save.isPending || remove.isPending;
   useEffect(() => {
     onBusyChange(working);
@@ -63,7 +60,6 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
   const groups = groupVocab(lesson.vocab);
   const groupNames = groups.map((g) => g.name);
   const withLessonExample = lesson.transcript.length > 0;
-  // Only a lesson with a quiz marks single words: without one, no word is in a quiz, and one line says so.
   const stale = new Set(lesson.status === "READY" ? lesson.staleVocabIds : []);
   const busy = open !== null;
 

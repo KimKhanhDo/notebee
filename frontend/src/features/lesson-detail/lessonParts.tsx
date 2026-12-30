@@ -1,4 +1,3 @@
-// The parts of a lesson in screens.md's order; a part with nothing in it is left out (S3-AC1).
 import type { ReactNode } from "react";
 import type { Lesson } from "../../types";
 import { Grammar } from "./Grammar";
@@ -16,7 +15,6 @@ export function lessonParts(lesson: Lesson): (Part & { content: ReactNode })[] {
       id: "summary",
       label: "Summary",
       content: (
-        // The same size as the transcript.
         <p className="m-0 font-read text-base leading-[1.9]">
           <VocabText text={lesson.summary} terms={terms} />
         </p>

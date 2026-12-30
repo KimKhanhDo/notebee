@@ -7,7 +7,6 @@ export function boldTerms(text: string, terms: string[]): TextPart[] {
     if (!term.trim()) continue;
     for (const m of text.matchAll(termPattern(term))) found.push({ start: m.index, end: m.index + m[0].length });
   }
-  // Earliest first, the longer one first when two start together; overlaps are skipped.
   found.sort((a, b) => a.start - b.start || b.end - a.end);
   const parts: TextPart[] = [];
   let at = 0;
@@ -21,7 +20,6 @@ export function boldTerms(text: string, terms: string[]): TextPart[] {
   return parts;
 }
 
-// The term as a whole word or phrase, any case, each word in any of its regular forms.
 function termPattern(term: string): RegExp {
   const words = term
     .trim()
@@ -30,7 +28,7 @@ function termPattern(term: string): RegExp {
   return new RegExp(`(?<![A-Za-z])${words.join("\\s+")}(?![A-Za-z])`, "gi");
 }
 
-// look: looks, looked, looking. organise: organised, organising. carry: carries, carried. stop: stopped, stopping.
+// look: looked, looking. organise: organising. carry: carries. stop: stopped.
 function regularForms(w: string): string[] {
   const forms = [w, `${w}s`, `${w}ed`, `${w}ing`];
   if (/(s|x|z|ch|sh|o)$/.test(w)) forms.push(`${w}es`);

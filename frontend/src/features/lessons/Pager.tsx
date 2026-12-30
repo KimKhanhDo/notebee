@@ -7,7 +7,6 @@ const STEP = `${BUTTON} size-8 border-[1.5px] border-[color-mix(in_srgb,var(--in
 const RING_SVG =
   "pointer-events-none absolute -inset-0.5 h-[calc(100%+4px)] w-[calc(100%+4px)] fill-none stroke-blue stroke-[2.4] [stroke-linecap:round]";
 
-// A loose hand-drawn circle; the hover one draws itself.
 const RING = "M27 5C15 3 5 10 5 22c0 11 9 18 20 17 11-1 19-8 18-19C42 10 34 4 22 6";
 
 interface Props {

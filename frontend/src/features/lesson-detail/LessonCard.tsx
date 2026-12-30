@@ -1,4 +1,3 @@
-// The top card of S3's read mode: the info, the title, the buttons, the media and "Jump to".
 import type { RefObject } from "react";
 import { Button, ButtonLink } from "../../components/Button";
 import { Icon } from "../../components/Icon";
@@ -12,8 +11,7 @@ import type { AudioControl } from "./useAudio";
 import { VideoPlayer } from "./VideoPlayer";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 
-// Edit, Start quiz and Create quiz: smaller than the page's main buttons, so they do not crowd the
-// title. "!" where Button's own size says otherwise.
+// "!" where Button's own size says otherwise.
 const CARD_BUTTON = "h-9 min-h-9! gap-1.5! px-3.5! py-0! text-[0.88rem]! [&_svg]:size-[15px]!";
 
 interface Props {
@@ -21,7 +19,7 @@ interface Props {
   generate: Generate;
   onEdit: () => void;
   audio: AudioControl;
-  audioSrc?: string; // only for an audio lesson
+  audioSrc?: string;
   parts: Part[];
   rowRef: RefObject<HTMLElement | null>;
   onJump: (id: string) => void;
@@ -38,7 +36,6 @@ export function LessonCard({ lesson, generate, onEdit, audio, audioSrc, parts, r
         <div className="flex items-start gap-6 max-sm:flex-col max-sm:gap-4">
           <div className="min-w-0 flex-1">
             <LessonInfo lesson={lesson} />
-            {/* Room between the info line and the title, in the same deep blue as the other screens' titles. */}
             <h1 className="mx-0 mt-7 mb-2 text-xl font-black text-blue-ink max-sm:text-[1.55rem]">{lesson.title}</h1>
             {lesson.description && <p className="m-0 max-w-[60ch] text-ink-soft">{lesson.description}</p>}
           </div>
@@ -68,7 +65,6 @@ export function LessonCard({ lesson, generate, onEdit, audio, audioSrc, parts, r
       </div>
 
       {audioSrc !== undefined && (
-        // When the audio cannot play, the box is only as wide as its message.
         <div
           className={`mx-(--pad) rounded-[10px] bg-blue-tint px-3 py-2 text-[0.84rem] max-sm:mx-3.5 max-sm:px-3.5 max-sm:py-2.5 ${audio.failed ? "w-fit max-w-[calc(100%-2*var(--pad))]" : ""}`}
         >

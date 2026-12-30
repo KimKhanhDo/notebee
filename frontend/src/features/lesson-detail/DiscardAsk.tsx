@@ -1,6 +1,3 @@
-// "Discard your changes?" (screens.md, S3 "The lesson owner can also"): asked when "Cancel" would
-// drop changed lesson info or notes, or a word form left open. The text names what would be lost. It opens on the safe choice; Escape or a press on the dimmed
-// page keeps editing.
 import pencil from "../../assets/pencil.png";
 import { Button } from "../../components/Button";
 import { OverlayCard } from "../../components/OverlayCard";

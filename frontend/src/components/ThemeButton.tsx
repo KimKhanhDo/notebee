@@ -1,5 +1,3 @@
-// Light or dark (screens.md, "Sidebar") on a phone: the bottom bar is full, so S5 has a round
-// button beside the greeting that opens the choices in a card.
 import { useEffect, useId, useRef, useState } from "react";
 import { setThemeChoice, THEME_CHOICES, type ThemeChoice } from "../lib/theme";
 import { Icon } from "./Icon";
@@ -51,13 +49,10 @@ export function ThemeButton() {
               <label
                 key={c}
                 className="flex min-h-12 cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 font-semibold has-checked:bg-blue-tint has-checked:font-extrabold has-checked:text-blue-ink has-focus-visible:shadow-(--focus) [&_svg]:size-5"
-                // A tap or click chooses and closes. It is handled here, not on the hidden radio, because
-                // a tap on the label reaches the radio as a forwarded click that cannot be told apart
-                // from the keyboard in every browser; arrow keys only move the choice (onChange).
-                // The pointer chooses, and the click that follows it closes (on the radio below): closing on the pointer
-                // alone let a phone's click land on whatever lay under the card.
-                // Only a press that starts and ends on this choice counts, as a click would.
-                // (Every press first forgets the last one: see the effect above.)
+                // Handled here, not on the hidden radio: not every browser lets a tap's forwarded click be told
+                // from the keyboard's, and arrow keys only move the choice. Only a press that starts and ends on
+                // a choice counts, and the click that follows closes: closing on the pointer alone let a phone's
+                // click land on whatever lay under the card.
                 onPointerDown={(e) => {
                   if (e.button === 0) pressed.current = c;
                 }}
@@ -74,7 +69,6 @@ export function ThemeButton() {
                   value={c}
                   checked={choice === c}
                   onChange={() => setThemeChoice(c)}
-                  // The label forwards the tap's click here; a click from the arrow keys finds no tap.
                   onClick={() => {
                     if (tapped.current !== c) return;
                     tapped.current = undefined;

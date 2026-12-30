@@ -16,7 +16,6 @@ export function DashboardPage() {
   const [openedAt] = useState(() => new Date()); // the greeting follows the time the page was opened
 
   return (
-    // "data-wide" gives the page more room than the others (Layout.tsx).
     <section data-wide>
       <div className="flex items-center justify-between gap-3">
         <h1 className="mt-0 mb-5 text-xl font-extrabold text-blue-ink">{greeting(openedAt, me.data?.name)}</h1>
@@ -34,7 +33,6 @@ export function DashboardPage() {
   );
 }
 
-// screens.md, S5 "Layout".
 function DashboardView({
   streak,
   studiedLessons,

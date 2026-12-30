@@ -1,5 +1,3 @@
-// PreToolUse hook: each agent does its own job and no other. The rules are in roles.mjs.
-// Exit 2 stops the tool and sends the message to the agent that called it.
 import { readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { whyNot } from "./roles.mjs";
@@ -17,6 +15,7 @@ try {
 
   const reason = outside ? null : whyNot(role, input.tool_name, { path, command });
   if (reason) {
+    // Exit code 2 stops the tool and sends the message to the agent.
     process.stderr.write(`${reason}\n`);
     process.exitCode = 2;
   }

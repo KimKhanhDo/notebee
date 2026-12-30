@@ -6,7 +6,7 @@ const NOTE =
 
 interface Props {
   refusal?: Error; // signing in refused this account: not on the invite list
-  failure: Error | null; // anything else that went wrong
+  failure: Error | null;
   onTryAgain: () => void;
 }
 
@@ -24,12 +24,10 @@ export function SignInNote({ refusal, failure, onTryAgain }: Props) {
         <Icon name={failure instanceof ApiError ? "alert" : "offline"} />
         <div>
           {failure instanceof ApiError ? (
-            // The app answered with an error: say what it said.
             <p className="m-0">
               <strong>Could not sign in.</strong> {failure.message}
             </p>
           ) : (
-            // No answer at all: the connection or the app is down (S7-AC4).
             <p className="m-0">
               <strong>Could not reach the app.</strong> Check your internet connection, then try again.
             </p>

@@ -1,6 +1,5 @@
-/* The drag bar of the audio: filled blue up to where the audio is (--progress). Its track and thumb
-   are the browser's own parts, one rule for each engine: a browser drops a whole rule when one
-   selector in its list is unknown to it. */
+/* One rule for each engine: a browser drops a whole rule when one selector in its list is unknown
+   to it. */
 @utility audio-bar {
   &::-webkit-slider-runnable-track {
     height: 8px;
@@ -33,7 +32,6 @@
     box-shadow: 0 0 0 3px var(--blue);
   }
 
-  /* The focus ring is on the thumb only. */
   &:focus-visible::-webkit-slider-thumb {
     box-shadow:
       0 0 0 3px var(--blue),
@@ -47,8 +45,7 @@
   }
 }
 
-/* A thin, light blue, rounded scroll bar, short of each end. The see-through ends of the thumb make it
-   look shorter but keep it easy to grab. */
+/* The see-through ends make the thumb look shorter but keep it easy to grab. */
 @utility thin-scrollbar {
   &::-webkit-scrollbar {
     width: 6px;
@@ -73,8 +70,7 @@
   }
 }
 
-/* A small blue tick in front of the chosen option: the font's own tick, softer than two drawn lines.
-   It needs two "content" lines in order, which two classes cannot promise. */
+/* Two "content" lines in order, which two Tailwind classes cannot promise. */
 @utility option-tick {
   &:has(input:checked)::before {
     content: "\2713";
@@ -83,14 +79,12 @@
     top: 50%;
     left: 10px;
     color: var(--blue);
-    font-weight: 700; /* as bold as the chosen option beside it */
+    font-weight: 700;
     line-height: 1;
     translate: 0 -50%;
   }
 }
 
-/* A circle in a button's SVG that draws itself under the pointer or the keyboard, lighter than the
-   current page's: slow in, quick out. */
 @utility draw-ring {
   opacity: 0;
   transition: opacity 120ms 60ms;

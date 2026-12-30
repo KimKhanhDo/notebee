@@ -1,5 +1,3 @@
-// Review (S6) in the mock API: which words each choice holds for a learner, and drawing a run.
-// Results are private: only the learner's own answers and runs are read.
 import { DAY_MS } from "../constants/time";
 import { MISTAKES_REVIEW_SIZE, pickReviewQuestions, REVIEW_SIZE } from "../features/quiz/select";
 import { mistakeList } from "../lib/progress";
@@ -8,9 +6,6 @@ import type { MockDb, StoredLesson } from "./db";
 
 const WEEK_MS = 7 * DAY_MS;
 
-// The words a review can ask about: those of the READY lessons the learner can see (every lesson
-// until sharing comes, after P6) with at least one fresh question. So a choice never counts a word
-// it cannot ask, and answers on deleted words are left out.
 function reviewable(db: MockDb): StoredLesson[] {
   return db.lessons.filter((l) => l.status === "READY");
 }
@@ -22,7 +17,6 @@ function wordsWithQuestions(db: MockDb, lessons: StoredLesson[]): VocabEntry[] {
 
 const myAnswers = (db: MockDb, userId: string) => db.attempts.filter((a) => a.userId === userId);
 
-// The word ids a choice holds. PICKED_LESSONS uses the ticked READY lessons.
 export function reviewWordIds(
   db: MockDb,
   userId: string,
@@ -44,7 +38,6 @@ export function reviewWordIds(
       return ids(words.filter((v) => answered.has(v.id)));
     }
     case "THIS_WEEK": {
-      // Lessons with a word the learner answered during the last 7 days, in a lesson quiz or a review.
       const recent = new Set(answers.filter((a) => nowMs - Date.parse(a.answeredAt) <= WEEK_MS).map((a) => a.vocabId));
       return ids(
         wordsWithQuestions(
@@ -74,7 +67,6 @@ export function reviewWordCounts(db: MockDb, userId: string): ReviewWordCounts {
   };
 }
 
-// Draws a review run with the question selection function, and the words it is about.
 export function drawReview(
   db: MockDb,
   userId: string,

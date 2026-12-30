@@ -1,4 +1,4 @@
-// Google's "G", in its own colours, as Google asks for on a sign-in button.
+// In Google's own colours, as Google asks, not the theme's.
 export function GoogleMark() {
   return (
     <svg className="size-5 flex-none" viewBox="0 0 48 48" aria-hidden="true" focusable="false">

@@ -1,11 +1,10 @@
-// The S5 chart of answers on each of the last 7 days (screens.md, S5-AC7).
 import type { DayAnswers } from "../../types";
 
 export interface Bar {
   date: string;
   label: string; // "Mon", or "Today" for the last day
   answers: number;
-  percent: number; // the bar's height against the busiest day
+  percent: number; // of the busiest day
 }
 
 export function chartBars(days: DayAnswers[]): Bar[] {

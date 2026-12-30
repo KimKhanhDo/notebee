@@ -8,8 +8,8 @@ import { escapeRegExp } from "../lib/escapeRegExp";
 export type Notes = Pick<StoredLesson, "description" | "transcript" | "summary" | "vocab" | "grammar" | "tips">;
 
 const MAX_WORDS = 6;
-const MIN_WORD_LENGTH = 7; // long words are more likely to be worth learning
-const PDF_LESSON_ID = "les_002"; // "Faces in everyday things", built from mocks/raw/
+const MIN_WORD_LENGTH = 7;
+const PDF_LESSON_ID = "les_002"; // "Faces in everyday things"
 
 const sentencesOf = (text: string) =>
   text
@@ -34,7 +34,6 @@ function vocabEntry(term: string, order: number, at: string, fields: Partial<Voc
   };
 }
 
-// The longest distinct words, in the order they first appear.
 function pickWords(text: string): string[] {
   const words = [...new Set((text.match(/[A-Za-z]+/g) ?? []).map((w) => w.toLowerCase()))].filter(
     (w) => w.length >= MIN_WORD_LENGTH,
@@ -43,7 +42,6 @@ function pickWords(text: string): string[] {
   return words.filter((w) => longest.has(w));
 }
 
-// Cut at the last space that leaves room for "...", so no word is cut in half.
 function shorten(text: string, max: number): string {
   if (text.length <= max) return text;
   const room = text.slice(0, max - 3);
@@ -61,7 +59,7 @@ function fromPaste(body: CreateLessonRequest, at: string): Notes {
   const terms = pickWords(text);
   const opening = sentences.slice(0, 2).join(" ");
   const missing = terms.filter((t) => !wordRe(t).test(opening));
-  const summary = opening + (missing.length ? ` It also uses ${missing.join(", ")}.` : ""); // plain text, like the real notes
+  const summary = opening + (missing.length ? ` It also uses ${missing.join(", ")}.` : "");
   return {
     description: sentences[0] && shorten(sentences[0], MAX_DESCRIPTION),
     transcript: paragraphs.map((p, i) => ({ order: i + 1, text: p })),
@@ -76,7 +74,6 @@ function fromPaste(body: CreateLessonRequest, at: string): Notes {
 
 const facesLesson = () => structuredClone(fixtures.find((f) => f.lesson.id === PDF_LESSON_ID)!.lesson);
 
-// A PDF's content is not read: every upload gets the notes of the faces lesson.
 function fromPdf(at: string): Notes {
   const copy = facesLesson();
   return {
@@ -88,7 +85,6 @@ function fromPdf(at: string): Notes {
   };
 }
 
-// No transcript: the learner's own words, with placeholder meanings.
 function fromWords(body: CreateLessonRequest, at: string): Notes {
   const terms = (body.terms ?? []).map((s) => s.trim()).filter(Boolean);
   return {
@@ -99,14 +95,13 @@ function fromWords(body: CreateLessonRequest, at: string): Notes {
   };
 }
 
-// A link's page is not read either: every link gets the faces lesson, notes and lesson info.
 export interface PageInfo {
   title: string;
   description?: string;
   series?: string;
-  source: string; // the page's link
+  source: string;
   media?: StoredLesson["media"];
-  topicNames: string[]; // topics that fit the page; the handler keeps only the owner's existing ones
+  topicNames: string[];
 }
 
 export function mockPageInfo(link: string): PageInfo {
@@ -122,7 +117,7 @@ export function mockPageInfo(link: string): PageInfo {
 }
 
 export function mockNotes(body: CreateLessonRequest, at: string): Notes {
-  if (body.transcriptSource === "LINK") return fromPdf(at); // its description comes with the page info
+  if (body.transcriptSource === "LINK") return fromPdf(at);
   if (body.transcriptSource === "PASTE") return fromPaste(body, at);
   if (body.transcriptSource === "PDF") return fromPdf(at);
   return fromWords(body, at);

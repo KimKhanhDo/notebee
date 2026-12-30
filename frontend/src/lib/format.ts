@@ -7,7 +7,6 @@ export function counted(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-// "8 Dec" for a date in this year, "8 Dec 2025" otherwise, in the viewer's time zone (S1 rows).
 // An unparseable date shows as-is instead of throwing and breaking the whole list.
 export function formatShortDate(iso: string, now: Date = new Date()): string {
   const date = new Date(iso);

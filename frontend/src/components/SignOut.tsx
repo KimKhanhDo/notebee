@@ -1,5 +1,3 @@
-// "Sign out" in the sidebar (screens.md, "Sidebar"). Its three parts sit in different places, so the
-// sidebar gets them from one hook: the item, the error, and the "Sign out?" card.
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -11,22 +9,20 @@ import { Icon } from "./Icon";
 import { OverlayCard } from "./OverlayCard";
 import { SIDEBAR_ITEM } from "./sidebarItem";
 
+// The item, the error and the card sit in different places, so one hook hands out all three.
 export function useSignOut() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const signOut = useMutation({
     mutationFn: () => api.signOut(),
     onSuccess: () => {
-      // Forget the person's data, then go to S7 in the same tick, before any screen renders again:
-      // S7 then asks the server afresh who is signed in.
+      // In the same tick, so that no screen renders again with the person's data gone.
       refresh.signedOut(qc);
       void navigate(PAGE_PATHS.signIn, { replace: true });
     },
   });
   const { pathname } = useLocation();
 
-  // On a phone, Sign out sits in the bottom bar beside the other items, so it asks first
-  // (screens.md, "Sidebar"). On a wide screen it signs out straight away.
   // The card belongs to the page it was opened on, so tapping another item meanwhile closes it.
   const [askedOn, setAskedOn] = useState<string>();
   const asking = askedOn === pathname;

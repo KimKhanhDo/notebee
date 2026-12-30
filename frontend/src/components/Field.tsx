@@ -1,8 +1,7 @@
-// One field of a lesson form: its name above the box, with a star when it is needed.
 import type { ReactNode } from "react";
 import { FieldError, TextInput } from "./TextFields";
 
-// The star after a needed field's name. Hidden from screen readers, which hear "required" instead.
+// Hidden from screen readers, which hear "required" from the box instead.
 export function RequiredStar() {
   return (
     <span className="ml-0.5" aria-hidden="true">
@@ -11,7 +10,6 @@ export function RequiredStar() {
   );
 }
 
-// A short note beside a field's name, e.g. "a name or a link".
 export function FieldNote({ id, children }: { id?: string; children: ReactNode }) {
   return (
     <span id={id} className="ml-1.5 text-[0.82rem] font-semibold text-ink-soft">
@@ -29,7 +27,7 @@ interface FieldProps {
   children: ReactNode;
 }
 
-// The box takes the id and, when there is a note, aria-describedby `${id}-note`.
+// `children` carries `id` and, when there is a note, aria-describedby `${id}-note`.
 export function Field({ id, label, required, note, className = "", children }: FieldProps) {
   return (
     <div className={`flex flex-col gap-1.5 text-[0.88rem] font-extrabold ${className}`}>
@@ -53,7 +51,6 @@ interface TitleProps {
   onChange: (title: string) => void;
 }
 
-// The title: inside the lesson info, or on S2 with another way beside the level, where it is needed.
 export function TitleField({ id, value, required, error, onChange }: TitleProps) {
   return (
     <Field id={id} label="Title" required={required}>

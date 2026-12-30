@@ -1,4 +1,3 @@
-// A YouTube video, or a link when the video cannot be embedded. Audio has its own player (AudioPlayer).
 import { playerSource } from "./playerSource";
 import type { Media } from "../../types";
 

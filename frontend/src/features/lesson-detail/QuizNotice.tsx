@@ -8,13 +8,12 @@ import type { Lesson } from "../../types";
 import { Notice } from "./Notice";
 import { notInQuiz } from "./words";
 
-// AI call 2, started by the page.
 export type Generate = UseMutationResult<Awaited<ReturnType<typeof api.generateQuiz>>, Error, void>;
 
 interface Props {
   lesson: Lesson;
   generate: Generate;
-  generating: boolean; // the first quiz or new questions are on their way
+  generating: boolean; // the first quiz or new questions
 }
 
 export function QuizNotice({ lesson, generate, generating }: Props) {

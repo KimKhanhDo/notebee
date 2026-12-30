@@ -1,4 +1,3 @@
-// The state of S3's one <audio> element, shared by the card's player and the slim bar's button.
 import { useCallback, useRef, useState, type AudioHTMLAttributes, type RefObject, type SyntheticEvent } from "react";
 
 export interface AudioControl {
@@ -15,7 +14,6 @@ export interface AudioControl {
   >;
 }
 
-// One audio file's state. A new file (the owner changed the media link) starts afresh.
 export function useAudio(src: string | undefined): AudioControl {
   const ref = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);

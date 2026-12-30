@@ -1,4 +1,3 @@
-// "Delete this word?", asked in the word's own row in place of its Edit and Delete buttons.
 import { Button } from "../../components/Button";
 
 interface Props {

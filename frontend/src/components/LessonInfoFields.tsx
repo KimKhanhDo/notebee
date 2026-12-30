@@ -1,5 +1,3 @@
-// Lesson info fields, shared by S3 edit mode and the S2 form. A needed field has a star after its
-// name; the others carry no "(optional)": S2 says it once, above the group.
 import { useId } from "react";
 import { useSeries } from "../api/queries";
 import { FieldError, TextInput } from "./TextFields";
@@ -13,12 +11,11 @@ interface Props {
   draft: LessonInfoDraft;
   onChange: (draft: LessonInfoDraft) => void;
   errors: InfoErrors;
-  showLevel?: boolean; // false on S2, where the level sits beside the link
-  showTitle?: boolean; // false on S2 with another way, where the title sits beside the level
-  titleRequired?: boolean; // false on S2 with a link: the app reads the title from the page
+  showLevel?: boolean;
+  showTitle?: boolean;
+  titleRequired?: boolean;
 }
 
-// Series and Source share a line, but not on a phone.
 const HALF = "sm:col-auto!";
 
 export function LessonInfoFields({

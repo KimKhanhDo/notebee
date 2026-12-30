@@ -1,8 +1,6 @@
 import type { VocabEntry, VocabInput } from "../../types";
 
-// The S3 notice for words whose questions are stale or missing (S3-AC10): it names 3 words or
-// fewer, so the owner knows which, and counts more. `total` is how many there are; when some of
-// them have no name to hand (an out-of-date lesson), it counts.
+// `total` is more than `terms` when the lesson is out of date: then only the number shows.
 export function notInQuiz(terms: string[], total = terms.length) {
   const n = terms.length;
   if (n !== total || n > 3) return `${total} ${total === 1 ? "word is" : "words are"} not in the quiz yet.`;

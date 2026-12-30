@@ -17,7 +17,6 @@ export function LessonDetailPage() {
   const { id = "" } = useParams();
   const lesson = useQuery({
     ...lessonQuery(id),
-    // While the first quiz is being made, check again until it is READY or FAILED.
     refetchInterval: (q) => (q.state.data?.status === "GENERATING_QUIZ" ? QUIZ_CHECK_MS : false),
   });
   useListRefreshOnStatusChange(lesson.data?.status);
@@ -39,7 +38,6 @@ export function LessonDetailPage() {
   return <LessonView lesson={lesson.data} />;
 }
 
-// When a checked lesson's status changes (GENERATING_QUIZ to READY or FAILED), S1's cards are out of date.
 function useListRefreshOnStatusChange(status: Lesson["status"] | undefined) {
   const queryClient = useQueryClient();
   const previous = useRef(status);
@@ -53,7 +51,6 @@ function LessonView({ lesson }: { lesson: Lesson }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
 
-  // AI call 2: first quiz ("Create quiz") and new questions for changed words ("Done", "Try again").
   const generate = useMutation({
     mutationFn: () => api.generateQuiz(lesson.id),
     onSuccess: (res) => void refresh.lessonSaved(queryClient, res.lesson),
@@ -66,8 +63,6 @@ function LessonView({ lesson }: { lesson: Lesson }) {
     setEditing(true);
   }
 
-  // "Done" and "Cancel" both end here. Questions only for edited and new words, those changed before a
-  // "Cancel" too; the quiz stays available meanwhile.
   function stopEditing(latest: Lesson) {
     setEditing(false);
     if (latest.status === "READY" && latest.staleVocabIds.length > 0) generate.mutate();

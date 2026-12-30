@@ -6,8 +6,7 @@ import { MAX_TOPICS } from "../constants/limits";
 import { addTopic, sameName } from "../lib/lessonInfo";
 import { Icon } from "./Icon";
 
-// Our own tick box: 16px with a thin line; ticked, it fills blue and a thin white tick grows in. The
-// tick is nudged up so its middle sits in the middle of the box.
+// The tick is nudged up 0.5px to look centred.
 const TICK_BOX =
   "m-0 grid size-4 flex-none cursor-pointer appearance-none place-items-center rounded-[5px] border border-ink-soft bg-paper transition-[background-color,border-color] after:-mt-[0.5px] after:h-[3.5px] after:w-[7px] after:[border-bottom:1.75px_solid_var(--on-blue)] after:[border-left:1.75px_solid_var(--on-blue)] after:[transform:rotate(-45deg)_scale(0)] after:transition-[transform] checked:border-blue checked:bg-blue checked:after:[transform:rotate(-45deg)_scale(1)] disabled:cursor-not-allowed";
 
@@ -23,7 +22,6 @@ export function TopicPicker({ chosen, onChange, error }: Props) {
   const [addingTopic, setAddingTopic] = useState(false);
   const newTopicBox = useRef<HTMLInputElement>(null);
 
-  // Existing topics plus any ticked here that are not saved yet.
   const existing = topics.data?.map((t) => t.name) ?? [];
   const names = [...existing, ...chosen.filter((n) => !existing.some((e) => sameName(e, n)))];
   const isTicked = (n: string) => chosen.some((t) => sameName(t, n));

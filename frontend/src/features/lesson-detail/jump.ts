@@ -1,15 +1,11 @@
-// S3 "Jump to": which part the slim bar fills blue. Worked out by the frontend, never stored.
-
 export interface PartPosition {
   id: string;
   top: number; // the top of the part's block, from the top of the window
 }
 
-// The part on screen is the lowest one whose top has passed `line` (just under the slim bar).
-// The part just jumped to wins while its top is still on screen above the line, so a short part
-// is not beaten by the next one, which has passed the line too. Grammar and Study tips can sit
-// side by side with the same top: then the first wins. At the bottom of the page a part near the end may never reach the line, so the
-// one just jumped to wins if it is on screen, else the last part.
+// The part on screen is the lowest one whose top has passed `line`. The part just jumped to wins
+// while its top is on screen above the line, so the next one cannot beat a short part. Of two side
+// by side, the first wins. At the bottom of the page a part near the end may never reach the line.
 export function activePart(
   parts: PartPosition[],
   line: number,

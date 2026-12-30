@@ -7,8 +7,7 @@
   box-shadow: var(--shadow);
 }
 
-/* ruled-[28px] draws a line every 28px; give the text the same line height, so each line sits on one.
-   "local" makes the lines scroll with the text. */
+/* Give the text the same line height as the ruling. "local" makes the lines scroll with it. */
 @utility ruled-* {
   background-image: repeating-linear-gradient(
     to bottom,
@@ -18,9 +17,7 @@
   background-attachment: local;
 }
 
-/* The brand sits in the unruled top margin, then every row (name, each item) fills one 52px ruling,
-   so the lines run between the rows and never through a label. The bottom padding rounds the column
-   to whole rulings, so Sign out at the foot sits on the ruling too. */
+/* The bottom padding rounds the column to whole rulings, so "Sign out" at the foot sits on one. */
 @utility ruled-sidebar {
   --ruling: 52px;
   --ruling-top: 76px;
@@ -38,13 +35,11 @@
   background-attachment: local;
 }
 
-/* Ruled blue paper with the red margin line. */
 @utility ruled-sign-in {
   background-image:
     linear-gradient(to right, transparent 0 63px, var(--margin-line) 63px 65px, transparent 65px),
     repeating-linear-gradient(to bottom, transparent 0 31px, var(--blue-light) 31px 32px);
 
-  /* Narrower lines on a phone. */
   @variant max-md {
     background-image:
       linear-gradient(to right, transparent 0 31px, var(--margin-line) 31px 33px, transparent 33px),

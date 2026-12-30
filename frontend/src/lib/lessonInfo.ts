@@ -8,7 +8,7 @@ export interface LessonInfoDraft {
   level: Level | ""; // "" until the learner chooses one on S2
   topicNames: string[];
   series: string;
-  source: string; // a name or a link
+  source: string;
   mediaUrl: string;
 }
 
@@ -30,7 +30,6 @@ export function draftFromLesson(lesson: Lesson): LessonInfoDraft {
   };
 }
 
-// The title is optional only on S2 with a link (the app reads it from the page).
 export function validateInfo(d: LessonInfoDraft, { titleRequired = true } = {}): InfoErrors {
   const errors: InfoErrors = {};
   if (titleRequired && !d.title.trim()) errors.title = "Title is required.";
@@ -42,7 +41,6 @@ export function validateInfo(d: LessonInfoDraft, { titleRequired = true } = {}):
 
 export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-// Ticks a new topic, or the existing one with that name. Refused when empty or 5 are already ticked.
 export function addTopic(ticked: string[], name: string): string[] {
   const clean = name.trim();
   if (!clean || ticked.some((t) => sameName(t, clean)) || ticked.length >= MAX_TOPICS) return ticked;
@@ -56,7 +54,6 @@ export function mediaFromLink(url: string): Media | undefined {
   return { type: youtubeEmbedUrl(clean) ? "YOUTUBE" : "AUDIO", url: clean };
 }
 
-// Only the fields that changed, ready for PATCH /api/lessons/{id}. Empty when nothing changed.
 export function infoChanges(lesson: Lesson, d: LessonInfoDraft): UpdateLessonRequest {
   const was = draftFromLesson(lesson);
   const out: UpdateLessonRequest = {};

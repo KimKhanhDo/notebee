@@ -1,7 +1,5 @@
-/* Tailwind's "dark:" follows the learner's choice, as the variables do, not the device's setting. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* What Tailwind's classes can use: only Notebee's values, so every one of Tailwind's own is cleared. */
 @theme {
   --color-*: initial;
   --text-*: initial;
@@ -13,8 +11,7 @@
   --text-shadow-*: initial;
 }
 
-/* Values that live here rather than in :root. "static" keeps each one in the build even when no
-   class uses it, because the hand-written CSS reads them. */
+/* "static": the hand-written CSS reads these, so they stay even when no class uses them. */
 @theme static {
   --font-hand: "Itim", "Nunito Variable", cursive;
   --font-read: "Be Vietnam Pro", "Nunito Variable", system-ui, sans-serif; /* the English text being learned */
@@ -29,12 +26,11 @@
   --radius: 22px;
   --radius-sm: 12px;
   --radius-pill: 999px;
-  --radius-stroke: 0.14em 0.32em 0.18em 0.4em / 0.45em 0.25em 0.5em 0.3em; /* the uneven corners of a highlighter stroke */
+  --radius-stroke: 0.14em 0.32em 0.18em 0.4em / 0.45em 0.25em 0.5em 0.3em;
 
-  /* What dims the page behind a card; each card picks how much (bg-scrim/30). */
   --color-scrim: rgb(31 42 68);
 
-  --color-honey: #f2b631; /* the deep end of the honey on the S2 waiting card */
+  --color-honey: #f2b631;
 }
 
 @theme {
@@ -102,8 +98,7 @@
   }
 }
 
-/* Names for the variables in :root. "inline" makes a class read the variable itself, so it follows
-   dark mode. */
+/* "inline": a class reads the variable itself, so it follows dark mode. */
 @theme inline {
   --color-ground: var(--ground);
   --color-google: var(--google);
@@ -141,32 +136,32 @@
 :root {
   color-scheme: light;
 
-  --ground: #eef1f5; /* the desk the pages sit on */
-  --paper: #fbfbf8; /* blocks, cards, the sidebar */
-  --paper-hover: #f4eedd; /* a row under the pointer: warm paper */
-  --google: #fff; /* the Google button */
-  --rule: #dce3f0; /* ruled lines, borders */
+  --ground: #eef1f5;
+  --paper: #fbfbf8;
+  --paper-hover: #f4eedd;
+  --google: #fff;
+  --rule: #dce3f0;
   --rule-soft: #e9edf5;
-  --margin-line: #e8a3a0; /* the red margin line of an exercise book */
+  --margin-line: #e8a3a0;
 
-  --ink: #1f2a44; /* text */
-  --ink-soft: #5d6781; /* secondary text, at least 4.5:1 on paper and ground */
-  --blue: #4c70b0; /* ballpoint blue: buttons, progress, current item */
+  --ink: #1f2a44;
+  --ink-soft: #5d6781; /* at least 4.5:1 on paper and ground */
+  --blue: #4c70b0;
   --blue-hover: #3f619e;
-  --blue-tint: #e5ebf5; /* selected item, tags */
-  --blue-ink: #34558f; /* blue text on blue-tint, at least 4.5:1 */
-  --blue-light: #c8d5ec; /* chart bars that are not today */
+  --blue-tint: #e5ebf5;
+  --blue-ink: #34558f; /* at least 4.5:1 on blue-tint */
+  --blue-light: #c8d5ec;
   --on-blue: #ffffff;
   --on-blue-soft: #dce5f5;
-  --slate: #7489ab; /* grey-blue: the bar and band beside a vocabulary group's name */
-  --slate-ink: #46597a; /* a vocabulary group's name, at least 4.5:1 on paper */
+  --slate: #7489ab;
+  --slate-ink: #46597a; /* at least 4.5:1 on paper */
 
-  --red-pen: #d2302c; /* only marks: streak circle, mistakes, wrong answers */
+  --red-pen: #d2302c;
   --red-tint: #fbe9e8;
-  --green-tick: #2f7d52; /* right answers */
+  --green-tick: #2f7d52;
   --green-tint: #e4f2ea;
-  --highlighter: #ffe45c; /* vocabulary */
-  --grammar-marker: #cfe4ff; /* grammar patterns */
+  --highlighter: #ffe45c;
+  --grammar-marker: #cfe4ff;
   --on-highlighter: #1f2a44;
 
   --font: "Nunito Variable", "Nunito", system-ui, sans-serif;
@@ -174,12 +169,10 @@
   --gap: 24px;
   --pad: 24px;
   --shadow: 0 1px 2px rgb(31 42 68 / 0.06), 0 6px 18px -10px rgb(31 42 68 / 0.18);
-  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue); /* a solid ring with a paper gap, at least 3:1 */
+  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue); /* at least 3:1 against paper */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Dark, but never near black. data-theme on <html> comes from the learner's choice, or from the
-   device for "Same as device" (lib/theme.ts). */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ground: #292927;

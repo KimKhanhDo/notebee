@@ -1,4 +1,3 @@
-// Checks the links in every Markdown file that git tracks. Run: npm run check-doc-links
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";

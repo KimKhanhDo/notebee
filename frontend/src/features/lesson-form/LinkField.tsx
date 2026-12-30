@@ -6,7 +6,7 @@ import { RequiredStar } from "../../components/Field";
 interface Props {
   id: string;
   value: string;
-  hidden: boolean; // another way is chosen, so the link is not needed
+  hidden: boolean; // another way is chosen
   invalid: boolean;
   onChange: (link: string) => void;
   ref: Ref<HTMLInputElement>;
@@ -22,7 +22,7 @@ export function LinkField({ id, value, hidden, invalid, onChange, ref }: Props) 
       </label>
       <div className="relative [&_svg]:pointer-events-none [&_svg]:absolute [&_svg]:top-1/2 [&_svg]:left-4 [&_svg]:size-5 [&_svg]:-translate-y-1/2 [&_svg]:text-blue">
         <Icon name="link" />
-        {/* Taller than the other boxes; "!" because the box has its own height, padding and size. */}
+        {/* "!": the box has its own height, padding and size. */}
         <TextInput
           id={id}
           className="min-h-[54px]! pl-12! text-base!"

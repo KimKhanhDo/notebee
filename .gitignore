@@ -4,8 +4,6 @@ dist/
 *.tsbuildinfo
 .env.local
 
-# Internal decision log, kept local only
 docs/decisions.md
 
-# The change a code review reads
 .review/

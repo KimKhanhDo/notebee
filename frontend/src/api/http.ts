@@ -1,5 +1,3 @@
-// The only file that uses axios. A caller gets the body of the answer, an ApiError when the server
-// answered with an error, or the browser's own error when there was no answer at all.
 import { create, isAxiosError, type AxiosRequestConfig } from "axios";
 import { HTTP_STATUS } from "../constants/http";
 
@@ -14,7 +12,7 @@ export class ApiError extends Error {
 
 // No timeout: making notes can take long.
 const client = create({
-  // The default (XHR) would go around mocks/cancel.ts, which wraps fetch.
+  // XHR, the default, would go around mocks/cancel.ts, which wraps fetch.
   adapter: "fetch",
   transformResponse: parseBody,
 });
@@ -30,14 +28,14 @@ function parseBody(text: string, _headers: unknown, status = 0): unknown {
   }
 }
 
-// Base URL is empty in the browser (same origin); tests pass an absolute one.
+// Tests pass an absolute URL: Node has no origin.
 export function setApiBaseUrl(url: string) {
   client.defaults.baseURL = url;
 }
 
 async function send<T>(config: AxiosRequestConfig): Promise<T> {
   try {
-    // The answers follow the contract (docs/openapi.yaml); they are not checked one by one here.
+    // Not checked field by field: the answers follow docs/openapi.yaml.
     return (await client.request<T>(config)).data;
   } catch (error) {
     throw toCallerError(error);
@@ -48,7 +46,7 @@ function toCallerError(error: unknown): unknown {
   if (!isAxiosError(error)) return error;
   const { response, cause } = error;
   if (response) return new ApiError(response.status, messageIn(response.data) ?? response.statusText);
-  return cause instanceof Error ? cause : error; // no answer: screens show the browser's message
+  return cause instanceof Error ? cause : error; // no answer: screens show the browser's own message
 }
 
 function messageIn(body: unknown): string | undefined {

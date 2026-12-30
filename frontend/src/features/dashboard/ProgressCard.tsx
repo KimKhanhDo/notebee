@@ -19,7 +19,6 @@ export function ProgressCard({ studiedLessons, learnedWords, answersPerDay }: Pr
       className="relative [grid-area:progress]"
     >
       <div className="grid gap-(--gap) sm:grid-cols-[13rem_1fr] sm:items-end">
-        {/* On a phone the two numbers sit side by side, above the chart. */}
         <dl className="m-0 grid grid-cols-2 gap-(--gap) sm:block">
           <Stat label="Studied lessons" value={studiedLessons} />
           <Stat label="Learned words" value={learnedWords} />
@@ -30,8 +29,6 @@ export function ProgressCard({ studiedLessons, learnedWords, answersPerDay }: Pr
   );
 }
 
-// A number over its label, centred. On a wide screen they stack with a line between them, and the last
-// one ends on the chart's day labels, so both columns share one bottom line.
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col-reverse items-center text-center sm:border-b sm:border-rule sm:py-3.5 sm:last:border-b-0 sm:last:pb-0">

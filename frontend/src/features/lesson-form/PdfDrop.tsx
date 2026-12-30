@@ -10,7 +10,7 @@ interface Props {
 
 export function PdfDrop({ file, onChange }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
-  const [notPdf, setNotPdf] = useState(false); // a dropped file that is not a PDF
+  const [notPdf, setNotPdf] = useState(false);
 
   return (
     <>

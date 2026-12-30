@@ -1,5 +1,3 @@
-// Checks the mock files against docs/ai-content.md, "Automatic checks". Run: node scripts/check-mocks.mjs
-// Also a prototype of the automatic checks in P5 (to be rewritten in Java).
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,7 +39,6 @@ const US_SPELLING =
   /\b(color|favor|favorite|center|catalog|organiz\w*|realiz\w*|recogniz\w*|optimiz\w*|behavior|neighbor|traveled|theater|analyz\w*|apologiz\w*|mom)\b/i;
 
 const norm = (s) => s.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
-// Common irregular verbs, mapped to their base form before comparing.
 const IRREGULAR = {
   caught: "catch",
   broke: "break",
@@ -56,8 +53,7 @@ const words = (s) => (s.toLowerCase().match(/[a-z']+/g) ?? []).map((w) => IRREGU
 const pre = (w) => w.slice(0, Math.min(4, w.length));
 const sameStem = (a, b) => a.length >= 3 && b.length >= 3 && (a.startsWith(pre(b)) || b.startsWith(pre(a)));
 
-// Loose match: at least half of the term's words (3+ letters) have a word
-// with the same stem in the text. Enough for "heard" ~ "hear", "boosted" ~ "boost", "cues" ~ "cue".
+// Loose on purpose: it is enough for "heard" to match "hear".
 function looseMatch(text, term) {
   const tw = words(term).filter((w) => w.length >= 3);
   const xs = words(text);
@@ -94,7 +90,6 @@ for (const file of readdirSync(DATA).filter((f) => f.endsWith(".json"))) {
   const rawPath = join(RAW, `${slug}.txt`);
   const raw = existsSync(rawPath) ? readFileSync(rawPath, "utf8") : null;
 
-  // --- Lesson ---
   if (!ENUMS.status.includes(L.status)) err("lesson", `invalid status: ${L.status}`);
   if (!ENUMS.level.includes(L.level)) err("lesson", `invalid level: ${L.level}`);
   if (!ENUMS.source.includes(L.transcriptSource)) err("lesson", `invalid transcriptSource`);
@@ -103,7 +98,6 @@ for (const file of readdirSync(DATA).filter((f) => f.endsWith(".json"))) {
   if (isNone && (L.transcript.length || L.summary)) err("lesson", "NONE but has transcript/summary");
   if (!isNone && !L.transcript.length) err("lesson", "missing transcript");
 
-  // --- Description: one short English line for the S1 card; optional ---
   if (L.description !== undefined) {
     const d = L.description;
     if (!d.trim()) err("description", "empty");
@@ -113,7 +107,6 @@ for (const file of readdirSync(DATA).filter((f) => f.endsWith(".json"))) {
     if (d.includes(String.fromCharCode(0x2014))) err("description", "contains an em dash");
   }
 
-  // --- Transcript: each segment must appear in the source text ---
   const plain = L.transcript.map((s) => norm(s.text)).join(" ");
   if (raw) {
     const r = norm(raw);
@@ -121,7 +114,6 @@ for (const file of readdirSync(DATA).filter((f) => f.endsWith(".json"))) {
       if (!r.includes(norm(s.text))) err(`segment ${s.order}`, "does not match the source text");
   }
 
-  // --- Vocabulary ---
   const terms = L.vocab.map((v) => v.term.toLowerCase());
   if (raw) {
     for (const t of sourceVocab(raw)) {
@@ -149,7 +141,6 @@ for (const file of readdirSync(DATA).filter((f) => f.endsWith(".json"))) {
     if (!looseMatch(v.exampleFromLesson, v.term)) err(v.term, "lesson example does not contain the word");
   }
 
-  // --- Questions ---
   const vocabById = Object.fromEntries(L.vocab.map((v) => [v.id, v]));
   const meanings = new Set(L.vocab.map((v) => v.meaning));
   const ids = new Set();
@@ -209,14 +200,12 @@ for (const file of readdirSync(DATA).filter((f) => f.endsWith(".json"))) {
     if (q.stale !== v.updatedAt > q.createdAt) err(tag, "stale does not match the word's updatedAt");
   }
 
-  // Question bank: a READY lesson has 1 question per type per word (ai-content.md, "The two AI calls")
   if (L.status === "READY") {
     for (const v of L.vocab)
       for (const t of ENUMS.qtype)
         if (!Q.some((q) => q.vocabId === v.id && q.type === t)) err(v.term, `missing question of type ${t}`);
   } else if (Q.length) err("lesson", `status ${L.status} but has questions`);
 
-  // --- Quiz session (one quiz run) ---
   if (!Array.isArray(S)) err("file", "missing sessions array");
   for (const s of S ?? []) {
     if (s.lessonId !== L.id) err(s.id, `lessonId ${s.lessonId} is not this lesson (${L.id})`);
@@ -239,7 +228,6 @@ for (const file of readdirSync(DATA).filter((f) => f.endsWith(".json"))) {
     if (early) err(early.id, "answered before its session started");
   }
 
-  // --- Attempt ---
   for (const a of A) {
     if (!(S ?? []).some((s) => s.id === a.sessionId)) err(a.id, `unknown sessionId ${a.sessionId}`);
     const q = Q.find((x) => x.id === a.questionId);
@@ -247,7 +235,6 @@ for (const file of readdirSync(DATA).filter((f) => f.endsWith(".json"))) {
       err(a.id, "unknown questionId");
       continue;
     }
-    // The server copies these from the question, so the history follows the word.
     if (a.vocabId !== q.vocabId) err(a.id, `vocabId ${a.vocabId} but its question is about ${q.vocabId}`);
     if (a.questionType !== q.type) err(a.id, `questionType ${a.questionType} but its question is ${q.type}`);
     const ok = [q.answer, ...(q.acceptedAnswers ?? [])].some(

@@ -1,4 +1,3 @@
-// The round play / pause button: in the audio player, and smaller in the slim bar.
 import { Icon } from "../../components/Icon";
 import type { AudioControl } from "./useAudio";
 

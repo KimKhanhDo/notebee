@@ -10,16 +10,15 @@ import { FilterOptions } from "./FilterOptions";
 
 interface Props {
   id: string;
-  filters: LessonFilters; // normalised (see filters.ts)
+  filters: LessonFilters; // normalised
   onChange: FiltersChange;
   canClear: boolean;
   onClear: () => void;
-  open: boolean; // on a phone the column shows only when "Filters" is pressed
+  open: boolean; // matters on a phone only
 }
 
 export function LessonFilterColumn({ id, filters, onChange: change, canClear, onClear, open }: Props) {
-  // The first filter adds a history entry, so Back returns to the full list; later changes
-  // (each arrow-key step in a group, for one) replace it instead of adding one per step.
+  // Only the first filter adds a history entry, so one Back returns to the full list.
   const onChange = (next: LessonFilters) => change(next, { replace: countChosen(filters) > 0 });
   const topics = useTopics();
   const series = useSeries();
@@ -29,9 +28,7 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
   const ser = optionsFor(series.data ?? [], filters.series);
 
   return (
-    // A paper column that does not scroll: it stays right under the head, as tall as the sheet, or as
-    // the window leaves room for, whichever is less. "z-6", over the head's bottom, shows its own
-    // rounded top. On a phone it is part of the page, above the list.
+    // "z-6" puts the column's rounded top over the bottom of the head.
     <aside
       ref={column}
       id={id}
@@ -62,13 +59,13 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
         {...ser}
         onChange={(v) => onChange({ ...filters, series: v || undefined })}
       />
-      {/* Kept in place while hidden, so the column does not move when it appears. */}
+      {/* Invisible, not removed, so the column does not move when it appears. */}
       <button
         type="button"
         className="mt-[18px] mr-0 mb-0 ml-3 inline-flex flex-none cursor-pointer items-center gap-[7px] self-start rounded-pill border-0 bg-blue py-2 pr-4 pl-[13px] [font-family:inherit] text-sm leading-[1.2] font-bold text-on-blue transition-[background-color] hover:bg-blue-hover disabled:invisible"
         onClick={() => {
           onClear();
-          // The button hides once pressed: keep a keyboard user in the filters, on "All levels".
+          // The button hides once pressed: keep a keyboard user in the filters.
           column.current?.querySelector<HTMLInputElement>("input")?.focus();
         }}
         disabled={!canClear}

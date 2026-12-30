@@ -1,7 +1,4 @@
-// How full the context of a session is, and when to remind Claude about it. Used by context-check.mjs.
-
-// The tokens in use after Claude's last answer, or null when the transcript does not say.
-// The transcript has one JSON object per line. Its format is not documented, so nothing about it is taken for granted.
+// The transcript's format is not documented, so nothing in it is taken for granted.
 export function tokensInUse(transcript) {
   for (const line of transcript.split("\n").reverse()) {
     if (!line.includes('"assistant"')) continue;
@@ -23,8 +20,6 @@ export function tokensInUse(transcript) {
   return null;
 }
 
-// The step to remind at (50, 60, 70...), or null when there is nothing new to say.
-// lastStep is the step of the reminder before, or null.
 export function reminderStep(tokens, size, lastStep) {
   if (!tokens || !size) return null;
   const step = Math.floor((tokens / size) * 10) * 10;

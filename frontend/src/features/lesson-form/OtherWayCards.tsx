@@ -3,14 +3,13 @@ import { nextTab } from "../../lib/nextTab";
 import type { OtherWay, TranscriptDraft } from "./create";
 import { panelId, tabId, WAYS } from "./ways";
 
-// Under the pointer: a paler blue than the chosen row, so the two never look alike.
 const PALER = "hover:bg-[color-mix(in_srgb,var(--blue-tint)_50%,transparent)]";
 
 interface Props {
-  id: string; // shared with WayPanel, which the cards control
+  id: string; // shared with WayPanel
   transcript: TranscriptDraft;
   onChoose: (way: OtherWay) => void;
-  nudge: boolean; // after "Could not read this page": outline the two ways the message names
+  nudge: boolean; // after "Could not read this page": outline the two ways it names
 }
 
 export function OtherWayCards({ id, transcript, onChoose, nudge }: Props) {
@@ -18,8 +17,7 @@ export function OtherWayCards({ id, transcript, onChoose, nudge }: Props) {
   const chosen = transcript.otherWay ? transcript.tab : undefined;
   const [focusAt, setFocusAt] = useState(0); // the card Tab reaches while no way is chosen
 
-  // Once a way is chosen, the arrow keys choose the next one too; before that they only move between
-  // the cards, and Enter or Space chooses one.
+  // Arrows choose only once a way is chosen; before that they only move between the cards.
   function onKeyDown(e: KeyboardEvent, i: number) {
     // The cards are stacked, so Up and Down move too.
     const key = { ArrowUp: "ArrowLeft", ArrowDown: "ArrowRight" }[e.key] ?? e.key;

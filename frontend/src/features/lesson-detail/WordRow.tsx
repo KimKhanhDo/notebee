@@ -5,16 +5,15 @@ import { partOfSpeechLabel } from "../../lib/partOfSpeech";
 import type { VocabEntry } from "../../types";
 import { CELL, CELL_BASE, PHONE_HIDDEN, ROW } from "./vocabTable";
 
-// On a phone the line under a word belongs to its row, so the last row keeps it.
 const PHONE_ROW = `${ROW} max-sm:gap-x-2.5 max-sm:gap-y-0.5`;
 const MIDDLE_CELL = `${CELL} align-middle`;
 
 interface Props {
   word: VocabEntry;
-  form?: ReactNode; // while this word is being edited
+  form?: ReactNode;
   notInQuiz: boolean;
   busy: boolean; // a form or a question is open somewhere
-  deleteAsk?: ReactNode; // while this word's deleting is being asked about
+  deleteAsk?: ReactNode;
   onEdit: () => void;
   onDelete: () => void;
 }

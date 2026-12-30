@@ -31,8 +31,7 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: Props) {
         <span className="grid size-7 place-items-center rounded-[8px] bg-blue-tint text-blue [&_svg]:size-4">
           {way.icon}
         </span>
-        {/* For a pasted transcript the name is the box's label, so a screen reader does not hear
-            "Transcript" once more from a hidden label. */}
+        {/* The box's own label, so a screen reader does not hear "Transcript" twice. */}
         {transcript.tab === "PASTE" ? (
           <label className={NAME} htmlFor={`${id}-paste`}>
             {way.label}

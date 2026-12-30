@@ -12,7 +12,7 @@ import { api, type LessonFilters } from "./client";
 import { ApiError } from "./http";
 
 // Never type a key by hand: a mistyped key gives no type error, only stale data on screen.
-// ["lessons"] is the prefix of every lesson list, so invalidating it refreshes S1 for any filters.
+// ["lessons"] is the prefix of every lesson list, so invalidating it refreshes them all.
 export const queryKeys = {
   me: ["me"] as const,
   lessons: ["lessons"] as const,
@@ -27,7 +27,6 @@ export const queryKeys = {
   reviewRun: (request: StartReviewRequest) => ["review-run", request] as const,
 };
 
-// Spread into useQuery to add screen-specific options, e.g. useQuery({ ...lessonQuery(id), refetchInterval }).
 export const lessonListQuery = (filters: LessonFilters) =>
   queryOptions({ queryKey: queryKeys.lessonList(filters), queryFn: () => api.listLessons(filters) });
 
@@ -37,7 +36,6 @@ export const lessonQuery = (id: string) =>
 export const quizRunQuery = (lessonId: string, kind: QuizMode) =>
   queryOptions({ queryKey: queryKeys.quizRun(lessonId, kind), queryFn: () => api.startQuiz(lessonId, kind) });
 
-// S5 "Continue": the unfinished run, with the answers given so far.
 export const resumedRunQuery = (sessionId: string) =>
   queryOptions({ queryKey: queryKeys.resumedRun(sessionId), queryFn: () => api.resumeQuiz(sessionId) });
 
@@ -47,20 +45,17 @@ export const reviewRunQuery = (request: StartReviewRequest) =>
 export const useReviewWordCounts = () =>
   useQuery({ queryKey: queryKeys.reviewWordCounts, queryFn: () => api.reviewWordCounts() });
 
-// S5: the learner's own numbers, by the time zone of this device.
 export const useDashboard = () => useQuery({ queryKey: queryKeys.dashboard, queryFn: () => api.dashboard() });
 
-// Nobody is signed in, or the account is not invited: S7 is the only way on.
+// 403 too: an account that is not invited can only go to S7.
 export const isSignedOut = (error: unknown) =>
   error instanceof ApiError && (error.status === HTTP_STATUS.UNAUTHORIZED || error.status === HTTP_STATUS.FORBIDDEN);
 
-// The signed-in person, fetched once: it changes only by signing in or out (`refresh.signedIn`, `refresh.signedOut`).
-// `retryOnMount: false` keeps a failure the app already waited for (S7 after the other screens) instead of fetching again.
+// The person changes only by signing in or out. `retryOnMount: false` lets S7 show a failure
+// the app already waited for, without fetching again.
 export const useMe = ({ retryOnMount = true }: { retryOnMount?: boolean } = {}) =>
   useQuery({ queryKey: queryKeys.me, queryFn: () => api.me(), staleTime: Infinity, retryOnMount });
 
-// The app's query client. A 401 on any request means the session ended: `onSessionEnded` takes
-// the person to S7. Refusals from sign-in are never retried.
 export function createQueryClient(onSessionEnded: () => void, config: QueryClientConfig = {}): QueryClient {
   const onError = (error: unknown) => {
     if (error instanceof ApiError && error.status === HTTP_STATUS.UNAUTHORIZED) onSessionEnded();
@@ -78,10 +73,9 @@ export function createQueryClient(onSessionEnded: () => void, config: QueryClien
 export const useTopics = () => useQuery({ queryKey: queryKeys.topics, queryFn: () => api.topics() });
 export const useSeries = () => useQuery({ queryKey: queryKeys.series, queryFn: () => api.series() });
 
-// What each change refreshes. S1 cards show status, word count, last score and topics, so most
-// changes to a lesson also refresh the lesson lists.
+// S1's cards show status, word count, score and topics, so most changes refresh the lists too.
 export const refresh = {
-  // A new person: nothing cached for the last one may show (lesson queries are not keyed by person).
+  // Lesson queries are not keyed by person: none of the last person's may show.
   signedIn(qc: QueryClient, person: SignedInPerson) {
     qc.clear();
     qc.setQueryData(queryKeys.me, person);
@@ -89,12 +83,10 @@ export const refresh = {
   signedOut(qc: QueryClient) {
     qc.clear();
   },
-  // The server sent back the updated lesson (save info, generate quiz).
   lessonSaved(qc: QueryClient, lesson: Lesson) {
     qc.setQueryData(queryKeys.lesson(lesson.id), lesson);
     return qc.invalidateQueries({ queryKey: queryKeys.lessons });
   },
-  // Lesson info can add a topic or a series name, so the pickers and filters reload too.
   lessonInfoSaved(qc: QueryClient, lesson: Lesson) {
     return Promise.all([
       refresh.lessonSaved(qc, lesson),
@@ -102,18 +94,16 @@ export const refresh = {
       qc.invalidateQueries({ queryKey: queryKeys.series }),
     ]);
   },
-  // The lesson changed on the server but no copy came back (word added, edited or deleted; a failed call).
+  // No copy of the lesson came back: a word was added, edited or deleted, or a call failed.
   lessonChanged(qc: QueryClient, lessonId: string) {
     return Promise.all([
       qc.invalidateQueries({ queryKey: queryKeys.lesson(lessonId) }),
       qc.invalidateQueries({ queryKey: queryKeys.lessons }),
     ]);
   },
-  // A lesson's status changed while S3 was checking it (its quiz is READY or FAILED): S1's label.
   lessonStatusChanged(qc: QueryClient) {
     return qc.invalidateQueries({ queryKey: queryKeys.lessons });
   },
-  // An answer was stored: S1's In progress / Completed tag and last score, S6's word counts and S5's numbers.
   answerSaved(qc: QueryClient) {
     return Promise.all([
       qc.invalidateQueries({ queryKey: queryKeys.lessons }),

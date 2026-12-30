@@ -1,5 +1,3 @@
-// The sidebar (screens.md, "Sidebar"): a bar fixed at the bottom on a phone, ruled paper on the left on a
-// wide screen.
 import { Link, NavLink, useLocation } from "react-router";
 import { Icon } from "./Icon";
 import { useSignOut } from "./SignOut";
@@ -9,11 +7,10 @@ import { PAGE_PATHS } from "../constants/pagePaths";
 
 const LINK = `${SIDEBAR_ITEM} bg-transparent text-ink-soft hover:text-ink aria-[current=page]:bg-blue-tint aria-[current=page]:text-blue-ink md:aria-[current=page]:font-extrabold`;
 
-// On a wide screen each item fills its ruling, above that ruling's line.
+// `md:pb-px` keeps an item above its ruling's line.
 const ROW = "md:h-(--ruling) md:items-center md:pb-px";
 
 export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: boolean }) {
-  // "Lessons" is the current part on the list, a lesson and its quiz; "Add lesson" has its own item.
   const { pathname } = useLocation();
   const inLessons = pathname.startsWith(PAGE_PATHS.lessons) && pathname !== PAGE_PATHS.addLesson;
   const signOut = useSignOut();
@@ -37,7 +34,6 @@ export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: 
           >
             {Array.from(name.trim())[0]?.toUpperCase()}
           </span>
-          {/* A long name wraps instead of running out of the column. */}
           <b className="min-w-0 font-extrabold wrap-anywhere text-ink">{name}</b>
         </p>
         <ul className="m-0 flex list-none justify-around p-0 md:flex-1 md:flex-col md:justify-start">
@@ -67,8 +63,6 @@ export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: 
               </NavLink>
             </li>
           )}
-          {/* The theme has its own row at the foot, above Sign out. The bottom bar of a phone has no room
-              for it. */}
           <li className={`hidden md:mt-auto md:flex ${ROW}`}>
             <ThemeSwitch />
           </li>
