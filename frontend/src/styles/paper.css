@@ -1,5 +1,5 @@
-/* main.tsx imports the styles after the router, so this comes after the quiz's CSS and wins where both
-   set the padding. */
+/* Outside the layers, so it beats Tailwind classes. It beats the quiz's padding too, as main.tsx imports
+   the styles after the router. */
 .paper-block {
   background: var(--paper);
   border-radius: var(--radius);

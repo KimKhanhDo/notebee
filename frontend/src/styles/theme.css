@@ -37,7 +37,6 @@
   --color-honey: #f2b631; /* the deep end of the honey on the S2 waiting card */
 }
 
-/* The fade in and the breathing of the placeholders while a page loads (Loading.tsx). */
 @theme {
   --animate-loading-appear: loading-appear 240ms var(--ease) 300ms forwards;
   --animate-loading-breathe: loading-breathe 1.4s ease-in-out infinite alternate;
