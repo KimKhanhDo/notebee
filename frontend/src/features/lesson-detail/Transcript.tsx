@@ -1,6 +1,3 @@
-// The transcript on ruled paper, in its own scroll box. A dialogue shows the speaker of each part; a
-// reading shows paragraph numbers in the red margin, like a numbered exercise.
-import { isDialogue } from "../../lib/lesson";
 import type { TranscriptSegment } from "../../types";
 import { VocabText } from "./VocabText";
 
@@ -13,7 +10,8 @@ const PARAGRAPH =
 
 export function Transcript({ segments, terms }: { segments: TranscriptSegment[]; terms: string[] }) {
   const sorted = [...segments].sort((a, b) => a.order - b.order);
-  if (isDialogue(sorted)) {
+  const isDialogue = sorted.some((s) => !!s.speaker);
+  if (isDialogue) {
     return (
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll box: the keyboard must reach it to scroll
       <dl className={BOX} tabIndex={0} aria-label="Transcript">

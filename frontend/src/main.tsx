@@ -3,7 +3,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 import { createQueryClient } from "./api/queries";
-import { router, sessionEnded } from "./router";
+import { router } from "./router";
+import { sessionEnded } from "./sessionEnded";
 import { mustExist } from "./lib/mustExist";
 import { startTheme } from "./lib/theme";
 import { guardAgainstTranslation } from "./translateGuard";
@@ -12,7 +13,7 @@ import "./styles/index.css";
 guardAgainstTranslation();
 startTheme();
 
-// Mock the API in dev (P2-P3). Set VITE_USE_MOCKS=false to hit a real backend (P4).
+// Set VITE_USE_MOCKS=false to use a real backend in dev.
 async function enableMocks() {
   if (!import.meta.env.DEV || import.meta.env.VITE_USE_MOCKS === "false") return;
   const { network } = await import("virtual:msw");

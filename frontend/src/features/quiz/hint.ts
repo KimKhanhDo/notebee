@@ -2,7 +2,7 @@
 // In Vietnamese. It never gives away the answer: no meaning when the meaning is shown or is the answer,
 // no word count when the word itself is shown. A typed question's answer box already shows the letter
 // boxes, so its hint gives the first letters instead of the word count.
-import { partOfSpeechLabel } from "../../lib/lesson";
+import { partOfSpeechLabel } from "../../lib/partOfSpeech";
 import type { Question, QuestionType, VocabEntry } from "../../types";
 import { isTyped } from "./modes";
 

@@ -1,11 +1,12 @@
 import { useRef } from "react";
 import type { LessonFilters } from "../../api/client";
 import { useSeries, useTopics } from "../../api/queries";
-import { LEVELS } from "../../lib/lesson";
-import { sameName } from "../../lib/lessonInfo";
-import type { FiltersChange } from "./filters";
+import { LEVELS } from "../../lib/levels";
+import { countChosen, optionsFor, type FiltersChange } from "./filters";
 import { TextButton } from "../../components/Button";
+import { FilterDropdown } from "./FilterDropdown";
 import { FilterGroup } from "./FilterGroup";
+import { FilterOptions } from "./FilterOptions";
 
 interface Props {
   id: string;
@@ -19,14 +20,13 @@ interface Props {
 export function LessonFilterColumn({ id, filters, onChange: change, canClear, onClear, open }: Props) {
   // The first filter adds a history entry, so Back returns to the full list; later changes
   // (each arrow-key step in a group, for one) replace it instead of adding one per step.
-  const onChange = (next: LessonFilters) =>
-    change(next, { replace: Boolean(filters.level || filters.topic || filters.series) });
+  const onChange = (next: LessonFilters) => change(next, { replace: countChosen(filters) > 0 });
   const topics = useTopics();
   const series = useSeries();
   const column = useRef<HTMLElement>(null);
 
-  const topic = pick(topics.data?.map((t) => t.name) ?? [], filters.topic);
-  const ser = pick(series.data ?? [], filters.series);
+  const topic = optionsFor(topics.data?.map((t) => t.name) ?? [], filters.topic);
+  const ser = optionsFor(series.data ?? [], filters.series);
 
   return (
     // A paper column that does not scroll: it stays right under the head, as tall as the sheet, or as
@@ -39,28 +39,27 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
       data-open={open || undefined}
       aria-label="Filters"
     >
-      <FilterGroup
-        name="level"
-        label="Level"
-        allLabel="All levels"
-        options={LEVELS}
-        value={filters.level ?? ""}
-        onChange={(v) => onChange({ ...filters, level: LEVELS.find((l) => l.value === v)?.value })}
-      />
-      <FilterGroup
+      <FilterGroup label="Level">
+        <FilterOptions
+          name="level"
+          allLabel="All levels"
+          options={LEVELS}
+          value={filters.level ?? ""}
+          onChange={(v) => onChange({ ...filters, level: LEVELS.find((l) => l.value === v)?.value })}
+        />
+      </FilterGroup>
+      <FilterDropdown
         name="topic"
         label="Topic"
         allLabel="All topics"
         {...topic}
-        dropdown
         onChange={(v) => onChange({ ...filters, topic: v || undefined })}
       />
-      <FilterGroup
+      <FilterDropdown
         name="series"
         label="Series"
         allLabel="All series"
         {...ser}
-        dropdown
         onChange={(v) => onChange({ ...filters, series: v || undefined })}
       />
       {/* Kept in place while hidden, so the column does not move when it appears. */}
@@ -100,19 +99,4 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
       )}
     </aside>
   );
-}
-
-// Sorted options plus the selected value. The API matches names case-insensitively,
-// so "family" in the URL selects "Family"; an unknown value stays selectable.
-function pick(
-  names: string[],
-  current: string | undefined,
-): { options: { value: string; label: string }[]; value: string } {
-  const sorted = [...names].sort((a, b) => a.localeCompare(b));
-  const options = (list: string[]) => list.map((n) => ({ value: n, label: n }));
-  if (!current) return { options: options(sorted), value: "" };
-  const match = sorted.find((n) => sameName(n, current));
-  return match
-    ? { options: options(sorted), value: match }
-    : { options: options([current, ...sorted]), value: current };
 }

@@ -1,4 +1,5 @@
-import { groupVocab, partOfSpeechLabel } from "../../lib/lesson";
+import { partOfSpeechLabel } from "../../lib/partOfSpeech";
+import { groupVocab } from "./groupVocab";
 import type { VocabEntry } from "../../types";
 import { SpeakButton } from "./SpeakButton";
 import { VocabGroupHead } from "./VocabGroupHead";

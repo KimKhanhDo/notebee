@@ -1,6 +1,6 @@
 // The level as a tag with three small bars: one filled for Easy, two for Medium, three for Hard.
 // Used on S3 (lesson info) and S6 (the "Pick lessons" rows).
-import { LEVELS } from "../lib/lesson";
+import { LEVELS } from "../lib/levels";
 import type { Level } from "../types";
 
 const BAR_HEIGHTS = ["h-[5px]", "h-[8.5px]", "h-3"];

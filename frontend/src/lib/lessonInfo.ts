@@ -1,5 +1,5 @@
 import { MAX_DESCRIPTION, MAX_TOPICS } from "../constants/limits";
-import { youtubeEmbedUrl } from "./lesson";
+import { youtubeEmbedUrl } from "./youtube";
 import type { Lesson, Level, Media, UpdateLessonRequest } from "../types";
 
 export interface LessonInfoDraft {

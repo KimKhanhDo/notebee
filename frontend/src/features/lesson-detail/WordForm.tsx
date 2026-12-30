@@ -1,7 +1,7 @@
 // Add or edit one word in S3 edit mode.
 import { useId, useState, type SubmitEvent } from "react";
 import { BOX_LABEL, FieldError, SelectBox, TextInput } from "../../components/TextFields";
-import { PARTS_OF_SPEECH, partOfSpeechLabel } from "../../lib/lesson";
+import { PARTS_OF_SPEECH, partOfSpeechLabel } from "../../lib/partOfSpeech";
 import type { PartOfSpeech, VocabEntry, VocabInput } from "../../types";
 import { Button } from "../../components/Button";
 

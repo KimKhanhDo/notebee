@@ -1,5 +1,5 @@
 // A YouTube video, or a link when the video cannot be embedded. Audio has its own player (AudioPlayer).
-import { playerSource } from "../../lib/lesson";
+import { playerSource } from "./playerSource";
 import type { Media } from "../../types";
 
 export function VideoPlayer({ media, title }: { media: Media; title: string }) {

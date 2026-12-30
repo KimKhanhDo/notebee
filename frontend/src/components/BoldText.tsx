@@ -1,4 +1,4 @@
-import { parseBold } from "../lib/lesson";
+import { parseBold } from "../lib/parseBold";
 
 // Text with **...** shown in bold: the word a question asks about in an S4 prompt. A gap (___) is
 // drawn as a line to write on, read out as "blank". S3 notes are plain text and use VocabText instead.

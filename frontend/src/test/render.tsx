@@ -2,7 +2,7 @@
 // and a fresh mock db behind MSW. Test files using it need "@vitest-environment jsdom".
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createQueryClient } from "../api/queries";
-import { sessionEnded } from "../routes";
+import { sessionEnded } from "../sessionEnded";
 import { cleanup, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach } from "vitest";

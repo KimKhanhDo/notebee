@@ -1,10 +1,11 @@
-// S1 filters live in the URL (?q=&level=&topic=&series=) so reload and Back keep them.
-// Values are trimmed here, once, so every other place sees the same "set or not".
-import { toSearchParams, type LessonFilters } from "../../api/client";
-import { LEVELS } from "../../lib/lesson";
+import type { LessonFilters } from "../../api/client";
+import { LEVELS } from "../../lib/levels";
+import { sameName } from "../../lib/lessonInfo";
+import { toSearchParams } from "../../lib/searchParams";
 import type { Level } from "../../types";
 
 const isLevel = (s: string | undefined): s is Level => LEVELS.some((l) => l.value === s);
+// Values are trimmed here, once, so every other place sees the same "set or not".
 const clean = (s: string | null | undefined) => s?.trim() || undefined;
 
 // Filters as the address or the UI gives them: the level is not checked yet.
@@ -38,4 +39,22 @@ export const filtersToParams = (f: LessonFilters) => toSearchParams({ ...normali
 // Expects normalised filters, as filtersFromParams returns.
 export const hasFilters = (f: LessonFilters) => Object.values(f).some(Boolean);
 
+// How many of level, topic and series are set; the search is not counted.
+export const countChosen = (f: LessonFilters) => [f.level, f.topic, f.series].filter(Boolean).length;
+
 export type FiltersChange = (next: LessonFilters, opts?: { replace?: boolean }) => void;
+
+// Sorted options plus the selected value. The API matches names case-insensitively,
+// so "family" in the URL selects "Family"; an unknown value stays selectable.
+export function optionsFor(
+  names: string[],
+  current: string | undefined,
+): { options: { value: string; label: string }[]; value: string } {
+  const sorted = [...names].sort((a, b) => a.localeCompare(b));
+  const options = (list: string[]) => list.map((n) => ({ value: n, label: n }));
+  if (!current) return { options: options(sorted), value: "" };
+  const match = sorted.find((n) => sameName(n, current));
+  return match
+    ? { options: options(sorted), value: match }
+    : { options: options([current, ...sorted]), value: current };
+}

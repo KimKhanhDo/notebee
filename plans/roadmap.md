@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the frontend clean-up. The next piece is **Read-through 2**.
+**Now:** the frontend clean-up. The next piece is **Read-through 3**.
 
 | Status | Meaning |
 |---|---|
@@ -57,8 +57,8 @@ The code changes and the look does not.
 | Clean code rules | Clear rules for short, simple code with few comments ([general.md](../docs/standards/general.md)), which every review checks | Done |
 | CSS in one place | The hand-written styling that stays (colours and sizes, ruled paper, highlighter, form controls) in `src/styles/`, not spread over the screens. The quiz and review styling follows in Clean-up 8 | Done |
 | Read-through 1 | The frontend, except Quiz and Review, read against the clean code rules (done), then what is written twice gets one home: the "Could not load" block, counting words, closing on a press outside, moving between tabs with the arrow keys, icons and table styling. A lesson that cannot be loaded gets the same card as the dashboard | Done |
-| Read-through 2 | Long files with several jobs split: the pages of Lessons, Add lesson and Sign in, the filter groups, the dashboard's chart, the layout in `routes.tsx`, and `lib/lesson.ts` and `api/client.ts`, which hold unrelated helpers | Next |
-| Read-through 3 | The mock API split by subject. Today one function of about 300 lines answers every request | Waiting |
+| Read-through 2 | Long files with several jobs split: the pages of Lessons, Add lesson and Sign in, the filter groups, the dashboard's chart, the layout in `routes.tsx`, and `lib/lesson.ts` and `api/client.ts`, which hold unrelated helpers | Done |
+| Read-through 3 | The mock API split by subject. Today one function of about 300 lines answers every request | Next |
 | Read-through 4 | The comments that are not needed removed, in the tests too. Most files open with an introduction, and about 1 line in 8 has a comment | Waiting |
 | Clean-up 8 | Quiz (S4) and Review (S6), with their two largest components split and the clean code rules followed | Waiting |
 | Clean-up 9 | The old CSS files removed, together with the class names `button`, `link-button` and `level-tag` that only they still use, Tailwind's reset (Preflight) and lint for unknown Tailwind class names turned on, lint limits on how long a file and how complicated a function may get, and the folders tidied | Waiting |
