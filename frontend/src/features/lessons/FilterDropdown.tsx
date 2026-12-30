@@ -5,7 +5,6 @@ import { FilterOptions, type FilterOptionsProps } from "./FilterOptions";
 
 type Props = Omit<FilterOptionsProps, "onPress"> & { label: string };
 
-// One line with the chosen option, opening the list under it.
 export function FilterDropdown({ name, label, allLabel, options, value, onChange }: Props) {
   const chosen = options.find((o) => o.value === value)?.label ?? allLabel;
   const listId = useId();
@@ -44,13 +43,12 @@ export function FilterDropdown({ name, label, allLabel, options, value, onChange
   }, [open]);
 
   return (
-    // "relative": the list opens over the column below it. The ref is here so that a press on the heading
-    // does not count as outside.
+    // The ref is on the group, so a press on the heading does not count as outside.
     <FilterGroup ref={group} label={label} className="relative">
       <button
         ref={toggle}
         type="button"
-        // No change on hover. Open: the same blue border as the search box.
+        // No change on hover.
         className="clear-both flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-rule bg-paper px-3 py-1.5 text-left [font-family:inherit] text-[length:inherit] leading-[inherit] font-semibold text-ink-soft transition-[border-color] aria-expanded:border-blue"
         aria-expanded={open}
         aria-controls={listId}
@@ -66,7 +64,7 @@ export function FilterDropdown({ name, label, allLabel, options, value, onChange
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
-      {/* About 6 options show; more scroll inside the list. No display class: it would beat "hidden". */}
+      {/* No display class: it would beat "hidden". */}
       <div
         ref={list}
         id={listId}

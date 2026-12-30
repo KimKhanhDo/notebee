@@ -4,7 +4,6 @@ import { api } from "../../api/client";
 import { isSignedOut, refresh, useMe } from "../../api/queries";
 
 export function useSignIn(next: string) {
-  // A failure the other screens already waited for is shown at once, not fetched again.
   const me = useMe({ retryOnMount: false });
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -16,9 +15,7 @@ export function useSignIn(next: string) {
     },
   });
 
-  // Busy while the app checks whether someone is signed in, and while signing in.
   const busy = signIn.isPending || me.isFetching;
-  // Signing in refused this account: not on the invite list.
   const refusal = signIn.error && isSignedOut(signIn.error) ? signIn.error : undefined;
   // Something else went wrong, while checking who is signed in or while signing in. A refusal of
   // the check is the normal signed-out case, not a failure.

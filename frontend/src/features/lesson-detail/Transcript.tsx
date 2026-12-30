@@ -4,7 +4,7 @@ import { VocabText } from "./VocabText";
 const BOX =
   "thin-scrollbar m-0 max-h-[440px] overflow-y-auto rounded-sm bg-paper ruled-[32px] px-4 py-1.5 leading-[32px] shadow-[inset_0_0_0_1.5px_var(--rule-soft)] max-sm:max-h-[360px]";
 
-// The space between paragraphs is one ruled line.
+// mb-[32px] is one ruled line.
 const PARAGRAPH =
   "mb-[32px] grid grid-cols-[28px_1fr] gap-2.5 font-read [counter-increment:para] before:[border-right:2px_solid_var(--margin-line)] before:pr-2 before:text-right before:text-[0.85rem] before:font-extrabold before:text-red-pen before:content-[counter(para)] last:mb-0";
 

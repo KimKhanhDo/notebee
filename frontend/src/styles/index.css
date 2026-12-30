@@ -1,4 +1,4 @@
-/* No Preflight (Tailwind's reset) yet: it would change the screens that still use hand-written CSS. */
+/* No Preflight: it would change the screens that still use hand-written CSS. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source("..");

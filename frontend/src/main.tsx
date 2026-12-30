@@ -13,13 +13,13 @@ import "./styles/index.css";
 guardAgainstTranslation();
 startTheme();
 
-// Set VITE_USE_MOCKS=false to use a real backend in dev.
+// VITE_USE_MOCKS=false uses a real backend in dev.
 async function enableMocks() {
   if (!import.meta.env.DEV || import.meta.env.VITE_USE_MOCKS === "false") return;
   const { network } = await import("virtual:msw");
   const { handlers } = await import("./mocks/handlers");
   const { trackCancels } = await import("./mocks/cancel");
-  trackCancels(); // lets the mock see "Cancel" on the S2 waiting screen
+  trackCancels();
   network.configure({ handlers });
   await network.enable();
 }

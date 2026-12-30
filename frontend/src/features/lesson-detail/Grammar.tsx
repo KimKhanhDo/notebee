@@ -1,5 +1,3 @@
-// The grammar points: the pattern in blue highlighter (yellow stays for vocabulary), how it is used,
-// and an example.
 import type { GrammarPoint } from "../../types";
 import { SCROLL_LIST } from "./Section";
 

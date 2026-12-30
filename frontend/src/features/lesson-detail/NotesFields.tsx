@@ -1,5 +1,3 @@
-// S3 edit mode boxes for the summary, grammar points and study tips (S3-4), on the Notes tab;
-// "Done" saves them with the lesson info.
 import { Icon } from "../../components/Icon";
 import { BOX_LABEL, TextArea, TextInput } from "../../components/TextFields";
 import type { GrammarPoint } from "../../types";
@@ -13,7 +11,6 @@ interface Props {
 }
 
 const HEADING = "text-base font-black";
-// The line between the Summary, the Grammar and the Study tips.
 const DIVIDED = "border-t border-rule pt-[22px]";
 
 export function SummaryField({ draft, onChange }: Props) {

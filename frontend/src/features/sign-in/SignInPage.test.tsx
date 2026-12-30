@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// S7 Sign in (screens.md, "S7 - Sign in"), through the app's own routes.
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,7 +7,6 @@ import { FRIEND, STRANGER } from "../../mocks/db";
 import { routes } from "../../routes";
 import { origin, renderRoutes } from "../../test/render";
 
-// The S5 heading greets the learner by the time of day (screens.md, S5-AC9).
 const GREETING = /^Good (morning|afternoon|evening)/;
 
 const signInButton = () => screen.findByRole("button", { name: "Sign in with Google" });
@@ -157,7 +155,7 @@ describe("a session that ends while the app is open", () => {
   it("shows S7 on the next request, and comes back to that page after signing in", async () => {
     const { user, router, db } = renderRoutes(routes, { url: "/" });
     await screen.findByRole("heading", { name: GREETING, level: 1 });
-    db.signedInId = undefined; // the session ended on the server
+    db.signedInId = undefined;
     await user.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Lessons" }));
     await user.click(await signInButton());
     expect(await screen.findByRole("heading", { name: "Lessons", level: 1 })).toBeTruthy();

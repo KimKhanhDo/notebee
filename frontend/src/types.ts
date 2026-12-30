@@ -1,21 +1,10 @@
-// Data contract between frontend and backend (docs/api-contract.md section 1).
-// Field names are in English and neutral about the native language.
-
-// ---------- Basic types ----------
-
-// A new lesson is GENERATING_QUIZ straight after its notes are made, then READY or FAILED.
 export type LessonStatus = "GENERATING_QUIZ" | "READY" | "FAILED";
 export type Level = "EASY" | "MEDIUM" | "HARD";
-// LINK: read from the lesson page (and its PDF on a BBC page); the others are the S2 "Other ways".
 export type TranscriptSource = "LINK" | "PASTE" | "PDF" | "NONE";
-export type LanguageCode = "vi"; // add "zh", "ko"... later
+export type LanguageCode = "vi";
 
-// Fixed list (the word type). The frontend shows each value as an English label,
-// e.g. PHRASAL_VERB -> "Phrasal verb".
 export type PartOfSpeech =
   "NOUN" | "VERB" | "ADJECTIVE" | "ADVERB" | "NOUN_PHRASE" | "VERB_PHRASE" | "PHRASAL_VERB" | "IDIOM" | "EXPRESSION";
-
-// ---------- Lesson ----------
 
 export interface Media {
   type: "YOUTUBE" | "AUDIO";
@@ -24,113 +13,105 @@ export interface Media {
 
 export interface Topic {
   id: string;
-  name: string; // unique, case-insensitive
+  name: string;
 }
 
 export interface Lesson {
   id: string;
   title: string;
-  description?: string; // one short English sentence for the S1 card
-  level: Level; // chosen by the learner
-  topics: Topic[]; // 0-5
+  description?: string;
+  level: Level;
+  topics: Topic[];
   series?: string;
-  source?: string; // a name ("BBC Learning English") or a link to the original page
+  source?: string;
   media?: Media;
   nativeLanguage: LanguageCode;
   status: LessonStatus;
   transcriptSource: TranscriptSource;
-  transcript: TranscriptSegment[]; // empty when NONE
-  summary?: string; // plain text (S3 bolds the vocabulary itself); absent when NONE
+  transcript: TranscriptSegment[];
+  summary?: string;
   vocab: VocabEntry[];
   grammar: GrammarPoint[];
-  tips: string[]; // study tips, written in nativeLanguage
-  createdAt: string; // ISO 8601
+  tips: string[];
+  createdAt: string;
   updatedAt: string;
-  staleVocabIds: string[]; // words whose questions are stale or missing; worked out by the server on every response, not stored
-  canEdit: boolean; // the signed-in person is the lesson owner; worked out by the server on every response, not stored
+  staleVocabIds: string[];
+  canEdit: boolean;
 }
 
 export interface TranscriptSegment {
   order: number;
-  speaker?: string; // present for dialogue, absent for reading
-  text: string; // plain text (S3 bolds the vocabulary itself)
+  speaker?: string;
+  text: string;
 }
 
 export interface VocabEntry {
   id: string;
   term: string;
   partOfSpeech: PartOfSpeech;
-  meaning: string; // in nativeLanguage
-  exampleFromLesson?: string; // absent when NONE
+  meaning: string;
+  exampleFromLesson?: string;
   exampleExtra: string;
   groupName: string;
-  fromSource: boolean; // listed in the source's Vocabulary section
+  fromSource: boolean;
   order: number;
   createdAt: string;
-  updatedAt: string; // later than a question's createdAt => that question is stale
+  updatedAt: string;
 }
 
 export interface GrammarPoint {
   structure: string;
-  usage: string; // explained in nativeLanguage
+  usage: string;
   example: string;
 }
 
-// ---------- Quiz ----------
-
-// The kind of questions chosen at quiz start (screens.md, "Kinds of questions").
 export type QuizMode = "MULTIPLE_CHOICE" | "FILL_IN" | "MIXED";
 
 export type QuestionType =
-  | "FILL_TYPING" // type the word into the blank
-  | "NATIVE_TO_EN_TYPING" // native meaning + English sentence with a blank, type the word
-  | "MCQ_FILL" // sentence with a blank, choose 1 of 4 words
-  | "MCQ_SITUATION" // a situation described in English, choose the most natural English sentence
-  | "MCQ_CORRECT_USAGE" // choose the sentence that uses the word correctly
-  | "EN_TO_NATIVE" // English word, choose the native meaning
-  | "NATIVE_TO_EN_CHOICE" // native meaning + sentence with a blank, choose the word
-  | "CONTEXT_MEANING"; // sentence with a bold word, choose its meaning in context
+  | "FILL_TYPING"
+  | "NATIVE_TO_EN_TYPING"
+  | "MCQ_FILL"
+  | "MCQ_SITUATION"
+  | "MCQ_CORRECT_USAGE"
+  | "EN_TO_NATIVE"
+  | "NATIVE_TO_EN_CHOICE"
+  | "CONTEXT_MEANING";
 
 export interface Question {
   id: string;
   vocabId: string;
   type: QuestionType;
-  nativePrompt?: string; // the meaning in the native language; NATIVE_TO_EN_* only
-  prompt: string; // English; the blank is "___"
-  options?: string[]; // exactly 4 for multiple-choice types
+  nativePrompt?: string;
+  prompt: string;
+  options?: string[];
   answer: string; // the exact form that fits the blank
   acceptedAnswers?: string[];
-  stale: boolean; // the word was edited after this question was generated; hidden from quizzes
+  stale: boolean;
   createdAt: string;
 }
 
 export interface Attempt {
   id: string;
   userId: string;
-  sessionId: string; // the QuizSession (quiz run) this answer belongs to
+  sessionId: string;
   questionId: string;
-  vocabId: string; // copied from the question by the server, so the history follows the word
-  questionType: QuestionType; // copied from the question by the server
+  vocabId: string;
+  questionType: QuestionType;
   userAnswer: string;
   correct: boolean;
   answeredAt: string;
 }
 
-// One quiz run. Created when the learner starts a quiz, so the server knows how many
-// questions the run has and can tell when every one is answered (the S1 "Completed" tag).
 export interface QuizSession {
   id: string;
   userId: string;
-  lessonId?: string; // absent for a review, which belongs to no lesson
+  lessonId?: string;
   mode: QuizMode;
-  questionCount: number; // questions drawn for this run
-  questionIds: string[]; // the run's questions, in order, so the run can be continued ("Continue" on S5)
+  questionCount: number;
+  questionIds: string[];
   startedAt: string;
 }
 
-// ---------- API DTOs (docs/api-contract.md section 2) ----------
-
-// GET /api/lessons - lesson cards on S1
 export interface LessonSummary {
   id: string;
   title: string;
@@ -140,44 +121,38 @@ export interface LessonSummary {
   series?: string;
   status: LessonStatus;
   vocabCount: number;
-  lastScorePercent?: number; // % correct in the latest session; absent if never taken
-  lastSessionFinished?: boolean; // every question of the latest session is answered; absent if never taken
-  staleVocabCount: number; // words with stale or missing questions
+  lastScorePercent?: number;
+  lastSessionFinished?: boolean;
+  staleVocabCount: number;
   createdAt: string;
 }
 
-// POST /api/lessons - S2 form (with a PDF the request is multipart and the file is sent separately).
-// With a LINK, every lesson info field left out is filled in from the page; anything sent is kept.
 export interface CreateLessonRequest {
-  title?: string; // required unless LINK
-  description?: string; // optional; the AI writes one when absent
-  level: Level; // always the owner's choice, never read from the page
-  topicNames: string[]; // the backend reuses existing topics or creates new ones; empty with a LINK: suggested from the owner's existing topics
+  title?: string;
+  description?: string;
+  level: Level;
+  topicNames: string[];
   series?: string;
-  source?: string; // a name ("BBC Learning English") or a link to the original page
+  source?: string;
   media?: Media;
   transcriptSource: TranscriptSource;
-  link?: string; // when LINK: the lesson page; also the source when no source is sent
-  transcriptText?: string; // when PASTE
-  terms?: string[]; // when NONE: the learner's own word list
+  link?: string;
+  transcriptText?: string;
+  terms?: string[];
 }
 
-// POST /api/lessons/{id}/vocab and PATCH /api/vocab/{id}
 export type VocabInput = Pick<VocabEntry, "term" | "partOfSpeech" | "meaning" | "exampleExtra" | "groupName"> &
   Partial<Pick<VocabEntry, "exampleFromLesson">>;
 
-// POST /api/lessons/{id}/quiz - start a quiz run: draws the questions and stores the run
 export interface StartQuizRequest {
   mode: QuizMode;
 }
 
 export interface QuizRun {
-  sessionId: string; // send with every answer (CreateAttemptRequest)
+  sessionId: string;
   questions: Question[];
 }
 
-// GET /api/quiz-sessions/{id}: a lesson quiz run to go on with ("Continue" on S5): its questions in
-// order, its kind and the answers given so far, each question's latest one.
 export type RunAnswer = Pick<Attempt, "questionId" | "userAnswer" | "correct">;
 
 export interface ResumedQuizRun extends QuizRun {
@@ -186,34 +161,24 @@ export interface ResumedQuizRun extends QuizRun {
   answers: RunAnswer[];
 }
 
-// What a review (S6) is on (screens.md, "S6 - Review").
 export type ReviewChoice = "MY_MISTAKES" | "EVERYTHING_STUDIED" | "THIS_WEEK" | "PICKED_LESSONS";
 
-// GET /api/review/word-counts: how many words each choice holds for the signed-in learner.
-// Only words with a fresh question count. "Pick lessons" adds up the ticked lessons' words
-// instead (vocabCount - staleVocabCount).
 export type ReviewWordCounts = Record<Exclude<ReviewChoice, "PICKED_LESSONS">, number>;
 
-// POST /api/review - start a review run of up to 30 questions across lessons
 export interface StartReviewRequest {
   choice: ReviewChoice;
   mode: QuizMode;
-  lessonIds?: string[]; // PICKED_LESSONS only: the ticked lessons
+  lessonIds?: string[];
 }
 
-// A word in a review run, with the name of its lesson (shown on S6 question cards and in "Words to study again").
 export interface ReviewWord extends VocabEntry {
   lessonTitle: string;
 }
 
-// The run's words come with it, since they belong to many lessons (hints, examples, the end-of-quiz list).
 export interface ReviewRun extends QuizRun {
   vocab: ReviewWord[];
 }
 
-// PATCH /api/lessons/{id} - S3 edit mode. Only the fields sent change. An empty string clears
-// description, series, source or summary; media: null removes the media. grammar and tips
-// replace the whole list.
 export interface UpdateLessonRequest {
   title?: string;
   description?: string;
@@ -227,44 +192,38 @@ export interface UpdateLessonRequest {
   tips?: string[];
 }
 
-// POST /api/attempts: the server adds id, userId and answeredAt.
 export type CreateAttemptRequest = Pick<Attempt, "sessionId" | "questionId" | "userAnswer" | "correct">;
 
-// POST /api/lessons/{id}/quiz/generate
 export interface GenerateQuizResponse {
   lesson: Lesson;
   generatedVocabIds: string[];
 }
 
-// GET /api/me: the signed-in person. Someone not on the invite list gets 403.
 export interface SignedInPerson {
   id: string;
   name: string;
-  canAddLessons: boolean; // a lesson owner (only Kim for now)
+  canAddLessons: boolean;
 }
 
 export interface ApiError {
   message: string;
 }
 
-// GET /api/dashboard?timeZone=Australia/Sydney: the signed-in learner's own progress (S5).
-// Days follow the learner's clock, so the request names their IANA time zone.
 export interface Dashboard {
-  streak: number; // study days in a row, ending today (or yesterday until today's first finished quiz run)
-  studiedLessons: number; // lessons with at least one finished quiz run; reviews do not count
+  streak: number;
+  studiedLessons: number;
   learnedWords: number; // words whose latest 2 answers are right
-  mistakeListSize: number; // words on the mistake list a review can ask, as S6 "My mistakes" counts them
-  mistakeWords: MistakeWord[]; // up to 5 words of that list, the most recently answered wrong first
-  continueLesson?: ContinueLesson; // the lesson with the most recent unfinished quiz run; absent when none
-  answersPerDay: DayAnswers[]; // the last 7 days, oldest first, today last
-  totalAnswers: number; // every answer the learner has ever given: 0 for a new learner
+  mistakeListSize: number;
+  mistakeWords: MistakeWord[];
+  continueLesson?: ContinueLesson;
+  answersPerDay: DayAnswers[];
+  totalAnswers: number;
 }
 
-// The lesson to continue, with how far its unfinished quiz run has got.
 export interface ContinueLesson extends LessonSummary {
-  sessionId: string; // that run, for GET /api/quiz-sessions/{id}
-  answeredCount: number; // questions of that run answered, each counted once
-  questionCount: number; // questions in that run
+  sessionId: string;
+  answeredCount: number;
+  questionCount: number;
 }
 
 export interface MistakeWord {
@@ -273,6 +232,6 @@ export interface MistakeWord {
 }
 
 export interface DayAnswers {
-  date: string; // YYYY-MM-DD by the learner's clock
+  date: string;
   answers: number;
 }

@@ -6,7 +6,6 @@ import { AddLessonForm } from "./AddLessonForm";
 export function AddLessonPage() {
   const me = useMe();
 
-  // Reached by its address by someone who may not add lessons (S1 hides "Add lesson" from them).
   if (me.data && !me.data.canAddLessons)
     return (
       <section>

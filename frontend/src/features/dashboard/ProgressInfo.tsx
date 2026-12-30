@@ -38,7 +38,7 @@ export function ProgressInfo() {
         aria-controls={cardId}
         onClick={() => setOpen((o) => !o)}
       >
-        {/* At its own size (24px) the 2px line falls on whole pixels and stays sharp (agreed on 26/12). */}
+        {/* At its own size, 24px, the icon's 2px line stays sharp. */}
         <Icon name="info" />
       </button>
       <div

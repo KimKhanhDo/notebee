@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// S5 Dashboard (screens.md, "S5 - Dashboard"), rendered through the app's own routes.
 import { fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +10,6 @@ import { origin, renderRoutes } from "../../test/render";
 const DIALOGUE = "les_001";
 const NO_TRANSCRIPT = "les_003";
 
-// One answer by a learner in a new unfinished quiz run of the lesson, at the given moment.
 function unfinishedRun(db: MockDb, lessonId: string, answeredAt: string, correct: boolean, userId = KIM) {
   const sessionId = `ses_test_${lessonId}_${userId}`;
   const words = new Set(db.lessons.find((l) => l.id === lessonId)!.vocab.map((v) => v.id));
@@ -39,7 +37,7 @@ function unfinishedRun(db: MockDb, lessonId: string, answeredAt: string, correct
   });
 }
 
-// A finished one-question quiz run by a learner: of a lesson, or a review when lessonId is undefined.
+// lessonId undefined: a review.
 function finishedRun(db: MockDb, lessonId: string | undefined, answeredAt: string, userId = KIM) {
   const sessionId = `ses_done_${db.sessions.length}`;
   const words = new Set(db.lessons.find((l) => l.id === (lessonId ?? DIALOGUE))!.vocab.map((v) => v.id));
@@ -85,14 +83,14 @@ describe("S5 Dashboard", () => {
   afterEach(() => vi.useRealTimers());
 
   it("greets the learner by first name and the time of day on their clock", async () => {
-    vi.setSystemTime(new Date(2026, 11, 3, 9, 30)); // 9:30 on the device's own clock
+    vi.setSystemTime(new Date(2026, 11, 3, 9, 30));
     await open();
     expect(await screen.findByRole("heading", { name: "Good morning, Kim", level: 1 })).toBeTruthy();
   });
 
   it("opens at the app's address with the learner's own numbers", async () => {
     const db = createDb();
-    // Kim's finished fixture run, moved so that its last answer falls today: a study day today.
+    // The date is the last answer of Kim's finished fixture run.
     const shift = Date.now() - Date.parse("2026-11-21T20:20:00+11:00") - 60 * 60 * 1000;
     for (const a of db.attempts)
       if (a.sessionId === "ses_001_01") a.answeredAt = new Date(Date.parse(a.answeredAt) + shift).toISOString();
@@ -109,7 +107,7 @@ describe("S5 Dashboard", () => {
 
   it("shows another learner only their own numbers", async () => {
     const db = createDb();
-    unfinishedRun(db, DIALOGUE, "2026-12-02T02:00:00.000Z", false, FRIEND); // one wrong answer by the friend
+    unfinishedRun(db, DIALOGUE, "2026-12-02T02:00:00.000Z", false, FRIEND);
     await open({ db, as: FRIEND });
     expect(regionText("Streak")).toMatch(/0 days\. Finish a quiz today to start a new streak\./); // a run left unfinished
     expect(stat("Studied lessons")).toBe("0");
@@ -121,7 +119,7 @@ describe("S5 Dashboard", () => {
   });
 
   it("shows a new learner where to start, with nothing to review yet", async () => {
-    const { user, router } = await open({ as: FRIEND }); // the friend has answered nothing
+    const { user, router } = await open({ as: FRIEND });
     expect(regionText("Streak")).toMatch(/0 days\. Finish a quiz today to start your streak\./);
     expect(stat("Studied lessons")).toBe("0");
     expect(screen.queryByRole("region", { name: "Continue" })).toBeNull();
@@ -158,7 +156,7 @@ describe("S5 Dashboard", () => {
     expect(info.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(info);
     await user.click(info);
-    await user.click(screen.getByRole("heading", { level: 1 })); // a press outside closes it too
+    await user.click(screen.getByRole("heading", { level: 1 })); // a press outside it
     expect(info.getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -172,13 +170,13 @@ describe("S5 Dashboard", () => {
     await user.click(screen.getByText(/words you got right/));
     expect(info.getAttribute("aria-expanded")).toBe("true");
 
-    // Another window, later: the browser takes the focus from the element that has it, then gives it back.
+    // Another window: the browser takes the focus away, then gives it back.
     await new Promise((resolve) => setTimeout(resolve, 50)); // the press is well over
     const focused = document.activeElement!;
-    fireEvent.blur(focused); // with focusout
+    fireEvent.blur(focused);
     fireEvent(window, new FocusEvent("blur"));
     fireEvent(window, new FocusEvent("focus"));
-    fireEvent.focus(focused); // with focusin
+    fireEvent.focus(focused);
     expect(info.getAttribute("aria-expanded")).toBe("true");
 
     await user.tab();
@@ -201,7 +199,7 @@ describe("S5 Dashboard", () => {
     const db = createDb();
     unfinishedRun(db, NO_TRANSCRIPT, "2026-12-02T01:00:00.000Z", true);
     unfinishedRun(db, DIALOGUE, "2026-12-02T02:00:00.000Z", false);
-    unfinishedRun(db, NO_TRANSCRIPT, "2026-12-02T03:00:00.000Z", true, FRIEND); // not Kim's
+    unfinishedRun(db, NO_TRANSCRIPT, "2026-12-02T03:00:00.000Z", true, FRIEND);
     const { user, router } = await open({ db });
     const box = screen.getByRole("region", { name: "Continue" });
     expect(within(box).getByText("A garden for all ages")).toBeTruthy();
@@ -211,7 +209,6 @@ describe("S5 Dashboard", () => {
     await user.click(within(box).getByRole("link", { name: /Continue/ }));
     expect(router.state.location.pathname).toBe(`/lessons/${DIALOGUE}/quiz`);
     expect(await screen.findByRole("heading", { name: /^Quiz: / })).toBeTruthy();
-    // The same run goes on (S5-AC6): no new run, and the answer already given is there.
     expect(await screen.findByText("1 of 10 answered")).toBeTruthy();
     expect(db.sessions).toHaveLength(runs);
   });
@@ -222,7 +219,7 @@ describe("S5 Dashboard", () => {
     db.attempts = db.attempts.filter((a) => a.sessionId !== "ses_003_01");
     const { user, router } = await open({ db });
     expect(screen.queryByRole("region", { name: "Continue" })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Start here" })).toBeNull(); // only for a learner with no answers
+    expect(screen.queryByRole("region", { name: "Start here" })).toBeNull();
     const back = screen.getByRole("region", { name: "Welcome back" });
     expect(within(back).getByText("Pick your next lesson")).toBeTruthy();
     await user.click(within(back).getByRole("link", { name: "Lessons" }));
@@ -231,7 +228,7 @@ describe("S5 Dashboard", () => {
 
   it("never takes a learner whose answers are all long ago for new", async () => {
     const db = createDb();
-    finishedRun(db, undefined, "2026-10-01T01:00:00.000Z", FRIEND); // one review, two months ago, answered right
+    finishedRun(db, undefined, "2026-10-01T01:00:00.000Z", FRIEND);
     await open({ db, as: FRIEND });
     expect(stat("Studied lessons")).toBe("0");
     expect(stat("Learned words")).toBe("0");
@@ -245,18 +242,18 @@ describe("S5 Dashboard", () => {
 
   it("counts a study day only for a finished quiz run, a lesson quiz or a review", async () => {
     const db = createDb();
-    finishedRun(db, undefined, "2026-12-02T01:00:00.000Z", FRIEND); // a review finished yesterday
-    finishedRun(db, DIALOGUE, "2026-12-03T00:30:00.000Z", FRIEND); // a lesson quiz finished today
+    finishedRun(db, undefined, "2026-12-02T01:00:00.000Z", FRIEND); // yesterday
+    finishedRun(db, DIALOGUE, "2026-12-03T00:30:00.000Z", FRIEND); // today
     await open({ db, as: FRIEND });
     expect(regionText("Streak")).toMatch(/2 days in a row!/);
   });
 
   it("does not count a day with answers but no finished run", async () => {
     const db = createDb();
-    unfinishedRun(db, DIALOGUE, "2026-12-03T00:30:00.000Z", true, FRIEND); // one answer today, run unfinished
+    unfinishedRun(db, DIALOGUE, "2026-12-03T00:30:00.000Z", true, FRIEND); // today
     await open({ db, as: FRIEND });
     expect(regionText("Streak")).toMatch(/0 days/);
-    expect(regionText("My progress")).toMatch(/Today\s*1 answer/); // the chart still counts the answer
+    expect(regionText("My progress")).toMatch(/Today\s*1 answer/);
   });
 
   it("Review opens S6 with My mistakes chosen", async () => {

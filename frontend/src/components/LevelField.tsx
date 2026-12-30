@@ -1,4 +1,3 @@
-// Level as three choices side by side. Radios underneath: Tab reaches the group, the arrow keys choose.
 import { useId } from "react";
 import { FieldError } from "./TextFields";
 import { LEVELS } from "../lib/levels";

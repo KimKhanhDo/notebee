@@ -26,7 +26,11 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Learned:** `main` can take the focus (for "Skip to content"), so a press on plain text anywhere moves the focus there, and coming back from another tab reports it again. Code that listens for the focus leaving has to allow for it, as `components/useOutside.ts` does. A test for it needs the app's real routes, because test routes without that `main` pass either way.
 - **Done:** Read-through 2. Long files with several jobs are split, and `lib/lesson.ts` is gone. The old and the new app were compared element by element (S1 to S3, S5 to S7, light, laptop and iPhone size): the same. The quiz (S4) shuffles its questions, so it cannot be compared this way; only imports changed there.
   - **For Clean-up 8:** the page widths (`data-wide`, `data-medium-wide`, `data-flush-top`), which older entries place in `routes.tsx`, are in `Layout.tsx` now. `components/BoldText.tsx` and the function `parseBold` are used only by the quiz, so they can move there; the type `TextPart` is shared with S3.
-- **Next:** Read-through 3 and 4, then Clean-up 8.
+- **Decided:** Read-through 3, splitting the mock API, is dropped as a piece of its own. Screens 1 has to change the mock for the new contract anyway, so it splits it then.
+- **Done:** Read-through 4. The comments that are not needed are gone from the frontend except Quiz and Review, and from the scripts, the hooks and the settings: about 460 comment lines are left of 1230. A script compared every changed file with the old one without its comments: no code changed.
+  - **Decided:** a few words on what a value stands for, such as its unit, may stay ([general.md](standards/general.md), "Comments").
+  - **For Screens 1 and Clean-up 9:** `types.ts`, `mocks/handlers.ts` and `scripts/check-mocks.mjs` are long and lost their headings. Screens 1 splits the mock and the types; Clean-up 9 looks at the script.
+- **Next:** Clean-up 8.
 
 ## 29/12/2026
 

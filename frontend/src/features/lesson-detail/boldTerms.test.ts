@@ -47,7 +47,6 @@ describe("boldTerms", () => {
     expect(boldWords("We went home. Look it up.", ["go", "look up"])).toEqual([]);
   });
 
-  // Every form of a word that appears in the summary or the transcript.
   it.each([
     {
       title: "Faces in everyday things",

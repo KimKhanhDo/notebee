@@ -65,12 +65,10 @@ describe("who may run which command", () => {
     "git checkout -- a.ts",
     "git stash",
     "gh pr merge 8",
-    // In brackets, inside $( ), or after a command sent to the background.
     "(git commit -m x)",
     "cd frontend && (git add .)",
     "echo $(git stash)",
     "sleep 1 & git push",
-    // Quotes elsewhere on the line do not hide a real command.
     'echo "a|b" && git push',
     "echo 'a;b'; git push",
     'echo "a"\ngit push',
@@ -79,11 +77,9 @@ describe("who may run which command", () => {
     "echo don\\'t && git push",
     'git -C "my folder" push',
     'git commit -m "fix a && b"',
-    // On a line continued with a backslash. An escaped backslash does not continue the line.
     "cd frontend && \\\ngit push",
     "npm test && \\\n  git commit -m x",
-    "echo a\\\\\ngit push",
-    // After a shell keyword, or in braces.
+    "echo a\\\\\ngit push", // the backslash is escaped: two lines
     "for f in a b; do git add $f; done",
     "if npm test; then git commit -m x; fi",
     "if false; then ls; else git push; fi",
@@ -109,7 +105,6 @@ describe("who may run which command", () => {
     "npm test",
     'grep -rn "git commit" docs',
     "cat .gitignore",
-    // Separators inside quotes are only text.
     'grep -rnE "gh pr|git push" docs',
     "grep -rnE 'gh pr|git push' docs",
     'grep -rn "done; git push" docs',
@@ -119,7 +114,6 @@ describe("who may run which command", () => {
     'grep -rn "(git commit -m x)" docs',
     "grep -rn 'echo $(git stash)' docs",
     'grep -rn "sleep 1 & git push" docs',
-    // Commands that only read, written in the same ways.
     'git -C "my folder" status',
     "(git status)",
     "echo $(git rev-parse HEAD)",
@@ -134,7 +128,6 @@ describe("who may run which command", () => {
     "! git diff --quiet",
     "{ git status; }",
     "time git log",
-    // A keyword that is only a word to print.
     "echo do git push",
   ])("everyone may run %s", (command) => {
     expect(run("coder", command)).toBeNull();

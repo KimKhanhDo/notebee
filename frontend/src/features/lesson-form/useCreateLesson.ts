@@ -14,8 +14,7 @@ export function useCreateLesson(info: LessonInfoDraft, transcript: TranscriptDra
   const [failure, setFailure] = useState<Failure>();
   const stop = useRef<AbortController>(undefined);
 
-  // Each try has its own controller, so a cancelled try that settles late is told apart from a
-  // newer one.
+  // Each try has its own controller, so a cancelled try that settles late is not taken for a newer one.
   const create = useMutation({
     mutationFn: (attempt: AbortController) => {
       const { body, pdf } = createRequest(info, transcript);

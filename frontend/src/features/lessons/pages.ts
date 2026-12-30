@@ -1,11 +1,9 @@
-// S1 pages (screens.md, S1-AC13): 8 lessons a page, the page kept in the URL (?page=).
-
 export const PAGE_SIZE = 8;
 
 export interface Page {
-  page: number; // 1-based, kept inside the list
+  page: number; // 1-based
   pageCount: number;
-  start: number; // index of the first lesson on the page
+  start: number;
   end: number; // index after the last one
 }
 
@@ -21,8 +19,7 @@ export function pageFromParams(p: URLSearchParams): number {
   return Number.isFinite(n) && n > 0 ? n : 1;
 }
 
-// The page buttons: the first and last page, the current one and its neighbours, and "gap"
-// where pages are left out. Near either end three pages show, so the row keeps its length.
+// Near either end three pages show, so the row keeps its length.
 export function pageButtons(page: number, pageCount: number): (number | "gap")[] {
   if (pageCount <= 7) return Array.from({ length: pageCount }, (_, i) => i + 1);
   const keep = new Set([1, pageCount, page - 1, page, page + 1]);

@@ -7,7 +7,6 @@ function blankOut(sentence: string, term: string): string {
   return re.test(sentence) ? sentence.replace(re, "___") : `___ (mock: example does not contain "${term}")`;
 }
 
-// The word's value plus 3 values from other words, padded if the lesson is small.
 function options(word: VocabEntry, others: VocabEntry[], pick: (v: VocabEntry) => string): string[] {
   const wrong = others
     .map(pick)

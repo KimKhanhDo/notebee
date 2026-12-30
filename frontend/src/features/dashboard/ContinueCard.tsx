@@ -6,7 +6,6 @@ import { PAGE_PATHS } from "../../constants/pagePaths";
 
 const CARD = "flex flex-col items-start";
 const TITLE = "mt-0 mb-2.5 text-lg leading-tight font-extrabold text-balance";
-// The card's foot: it takes the free height above it, so the button sits at the bottom.
 const FOOT = "mt-auto w-full";
 
 export function ContinueCard({ lesson, isNew }: { lesson: ContinueLesson | undefined; isNew: boolean }) {
@@ -29,7 +28,6 @@ export function ContinueCard({ lesson, isNew }: { lesson: ContinueLesson | undef
   return (
     <DashboardCard id="dashboard-continue" title="Continue" className={CARD}>
       <p className={TITLE}>{lesson.title}</p>
-      {/* Only "In progress": the last score would read as progress beside the bar (screens.md, S5). */}
       <span className="rounded-pill bg-blue-tint px-3 py-1 text-sm font-bold whitespace-nowrap text-blue-ink">
         In progress
       </span>

@@ -3,7 +3,6 @@ export interface TextPart {
   bold: boolean;
 }
 
-// A "**" with no partner stays as plain text.
 export function parseBold(text: string): TextPart[] {
   const parts: TextPart[] = [];
   const push = (t: string, bold: boolean) => {

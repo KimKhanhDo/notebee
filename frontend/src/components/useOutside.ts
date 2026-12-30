@@ -7,8 +7,8 @@ export function useOutside(ref: RefObject<Element | null>, active: boolean, onOu
     const away = (e: Event) => {
       if (!(e.target instanceof Node && ref.current?.contains(e.target))) leave();
     };
-    // Focus on an element around the ref, such as <main>, is not leaving: a press on plain text puts it
-    // there, and it arrives there again on coming back from another tab or window.
+    // Focus on an element around the ref, such as <main>, is not leaving: a press on plain text,
+    // or coming back to the tab, puts it there.
     const focus = (e: Event) => {
       if (!(e.target instanceof Node && e.target.contains(ref.current))) away(e);
     };

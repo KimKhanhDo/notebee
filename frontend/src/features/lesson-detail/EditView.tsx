@@ -1,5 +1,3 @@
-// S3's edit mode: "Edit lesson" with "Cancel" and "Done", and three tabs. It holds the draft of the
-// lesson info and notes, and is mounted when editing starts, so each edit starts fresh.
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { api } from "../../api/client";
@@ -26,11 +24,12 @@ type EditTab = "info" | "notes" | "words";
 
 interface Props {
   lesson: Lesson;
-  onLeave: (latest: Lesson) => void; // the lesson as it is on leaving: what "Done" saved, or unchanged
+  onLeave: (latest: Lesson) => void;
 }
 
 export function EditView({ lesson, onLeave }: Props) {
   const queryClient = useQueryClient();
+  // EditView is mounted when editing starts, so each edit starts from the saved lesson.
   const [draft, setDraft] = useState<LessonInfoDraft>(() => draftFromLesson(lesson));
   const [notes, setNotes] = useState<NotesDraft>(() => notesDraftFromLesson(lesson)); // summary, grammar, tips
   const [errors, setErrors] = useState<InfoErrors>({});
@@ -40,7 +39,6 @@ export function EditView({ lesson, onLeave }: Props) {
   const [askingDiscard, setAskingDiscard] = useState<{ infoOrNotes: boolean; wordForm: boolean } | null>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
 
-  // "Done": the lesson info and the notes go in one PATCH.
   const save = useMutation({
     mutationFn: ({ info, notes: notesDraft }: { info: LessonInfoDraft; notes: NotesDraft }) => {
       const changes = { ...infoChanges(lesson, info), ...notesChanges(lesson, notesDraft) };
@@ -59,8 +57,7 @@ export function EditView({ lesson, onLeave }: Props) {
     else setTab("info"); // the errors are on the Lesson info tab
   }
 
-  // "Cancel": leave edit mode without saving the lesson info and notes. Words are saved one by one,
-  // so there is nothing of theirs to undo; a word form left open loses what was typed in it.
+  // Words are saved one by one, so "Cancel" has nothing of theirs to undo.
   function cancel() {
     const changed = Object.keys({ ...infoChanges(lesson, draft), ...notesChanges(lesson, notes) }).length > 0;
     if (changed || wordFormOpen) setAskingDiscard({ infoOrNotes: changed, wordForm: wordFormOpen });

@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Notebee</title>
     <script>
-      // Light or dark before the first paint, so the page never flashes the wrong theme.
-      // The same key and rule as src/lib/theme.ts, which takes over once the app starts.
+      // Before the first paint, so the page does not flash. Same key and rule as src/lib/theme.ts.
       (function () {
         var choice = null;
         try {
           choice = localStorage.getItem("notebee-theme");
-        } catch (e) {}
+        } catch (e) {
+          // storage can be blocked: the device decides
+        }
         var dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       })();

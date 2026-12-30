@@ -1,5 +1,3 @@
-// Where S7 sends the person after signing in (screens.md, S7-AC1): the page they opened, kept in
-// S7's address as `next`, or the dashboard.
 import { PAGE_PATHS } from "../../constants/pagePaths";
 
 export function signInUrl({

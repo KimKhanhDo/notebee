@@ -6,7 +6,7 @@
     "node": true,
     "es2024": true
   },
-  // So the label rule knows that a label around one of our boxes (components/TextFields.tsx) has its control.
+  // So the label rule sees the control inside a label around our boxes.
   "settings": {
     "jsx-a11y": {
       "components": { "TextInput": "input", "TextArea": "textarea", "SelectBox": "select" }
@@ -43,7 +43,6 @@
     "unicorn/consistent-function-scoping": "off",
     "import/no-unassigned-import": "off",
     "no-new": "off",
-    // Requests go through src/api/http.ts, which alone knows axios.
     "no-restricted-imports": ["error", { "paths": [{ "name": "axios", "message": "Use http from src/api/http.ts." }] }],
     "jsx-a11y/prefer-tag-over-role": "off",
     "jsx-a11y/control-has-associated-label": "off",
@@ -53,7 +52,6 @@
   "ignorePatterns": ["dist", "node_modules"],
   "overrides": [
     {
-      // A feature does not import from another feature (docs/standards/frontend.md, "Where code goes").
       "files": ["src/features/**"],
       "rules": {
         "no-restricted-imports": [

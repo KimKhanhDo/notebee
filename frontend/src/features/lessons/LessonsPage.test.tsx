@@ -19,7 +19,6 @@ const card = (title: string) => screen.getByRole("article", { name: title });
 const searchBox = () => screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
 const waitForTitles = (titles: string[]) => waitFor(() => expect(cardTitles()).toEqual(titles));
 type User = ReturnType<typeof renderRoutes>["user"];
-// Topic and series are drop-down lists: open one (if closed) and give its group.
 const openFilter = async (user: User, name: "Topic" | "Series") => {
   const group = await screen.findByRole("group", { name });
   const toggle = within(group).getByRole("button");
@@ -62,7 +61,7 @@ describe("S1 Lessons", () => {
     expect(within(card(FACES)).getByText("No quiz yet")).toBeTruthy(); // FAILED
     expect(within(card(VERBS)).getByText("No quiz yet")).toBeTruthy(); // GENERATING_QUIZ
     expect(within(card(GARDEN)).queryByText("No quiz yet")).toBeNull(); // READY
-    expect(screen.queryByText(/Creating quiz|Quiz failed/)).toBeNull(); // those are for S3
+    expect(screen.queryByText(/Creating quiz|Quiz failed/)).toBeNull();
   });
 
   it("drops No quiz yet by itself once the quiz is ready", async () => {
@@ -72,7 +71,7 @@ describe("S1 Lessons", () => {
     renderRoutes(routes, { url: "/lessons", db });
     await waitForTitles([FACES, VERBS, GARDEN]);
     expect(within(card(VERBS)).getByText("No quiz yet")).toBeTruthy();
-    lesson.status = "READY"; // the server finishes
+    lesson.status = "READY";
     await waitFor(() => expect(within(card(VERBS)).queryByText("No quiz yet")).toBeNull(), { timeout: 4000 });
   });
 
@@ -162,15 +161,15 @@ describe("S1 Lessons", () => {
     await waitForTitles([VERBS]);
     await user.click(screen.getByRole("radio", { name: "All levels" }));
 
-    await choose(user, "Topic", "Science"); // loaded from /api/topics
+    await choose(user, "Topic", "Science");
     await waitForTitles([FACES]);
 
     await choose(user, "Series", "Two Cups of Tea");
     await screen.findByText(/No lessons match/); // Science + Two Cups of Tea: nothing
 
-    await user.click(screen.getByRole("button", { name: "Clear filters" })); // only one such button
-    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "All levels" })); // focus stays in the filters
-    // The old empty result must not be read as an empty library while the new list loads.
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "All levels" }));
+    // At once: the old empty result must not read as an empty library.
     expect(screen.queryByText(/No lessons yet/)).toBeNull();
     await waitForTitles([FACES, VERBS, GARDEN]);
     expect(router.state.location.search).toBe("");
@@ -193,11 +192,11 @@ describe("S1 Lessons", () => {
     await waitForTitles([VERBS]);
     await choose(user, "Topic", "Science"); // Easy + Science: nothing
     await screen.findByText(/No lessons match/);
-    await user.click(screen.getByRole("radio", { name: "All levels" })); // from nothing to a lesson
+    await user.click(screen.getByRole("radio", { name: "All levels" }));
     await waitForTitles([FACES]);
     await user.click(screen.getByRole("radio", { name: "Easy" }));
     await screen.findByText(/No lessons match/);
-    await user.click(screen.getByRole("button", { name: "Clear filters" })); // from nothing to every lesson
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
     await waitForTitles([FACES, VERBS, GARDEN]);
 
     watch.disconnect();
@@ -222,14 +221,14 @@ describe("S1 Lessons", () => {
     await waitForTitles([FACES]);
     await router.navigate(-1);
     await waitForTitles([FACES, VERBS, GARDEN]);
-    // The cached full list shows at once; the box is cleared by an effect just after.
+    // An effect clears the box just after the cached list shows.
     await waitFor(() => expect(searchBox().value).toBe(""));
   });
 
   it("matches a topic from the URL regardless of case, without a duplicate option", async () => {
     const { user } = renderRoutes(routes, { url: "/lessons?topic=family" });
     await waitForTitles([GARDEN]);
-    await within(await openFilter(user, "Topic")).findByRole("radio", { name: "Science" }); // suggestions loaded
+    await within(await openFilter(user, "Topic")).findByRole("radio", { name: "Science" }); // waits for the suggestions
     expect(screen.getByRole<HTMLInputElement>("radio", { name: "Family" }).checked).toBe(true);
     expect(screen.getAllByRole("radio", { name: /^family$/i })).toHaveLength(1);
   });
@@ -293,7 +292,7 @@ describe("S1 Lessons", () => {
 });
 
 describe("S1 Lessons, pages and the topic list", () => {
-  // 20 lessons: the 3 fixtures and 17 copies, each a day older than the one before.
+  // 20 lessons, each copy a day older than the one before.
   function bigDb() {
     const db = createDb();
     const base = db.lessons[0];
@@ -349,7 +348,7 @@ describe("S1 Lessons, pages and the topic list", () => {
   it("lists every topic in a drop-down list that shows the choice and closes after it", async () => {
     const { user } = renderRoutes(routes, { url: "/lessons" });
     const topic = await screen.findByRole("group", { name: "Topic" });
-    expect(within(topic).queryByRole("radio")).toBeNull(); // closed
+    expect(within(topic).queryByRole("radio")).toBeNull();
     await openFilter(user, "Topic");
     await within(topic).findByRole("radio", { name: "Society" });
     expect(within(topic).getAllByRole("radio")).toHaveLength(6); // All topics and the 5 topics
@@ -362,11 +361,11 @@ describe("S1 Lessons, pages and the topic list", () => {
     const { user, router } = renderRoutes(routes, { url: "/lessons" });
     const series = await openFilter(user, "Series");
     await within(series).findByRole("radio", { name: "Two Cups of Tea" });
-    expect(document.activeElement).toBe(within(series).getByRole("radio", { name: "All series" })); // the choice takes the focus
-    // An arrow key chooses the next radio with a click of detail 0 (user-event cannot walk radios in jsdom).
+    expect(document.activeElement).toBe(within(series).getByRole("radio", { name: "All series" }));
+    // An arrow key: a click of detail 0. user-event cannot walk radios in jsdom.
     fireEvent.click(within(series).getByRole("radio", { name: "Two Cups of Tea" }), { detail: 0 });
     await waitFor(() => expect(router.state.location.search).toBe("?series=Two+Cups+of+Tea"));
-    expect(within(series).getByRole("radio", { name: "Two Cups of Tea" })).toBeTruthy(); // still open
+    expect(within(series).getByRole("radio", { name: "Two Cups of Tea" })).toBeTruthy();
     await user.keyboard("{Escape}");
     expect(within(series).queryByRole("radio")).toBeNull();
     expect(document.activeElement).toBe(within(series).getByRole("button", { name: "Two Cups of Tea" }));
@@ -390,7 +389,7 @@ describe("S1 Lessons, pages and the topic list", () => {
     const topic = await openFilter(user, "Topic");
     await within(topic).findByRole("radio", { name: "Society" });
     const toggle = within(topic).getByRole("button");
-    await user.click(document.getElementById(toggle.getAttribute("aria-controls")!)!); // the list, not an option
+    await user.click(document.getElementById(toggle.getAttribute("aria-controls")!)!);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     await user.keyboard("{Escape}");
     expect(toggle.getAttribute("aria-expanded")).toBe("false");

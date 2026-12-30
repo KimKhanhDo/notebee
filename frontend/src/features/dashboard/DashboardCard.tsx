@@ -1,10 +1,9 @@
-// A block of the dashboard: paper on the desk, named by its heading.
 import type { ReactNode } from "react";
 
 interface Props {
   id: string; // of the heading
   title: string;
-  aside?: ReactNode; // beside the heading
+  aside?: ReactNode;
   className: string;
   children: ReactNode;
 }

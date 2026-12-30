@@ -1,12 +1,9 @@
-// While a page loads: soft paper blocks in the shape of the page, fading in and out. They appear
-// only after 300 ms (the animation in theme.css), so a quick page does not flash. Screen readers hear
-// "Loading...".
 type Shape = "dashboard" | "rows" | "page";
 
-// Lines of different lengths, like text.
 const LINES = ["h-4 w-[45%]", "h-3 w-[85%]", "h-3 w-[65%]"];
 const LINE = "block animate-loading-breathe rounded-[6px]";
 
+// The blocks appear only after 300 ms (theme.css), so a quick page does not flash.
 export function Loading({ shape = "page" }: { shape?: Shape }) {
   return (
     <div className="animate-loading-appear opacity-0">

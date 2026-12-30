@@ -11,11 +11,11 @@ import { Pager } from "./Pager";
 import { MARGIN_LINE, NOTE } from "./sheet";
 
 interface Props {
-  lessons?: LessonSummary[]; // undefined while there is no list yet
+  lessons?: LessonSummary[];
   error: Error | null;
-  isOldList: boolean; // the list of an earlier search or filter, shown while the new one loads
+  isOldList: boolean;
   onRetry: () => unknown;
-  noMatch: boolean; // an empty list is the search's or filters' doing, not an empty library
+  noMatch: boolean;
   shownFor: LessonFilters; // the search and filters of the list on screen
   page: number;
   onPage: (page: number) => void;
@@ -40,9 +40,8 @@ export function LessonSheet({
   const shown = list.slice(current.start, current.end);
 
   return (
-    // Ruled paper a full page tall even with fewer lessons, so it never jumps when a search or filter changes
-    // the number of rows; on a phone only as long as its rows. An old list kept on screen while the new one
-    // loads cannot be clicked: it may hold lessons the new search or filter leaves out.
+    // 8 rows, as PAGE_SIZE, so the sheet does not jump when the number of rows changes. An old list
+    // cannot be clicked: it may hold lessons the new search or filter leaves out.
     <div
       className={`relative col-start-1 row-start-1 flex min-h-[calc(8*var(--row-h)-1px+var(--pager-h))] flex-col overflow-clip rounded-(--radius) bg-paper shadow-paper aria-busy:pointer-events-none max-md:min-h-0 max-md:w-full ${MARGIN_LINE} before:pointer-events-none before:z-1`}
       aria-busy={isOldList}

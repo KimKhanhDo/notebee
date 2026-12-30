@@ -1,5 +1,3 @@
-// S3 edit mode: the summary, grammar and study tips (screens.md, S3-4, S3-AC13). Saved by
-// "Done" in the same PATCH as the lesson info; they never touch the questions.
 import type { GrammarPoint, Lesson, UpdateLessonRequest } from "../../types";
 
 export interface NotesDraft {
@@ -26,7 +24,6 @@ const tipLines = (tips: string) =>
     .map((t) => t.trim())
     .filter(Boolean);
 
-// A point with all three boxes blank is left out.
 function grammarPoints(points: GrammarPoint[]): GrammarPoint[] {
   return points
     .map((g) => ({ structure: g.structure.trim(), usage: g.usage.trim(), example: g.example.trim() }))
@@ -35,7 +32,6 @@ function grammarPoints(points: GrammarPoint[]): GrammarPoint[] {
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-// Only what changed. An empty summary clears it; grammar and tips go as whole lists.
 export function notesChanges(lesson: Lesson, d: NotesDraft): Pick<UpdateLessonRequest, "summary" | "grammar" | "tips"> {
   const out: Pick<UpdateLessonRequest, "summary" | "grammar" | "tips"> = {};
   const summary = d.summary.trim();

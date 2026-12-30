@@ -1,11 +1,7 @@
 // Translation extensions (TransOver, Google Translate) move a page's words into their own elements.
-// React does not know, and later removes or inserts beside a node that has a new parent; the
-// browser then throws and the whole page shows "Something went wrong on this page". With this
-// guard a node moved inside the same parent is removed from where it now is, any other moved
-// node is left alone, and an insert beside a moved node becomes an append, so the page keeps
-// working. Elsewhere nothing changes.
+// React then removes or inserts beside a moved node, the browser throws and the whole page breaks.
+// This guard lets those two calls cope with a moved node.
 export function guardAgainstTranslation() {
-  // The browser's own methods, typed to show that they are only ever called on a node.
   const own: {
     removeChild: (this: Node, child: Node) => Node;
     insertBefore: (this: Node, node: Node, before: Node | null) => Node;

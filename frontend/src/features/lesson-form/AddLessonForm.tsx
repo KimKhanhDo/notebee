@@ -25,10 +25,8 @@ export function AddLessonForm() {
   const linkBox = useRef<HTMLInputElement>(null);
   const createBox = useRef<HTMLButtonElement>(null);
 
-  // S2-AC11: the form opens on the Link field, so a link can be pasted straight away.
   useEffect(() => linkBox.current?.focus(), []);
 
-  // A failure note is about the last try: changing the way clears it.
   const chooseWay = (tab: OtherWay) => {
     clearFailure();
     setTranscript({ ...transcript, otherWay: true, tab });
@@ -40,13 +38,12 @@ export function AddLessonForm() {
   };
   const notALink = transcript.link.trim() !== "" && !linkFrom(transcript.link);
 
-  // S2-AC15: Cancel on the waiting screen stops the request and brings the form back as it was.
   const cancelAndReturn = () => {
     cancel();
     requestAnimationFrame(() => createBox.current?.focus()); // the Cancel that was pressed is gone
   };
 
-  // The form stays mounted (only hidden) while waiting, so after a failure everything typed is kept.
+  // The form stays mounted while waiting, so a failure keeps everything typed.
   return (
     <>
       {waiting && (
@@ -55,11 +52,10 @@ export function AddLessonForm() {
           onCancel={sending ? cancelAndReturn : undefined}
         />
       )}
-      {/* "data-medium-wide" gives the page a little more room than most (Layout.tsx). */}
       <section data-medium-wide hidden={waiting}>
         <div className="mt-0 mb-4.5 flex items-center justify-between gap-4">
           <h1 className="m-0 font-extrabold text-blue-ink">Add lesson</h1>
-          {/* A finger needs about 44px: the tap area grows around the word, which stays where it was. */}
+          {/* The negative margins make a bigger tap area without moving the word. */}
           <Link
             className="font-bold text-blue-ink no-underline hover:underline pointer-coarse:-mx-2 pointer-coarse:-my-2.5 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:px-2"
             to={PAGE_PATHS.lessons}

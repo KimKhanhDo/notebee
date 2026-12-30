@@ -1,4 +1,3 @@
-// The study tips, numbered by hand.
 import { SCROLL_LIST } from "./Section";
 
 const TIP =

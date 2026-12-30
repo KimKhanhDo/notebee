@@ -1,4 +1,3 @@
-// The device's IANA time zone; UTC when the device does not say or names one the runtime does not know.
 export function deviceTimeZone(): string {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   try {
@@ -7,7 +6,7 @@ export function deviceTimeZone(): string {
       return zone;
     }
   } catch {
-    // an unknown zone such as "Etc/Unknown"
+    // An unknown zone, such as "Etc/Unknown": UTC is used.
   }
   return "UTC";
 }

@@ -1,4 +1,3 @@
-// Add or edit one word in S3 edit mode.
 import { useId, useState, type SubmitEvent } from "react";
 import { BOX_LABEL, FieldError, SelectBox, TextInput } from "../../components/TextFields";
 import { PARTS_OF_SPEECH, partOfSpeechLabel } from "../../lib/partOfSpeech";
@@ -7,9 +6,9 @@ import { Button } from "../../components/Button";
 
 interface Props {
   word?: VocabEntry; // absent when adding
-  groups: string[]; // existing group names, suggested
-  withLessonExample: boolean; // the lesson has a transcript
-  ready: boolean; // the lesson has its quiz: Done makes questions for changed words
+  groups: string[];
+  withLessonExample: boolean;
+  ready: boolean; // the lesson has its quiz
   saving: boolean;
   error?: string;
   onSave: (input: VocabInput) => void;
@@ -39,7 +38,6 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
 
   return (
     <form
-      // A blue outline: it takes the place of its row.
       className="mx-0 mt-2 mb-2.5 grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3.5 rounded-[16px] bg-paper p-4.5 shadow-[inset_0_0_0_2px_var(--blue),0_8px_24px_-14px_rgb(31_42_68/0.35)] [&>[role=alert]]:col-span-full [&>[role=alert]]:m-0"
       onSubmit={submit}
       aria-label={word ? `Edit ${word.term}` : "New word"}

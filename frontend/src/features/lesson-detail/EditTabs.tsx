@@ -4,13 +4,13 @@ import { nextTab } from "../../lib/nextTab";
 export interface Tab<K extends string> {
   key: K;
   label: string;
-  count?: number; // shown in a small pill, read as "Words (6)"
+  count?: number;
   panel: ReactNode;
 }
 
 interface Props<K extends string> {
   tabs: Tab<K>[];
-  current: K; // the page picks the tab, so "Done" can show the tab with an error
+  current: K;
   onChange: (key: K) => void;
 }
 
@@ -30,8 +30,7 @@ export function EditTabs<K extends string>({ tabs, current, onChange: setCurrent
     buttons.current[next]?.focus();
   }
 
-  // Every panel stays mounted while hidden, so a half-typed field or an open word form is kept when
-  // the owner looks at another tab.
+  // Hidden panels stay mounted, so a half-typed field or an open word form is kept.
   return (
     <div>
       <div

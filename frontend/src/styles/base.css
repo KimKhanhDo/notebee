@@ -1,5 +1,4 @@
 @layer base {
-  /* Sizes include padding and borders, so a button's min-height is its real height. */
   *,
   *::before,
   *::after {
@@ -43,14 +42,13 @@
     text-underline-offset: 3px;
   }
 
-  /* In a layer, so a rounded element keeps its own corners while focused. The ring itself is outside
-     the layers (below), so it wins over any shadow. */
+  /* In a layer, so a rounded element keeps its corners while focused. The ring is outside (below). */
   :focus-visible {
     border-radius: 6px;
   }
 }
 
-/* The page itself takes the focus from "Skip to content" without a ring. */
+/* "Skip to content" focuses the page: no ring for that. */
 main:focus-visible {
   box-shadow: none;
 }

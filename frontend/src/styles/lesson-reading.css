@@ -1,11 +1,9 @@
-/* The spacing that the parts, their sticky edges, their headings and their lists all read. As
-   variables with phone values in one place, the sums below stay right at both sizes. */
 .lesson-reading {
-  /* The slim bar's height, from its own sizes (a link: 0.9rem text at line height 1.5 and 6px
-     padding; the bar: 7px padding), so it grows with the browser's text size. */
+  /* From the slim bar's own sizes (0.9rem text, line height 1.5, 6px and 7px padding), so it grows
+     with the browser's text size. */
   --bar-link-h: calc(0.9rem * 1.5 + 12px);
   --bar-h: calc(var(--bar-link-h) + 14px);
-  /* where a part's top edge stays while it scrolls: 16px under the slim bar, which sits 12px down */
+  /* 16px under the slim bar, which sits 12px down */
   --cap-top: calc(12px + var(--bar-h) + 16px);
   --section-pad: var(--pad);
   --section-pad-x: calc(2 * var(--pad)); /* the parts' text lines up with the lesson card's */
@@ -25,16 +23,14 @@
   }
 }
 
-/* Grammar and Study tips side by side have a little less room at the sides. */
 @media (min-width: 56rem) {
   .lesson-parts__side:has(> :nth-child(2)) > .lesson-section {
     --section-pad-x: 40px;
   }
 }
 
-/* A band in the desk colour from the top of the window to a part's top edge (below), as on S1: the
-   parts scroll behind it, so no text shows around the slim bar. It reaches 24px past each side too,
-   so the parts' shadows do not peek out beside it. */
+/* Hides the parts as they scroll behind the slim bar. 24px past each side, or their shadows show
+   beside it. */
 .jump-bar-slot::before {
   content: "";
   position: absolute;
@@ -53,17 +49,14 @@
   opacity: 1;
 }
 
-/* The bottom padding, as a box: a sticky top edge (below) can then ride down to the part's very
-   bottom, so no cut text shows under the band as the part leaves. */
+/* The bottom padding as a box, so the sticky top edge can ride down to the part's very bottom. */
 .lesson-section::after {
   content: "";
   display: block;
   height: var(--section-pad);
 }
 
-/* A part's top edge, as on S1: once the slim bar is showing, it stays under the bar while the part
-   scrolls, and the text slides under it. When the part's bottom comes up, it is pushed up behind the
-   band and the bar. */
+/* The part's top edge as a box, so that it can stick under the slim bar. */
 .lesson-section::before {
   content: "";
   display: block;
@@ -77,14 +70,13 @@
   position: sticky;
   top: var(--cap-top);
   z-index: 5; /* under the band and the bar */
-  /* The desk colour around the rounded corners hides the part's text there. It is moved up so it
-     ends just inside the edge's bottom: below the edge it would leave a thin line. 9px to each side,
-     half the gap between two parts side by side, hides the part's shadow beside it. */
+  /* The shadow hides the part's text around the rounded corners. It ends just inside the edge, or it
+     leaves a thin line below. 9px to each side, half the gap between two parts, hides the shadow of
+     the part beside it. */
   box-shadow: 0 calc(-1 * var(--section-radius) - 1px) 0 var(--section-radius) var(--ground);
   clip-path: inset(0 -9px);
 }
 
-/* The heading over a list that scrolls stays under the edge too. */
 .lesson-reading:has(.jump-bar--shown) .lesson-section__stays {
   position: sticky;
   top: calc(var(--cap-top) + var(--section-radius));

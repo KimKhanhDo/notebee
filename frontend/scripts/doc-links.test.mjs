@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findBrokenLinks } from "./doc-links.mjs";
 
-// A made-up repository. Paths are from its root; a folder may be asked for with or without its last "/".
 const THERE = new Set([
   "README.md",
   "docs",
@@ -16,7 +15,6 @@ const THERE = new Set([
 ]);
 const exists = (path) => THERE.has(path.replace(/\/$/, ""));
 
-// The broken links of one doc.
 const check = (text, path = "docs/product.md") => findBrokenLinks([{ path, text }], exists);
 const links = (text, path) => check(text, path).map((broken) => broken.link);
 
@@ -39,7 +37,6 @@ describe("findBrokenLinks", () => {
   });
 
   it("follows a link from the folder of the doc it is in", () => {
-    // docs/screens.md is there, but not from the root.
     expect(links("[screens](screens.md)", "docs/product.md")).toEqual([]);
     expect(links("[screens](screens.md)", "README.md")).toEqual(["screens.md"]);
     expect(links("[screens](docs/screens.md)", "README.md")).toEqual([]);

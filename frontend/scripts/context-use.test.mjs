@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { reminderStep, tokensInUse } from "../../.claude/hooks/context-use.mjs";
 
-// One line of a transcript: an answer from Claude, with the tokens it used.
 const answer = (usage, more = {}) => JSON.stringify({ type: "assistant", message: { usage }, ...more });
 const USAGE = {
   input_tokens: 2,
@@ -71,7 +70,6 @@ describe("the hook", () => {
   });
   afterEach(() => rmSync(folder, { recursive: true }));
 
-  // Runs the hook as Claude Code 2.1.358 does after a tool. Its own notes go to the test's folder.
   const run = (more) => {
     const input = {
       session_id: "a-session",
@@ -83,7 +81,7 @@ describe("the hook", () => {
     };
     const { status, stdout, stderr } = spawnSync(process.execPath, [HOOK], {
       input: JSON.stringify(input),
-      env: { ...process.env, TMPDIR: folder, TEMP: folder, TMP: folder },
+      env: { ...process.env, TMPDIR: folder, TEMP: folder, TMP: folder }, // the hook's own notes go here
       encoding: "utf8",
     });
     expect({ status, stderr }).toEqual({ status: 0, stderr: "" });

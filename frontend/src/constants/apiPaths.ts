@@ -1,7 +1,5 @@
-// The paths of the API (docs/openapi.yaml), shared by the client and the mock. The mock gives ":id"
-// where the client gives an id.
 export const API_PATHS = {
-  all: "/api/*", // every request, for the mock's sign-in check
+  all: "/api/*",
   me: "/api/me",
   signIn: "/api/auth/sign-in",
   signOut: "/api/auth/sign-out",

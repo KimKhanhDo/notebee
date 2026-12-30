@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// Light or dark (screens.md, "Sidebar"): three choices, "Same as device" by default, kept on this device.
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setThemeChoice, THEME_KEY } from "../lib/theme";
@@ -47,7 +46,6 @@ describe("theme button on the dashboard (phone)", () => {
     await user.click(within(card).getByRole("radio", { name: "Dark" }));
     expect(screen.queryByRole("dialog", { name: "Theme" })).toBeNull();
     expect(document.documentElement.dataset.theme).toBe("dark");
-    // The sidebar row follows the same choice.
     expect(checked(within(sidebarTheme()).getByRole("radio", { name: "Dark" }))).toBe(true);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Theme: Dark" }));
   });
@@ -74,7 +72,7 @@ describe("theme button on the dashboard (phone)", () => {
   it("stays open when the arrow keys move the choice", async () => {
     const { user } = renderRoutes(routes);
     await user.click(await screen.findByRole("button", { name: "Theme: Same as device" }));
-    // An arrow key checks the next radio with a click and no pointer before it.
+    // An arrow key is a click with no pointer before it.
     fireEvent.click(within(screen.getByRole("dialog", { name: "Theme" })).getByRole("radio", { name: "Dark" }));
     expect(screen.getByRole("dialog", { name: "Theme" })).toBeTruthy();
     expect(document.documentElement.dataset.theme).toBe("dark");
@@ -87,7 +85,7 @@ describe("theme button on the dashboard (phone)", () => {
     fireEvent.pointerDown(within(card).getByRole("heading", { name: "Theme" }), { button: 0 });
     fireEvent.pointerUp(within(card).getByText("Light"), { button: 0 });
     expect(checked(within(card).getByRole("radio", { name: "Same as device" }))).toBe(true);
-    // An arrow key onto Light: a click with no tap before it.
+    // An arrow key onto Light.
     fireEvent.click(within(card).getByRole("radio", { name: "Light" }));
     expect(screen.getByRole("dialog", { name: "Theme" })).toBeTruthy();
     expect(checked(within(card).getByRole("radio", { name: "Light" }))).toBe(true);

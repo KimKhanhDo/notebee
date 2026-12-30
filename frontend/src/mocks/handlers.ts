@@ -1,5 +1,3 @@
-// MSW handlers for the API in docs/api-contract.md, backed by an in-memory MockDb.
-// They should behave like the real backend (P4) so the frontend needs no changes.
 import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../constants/apiPaths";
 import { HTTP_STATUS } from "../constants/http";
@@ -62,8 +60,6 @@ export const INVITE_ONLY = "This app is invite only. Ask admin for an invite.";
 const notOwner = () => error(HTTP_STATUS.FORBIDDEN, "Only the lesson owner can change this lesson.");
 const has = (text: string | undefined, q: string) => !!text && text.toLowerCase().includes(q);
 
-// Draws a run with the question selection function, using the learner's past answers on the
-// lesson's words (from any run), so the history follows a word whose questions were made again.
 function drawRun(db: MockDb, lesson: StoredLesson, mode: QuizMode, userId: string): Question[] {
   const vocabIds = new Set(lesson.vocab.map((v) => v.id));
   return pickQuestions({
@@ -74,17 +70,14 @@ function drawRun(db: MockDb, lesson: StoredLesson, mode: QuizMode, userId: strin
   });
 }
 
-// Topics that fit the page, kept only when the owner already has them (never created).
 function suggestTopics(db: MockDb, names: string[], ownerId: string): string[] {
   const existing = new Set(allTopics(db, ownerId).map((t) => t.name.toLowerCase()));
   return names.filter((n) => existing.has(n.toLowerCase())).slice(0, MAX_TOPICS);
 }
 
-// With a link, every lesson info field the owner left empty is filled in from the page;
-// anything the owner sent is kept as sent. The level is always the owner's.
 function lessonFromRequest(db: MockDb, body: CreateLessonRequest, ownerId: string): StoredLesson {
   const t = now();
-  const notes = mockNotes(body, t); // stand-in for AI call 1
+  const notes = mockNotes(body, t);
   const page = body.transcriptSource === "LINK" ? mockPageInfo(body.link!.trim()) : undefined;
   const topicNames =
     page && body.topicNames.length === 0 ? suggestTopics(db, page.topicNames, ownerId) : body.topicNames;
@@ -98,27 +91,23 @@ function lessonFromRequest(db: MockDb, body: CreateLessonRequest, ownerId: strin
     source: body.source?.trim() || page?.source,
     media: body.media ?? page?.media,
     nativeLanguage: "vi",
-    status: "GENERATING_QUIZ", // AI call 2 starts straight after the notes
+    status: "GENERATING_QUIZ",
     transcriptSource: body.transcriptSource,
     ...notes,
-    description: body.description?.trim() || page?.description || notes.description, // the owner's own wins
+    description: body.description?.trim() || page?.description || notes.description,
     createdAt: t,
     updatedAt: t,
   };
 }
 
 export interface HandlerOptions {
-  notesDelayMs?: number; // how long "Create lesson" takes; the browser uses a few seconds, tests 0
-  quizDelayMs?: number; // how long making questions (AI call 2) takes
-  quizFails?: boolean; // making questions always fails, for tests
-  linkFails?: boolean; // no lesson page can be read, for tests
-  googleAccount?: string; // the account the mock Google sign-in returns; Kim by default
+  notesDelayMs?: number;
+  quizDelayMs?: number;
+  quizFails?: boolean;
+  linkFails?: boolean;
+  googleAccount?: string;
 }
 
-// Stand-in for AI call 2: questions for every word with no fresh question. The first question
-// bank moves the lesson to GENERATING_QUIZ, then READY, or FAILED with its notes kept. A READY
-// lesson stays READY while its changed words get questions (screens.md, "Lesson status").
-// Answers the ids of the words that got questions, or undefined when it failed.
 async function makeQuestions(
   db: MockDb,
   lesson: StoredLesson,
@@ -135,22 +124,19 @@ async function makeQuestions(
   }
   const ids = vocabNeedingQuestions(db, lesson);
   const idSet = new Set(ids);
-  db.questions = db.questions.filter((q) => !idSet.has(q.vocabId)); // drop stale ones
+  db.questions = db.questions.filter((q) => !idSet.has(q.vocabId));
   for (const v of lesson.vocab) if (idSet.has(v.id)) db.questions.push(...mockQuestionsFor(v, lesson));
   lesson.status = "READY";
   lesson.updatedAt = now();
   return ids;
 }
 
-// base is "" in the browser (same origin); tests pass an absolute URL because Node has no origin.
 export function createHandlers(db: MockDb = createDb(), base = "", options: HandlerOptions = {}) {
   const { notesDelayMs = 0, linkFails = false } = options;
-  // Every handler below runs for an invited person only (the first handler refuses anyone else).
+  // `!`: the catch-all handler below refuses anyone who is not invited.
   const me = () => signedIn(db)!;
   const owns = (lesson: StoredLesson) => lesson.ownerId === me().id;
   return [
-    // Signing in stands in for Google until P4: the account comes from `googleAccount`.
-    // Only an account on the invite list gets a session.
     http.post(`${base}${API_PATHS.signIn}`, async () => {
       await delay();
       const person = db.people.find((p) => p.id === (options.googleAccount ?? KIM));
@@ -166,8 +152,7 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
     }),
 
-    // Every other request comes from a signed-in person on the invite list: 401 when nobody is
-    // signed in, 403 for anyone not invited. Answering nothing passes the request on.
+    // Answering nothing passes the request on to the handlers below.
     http.all(`${base}${API_PATHS.all}`, () => {
       if (db.signedInId === undefined) return error(HTTP_STATUS.UNAUTHORIZED, "Sign in first.");
       if (!signedIn(db)) return error(HTTP_STATUS.FORBIDDEN, INVITE_ONLY);
@@ -200,11 +185,9 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
     http.post(`${base}${API_PATHS.lessons}`, async ({ request }) => {
       if (!me().canAddLessons) return error(HTTP_STATUS.FORBIDDEN, "Only a lesson owner can add lessons.");
       await delay(notesDelayMs);
-      // Cancel on the waiting screen: the notes are dropped and no lesson is made (S2-AC15).
       if (wasCancelled(request)) return error(HTTP_STATUS.CLIENT_CLOSED_REQUEST, "Cancelled");
       let body: CreateLessonRequest;
       if (request.headers.get("content-type")?.includes("multipart/form-data")) {
-        // PROPOSED: field "data" holds the CreateLessonRequest JSON, field "file" the PDF.
         const form = await request.formData();
         const data = form.get("data");
         if (typeof data !== "string") return badRequest("Lesson data is missing");
@@ -215,7 +198,6 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       }
       if (body.transcriptSource === "LINK") {
         if (!body.link?.trim()) return badRequest("Link is required");
-        // A link with "unreadable" in it fails too, so the case can be seen in the browser.
         if (linkFails || body.link.includes("unreadable"))
           return error(HTTP_STATUS.UNPROCESSABLE_ENTITY, "Could not read this page");
       } else if (!body.title?.trim()) return badRequest("Title is required");
@@ -223,7 +205,7 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       const lesson = lessonFromRequest(db, body, me().id);
       db.lessons.push(lesson);
       const created = toLesson(db, lesson, me().id);
-      void makeQuestions(db, lesson, options); // notes and quiz in one step; S3 checks until READY or FAILED
+      void makeQuestions(db, lesson, options);
       return HttpResponse.json<Lesson>(created, { status: HTTP_STATUS.CREATED });
     }),
 
@@ -244,7 +226,6 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       if (rest.description && rest.description.length > MAX_DESCRIPTION)
         return badRequest(`Description is at most ${MAX_DESCRIPTION} characters`);
       Object.assign(lesson, rest, { updatedAt: now() });
-      // An empty string clears an optional text field; media: null removes the media.
       for (const key of ["description", "series", "source", "summary"] as const)
         if (lesson[key] === "") delete lesson[key];
       if (media === null) delete lesson.media;
@@ -284,7 +265,6 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       const t = now();
       Object.assign(entry, input, { updatedAt: t });
       lesson.updatedAt = t;
-      // Editing a word marks its questions stale.
       for (const q of db.questions) if (q.vocabId === id) q.stale = true;
       return HttpResponse.json<VocabEntry>(entry);
     }),
@@ -297,7 +277,6 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       if (!owns(lesson)) return notOwner();
       lesson.vocab = lesson.vocab.filter((v) => v.id !== id);
       lesson.updatedAt = now();
-      // Questions go, attempts stay for history (screens.md, "S3 - Lesson detail").
       db.questions = db.questions.filter((q) => q.vocabId !== id);
       return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
     }),
@@ -306,7 +285,6 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       const lesson = findLesson(db, String(params.id));
       if (!lesson) return notFound("Lesson");
       if (!owns(lesson)) return notOwner();
-      // "Create quiz" after FAILED, and "Done" or "Try again" after edits.
       if (lesson.status === "GENERATING_QUIZ")
         return error(HTTP_STATUS.CONFLICT, "The questions are already being made.");
       const ids = await makeQuestions(db, lesson, options);
@@ -335,8 +313,6 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       return HttpResponse.json<QuizRun>({ sessionId: session.id, questions }, { status: HTTP_STATUS.CREATED });
     }),
 
-    // "Continue" on S5: a lesson quiz run of the signed-in person, with each question's latest answer.
-    // The questions are the run's as drawn, so the run can still be finished.
     http.get(`${base}${API_PATHS.quizSession(":id")}`, async ({ params }) => {
       await delay();
       const session = db.sessions.find((s) => s.id === String(params.id) && s.userId === me().id);
@@ -345,12 +321,9 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       const questions = session.questionIds.flatMap((id) => byId.get(id) ?? []);
       const latest = new Map<string, RunAnswer>();
       const answers = db.attempts.filter((x) => x.sessionId === session.id);
-      // Times are compared as instants, since stored times may carry different offsets.
       answers.sort((x, y) => Date.parse(x.answeredAt) - Date.parse(y.answeredAt));
       for (const a of answers)
         latest.set(a.questionId, { questionId: a.questionId, userAnswer: a.userAnswer, correct: a.correct });
-      // A word deleted or edited since the run started leaves a question that cannot be asked: the
-      // run cannot go on (a question already answered may have gone stale; it is only shown).
       const cannotAsk =
         questions.length < session.questionIds.length || questions.some((q) => q.stale && !latest.has(q.id));
       if (cannotAsk) return error(HTTP_STATUS.CONFLICT, "Some words of this quiz run were changed since it started.");
@@ -363,7 +336,6 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       });
     }),
 
-    // Days follow the learner's clock: the request names their time zone.
     http.get(`${base}${API_PATHS.dashboard}`, async ({ request }) => {
       await delay();
       const timeZone = new URL(request.url).searchParams.get("timeZone");
@@ -376,7 +348,6 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       return HttpResponse.json<ReviewWordCounts>(reviewWordCounts(db, me().id));
     }),
 
-    // A review run belongs to no lesson, so its answers change no lesson's last score or tag.
     http.post(`${base}${API_PATHS.review}`, async ({ request }) => {
       await delay();
       const { choice, mode, lessonIds } = (await request.json()) as StartReviewRequest;
@@ -404,14 +375,12 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
       const body = (await request.json()) as CreateAttemptRequest;
       const question = db.questions.find((q) => q.id === body.questionId);
       if (!question) return notFound("Question");
-      // A run belongs to the person who started it: answers go only into their own runs.
       const session = db.sessions.find((s) => s.id === body.sessionId && s.userId === me().id);
       if (!session) return notFound("Quiz session");
       const inRun = session.lessonId
         ? findLesson(db, session.lessonId)?.vocab.some((v) => v.id === question.vocabId)
         : session.questionIds?.includes(question.id);
       if (!inRun) return badRequest("This question is not in this run");
-      // The word and question type are copied from the question, so the history follows the word.
       const attempt: Attempt = {
         ...body,
         vocabId: question.vocabId,
@@ -439,8 +408,6 @@ export function createHandlers(db: MockDb = createDb(), base = "", options: Hand
   ];
 }
 
-// The browser starts signed out, so S7 shows first; "Sign in with Google" signs Kim in.
-// Its dates are moved so the latest answer is today.
 const browserDb = createDb();
 browserDb.signedInId = undefined;
 moveDatesToToday(browserDb);

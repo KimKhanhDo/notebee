@@ -1,4 +1,3 @@
-// The picture side of S7: three pictures on ruled paper. Decoration only.
 import honeybee from "../../assets/honeybee.png";
 import openBook from "../../assets/open-book.png";
 import pencil from "../../assets/pencil.png";
@@ -17,7 +16,6 @@ export function SignInArt() {
           src={openBook}
           alt=""
         />
-        {/* The one moving thing; still with reduced motion (base.css). */}
         <img
           className={`${PICTURE} top-[16px] right-[24px] w-[68px] rotate-12 animate-sign-in-bee md:top-[40px] md:right-[40px] md:w-[100px]`}
           src={honeybee}

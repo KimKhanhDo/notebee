@@ -1,4 +1,3 @@
-// What the two theme controls share: ThemeSwitch (wide screen) and ThemeButton (phone).
 import { useSyncExternalStore } from "react";
 import { getThemeChoice, subscribeTheme, type ThemeChoice } from "../lib/theme";
 import type { IconName } from "./Icon";

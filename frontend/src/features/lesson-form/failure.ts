@@ -5,7 +5,7 @@ import type { TranscriptSource } from "../../types";
 export interface Failure {
   title: string;
   text: string;
-  unreadable?: boolean; // the page could not be read: the link gets a red outline, two ways a blue one
+  unreadable?: boolean; // the page could not be read
 }
 
 const UNREADABLE_PAGE: Failure = {

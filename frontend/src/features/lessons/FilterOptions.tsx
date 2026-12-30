@@ -1,6 +1,6 @@
 export interface FilterOptionsProps {
   name: string;
-  allLabel: string; // the "no filter" option
+  allLabel: string;
   options: { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;

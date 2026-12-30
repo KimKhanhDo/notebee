@@ -1,14 +1,12 @@
-// S2 "Create lesson": when the button is enabled, and the POST /api/lessons request it sends
-// (screens.md, "S2 - Add lesson").
 import type { CreateLessonRequest, TranscriptSource } from "../../types";
 import { mediaFromLink, validateInfo, type LessonInfoDraft } from "../../lib/lessonInfo";
 
 export type OtherWay = Exclude<TranscriptSource, "LINK">;
 
 export interface TranscriptDraft {
-  link: string; // the lesson page
+  link: string;
   otherWay: boolean; // "Other ways" is open: the chosen tab is used instead of the link
-  tab: OtherWay; // the chosen tab
+  tab: OtherWay;
   text: string; // Transcript tab
   file?: File; // Upload PDF tab
   words: string; // Word list tab: one word or phrase per line
@@ -18,12 +16,10 @@ export function emptyTranscript(): TranscriptDraft {
   return { link: "", otherWay: false, tab: "PASTE", text: "", words: "" };
 }
 
-// The lesson's transcriptSource: the link, or the chosen tab while "Other ways" is open.
 export function sourceOf(t: TranscriptDraft): TranscriptSource {
   return t.otherWay ? t.tab : "LINK";
 }
 
-// The link to send, with "https://" added when it was pasted without one; undefined when the text is not a link.
 export function linkFrom(text: string): string | undefined {
   const clean = text.trim();
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(clean) ? clean : `https://${clean}`;
@@ -37,7 +33,6 @@ export function linkFrom(text: string): string | undefined {
   }
 }
 
-// One word or phrase per line: trimmed, blank lines and case-insensitive repeats dropped.
 export function wordList(words: string): string[] {
   const byKey = new Map<string, string>(); // lower case -> first spelling
   for (const line of words.split("\n")) {
@@ -67,8 +62,6 @@ function sentence(parts: string[]): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
-// What is still needed before "Create lesson" can be pressed, shown beside the faded button (S2-AC9);
-// undefined once it can be pressed.
 export function stillMissing(info: LessonInfoDraft, t: TranscriptDraft): string | undefined {
   if (canCreate(info, t)) return undefined;
   const parts: string[] = [];
@@ -84,20 +77,16 @@ export function stillMissing(info: LessonInfoDraft, t: TranscriptDraft): string 
   return parts.length ? sentence(parts) : undefined;
 }
 
-// The words in pasted text, shown under the Transcript box.
 export function countWords(text: string): number {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
-// "Create lesson" is enabled only when this is true: the level and a link, or the level, the title
-// and the chosen tab; and the info rules.
 export function canCreate(info: LessonInfoDraft, transcript: TranscriptDraft): boolean {
   const errors = validateInfo(info, { titleRequired: transcript.otherWay });
   return Object.keys(errors).length === 0 && hasTranscript(transcript);
 }
 
-// The POST /api/lessons body, trimmed, optional fields left out when empty. Only the link or the
-// chosen tab is sent; a PDF goes as the multipart "file" part. Call only when canCreate is true.
+// Call only when `canCreate` is true.
 export function createRequest(info: LessonInfoDraft, t: TranscriptDraft): { body: CreateLessonRequest; pdf?: File } {
   if (!info.level) throw new Error("createRequest needs a level; check canCreate first");
   const optional = (s: string) => s.trim() || undefined;

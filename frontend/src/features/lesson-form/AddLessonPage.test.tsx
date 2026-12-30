@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-// S2 Add lesson (screens.md, "S2 - Add lesson", S2-AC1 to S2-AC14).
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { File as NodeFile } from "node:buffer";
@@ -19,7 +18,7 @@ const routes = [
 
 const open = (db: MockDb = createDb(), overrides = [slowCreate]) =>
   renderRoutes(routes, { url: "/lessons/new", db, overrides });
-// Holds "Create lesson" for a moment, then lets the mock API answer (a handler that returns nothing falls through).
+// Returning nothing lets the mock API answer.
 const slowCreate = http.post(`${origin}/api/lessons`, async () => {
   await delay(100);
 });
@@ -113,7 +112,6 @@ describe("S2 Add lesson from a link", () => {
     expect(screen.getByDisplayValue("My sentence.")).toBeTruthy();
     expect(db.lessons.length).toBe(before);
 
-    // The other ways need a title again; with one, the pasted transcript makes the lesson.
     await otherWays(user);
     await user.type(screen.getByRole("textbox", { name: "Transcript" }), "Have you ever seen a face in a cloud?");
     expect(createButton().disabled).toBe(true);
@@ -255,7 +253,7 @@ describe("S2 Add lesson, other ways", () => {
     await screen.findByRole("heading", { level: 1, name: "Add lesson" });
     await user.click(screen.getByRole("tab", { name: "Upload PDF" }));
     const photo = new NodeFile(["jpeg"], "photo.jpg", { type: "image/jpeg" }) as unknown as File;
-    // A dropped file skips the picker's filter, so send the change straight to the input.
+    // A dropped file skips the picker's filter, as this does.
     fireEvent.change(screen.getByLabelText("PDF file"), { target: { files: [photo] } });
     expect((await screen.findByRole("alert")).textContent).toBe("Only a PDF can be used here.");
     expect(screen.queryByText("photo.jpg")).toBeNull();

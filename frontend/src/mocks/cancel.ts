@@ -1,7 +1,5 @@
-// In the browser, MSW hands the handlers a copy of each request whose signal never aborts, so a
-// handler cannot see "Cancel" on the S2 waiting screen (in Node tests it can). `trackCancels` wraps
-// fetch to number every request that has a signal and to note the ones aborted; `wasCancelled`
-// lets a handler ask, like the backend checks that the client is still connected before saving.
+// In the browser, MSW hands a handler a copy of the request whose signal never aborts, so the
+// handler cannot see "Cancel". The aborted requests are noted here instead.
 
 const HEADER = "x-mock-request";
 const cancelled = new Set<string>();

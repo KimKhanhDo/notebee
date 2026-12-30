@@ -1,5 +1,3 @@
-// Screen-test helper: renders routes with a memory router, a fresh query client
-// and a fresh mock db behind MSW. Test files using it need "@vitest-environment jsdom".
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createQueryClient } from "../api/queries";
 import { sessionEnded } from "../sessionEnded";
@@ -20,9 +18,9 @@ afterEach(cleanup);
 interface Options {
   url?: string;
   db?: MockDb;
-  overrides?: RequestHandler[]; // checked before the mock API, e.g. to force an error
-  as?: string | null; // the signed-in person (KIM, FRIEND or STRANGER from mocks/db); Kim by default, null for nobody
-  googleAccount?: string; // the account the mock "Sign in with Google" returns; Kim by default
+  overrides?: RequestHandler[]; // checked before the mock API
+  as?: string | null; // who is signed in: KIM by default, null for nobody
+  googleAccount?: string; // what the mock Google sign-in returns, Kim by default
 }
 
 export function renderRoutes(

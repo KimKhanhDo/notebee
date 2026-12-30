@@ -1,5 +1,3 @@
-// S3's read mode: the lesson card, the slim bar that stays once the card has gone, then each part on
-// its own paper block, Grammar and Study tips side by side on a wide screen.
 import { useMemo, useRef } from "react";
 import { playerSource } from "./playerSource";
 import type { Lesson } from "../../types";
@@ -59,7 +57,6 @@ export function ReadView({ lesson, generate, onEdit }: Props) {
           </Section>
         ))}
         {side.length > 0 && (
-          // Side by side, the two are as tall as each other.
           <div className="lesson-parts__side grid items-start gap-[18px] min-[56rem]:has-[>:nth-child(2)]:grid-cols-[1fr_1fr] min-[56rem]:has-[>:nth-child(2)]:items-stretch">
             {side.map((p) => (
               <Section key={p.id} id={p.id} title={p.label}>

@@ -1,9 +1,6 @@
-// The top of S1: the search box, the phone's "Filters" button with the number chosen, and "Add lesson".
-// On a phone only this bar stays on screen, and "Add lesson" is in the bottom bar instead.
 import { ButtonLink } from "../../components/Button";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 
-// The paper box of the search and of "Filters".
 const BOX = "rounded-(--radius) border border-transparent bg-paper shadow-paper transition-[border-color]";
 
 interface Props {
@@ -29,8 +26,8 @@ export function LessonsBar({ text, onText, filtersId, filtersOpen, onToggleFilte
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
-        {/* The left padding lines the text up with the row titles. No ring of its own: the box turns
-            blue. "!" because the ring of ":focus-visible" in base.css would win. */}
+        {/* pl-11 lines the text up with the row titles. No ring: the box turns blue. "!": the ring of
+            ":focus-visible" in base.css would win. */}
         <input
           className="w-full min-w-0 flex-1 border-0 bg-transparent py-3.5 pr-5.5 pl-11 [font-family:inherit] text-[1.0625rem] leading-[inherit] text-ink placeholder:text-ink-soft focus-visible:shadow-none! max-md:py-2.5 max-md:pr-4 max-md:pl-10.5"
           type="search"

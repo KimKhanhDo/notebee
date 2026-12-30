@@ -1,4 +1,3 @@
-// The S5 heading (screens.md, S5-AC9): a greeting by the time of day on the learner's clock.
 import { describe, expect, it } from "vitest";
 import { greeting } from "./greeting";
 

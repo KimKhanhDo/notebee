@@ -1,7 +1,5 @@
 import type { PartOfSpeech } from "../types";
 
-// Word type (part-of-speech) labels, in English as in an English-English dictionary, so the
-// learner gets used to them. Everything else that helps the learner stays in the native language.
 const PART_OF_SPEECH_LABELS: Record<PartOfSpeech, string> = {
   NOUN: "Noun",
   VERB: "Verb",

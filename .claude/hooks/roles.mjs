@@ -1,4 +1,3 @@
-// Whose job is what in the agent team (CLAUDE.md, "Agents"). Used by role-guard.mjs.
 // It catches an agent that drifts into another one's job. It is not a security wall: a shell command
 // such as `sed -i` can still change a file, and git is not seen inside quotes (`bash -c "git push"`),
 // run by another command (`xargs git add`, `sudo git push`, `find -exec git ...`), called by its path
@@ -13,18 +12,16 @@ const OWNERS = [
   [/./, "coder"],
 ];
 
-// Git commands that only read. Every other one, and all of `gh`, is for the leader.
 const READS = /^(diff|status|log|show|blame|grep|ls-files|rev-parse|merge-base|cat-file)$/;
 
-// Quoted text and escaped characters: words to search for or a message, not commands.
+// Quoted and escaped text is words or a message, not commands.
 const QUOTED = /\\.|"(?:\\.|[^"\\])*"|'[^']*'/gs;
 
-// A git or gh command, also after shell keywords, `{`, `!` or `NAME=value`.
+// Also finds them after shell keywords, `{`, `!` or `NAME=value`.
 const GIT = /^(?:(?:if|then|else|elif|while|until|do|time|!|\{|\w+=\S*)\s+)*(git|gh)\s+(.*)$/s;
 
 const ownerOf = (path) => OWNERS.find(([pattern]) => pattern.test(path))[1];
 
-// The git or gh command in one part of a command line that changes something, or null.
 function changeInGit(part) {
   const [, tool, rest] = part.trim().match(GIT) ?? [];
   if (!tool) return null;
@@ -33,7 +30,6 @@ function changeInGit(part) {
   return READS.test(command) ? null : `git ${command}`;
 }
 
-// Why this role may not do this, or null when it may.
 export function whyNot(role, tool, { path, command }) {
   if (tool === "Bash") {
     if (role === "leader") return null;

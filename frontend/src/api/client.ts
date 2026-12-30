@@ -37,7 +37,6 @@ export const api = {
   signIn: () => http.post<SignedInPerson>(API_PATHS.signIn),
   signOut: () => http.post<void>(API_PATHS.signOut),
   listLessons: (f: LessonFilters = {}) => http.get<LessonSummary[]>(API_PATHS.lessons, toSearchParams({ ...f })),
-  // `signal` stops the request when the owner presses Cancel on the waiting screen (S2-AC15).
   createLesson: (body: CreateLessonRequest, pdf?: File, signal?: AbortSignal) => {
     if (!pdf) return http.post<Lesson>(API_PATHS.lessons, body, signal);
     const form = new FormData();
@@ -54,7 +53,6 @@ export const api = {
   resumeQuiz: (sessionId: string) => http.get<ResumedQuizRun>(API_PATHS.quizSession(sessionId)),
   startQuiz: (lessonId: string, mode: QuizMode) =>
     http.post<QuizRun>(API_PATHS.quiz(lessonId), { mode } satisfies StartQuizRequest),
-  // The learner's own time zone by default, so days follow their clock.
   dashboard: (timeZone = deviceTimeZone()) => http.get<Dashboard>(API_PATHS.dashboard, toSearchParams({ timeZone })),
   reviewWordCounts: () => http.get<ReviewWordCounts>(API_PATHS.reviewWordCounts),
   startReview: (body: StartReviewRequest) => http.post<ReviewRun>(API_PATHS.review, body),
