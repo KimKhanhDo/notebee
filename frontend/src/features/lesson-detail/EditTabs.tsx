@@ -16,7 +16,7 @@ interface Props<K extends string> {
 
 // All four corners are set, so a focused tab keeps them.
 const TAB =
-  "group inline-flex min-h-11 flex-none cursor-pointer items-center gap-1.5 rounded-[14px_14px_0_0] border-0 bg-rule-soft px-5 pt-2.5 pb-3 [font-family:inherit] text-[0.95rem] leading-[inherit] font-extrabold text-ink-soft transition-[background-color] hover:not-aria-selected:bg-rule aria-selected:bg-paper aria-selected:text-ink max-sm:px-3 max-sm:pt-[9px] max-sm:pb-2.5 max-sm:text-[0.88rem]";
+  "group inline-flex min-h-11 flex-none cursor-pointer items-center gap-1.5 rounded-[14px_14px_0_0] bg-rule-soft px-5 pt-2.5 pb-3 text-[0.95rem] font-extrabold text-ink-soft transition-[background-color] hover:not-aria-selected:bg-rule aria-selected:bg-paper aria-selected:text-ink max-sm:px-3 max-sm:pt-[9px] max-sm:pb-2.5 max-sm:text-[0.88rem]";
 
 export function EditTabs<K extends string>({ tabs, current, onChange: setCurrent }: Props<K>) {
   const id = useId();

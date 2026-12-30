@@ -29,7 +29,7 @@ export function LessonsBar({ text, onText, filtersId, filtersOpen, onToggleFilte
         {/* pl-11 lines the text up with the row titles. No ring: the box turns blue. "!": the ring of
             ":focus-visible" in base.css would win. */}
         <input
-          className="w-full min-w-0 flex-1 border-0 bg-transparent py-3.5 pr-5.5 pl-11 [font-family:inherit] text-[1.0625rem] leading-[inherit] text-ink placeholder:text-ink-soft focus-visible:shadow-none! max-md:py-2.5 max-md:pr-4 max-md:pl-10.5"
+          className="w-full min-w-0 flex-1 py-3.5 pr-5.5 pl-11 text-[1.0625rem] text-ink placeholder:text-ink-soft focus-visible:shadow-none! max-md:py-2.5 max-md:pr-4 max-md:pl-10.5"
           type="search"
           aria-label="Search"
           placeholder="Search by title"
@@ -39,7 +39,7 @@ export function LessonsBar({ text, onText, filtersId, filtersOpen, onToggleFilte
       </div>
       <button
         type="button"
-        className={`${BOX} hidden min-h-11 cursor-pointer items-center gap-2 px-4 py-2 [font-family:inherit] text-[length:inherit] leading-[inherit] font-extrabold text-ink max-md:inline-flex max-md:flex-none`}
+        className={`${BOX} hidden min-h-11 cursor-pointer items-center gap-2 px-4 py-2 font-extrabold text-ink max-md:inline-flex max-md:flex-none`}
         aria-expanded={filtersOpen}
         aria-controls={filtersId}
         onClick={onToggleFilters}

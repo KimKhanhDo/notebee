@@ -1,8 +1,8 @@
 import { counted } from "../../lib/format";
 import { pageButtons, type Page } from "./pages";
 
-const BUTTON = "relative inline-grid cursor-pointer place-items-center rounded-[50%] bg-transparent [font:inherit]";
-const PAGE = `${BUTTON} h-10 min-w-10 border-0 max-md:h-11 max-md:min-w-11`;
+const BUTTON = "relative inline-grid cursor-pointer place-items-center rounded-[50%]";
+const PAGE = `${BUTTON} h-10 min-w-10 max-md:h-11 max-md:min-w-11`;
 const STEP = `${BUTTON} size-8 border-[1.5px] border-[color-mix(in_srgb,var(--ink-soft)_40%,var(--paper))] text-ink-soft transition-[border-color,color] hover:not-disabled:border-blue hover:not-disabled:text-blue disabled:cursor-default disabled:opacity-40 max-md:size-10`;
 const RING_SVG =
   "pointer-events-none absolute -inset-0.5 h-[calc(100%+4px)] w-[calc(100%+4px)] fill-none stroke-blue stroke-[2.4] [stroke-linecap:round]";
@@ -22,7 +22,7 @@ export function Pager({ total, current, onPage }: Props) {
       className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-rule pt-4 pr-7 pb-5 pl-(--text-x) max-md:pt-3 max-md:pr-4 max-md:pb-4"
       aria-label="Pages"
     >
-      <p className="m-0 text-sm font-bold text-ink-soft">
+      <p className="text-sm font-bold text-ink-soft">
         {start + 1}-{end} of {counted(total, "lesson")}
       </p>
       {pageCount > 1 && (

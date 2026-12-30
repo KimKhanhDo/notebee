@@ -48,7 +48,7 @@ export function QuizPage() {
     return (
       <section data-medium-wide>
         {title}
-        <p>This lesson has no quiz yet.</p>
+        <p className="my-4">This lesson has no quiz yet.</p>
         <Link to={PAGE_PATHS.lesson(id)}>Back to lesson</Link>
       </section>
     );
@@ -70,7 +70,7 @@ export function QuizPage() {
           <LoadError message={`Could not start the quiz: ${started.error.message}`} onRetry={() => started.refetch()} />
         </div>
       )}
-      {run.isPending && !run.isError && <p>Loading questions...</p>}
+      {run.isPending && !run.isError && <p className="my-4">Loading questions...</p>}
       {run.data && !otherLesson && (
         <QuizRunView
           key={run.data.sessionId} // a new run starts with fresh answers

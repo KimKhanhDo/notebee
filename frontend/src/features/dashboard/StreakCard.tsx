@@ -14,13 +14,13 @@ export function StreakCard({ streak, isNew }: { streak: number; isNew: boolean }
         </p>
       ) : (
         <div className="my-auto">
-          <p className={`${isNew ? "font-hand text-ink-soft" : "pen"} m-0 flex-nowrap ${LINE}`}>
+          <p className={`${isNew ? "font-hand text-ink-soft" : "pen"} flex-nowrap ${LINE}`}>
             <StreakCircle n={0} dashed={isNew} />{" "}
             <span className="min-w-0 flex-none text-balance">
               days<span className="sr-only">. </span>
             </span>
           </p>
-          <p className="mt-1 mb-0 text-sm leading-normal font-semibold text-balance text-ink-soft">
+          <p className="mt-1 text-sm leading-normal font-semibold text-balance text-ink-soft">
             Finish a quiz today to start {isNew ? "your" : "a new"} streak.
           </p>
         </div>

@@ -26,7 +26,7 @@ export function DiscardAsk({ infoOrNotes, wordForm, onKeep, onDiscard }: Props) 
       role="alertdialog"
       title="Discard your changes?"
       text={lostText(infoOrNotes, wordForm)}
-      picture={<img className="mx-auto mt-0 mb-2.5 block size-14" src={pencil} alt="" width={56} height={56} />}
+      picture={<img className="mx-auto mb-2.5 size-14" src={pencil} alt="" width={56} height={56} />}
       onClose={onKeep}
     >
       <div className="flex justify-center gap-2.5">

@@ -8,7 +8,7 @@ interface Props {
   onKeep: () => void;
 }
 
-const TEXT = "mx-0 mt-0 mb-0.5 basis-full text-[0.85rem] text-ink-soft";
+const TEXT = "mb-0.5 basis-full text-[0.85rem] text-ink-soft";
 
 export function DeleteWordAsk({ term, deleting, error, onDelete, onKeep }: Props) {
   return (

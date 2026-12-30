@@ -6,8 +6,8 @@ export function AnswersChart({ days }: { days: DayAnswers[] }) {
   return (
     // The heading comes first so a screen reader hears it before the chart; CSS puts it below.
     <div className="flex flex-col">
-      <h3 className="order-1 mt-3 mb-0 text-center text-sm font-semibold text-ink-soft">Answers, last 7 days</h3>
-      <ul className="m-0 flex list-none gap-[clamp(6px,2vw,18px)] p-0" aria-label="Answers in the last 7 days">
+      <h3 className="order-1 mt-3 text-center text-sm font-semibold text-ink-soft">Answers, last 7 days</h3>
+      <ul className="flex gap-[clamp(6px,2vw,18px)]" aria-label="Answers in the last 7 days">
         {bars.map((b, i) => (
           <Day key={b.date} bar={b} today={i === bars.length - 1} />
         ))}

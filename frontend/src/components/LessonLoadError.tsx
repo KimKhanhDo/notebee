@@ -9,7 +9,7 @@ export function LessonLoadError({ error, onRetry }: { error: Error; onRetry: () 
   if (!missing) return <LoadError message={`Could not load lesson: ${error.message}`} onRetry={onRetry} />;
   return (
     <div role="alert">
-      <p>This lesson does not exist.</p>
+      <p className="my-4">This lesson does not exist.</p>
       <Link to={PAGE_PATHS.lessons}>Back to lessons</Link>
     </div>
   );

@@ -20,8 +20,8 @@ export function ReviewChoiceCards({ choice, counts, lessons, onPick }: Props) {
   const idBase = useId();
 
   return (
-    <fieldset className="m-0 min-w-0 border-none p-0">
-      <legend className="m-0 mb-2.5 p-0 text-[0.9rem] font-extrabold text-ink-soft">What to review</legend>
+    <fieldset className="min-w-0">
+      <legend className="mb-2.5 text-[0.9rem] font-extrabold text-ink-soft">What to review</legend>
       <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1 max-sm:gap-2.5">
         {CHOICES.map((c) => {
           const off = !isAvailable(c.value, counts, lessons);
@@ -35,7 +35,7 @@ export function ReviewChoiceCards({ choice, counts, lessons, onPick }: Props) {
             >
               {/* Covers the card, so that a tap anywhere picks it. */}
               <input
-                className="absolute inset-0 m-0 cursor-pointer opacity-0 disabled:cursor-default"
+                className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-default"
                 type="radio"
                 name="choice"
                 value={c.value}

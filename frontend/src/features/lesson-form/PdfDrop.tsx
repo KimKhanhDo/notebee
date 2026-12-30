@@ -14,9 +14,8 @@ export function PdfDrop({ file, onChange }: Props) {
 
   return (
     <>
-      {/* "[&[hidden]]:hidden": "flex" alone would show it while hidden. */}
       <label
-        className="relative flex min-h-44 flex-col items-center justify-center gap-1.5 rounded-sm border-2 border-dashed border-blue-light bg-paper p-5 text-center transition-[border-color,background-color] hover:border-blue hover:bg-blue-tint has-focus-visible:border-blue has-focus-visible:bg-blue-tint has-focus-visible:[box-shadow:var(--focus)] [&_svg]:size-[30px] [&_svg]:text-blue [&[hidden]]:hidden"
+        className="relative flex min-h-44 flex-col items-center justify-center gap-1.5 rounded-sm border-2 border-dashed border-blue-light bg-paper p-5 text-center transition-[border-color,background-color] hover:border-blue hover:bg-blue-tint has-focus-visible:border-blue has-focus-visible:bg-blue-tint has-focus-visible:[box-shadow:var(--focus)] [&_svg]:size-[30px] [&_svg]:text-blue"
         hidden={!!file}
       >
         <input

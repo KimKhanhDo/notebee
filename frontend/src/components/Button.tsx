@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import { Link } from "react-router";
 
 const BASE =
-  "inline-flex cursor-pointer items-center justify-center gap-2 border-0 [font-family:inherit] leading-[inherit] font-bold no-underline transition-[background-color,translate] not-disabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-[17px] [&_svg]:flex-none";
+  "inline-flex cursor-pointer items-center justify-center gap-2 font-bold no-underline transition-[background-color,translate] not-disabled:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-[17px] [&_svg]:flex-none";
 
 const QUIET = "bg-paper shadow-[inset_0_0_0_1.5px_var(--rule)] hover:not-disabled:bg-blue-tint";
 
@@ -16,12 +16,11 @@ const VARIANT = {
 };
 
 const SIZE = {
-  normal: "min-h-11 rounded-sm px-5 py-2 text-[length:inherit]",
+  normal: "min-h-11 rounded-sm px-5 py-2",
   medium: "min-h-10 rounded-sm px-4.5 py-2 text-sm pointer-coarse:min-h-11",
   small: "min-h-9 rounded-[10px] px-3 py-[5px] text-sm",
   pill: "min-h-9.5 rounded-pill px-3.75 py-1.5 text-[0.92rem]",
-  compact:
-    "min-h-11 rounded-sm px-5 py-2 text-[length:inherit] md:min-h-9 md:rounded-[10px] md:px-4 md:py-1.5 md:text-[0.92rem]",
+  compact: "min-h-11 rounded-sm px-5 py-2 md:min-h-9 md:rounded-[10px] md:px-4 md:py-1.5 md:text-[0.92rem]",
 };
 
 interface Look {
@@ -43,11 +42,5 @@ export function ButtonLink({ variant, size, className, ...props }: Look & Compon
 }
 
 export function TextButton({ className = "", ...props }: Omit<ComponentProps<"button">, "type">) {
-  return (
-    <button
-      {...props}
-      type="button"
-      className={`cursor-pointer border-0 bg-transparent p-0 text-blue underline [font:inherit] ${className}`.trim()}
-    />
-  );
+  return <button {...props} type="button" className={`cursor-pointer text-blue underline ${className}`.trim()} />;
 }

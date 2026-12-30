@@ -41,7 +41,7 @@ export function LessonRow({ lesson, number }: { lesson: LessonSummary; number: n
             <div className="flex min-w-0 items-baseline gap-2.5 max-md:flex-col max-md:gap-0">
               <h2
                 id={titleId}
-                className="m-0 text-md leading-[1.35] font-extrabold text-blue-ink underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-150 group-hover:decoration-blue group-focus-visible:decoration-blue max-md:text-[1.0625rem]"
+                className="text-md leading-[1.35] font-extrabold text-blue-ink underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-150 group-hover:decoration-blue group-focus-visible:decoration-blue max-md:text-[1.0625rem]"
               >
                 {lesson.title}
               </h2>

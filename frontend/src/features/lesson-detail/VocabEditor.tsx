@@ -20,8 +20,7 @@ interface Props {
 
 type Open = { kind: "edit"; id: string } | { kind: "add" } | { kind: "delete"; id: string } | null;
 
-const NOTE =
-  "mx-0 flex items-center gap-2.5 text-[0.88rem] font-semibold text-ink-soft [&_svg]:size-4 [&_svg]:flex-none";
+const NOTE = "flex items-center gap-2.5 text-[0.88rem] font-semibold text-ink-soft [&_svg]:size-4 [&_svg]:flex-none";
 
 export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
   const queryClient = useQueryClient();
@@ -82,7 +81,7 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
   return (
     <>
       {lesson.status === "FAILED" && (
-        <p className={`${NOTE} mt-0 mb-4.5`}>
+        <p className={`${NOTE} mb-4.5`}>
           <Icon name="clock" />
           This lesson has no quiz yet. Press Done, then Create quiz.
         </p>
@@ -135,7 +134,7 @@ export function VocabEditor({ lesson, onFormOpenChange, onBusyChange }: Props) {
         </AddLine>
       )}
       {stale.size > 0 && lesson.status === "READY" && (
-        <p className={`${NOTE} mt-3.5 mb-0`}>
+        <p className={`${NOTE} mt-3.5`}>
           <Icon name="clock" />
           Words marked &quot;Not in quiz yet&quot; were changed or added. Their old questions are hidden; new ones are
           made when you press Done.

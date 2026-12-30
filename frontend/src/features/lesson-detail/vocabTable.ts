@@ -1,4 +1,4 @@
-export const TABLE = "w-full border-collapse text-[0.94rem]";
+export const TABLE = "w-full text-[0.94rem]";
 
 export const ROW = "max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:border-b max-sm:border-rule-soft max-sm:py-3";
 

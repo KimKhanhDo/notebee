@@ -4,6 +4,8 @@ import type { OtherWay, TranscriptDraft } from "./create";
 import { panelId, tabId, WAYS } from "./ways";
 
 const PALER = "hover:bg-[color-mix(in_srgb,var(--blue-tint)_50%,transparent)]";
+const SELECTED = "bg-blue-tint";
+const NUDGED = `bg-blue-tint shadow-[inset_0_0_0_1.5px_var(--blue)] ${PALER}`;
 
 interface Props {
   id: string; // shared with WayPanel
@@ -34,7 +36,7 @@ export function OtherWayCards({ id, transcript, onChoose, nudge }: Props) {
       <h2 id={`${id}-other-ways`} className="my-1 text-[1.05rem] font-extrabold text-ink-soft">
         Other ways
       </h2>
-      <p className="mt-0 mb-3 text-[0.85rem] text-ink-soft">When the page cannot be read, or there is no page.</p>
+      <p className="mb-3 text-[0.85rem] text-ink-soft">When the page cannot be read, or there is no page.</p>
       <div
         role="tablist"
         aria-labelledby={`${id}-other-ways`}
@@ -44,11 +46,7 @@ export function OtherWayCards({ id, transcript, onChoose, nudge }: Props) {
         {WAYS.map((w, i) => {
           const selected = chosen === w.value;
           const nudged = nudge && !chosen && w.value !== "NONE";
-          const look = selected
-            ? "bg-blue-tint"
-            : nudged
-              ? `bg-blue-tint shadow-[inset_0_0_0_1.5px_var(--blue)] ${PALER}`
-              : `bg-transparent ${PALER}`;
+          const look = selected ? SELECTED : nudged ? NUDGED : PALER;
           return (
             <button
               key={w.value}
@@ -63,7 +61,7 @@ export function OtherWayCards({ id, transcript, onChoose, nudge }: Props) {
               aria-labelledby={`${tabId(id, w.value)}-name`}
               aria-describedby={`${tabId(id, w.value)}-about`}
               tabIndex={(chosen ? selected : i === focusAt) ? 0 : -1}
-              className={`flex w-full cursor-pointer items-center gap-3 rounded-[14px] border-0 px-3 py-2.5 text-left [font-family:inherit] text-[length:inherit] leading-[inherit] text-ink transition-[background-color,box-shadow] ${look}`}
+              className={`flex w-full cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-ink transition-[background-color,box-shadow] ${look}`}
               onClick={() => onChoose(w.value)}
               onKeyDown={(e) => onKeyDown(e, i)}
               onFocus={() => setFocusAt(i)}

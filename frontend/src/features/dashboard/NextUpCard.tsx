@@ -3,7 +3,7 @@ import type { MistakeWord } from "../../types";
 import { DashboardCard } from "./DashboardCard";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 
-const TEXT = "m-0 flex flex-col items-center text-center text-ink-soft";
+const TEXT = "flex flex-col items-center text-center text-ink-soft";
 const BLANK = "rounded-stroke h-[1.35em] bg-highlighter/38 text-md";
 
 interface Props {
@@ -34,10 +34,7 @@ export function NextUpCard({ isNew, mistakeListSize, mistakeWords }: Props) {
               {mistakeListSize === 1 ? "word you keep missing" : "words you keep missing"}
             </p>
             {mistakeWords.length > 0 && (
-              <ul
-                className="my-auto flex list-none flex-col items-center gap-3 px-0 pt-4 pb-0"
-                aria-label="Words you keep missing"
-              >
+              <ul className="my-auto flex flex-col items-center gap-3 pt-4" aria-label="Words you keep missing">
                 {mistakeWords.map((w) => (
                   <li key={w.vocabId}>
                     <span className="highlighter-stroke relative isolate px-px text-md font-bold text-on-highlighter">
@@ -51,7 +48,7 @@ export function NextUpCard({ isNew, mistakeListSize, mistakeWords }: Props) {
         )}
       </div>
       <div className="mt-6 flex flex-col gap-3.5 border-t border-rule pt-5">
-        <p className="m-0 text-center leading-[1.4] font-semibold text-balance text-ink-soft">
+        <p className="text-center leading-[1.4] font-semibold text-balance text-ink-soft">
           {isNew
             ? "Answer a few questions first, then come back to review."
             : mistakeListSize > 0

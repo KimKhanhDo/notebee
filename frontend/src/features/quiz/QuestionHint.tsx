@@ -11,12 +11,12 @@ export function QuestionHint({ question, word }: { question: Question; word: Voc
     <div className="-mt-1.5 mb-4">
       <button
         type="button"
-        className="group inline-flex cursor-pointer items-end gap-1.25 rounded-[6px] border-none bg-transparent py-0.75 pr-1 pl-0 [font-family:inherit] text-[0.88rem] leading-none font-extrabold text-honey-ink"
+        className="group inline-flex cursor-pointer items-end gap-1.25 rounded-[6px] py-0.75 pr-1 text-[0.88rem] leading-none font-extrabold text-honey-ink"
         aria-expanded={shown}
         onClick={() => setShown((s) => !s)}
       >
         <img
-          className="block size-5 origin-[50%_90%] transition-[transform] duration-300 group-hover:[transform:rotate(-12deg)]"
+          className="size-5 origin-[50%_90%] transition-[transform] duration-300 group-hover:[transform:rotate(-12deg)]"
           src={honeyPot}
           alt=""
           width="20"
@@ -27,7 +27,7 @@ export function QuestionHint({ question, word }: { question: Question; word: Voc
         </span>
       </button>
       {shown && (
-        <p className="m-0 mt-2 rounded-sm bg-honey-tint px-3.5 py-2.5 text-[0.92rem] leading-[1.6]" lang="vi">
+        <p className="mt-2 rounded-sm bg-honey-tint px-3.5 py-2.5 text-[0.92rem] leading-[1.6]" lang="vi">
           {hintLines(question, word).map((line, i) => (
             <span key={i} className="block">
               {line}

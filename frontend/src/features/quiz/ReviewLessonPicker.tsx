@@ -13,22 +13,20 @@ export function ReviewLessonPicker({ lessons, tickedIds, onToggle }: Props) {
   const idBase = useId();
 
   return (
-    <fieldset className="relative m-0 min-w-0 rounded-(--radius) border-none bg-paper p-(--pad) shadow-paper">
-      <legend className="float-left m-0 mb-1.5 p-0 text-base font-extrabold text-ink">
-        Tick the lessons to review
-      </legend>
+    <fieldset className="relative min-w-0 rounded-(--radius) bg-paper p-(--pad) shadow-paper">
+      <legend className="float-left mb-1.5 text-base font-extrabold text-ink">Tick the lessons to review</legend>
       <p
-        className="absolute top-4.5 right-5.5 m-0 text-[0.85rem] font-bold text-ink-soft max-sm:top-3 max-sm:right-3.5"
+        className="absolute top-4.5 right-5.5 text-[0.85rem] font-bold text-ink-soft max-sm:top-3 max-sm:right-3.5"
         aria-live="polite"
       >
         {tickedIds.length ? `${tickedIds.length} ticked` : "None ticked"}
       </p>
-      <ul className="clear-both m-0 max-h-72 [scrollbar-width:thin] [scrollbar-color:var(--blue-light)_transparent] list-none overflow-auto p-0 max-sm:max-h-none">
+      <ul className="clear-both max-h-72 [scrollbar-width:thin] [scrollbar-color:var(--blue-light)_transparent] overflow-auto max-sm:max-h-none">
         {lessons.map((l) => (
           <li key={l.id} className="py-1.25 not-first:[border-top:1px_solid_var(--rule-soft)]">
             <label className="group relative flex min-h-15 cursor-pointer items-center gap-3.5 rounded-[14px] px-3.5 py-2.5 transition-[background-color] duration-200 hover:bg-blue-tint">
               <input
-                className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
+                className="peer absolute inset-0 cursor-pointer opacity-0"
                 type="checkbox"
                 checked={tickedIds.includes(l.id)}
                 onChange={() => onToggle(l.id)}

@@ -14,8 +14,7 @@ interface Props {
 
 export function LinkField({ id, value, hidden, invalid, onChange, ref }: Props) {
   return (
-    // "[&[hidden]]:hidden": "flex" alone would show it while hidden.
-    <div className="flex flex-col gap-1.5 text-[0.88rem] font-extrabold [&[hidden]]:hidden" hidden={hidden}>
+    <div className="flex flex-col gap-1.5 text-[0.88rem] font-extrabold" hidden={hidden}>
       <label htmlFor={id}>
         Link
         <RequiredStar />
@@ -35,7 +34,7 @@ export function LinkField({ id, value, hidden, invalid, onChange, ref }: Props) 
           onChange={(e) => onChange(e.target.value)}
         />
       </div>
-      <p id={`${id}-hint`} className="mt-1.5 mb-0 text-[0.85rem] font-semibold text-ink-soft">
+      <p id={`${id}-hint`} className="mt-1.5 text-[0.85rem] font-semibold text-ink-soft">
         The app reads the page and makes the notes and the quiz.
       </p>
     </div>

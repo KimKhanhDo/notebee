@@ -34,11 +34,11 @@ export function QuizPanel(props: Props) {
         ref={panel}
         aria-label="Quiz progress"
       >
-        <p className="m-0 mb-2.5 text-[0.92rem] font-extrabold tabular-nums">{`${answered} of ${total} answered`}</p>
+        <p className="mb-2.5 text-[0.92rem] font-extrabold tabular-nums">{`${answered} of ${total} answered`}</p>
         <progress className="block h-3 w-full progress-bar" value={answered} max={total} aria-label="Progress" />
         <QuestionSquares questions={questions} answers={answers} nextOpen={nextOpen} onSquare={onSquare} />
         {ended && (
-          <p className="m-0 -mt-2 mb-4.5 flex gap-3.5 text-[0.78rem] font-bold text-ink-soft" aria-hidden="true">
+          <p className="-mt-2 mb-4.5 flex gap-3.5 text-[0.78rem] font-bold text-ink-soft" aria-hidden="true">
             <span className={`${KEY} before:bg-green-tint`}>Right</span>
             <span className={`${KEY} before:bg-red-tint`}>Wrong</span>
           </p>

@@ -5,7 +5,7 @@ import { DashboardCard } from "./DashboardCard";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 
 const CARD = "flex flex-col items-start";
-const TITLE = "mt-0 mb-2.5 text-lg leading-tight font-extrabold text-balance";
+const TITLE = "mb-2.5 text-lg leading-tight font-extrabold text-balance";
 const FOOT = "mt-auto w-full";
 
 export function ContinueCard({ lesson, isNew }: { lesson: ContinueLesson | undefined; isNew: boolean }) {
@@ -13,7 +13,7 @@ export function ContinueCard({ lesson, isNew }: { lesson: ContinueLesson | undef
     return (
       <DashboardCard id="dashboard-start" title={isNew ? "Start here" : "Welcome back"} className={CARD}>
         <p className={TITLE}>{isNew ? "Choose your first lesson" : "Pick your next lesson"}</p>
-        <p className="m-0 text-ink-soft">
+        <p className="text-ink-soft">
           {isNew ? "Open a lesson, read its notes, then take the quiz." : "Read its notes, then take the quiz."}
         </p>
         <div className={`${FOOT} flex pt-5`}>
@@ -39,7 +39,7 @@ export function ContinueCard({ lesson, isNew }: { lesson: ContinueLesson | undef
           />
         </span>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <p className="m-0 text-sm font-semibold text-ink-soft tabular-nums">
+          <p className="text-sm font-semibold text-ink-soft tabular-nums">
             {lesson.answeredCount} of {counted(lesson.questionCount, "question")}
           </p>
           <ButtonLink to={`${PAGE_PATHS.quiz(lesson.id)}?run=${lesson.sessionId}`} size="medium">

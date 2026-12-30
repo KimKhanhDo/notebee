@@ -15,7 +15,7 @@ export function lessonParts(lesson: Lesson): (Part & { content: ReactNode })[] {
       id: "summary",
       label: "Summary",
       content: (
-        <p className="m-0 font-read text-base leading-[1.9]">
+        <p className="font-read text-base leading-[1.9]">
           <VocabText text={lesson.summary} terms={terms} />
         </p>
       ),

@@ -10,6 +10,7 @@ import { StudyAgain } from "./StudyAgain";
 // On a phone the first button has a row of its own, and the others share the next.
 const ACTION = "max-sm:flex-1 max-sm:first:basis-full";
 const MAIN_ACTION = "px-5! font-extrabold!";
+const NOTE = "mx-7 mb-4.5 text-[0.9rem] font-bold max-sm:mx-4.5 max-sm:mb-3.5";
 
 interface Props {
   back: BackLink;
@@ -43,7 +44,6 @@ export function QuizResult(props: Props) {
   // The question that held the focus is gone: move it here so the score is read out next.
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
-  const note = "m-0 mx-7 mb-4.5 text-[0.9rem] font-bold max-sm:mx-4.5 max-sm:mb-3.5";
 
   return (
     <section className="grid gap-4" aria-labelledby="quiz-result-heading">
@@ -54,14 +54,14 @@ export function QuizResult(props: Props) {
         <ScoreBlock percent={result.percent} correct={result.correct} total={result.total} />
 
         {saving && (
-          <p className={`${note} text-ink-soft`} role="status">
+          <p className={`${NOTE} text-ink-soft`} role="status">
             Saving answers...
           </p>
         )}
         {!saving && unsaved > 0 && (
-          <p className={`${note} text-red-pen`} role="alert">
+          <p className={`${NOTE} text-red-pen`} role="alert">
             {unsaved === 1 ? "1 answer was" : `${unsaved} answers were`} not saved.{" "}
-            <TextButton className="font-extrabold! text-blue-ink!" onClick={onRetrySaves}>
+            <TextButton className="font-extrabold text-blue-ink!" onClick={onRetrySaves}>
               Try again
             </TextButton>
           </p>

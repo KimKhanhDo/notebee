@@ -5,7 +5,7 @@ import { SIDEBAR_ITEM } from "./sidebarItem";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { PAGE_PATHS } from "../constants/pagePaths";
 
-const LINK = `${SIDEBAR_ITEM} bg-transparent text-ink-soft hover:text-ink aria-[current=page]:bg-blue-tint aria-[current=page]:text-blue-ink md:aria-[current=page]:font-extrabold`;
+const LINK = `${SIDEBAR_ITEM} text-ink-soft hover:text-ink aria-[current=page]:bg-blue-tint aria-[current=page]:text-blue-ink md:aria-[current=page]:font-extrabold`;
 
 // `md:pb-px` keeps an item above its ruling's line.
 const ROW = "md:h-(--ruling) md:items-center md:pb-px";
@@ -21,13 +21,13 @@ export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: 
         className="fixed right-0 bottom-0 left-0 z-10 border-t border-rule bg-paper px-1 pt-1.5 max-md:pb-[calc(6px+env(safe-area-inset-bottom))] md:sticky md:top-0 md:right-auto md:bottom-auto md:flex md:h-screen md:flex-[0_0_15rem] md:flex-col md:overflow-y-auto md:border-t-0 md:border-r-2 md:border-r-margin-line md:ruled-sidebar md:px-[18px] md:pt-0"
         aria-label="Main"
       >
-        <p className="my-0 ml-1.5 hidden h-(--ruling-top) items-center gap-2.5 pb-1.5 text-lg font-extrabold text-blue-ink md:flex [&_svg]:size-[26px] [&_svg]:text-blue">
+        <p className="ml-1.5 hidden h-(--ruling-top) items-center gap-2.5 pb-1.5 text-lg font-extrabold text-blue-ink md:flex [&_svg]:size-[26px] [&_svg]:text-blue">
           <Icon name="notebook" />
           <span>
             Note<span className="brand-bee">bee</span>
           </span>
         </p>
-        <p className="my-0 ml-1.5 hidden min-h-(--ruling) items-center gap-3 text-md leading-[1.3] md:flex">
+        <p className="ml-1.5 hidden min-h-(--ruling) items-center gap-3 text-md leading-[1.3] md:flex">
           <span
             className="grid size-[34px] place-items-center rounded-full bg-blue-tint text-base font-extrabold text-blue-ink"
             aria-hidden="true"
@@ -36,7 +36,7 @@ export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: 
           </span>
           <b className="min-w-0 font-extrabold wrap-anywhere text-ink">{name}</b>
         </p>
-        <ul className="m-0 flex list-none justify-around p-0 md:flex-1 md:flex-col md:justify-start">
+        <ul className="flex justify-around md:flex-1 md:flex-col md:justify-start">
           <li className={`md:flex ${ROW}`}>
             <NavLink to={PAGE_PATHS.dashboard} end className={LINK}>
               <Icon name="home" />

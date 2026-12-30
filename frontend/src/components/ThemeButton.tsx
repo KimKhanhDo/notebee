@@ -32,7 +32,7 @@ export function ThemeButton() {
     <>
       <button
         type="button"
-        className="grid size-11 flex-none cursor-pointer place-items-center rounded-full border-0 bg-paper p-0 text-blue-ink shadow-paper md:hidden [&_svg]:size-[22px]"
+        className="grid size-11 flex-none cursor-pointer place-items-center rounded-full bg-paper text-blue-ink shadow-paper md:hidden [&_svg]:size-[22px]"
         aria-label={`Theme: ${THEME_LABEL[choice]}`}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -43,7 +43,7 @@ export function ThemeButton() {
       </button>
       {open && (
         <OverlayCard place="coverBar" role="dialog" title="Theme" onClose={close}>
-          <fieldset className="m-0 border-0 p-0">
+          <fieldset>
             <legend className="sr-only">Theme</legend>
             {THEME_CHOICES.map((c) => (
               <label

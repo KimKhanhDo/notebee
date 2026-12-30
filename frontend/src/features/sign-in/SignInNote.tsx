@@ -24,17 +24,17 @@ export function SignInNote({ refusal, failure, onTryAgain }: Props) {
         <Icon name={failure instanceof ApiError ? "alert" : "offline"} />
         <div>
           {failure instanceof ApiError ? (
-            <p className="m-0">
+            <p>
               <strong>Could not sign in.</strong> {failure.message}
             </p>
           ) : (
-            <p className="m-0">
+            <p>
               <strong>Could not reach the app.</strong> Check your internet connection, then try again.
             </p>
           )}
           <button
             type="button"
-            className="mt-2.5 inline-flex h-8.5 cursor-pointer items-center rounded-pill border-0 bg-blue-tint px-3.5 py-0 [font-family:inherit] text-sm leading-[inherit] font-extrabold text-blue-ink hover:bg-blue-light"
+            className="mt-2.5 inline-flex h-8.5 cursor-pointer items-center rounded-pill bg-blue-tint px-3.5 text-sm font-extrabold text-blue-ink hover:bg-blue-light"
             onClick={onTryAgain}
           >
             Try again
@@ -42,5 +42,5 @@ export function SignInNote({ refusal, failure, onTryAgain }: Props) {
         </div>
       </div>
     );
-  return <p className="m-0 text-sm text-ink-soft">Invite only.</p>;
+  return <p className="text-sm text-ink-soft">Invite only.</p>;
 }

@@ -19,7 +19,7 @@ export function ProgressCard({ studiedLessons, learnedWords, answersPerDay }: Pr
       className="relative [grid-area:progress]"
     >
       <div className="grid gap-(--gap) sm:grid-cols-[13rem_1fr] sm:items-end">
-        <dl className="m-0 grid grid-cols-2 gap-(--gap) sm:block">
+        <dl className="grid grid-cols-2 gap-(--gap) sm:block">
           <Stat label="Studied lessons" value={studiedLessons} />
           <Stat label="Learned words" value={learnedWords} />
         </dl>
@@ -33,7 +33,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col-reverse items-center text-center sm:border-b sm:border-rule sm:py-3.5 sm:last:border-b-0 sm:last:pb-0">
       <dt className="text-sm font-semibold text-ink-soft">{label}</dt>
-      <dd className="m-0 text-2xl leading-[1.1] font-extrabold tabular-nums">{value}</dd>
+      <dd className="text-2xl leading-[1.1] font-extrabold tabular-nums">{value}</dd>
     </div>
   );
 }

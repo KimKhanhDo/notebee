@@ -12,6 +12,10 @@ import { TypedAnswer } from "./TypedAnswer";
 // Options are in Vietnamese when the answer is a meaning.
 const NATIVE_OPTIONS = new Set<Question["type"]>(["EN_TO_NATIVE", "CONTEXT_MEANING"]);
 
+const PROMPT = "leading-[1.55] font-bold [&_strong]:font-extrabold [&_strong]:text-blue-ink";
+const PROMPT_READ_ONLY = "mb-3 text-base";
+const PROMPT_ANSWERING = "mb-4 text-[1.08rem] max-[60rem]:text-base";
+
 interface Props {
   number: number;
   question: Question;
@@ -28,7 +32,7 @@ export function QuestionCard(props: Props) {
   const { number, question: q, options, word, lessonTitle, answer, onAnswer, onRetrySave, readOnly } = props;
   const titleId = `${cardId(q.id)}-title`;
   const optionLang = NATIVE_OPTIONS.has(q.type) ? "vi" : undefined;
-  const prompt = `m-0 leading-[1.55] font-bold [&_strong]:font-extrabold [&_strong]:text-blue-ink ${readOnly ? "mb-3 text-base" : "mb-4 text-[1.08rem] max-[60rem]:text-base"}`;
+  const prompt = `${PROMPT} ${readOnly ? PROMPT_READ_ONLY : PROMPT_ANSWERING}`;
 
   return (
     <article
@@ -37,7 +41,7 @@ export function QuestionCard(props: Props) {
       aria-labelledby={titleId}
     >
       <p
-        className="m-0 mb-2.5 flex items-center gap-2.5 text-[0.82rem] font-bold text-ink-soft max-sm:flex-wrap max-sm:gap-y-1"
+        className="mb-2.5 flex items-center gap-2.5 text-[0.82rem] font-bold text-ink-soft max-sm:flex-wrap max-sm:gap-y-1"
         id={titleId}
       >
         <span className="grid h-7 min-w-7 place-items-center rounded-[9px] bg-blue-tint px-1.5 text-[0.85rem] font-black text-blue-ink tabular-nums">

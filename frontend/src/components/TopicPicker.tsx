@@ -8,7 +8,7 @@ import { Icon } from "./Icon";
 
 // The tick is nudged up 0.5px to look centred.
 const TICK_BOX =
-  "m-0 grid size-4 flex-none cursor-pointer appearance-none place-items-center rounded-[5px] border border-ink-soft bg-paper transition-[background-color,border-color] after:-mt-[0.5px] after:h-[3.5px] after:w-[7px] after:[border-bottom:1.75px_solid_var(--on-blue)] after:[border-left:1.75px_solid_var(--on-blue)] after:[transform:rotate(-45deg)_scale(0)] after:transition-[transform] checked:border-blue checked:bg-blue checked:after:[transform:rotate(-45deg)_scale(1)] disabled:cursor-not-allowed";
+  "grid size-4 flex-none cursor-pointer appearance-none place-items-center rounded-[5px] border border-ink-soft bg-paper transition-[background-color,border-color] after:-mt-[0.5px] after:h-[3.5px] after:w-[7px] after:[border-bottom:1.75px_solid_var(--on-blue)] after:[border-left:1.75px_solid_var(--on-blue)] after:[transform:rotate(-45deg)_scale(0)] after:transition-[transform] checked:border-blue checked:bg-blue checked:after:[transform:rotate(-45deg)_scale(1)] disabled:cursor-not-allowed";
 
 interface Props {
   chosen: string[];
@@ -33,8 +33,8 @@ export function TopicPicker({ chosen, onChange, error }: Props) {
   };
 
   return (
-    <fieldset className="m-0 grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-5 gap-y-0.5 border-0 p-0">
-      <legend className="mb-2 p-0 text-[0.88rem] font-extrabold">
+    <fieldset className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-5 gap-y-0.5">
+      <legend className="mb-2 text-[0.88rem] font-extrabold">
         Topics <FieldNote>{chosen.length ? `${chosen.length} of ${MAX_TOPICS}` : `up to ${MAX_TOPICS}`}</FieldNote>
       </legend>
       {names.map((n) => (
@@ -56,7 +56,7 @@ export function TopicPicker({ chosen, onChange, error }: Props) {
       {!addingTopic && (
         <button
           type="button"
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 [font-family:inherit] text-[0.93rem] leading-[inherit] font-extrabold text-blue-ink disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-[15px] [&_svg]:stroke-[2.5]"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 text-[0.93rem] font-extrabold text-blue-ink disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-[15px] [&_svg]:stroke-[2.5]"
           disabled={full}
           onClick={() => {
             setAddingTopic(true);
@@ -85,7 +85,7 @@ export function TopicPicker({ chosen, onChange, error }: Props) {
           />
           <button
             type="button"
-            className="min-h-11 flex-none cursor-pointer rounded-sm border-0 bg-paper px-4.5 py-2 [font-family:inherit] text-[length:inherit] leading-[inherit] font-bold text-blue-ink shadow-[inset_0_0_0_1.5px_var(--rule)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-11 flex-none cursor-pointer rounded-sm bg-paper px-4.5 py-2 font-bold text-blue-ink shadow-[inset_0_0_0_1.5px_var(--rule)] disabled:cursor-not-allowed disabled:opacity-50"
             onClick={addNew}
             disabled={full || !newTopic.trim()}
           >

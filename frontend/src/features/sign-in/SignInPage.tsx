@@ -18,13 +18,13 @@ export function SignInPage() {
       <SignInArt />
       <main className="mx-auto grid w-full max-w-[44rem] items-start justify-items-center px-6 pt-8.5 pb-7 md:place-items-center md:p-10">
         <div className="w-full max-w-95 text-center">
-          <h1 className="mt-0 mb-2.5 flex items-center justify-center gap-3 text-[2rem] font-black tracking-[-0.02em] text-blue-ink md:text-[2.5rem] [&_svg]:size-[30px] [&_svg]:text-blue md:[&_svg]:size-[38px]">
+          <h1 className="mb-2.5 flex items-center justify-center gap-3 text-[2rem] font-black tracking-[-0.02em] text-blue-ink md:text-[2.5rem] [&_svg]:size-[30px] [&_svg]:text-blue md:[&_svg]:size-[38px]">
             <Icon name="notebook" />
             <span>
               Note<span className="brand-bee">bee</span>
             </span>
           </h1>
-          <p className="mx-auto my-0 max-w-[30ch] text-[1.0625rem] text-ink-soft">
+          <p className="mx-auto max-w-[30ch] text-[1.0625rem] text-ink-soft">
             Your English notes, quizzes and reviews in one notebook.
           </p>
           <SignInButton busy={busy} onClick={signIn} />

@@ -8,6 +8,9 @@ const LOOK = {
   other: "bg-field font-semibold text-ink opacity-60 shadow-[inset_0_0_0_1px_var(--rule)]",
 };
 
+const READ_ONLY = "min-h-9.5 py-1.5 text-[0.92rem]";
+const ANSWERING = "min-h-10.5 py-2 text-[0.98rem] max-[60rem]:min-h-11";
+
 interface Props {
   label: string;
   options: string[];
@@ -20,7 +23,6 @@ interface Props {
 
 export function Options({ label, options, rightAnswer, answer, lang, readOnly, onAnswer }: Props) {
   const long = options.some((o) => o.length > 28); // characters: about a whole sentence
-  const size = readOnly ? "min-h-9.5 py-1.5 text-[0.92rem]" : "min-h-10.5 py-2 text-[0.98rem] max-[60rem]:min-h-11";
 
   return (
     <div
@@ -37,7 +39,7 @@ export function Options({ label, options, rightAnswer, answer, lang, readOnly, o
             key={o}
             type="button"
             lang={lang}
-            className={`flex cursor-pointer items-center gap-2.5 rounded-sm border-none px-3.5 text-left [font-family:inherit] leading-[inherit] transition-[background-color,box-shadow] duration-200 disabled:cursor-default ${size} ${LOOK[state]}`}
+            className={`flex cursor-pointer items-center gap-2.5 rounded-sm px-3.5 text-left transition-[background-color,box-shadow] duration-200 disabled:cursor-default ${readOnly ? READ_ONLY : ANSWERING} ${LOOK[state]}`}
             disabled={!!answer}
             aria-pressed={answer?.userAnswer === o}
             onClick={() => onAnswer(o)}

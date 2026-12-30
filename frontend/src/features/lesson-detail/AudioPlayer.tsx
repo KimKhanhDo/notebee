@@ -13,7 +13,7 @@ export function AudioPlayer({ audio, src, title }: { audio: AudioControl; src: s
       {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
       <audio ref={audio.ref} src={src} preload="metadata" aria-label={`Audio: ${title}`} {...audio.events} />
       {audio.failed ? (
-        <p className="m-0 text-[0.84rem] font-bold text-blue-ink">
+        <p className="text-[0.84rem] font-bold text-blue-ink">
           Could not load the audio.{" "}
           <a href={src} target="_blank" rel="noreferrer">
             Open the audio file
@@ -25,7 +25,7 @@ export function AudioPlayer({ audio, src, title }: { audio: AudioControl; src: s
           <span className={`${TIME} max-sm:hidden`}>{formatTime(audio.time)}</span>
           <input
             type="range"
-            className="m-0 audio-bar h-6 min-w-0 flex-1 cursor-pointer appearance-none bg-transparent focus-visible:shadow-none! disabled:cursor-default"
+            className="audio-bar h-6 min-w-0 flex-1 cursor-pointer appearance-none focus-visible:shadow-none! disabled:cursor-default"
             aria-label="Position in the audio"
             aria-valuetext={`${formatTime(audio.time)} of ${formatTime(audio.duration)}`}
             min={0}

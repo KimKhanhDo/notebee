@@ -22,7 +22,7 @@ export function WordRow({ word, form, notInQuiz, busy, deleteAsk, onEdit, onDele
   if (form)
     return (
       <tr className={PHONE_ROW}>
-        <td colSpan={4} className={`px-0 py-1 align-middle max-sm:col-span-full ${CELL_BASE}`}>
+        <td colSpan={4} className={`py-1 align-middle max-sm:col-span-full ${CELL_BASE}`}>
           {form}
         </td>
       </tr>

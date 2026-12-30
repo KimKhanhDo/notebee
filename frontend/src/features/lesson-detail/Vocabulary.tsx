@@ -41,7 +41,7 @@ export function Vocabulary({ vocab }: { vocab: VocabEntry[] }) {
                   {v.meaning}
                 </td>
                 <td className={`${TOP_CELL} max-sm:col-span-full max-sm:text-[0.9rem]`}>
-                  <ul className="m-0 grid list-none gap-1 p-0 font-read">
+                  <ul className="grid gap-1 font-read">
                     {v.exampleFromLesson && <li>{v.exampleFromLesson}</li>}
                     <li className="text-ink-soft before:font-extrabold before:text-blue before:content-['+_']">
                       {v.exampleExtra}
