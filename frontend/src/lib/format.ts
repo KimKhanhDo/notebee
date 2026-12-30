@@ -1,9 +1,11 @@
-// Display helpers. Computed by the frontend, never stored (screens.md, "Worked out by the frontend, not stored").
-
 const dateFormat = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric" });
 
 const shortFormat = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short" });
 const yearFormat = new Intl.DateTimeFormat("en-AU", { year: "numeric" });
+
+export function counted(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+}
 
 // "8 Dec" for a date in this year, "8 Dec 2025" otherwise, in the viewer's time zone (S1 rows).
 // An unparseable date shows as-is instead of throwing and breaking the whole list.

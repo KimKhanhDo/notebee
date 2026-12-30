@@ -1,5 +1,5 @@
-// One filter of the S1 column: a radio group, or a drop-down list of radios.
 import { useEffect, useId, useRef, useState } from "react";
+import { useOutside } from "../../components/useOutside";
 
 // A line between groups, drawn as a background: a border would run through the legend.
 const GROUP =
@@ -41,13 +41,10 @@ export function FilterGroup({ name, label, allLabel, options, value, onChange, d
     input?.focus();
   }, [open]);
 
-  // While open: a press or the focus outside the group closes the list; Escape or Enter closes
-  // it and returns to the toggle.
+  useOutside(group, open, () => setOpen(false));
+
   useEffect(() => {
     if (!open) return;
-    const away = (e: Event) => {
-      if (!(e.target instanceof Node && group.current?.contains(e.target))) setOpen(false);
-    };
     const key = (e: KeyboardEvent) => {
       if ((e.key === "Escape" || e.key === "Enter") && e.target instanceof Node && group.current?.contains(e.target)) {
         e.preventDefault();
@@ -55,14 +52,8 @@ export function FilterGroup({ name, label, allLabel, options, value, onChange, d
         toggle.current?.focus();
       }
     };
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("focusin", away);
     document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", away);
-      document.removeEventListener("focusin", away);
-      document.removeEventListener("keydown", key);
-    };
+    return () => document.removeEventListener("keydown", key);
   }, [open]);
 
   const radios = rows.map((o) => (

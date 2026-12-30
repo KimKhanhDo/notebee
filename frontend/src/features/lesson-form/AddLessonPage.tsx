@@ -1,8 +1,3 @@
-// S2 Add lesson (screens.md, "S2 - Add lesson"): one paper card with the lesson page's link and the
-// level, then the optional lesson info; on the right, the other ways (a transcript, a PDF or a word
-// list), which put their box in place of the link and need a title. "Create lesson" stays faded,
-// with what is still missing beside it, until those are filled in; then a waiting card shows while
-// AI call 1 makes the notes, and S3 opens while the quiz is made.
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -12,6 +7,7 @@ import { refresh, useMe } from "../../api/queries";
 import { HTTP_STATUS } from "../../constants/http";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 import { Button } from "../../components/Button";
+import { Icon } from "../../components/Icon";
 import {
   canCreate,
   createRequest,
@@ -23,7 +19,6 @@ import {
   type TranscriptDraft,
 } from "./create";
 import { TitleField } from "../../components/Field";
-import { AlertIcon } from "./icons";
 import { emptyDraft, type LessonInfoDraft } from "../../lib/lessonInfo";
 import { LessonInfoFields } from "../../components/LessonInfoFields";
 import { LevelField } from "../../components/LevelField";
@@ -69,7 +64,7 @@ export function AddLessonPage() {
       return api.createLesson(body, pdf, attempt.signal);
     },
     onSuccess: async (lesson, attempt) => {
-      await refresh.lessonCreated(queryClient, lesson);
+      await refresh.lessonInfoSaved(queryClient, lesson);
       if (!attempt.signal.aborted) void navigate(PAGE_PATHS.lesson(lesson.id));
     },
     onError: (err, attempt) => {
@@ -149,7 +144,7 @@ export function AddLessonPage() {
                 className="mt-0 mb-4.5 flex items-start gap-3.5 rounded-sm bg-red-tint px-4.5 py-3.5 text-[0.92rem] text-ink [&_svg]:size-[22px] [&_svg]:flex-none [&_svg]:text-red-pen"
                 role="alert"
               >
-                <AlertIcon />
+                <Icon name="warning" />
                 <p className="m-0 leading-5.5">
                   <strong className="block font-extrabold text-red-pen">{failure.title}</strong> {failure.text}
                 </p>

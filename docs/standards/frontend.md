@@ -13,7 +13,7 @@ Code is grouped by **feature**, not by kind of file. Everything about the quiz s
 | Folder in `src/` | Holds |
 |---|---|
 | `features/<name>/` | One screen: its page, the parts only it uses, and their tests |
-| `components/` | Components used by two or more features |
+| `components/` | Components, and hooks, used by two or more features |
 | `lib/` | Plain functions used by two or more features |
 | `api/` | The only code that talks to the server |
 | `constants/` | Fixed values used in more than one place: status codes, API and page paths, limits, times |

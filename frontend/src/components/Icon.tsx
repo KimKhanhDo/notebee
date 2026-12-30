@@ -1,5 +1,3 @@
-// Line icons for the sidebar and buttons, one stroke weight (2) on a 24 grid, drawn in currentColor.
-// Play and pause are filled, as on any media player.
 const PATHS = {
   // a notebook with a bookmark: the Notebee mark
   notebook: "M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5M14 3v5l1.5-1.2L17 8V3",
@@ -31,6 +29,11 @@ const PATHS = {
   sun: "M12 3v2M12 19v2M5.6 5.6 7 7M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z",
   moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
   device: "M4 5h16v11H4zM9 20h6M12 16v4",
+  link: "M10 13.5a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7l-1.6 1.6M14 10.5a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7l1.6-1.6",
+  text: "M5 6h14M5 10h14M5 14h10M5 18h7",
+  file: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 17v-6M9.5 13.5 12 11l2.5 2.5",
+  list: "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
+  warning: "M12 3.5 2.5 20h19zM12 10v4.5M12 17.5h.01",
   // filled shapes: the play and pause buttons
   play: "M7 4.5v15l12-7.5z",
   pause: "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z",

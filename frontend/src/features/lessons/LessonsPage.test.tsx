@@ -371,6 +371,18 @@ describe("S1 Lessons, pages and the topic list", () => {
     expect(document.activeElement).toBe(within(series).getByRole("button", { name: "Two Cups of Tea" }));
   });
 
+  it("closes the drop-down list on a press outside it, and on Enter back to its button", async () => {
+    const { user } = renderRoutes(routes, { url: "/lessons" });
+    const series = await openFilter(user, "Series");
+    await within(series).findByRole("radio", { name: "Two Cups of Tea" });
+    await user.click(screen.getByRole("heading", { name: "Lessons", level: 1 }));
+    expect(within(series).queryByRole("radio")).toBeNull();
+    await openFilter(user, "Series");
+    await user.keyboard("{Enter}");
+    expect(within(series).queryByRole("radio")).toBeNull();
+    expect(document.activeElement).toBe(within(series).getByRole("button", { name: "All series" }));
+  });
+
   it("shows a chosen topic from the address on the closed list, and checks it inside", async () => {
     const { user } = renderRoutes(routes, { url: "/lessons?topic=Society" });
     const topic = await screen.findByRole("group", { name: "Topic" });

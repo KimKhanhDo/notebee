@@ -1,10 +1,10 @@
-// Topics as tick boxes in even columns, with "New topic" to type one that is not there yet (S2-AC3, S2-AC4).
 import { useRef, useState } from "react";
 import { useTopics } from "../api/queries";
 import { FieldError, TextInput } from "./TextFields";
 import { FieldNote } from "./Field";
 import { MAX_TOPICS } from "../constants/limits";
-import { addTopic } from "../lib/lessonInfo";
+import { addTopic, sameName } from "../lib/lessonInfo";
+import { Icon } from "./Icon";
 
 // Our own tick box: 16px with a thin line; ticked, it fills blue and a thin white tick grows in. The
 // tick is nudged up so its middle sits in the middle of the box.
@@ -24,13 +24,11 @@ export function TopicPicker({ chosen, onChange, error }: Props) {
   const newTopicBox = useRef<HTMLInputElement>(null);
 
   // Existing topics plus any ticked here that are not saved yet.
-  const lower = (s: string) => s.toLowerCase();
   const existing = topics.data?.map((t) => t.name) ?? [];
-  const names = [...existing, ...chosen.filter((n) => !existing.some((e) => lower(e) === lower(n)))];
-  const isTicked = (n: string) => chosen.some((t) => lower(t) === lower(n));
+  const names = [...existing, ...chosen.filter((n) => !existing.some((e) => sameName(e, n)))];
+  const isTicked = (n: string) => chosen.some((t) => sameName(t, n));
   const full = chosen.length >= MAX_TOPICS;
-  const toggle = (n: string) =>
-    onChange(isTicked(n) ? chosen.filter((t) => lower(t) !== lower(n)) : addTopic(chosen, n));
+  const toggle = (n: string) => onChange(isTicked(n) ? chosen.filter((t) => !sameName(t, n)) : addTopic(chosen, n));
   const addNew = () => {
     onChange(addTopic(chosen, newTopic));
     setNewTopic("");
@@ -60,16 +58,14 @@ export function TopicPicker({ chosen, onChange, error }: Props) {
       {!addingTopic && (
         <button
           type="button"
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 [font-family:inherit] text-[0.93rem] leading-[inherit] font-extrabold text-blue-ink disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-[15px]"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 [font-family:inherit] text-[0.93rem] leading-[inherit] font-extrabold text-blue-ink disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-[15px] [&_svg]:stroke-[2.5]"
           disabled={full}
           onClick={() => {
             setAddingTopic(true);
             requestAnimationFrame(() => newTopicBox.current?.focus());
           }}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
+          <Icon name="add" />
           New topic
         </button>
       )}

@@ -1,6 +1,4 @@
-// A vocabulary group's name and its number of words, in both modes of S3: a thin grey-blue bar with
-// a faint band fading out to the right.
-import { wordCount } from "./words";
+import { counted } from "../../lib/format";
 
 export function VocabGroupHead({ id, name, words }: { id: string; name: string; words: number }) {
   return (
@@ -8,7 +6,7 @@ export function VocabGroupHead({ id, name, words }: { id: string; name: string; 
       <h3 id={id} className="m-0 text-md font-extrabold text-slate-ink">
         {name}
       </h3>
-      <span className="text-[0.82rem] font-bold text-ink-soft">{wordCount(words)}</span>
+      <span className="text-[0.82rem] font-bold text-ink-soft">{counted(words, "word")}</span>
     </div>
   );
 }

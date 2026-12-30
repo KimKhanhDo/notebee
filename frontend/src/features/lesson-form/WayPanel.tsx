@@ -1,12 +1,10 @@
-// The chosen other way's box, in place of the link (S2-AC7). Every box stays mounted (only hidden), so a
-// chosen PDF stays in its file picker while another way or the link is used: a file input's selection
-// cannot be set back from state.
 import { Button } from "../../components/Button";
+import { Icon } from "../../components/Icon";
 import { TextArea } from "../../components/TextFields";
+import { counted } from "../../lib/format";
 import { mustExist } from "../../lib/mustExist";
 import { countWords, wordList, type TranscriptDraft } from "./create";
 import { RequiredStar } from "../../components/Field";
-import { LinkIcon } from "./icons";
 import { PdfDrop } from "./PdfDrop";
 import { panelId, tabId, WAYS } from "./ways";
 
@@ -25,6 +23,8 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: Props) {
   const way = mustExist(WAYS.find((w) => w.value === transcript.tab));
   const words = wordList(transcript.words).length;
 
+  // Every box stays mounted (only hidden), so a chosen PDF stays in its file picker while another way
+  // or the link is used: a file input's selection cannot be set back from state.
   return (
     <div id={panelId(id)} role="tabpanel" aria-labelledby={tabId(id, transcript.tab)} hidden={!transcript.otherWay}>
       <div className="mt-0 mb-2.5 flex flex-wrap items-center gap-2.5">
@@ -45,7 +45,7 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: Props) {
           </span>
         )}
         <Button variant="quiet" size="small" className="ml-auto" onClick={onUseLink}>
-          <LinkIcon />
+          <Icon name="link" />
           Use a link instead
         </Button>
       </div>
@@ -59,7 +59,7 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: Props) {
           value={transcript.text}
           onChange={(e) => set({ text: e.target.value })}
         />
-        <p className={COUNT}>{wordsLabel(countWords(transcript.text))}</p>
+        <p className={COUNT}>{counted(countWords(transcript.text), "word")}</p>
       </div>
 
       <div hidden={transcript.tab !== "PDF"}>
@@ -75,10 +75,8 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: Props) {
           value={transcript.words}
           onChange={(e) => set({ words: e.target.value })}
         />
-        <p className={COUNT}>{wordsLabel(words)}</p>
+        <p className={COUNT}>{counted(words, "word")}</p>
       </div>
     </div>
   );
 }
-
-const wordsLabel = (n: number) => `${n} ${n === 1 ? "word" : "words"}`;

@@ -1,7 +1,3 @@
-// S3 Lesson detail (screens.md, "S3 - Lesson detail"): read mode (ReadView) and edit mode (EditView).
-// A new lesson opens while its quiz is made and changes to "Start quiz" by itself. "Done" saves the
-// info and makes questions for edited and new words. Only the lesson owner sees the controls that
-// change the lesson or make its questions.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -11,6 +7,7 @@ import { HTTP_STATUS } from "../../constants/http";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 import { QUIZ_CHECK_MS } from "../../constants/time";
 import { lessonQuery, refresh } from "../../api/queries";
+import { LoadError } from "../../components/LoadError";
 import { Loading } from "../../components/Loading";
 import type { Lesson } from "../../types";
 import { EditView } from "./EditView";
@@ -29,16 +26,12 @@ export function LessonDetailPage() {
 
   if (lesson.isError) {
     const missing = lesson.error instanceof ApiError && lesson.error.status === HTTP_STATUS.NOT_FOUND;
+    if (!missing)
+      return <LoadError message={`Could not load lesson: ${lesson.error.message}`} onRetry={() => lesson.refetch()} />;
     return (
       <div role="alert">
-        <p>{missing ? "This lesson does not exist." : `Could not load lesson: ${lesson.error.message}`}</p>
-        {missing ? (
-          <Link to={PAGE_PATHS.lessons}>Back to lessons</Link>
-        ) : (
-          <button type="button" onClick={() => lesson.refetch()}>
-            Try again
-          </button>
-        )}
+        <p>This lesson does not exist.</p>
+        <Link to={PAGE_PATHS.lessons}>Back to lessons</Link>
       </div>
     );
   }

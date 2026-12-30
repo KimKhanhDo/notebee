@@ -18,7 +18,12 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** CSS in one place. All hand-written CSS but the quiz's and the review's is in `src/styles/`, mostly as Tailwind utilities. The old and the new app were compared element by element (S1 to S7, light and dark, laptop and iPhone size): no visible difference.
   - **Changed on purpose:** in Firefox the audio bar shows a ring when it has the focus, as in other browsers. It was not tried in Firefox itself.
   - **For Clean-up 8:** `paper-block` is a plain class only the quiz and the review use, so it goes with them. Like all plain CSS it wins over Tailwind classes on the same element: take it off before giving a card its own padding. Until then `main.tsx` has to import the styles after the router, or the padding on S4 and S6 changes.
-- **Next:** the Read-through, then Clean-up 8.
+- **Done:** the reading part of the Read-through. No bug was found. What to fix is cut into Read-through 1 to 4 in the roadmap.
+- **Decided:** a lesson that cannot be loaded gets the dashboard's error card. Quiz and Review follow in Clean-up 8.
+- **Done:** Read-through 1. What was written twice has one home, and a lesson that cannot be loaded shows a card with "Try again". Checked in the browser: S3 reading and editing and the new card, on a laptop and at 390 px, the 390 px ones in dark too; S2 on a laptop.
+  - **Bug found, not fixed:** on the dashboard, a press on the text of the (i) card closes it. `main` in `routes.tsx` can take the focus, so the press moves the focus there and the card takes that for leaving. [screens.md](screens.md), S5 "Layout", says only (i), a press outside or Escape closes it. The fix goes in `components/useOutside.ts`, where the focus leaving with Tab still has to close it.
+  - **For Clean-up 8:** `LoadError` is ready for Quiz and Review, and `counted` for "1 question" on S6.
+- **Next:** the (i) card bug, a small job of its own, then Read-through 2 to 4 and Clean-up 8.
 
 ## 29/12/2026
 

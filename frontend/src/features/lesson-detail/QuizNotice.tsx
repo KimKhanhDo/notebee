@@ -1,10 +1,9 @@
-// What the owner is told about the quiz, under the title: it could not be made, some words are not
-// in it yet, or new questions are being made.
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { api } from "../../api/client";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { Spinner } from "../../components/Spinner";
+import { counted } from "../../lib/format";
 import type { Lesson } from "../../types";
 import { Notice } from "./Notice";
 import { notInQuiz } from "./words";
@@ -40,10 +39,7 @@ export function QuizNotice({ lesson, generate, generating }: Props) {
     return (
       <Notice tone="wait" small>
         <Spinner />
-        <p>
-          Making new questions for {stale === 1 ? "1 word" : `${stale} words`}... The quiz works meanwhile, without
-          them.
-        </p>
+        <p>Making new questions for {counted(stale, "word")}... The quiz works meanwhile, without them.</p>
       </Notice>
     );
 

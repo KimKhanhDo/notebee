@@ -1,7 +1,6 @@
-// The (i) beside "My progress" (screens.md, S5 "Layout"): a small card that says what each number
-// means. A second press, a press outside the card or Escape closes it.
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
+import { useOutside } from "../../components/useOutside";
 
 const MEANINGS: [string, string][] = [
   ["Studied lessons", "lessons where you finished at least one quiz. Reviews don't count."],
@@ -15,24 +14,17 @@ export function ProgressInfo() {
   const button = useRef<HTMLButtonElement>(null);
   const cardId = useId();
 
+  useOutside(box, open, () => setOpen(false));
+
   useEffect(() => {
     if (!open) return;
-    const away = (e: Event) => {
-      if (!(e.target instanceof Node && box.current?.contains(e.target))) setOpen(false);
-    };
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       setOpen(false);
       button.current?.focus();
     };
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("focusin", away);
     document.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", away);
-      document.removeEventListener("focusin", away);
-      document.removeEventListener("keydown", key);
-    };
+    return () => document.removeEventListener("keydown", key);
   }, [open]);
 
   return (
@@ -49,7 +41,6 @@ export function ProgressInfo() {
         {/* At its own size (24px) the 2px line falls on whole pixels and stays sharp (agreed on 26/12). */}
         <Icon name="info" />
       </button>
-      {/* Opens under the heading, over the numbers. */}
       <div
         className="absolute top-16 left-4 z-3 w-[min(380px,calc(100%-32px))] rounded-(--radius) bg-paper px-4.5 py-4 shadow-card"
         id={cardId}

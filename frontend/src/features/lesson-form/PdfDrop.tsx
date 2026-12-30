@@ -1,8 +1,7 @@
-// Upload PDF: a dashed area that takes a dropped file or a click; then the chosen file in a blue strip.
 import { useRef, useState } from "react";
 import { Button } from "../../components/Button";
+import { Icon } from "../../components/Icon";
 import { FieldError } from "../../components/TextFields";
-import { FileIcon } from "./icons";
 
 interface Props {
   file?: File;
@@ -35,7 +34,7 @@ export function PdfDrop({ file, onChange }: Props) {
             onChange(pdf ? chosen : undefined);
           }}
         />
-        <FileIcon />
+        <Icon name="file" />
         <strong className="font-extrabold">Drop a PDF here</strong>
         <span className="text-[0.85rem] text-ink-soft">
           or <u className="font-bold text-blue-ink">choose a file</u>
@@ -44,7 +43,7 @@ export function PdfDrop({ file, onChange }: Props) {
       {notPdf && <FieldError alert>Only a PDF can be used here.</FieldError>}
       {file && (
         <div className="flex items-center gap-3 rounded-sm bg-blue-tint py-2.5 pr-2.5 pl-3.5 font-bold text-blue-ink [&_svg]:size-[22px] [&_svg]:flex-none">
-          <FileIcon />
+          <Icon name="file" />
           <span className="min-w-0 wrap-anywhere">
             <span>{file.name}</span>
             <span className="ml-1.5 font-semibold text-ink-soft">{fileSize(file.size)}</span>

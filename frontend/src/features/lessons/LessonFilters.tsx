@@ -1,9 +1,8 @@
-// S1 filter column: level as a radio group, topic and series as drop-down lists of radios, and
-// "Clear filters". The column is as tall as the sheet (S1-AC14).
 import { useRef } from "react";
 import type { LessonFilters } from "../../api/client";
 import { useSeries, useTopics } from "../../api/queries";
 import { LEVELS } from "../../lib/lesson";
+import { sameName } from "../../lib/lessonInfo";
 import type { FiltersChange } from "./filters";
 import { TextButton } from "../../components/Button";
 import { FilterGroup } from "./FilterGroup";
@@ -67,7 +66,6 @@ export function LessonFilterColumn({ id, filters, onChange: change, canClear, on
       {/* Kept in place while hidden, so the column does not move when it appears. */}
       <button
         type="button"
-        // A solid blue pill. Hidden, not removed, while there is nothing to clear.
         className="mt-[18px] mr-0 mb-0 ml-3 inline-flex flex-none cursor-pointer items-center gap-[7px] self-start rounded-pill border-0 bg-blue py-2 pr-4 pl-[13px] [font-family:inherit] text-sm leading-[1.2] font-bold text-on-blue transition-[background-color] hover:bg-blue-hover disabled:invisible"
         onClick={() => {
           onClear();
@@ -113,7 +111,7 @@ function pick(
   const sorted = [...names].sort((a, b) => a.localeCompare(b));
   const options = (list: string[]) => list.map((n) => ({ value: n, label: n }));
   if (!current) return { options: options(sorted), value: "" };
-  const match = sorted.find((n) => n.toLowerCase() === current.toLowerCase());
+  const match = sorted.find((n) => sameName(n, current));
   return match
     ? { options: options(sorted), value: match }
     : { options: options([current, ...sorted]), value: current };

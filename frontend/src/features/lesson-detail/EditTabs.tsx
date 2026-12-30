@@ -1,7 +1,5 @@
-// S3 edit mode tabs (screens.md, S3 "Layout"): "Lesson info", "Notes" and "Words (N)", one part at
-// a time. Every panel stays mounted while hidden, so a half-typed field or an open word form is
-// kept when the owner looks at another tab. Arrow keys, Home and End move between the tabs.
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { nextTab } from "../../lib/nextTab";
 
 export interface Tab<K extends string> {
   key: K;
@@ -25,17 +23,17 @@ export function EditTabs<K extends string>({ tabs, current, onChange: setCurrent
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   function onKeyDown(e: KeyboardEvent, i: number) {
-    const last = tabs.length - 1;
-    const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[e.key];
+    const next = nextTab(e.key, i, tabs.length);
     if (next === undefined) return;
     e.preventDefault();
     setCurrent(tabs[next].key);
     buttons.current[next]?.focus();
   }
 
+  // Every panel stays mounted while hidden, so a half-typed field or an open word form is kept when
+  // the owner looks at another tab.
   return (
     <div>
-      {/* Tabs like the dividers of a ring binder, sticking up from the paper. */}
       <div
         role="tablist"
         aria-label="Parts of the lesson"

@@ -1,10 +1,9 @@
-// Stand-in for AI call 1 (ai-content.md): the notes "Create lesson" makes on S2. Plain text
-// rules, just enough to try S2 and review the result on S3; the real notes come from the AI in P4.
 import type { CreateLessonRequest, VocabEntry } from "../types";
 import type { StoredLesson } from "./db";
 import { newId } from "./db";
 import { fixtures } from "./fixtures";
 import { MAX_DESCRIPTION } from "../constants/limits";
+import { escapeRegExp } from "../lib/escapeRegExp";
 
 export type Notes = Pick<StoredLesson, "description" | "transcript" | "summary" | "vocab" | "grammar" | "tips">;
 
@@ -17,8 +16,7 @@ const sentencesOf = (text: string) =>
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const wordRe = (term: string) => new RegExp(`\\b(${escape(term)})\\b`, "i");
+const wordRe = (term: string) => new RegExp(`\\b(${escapeRegExp(term)})\\b`, "i");
 
 function vocabEntry(term: string, order: number, at: string, fields: Partial<VocabEntry>): VocabEntry {
   return {

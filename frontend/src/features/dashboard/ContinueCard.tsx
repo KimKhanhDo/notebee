@@ -1,6 +1,5 @@
-// The first block of S5: the lesson to continue. A new learner sees "Start here" instead, and a learner
-// with nothing to continue "Welcome back".
 import { ButtonLink } from "../../components/Button";
+import { counted } from "../../lib/format";
 import type { ContinueLesson } from "../../types";
 import { DashboardCard } from "./DashboardCard";
 import { PAGE_PATHS } from "../../constants/pagePaths";
@@ -27,7 +26,6 @@ export function ContinueCard({ lesson, isNew }: { lesson: ContinueLesson | undef
     );
   }
 
-  const questions = `${lesson.questionCount} ${lesson.questionCount === 1 ? "question" : "questions"}`;
   return (
     <DashboardCard id="dashboard-continue" title="Continue" className={CARD}>
       <p className={TITLE}>{lesson.title}</p>
@@ -44,7 +42,7 @@ export function ContinueCard({ lesson, isNew }: { lesson: ContinueLesson | undef
         </span>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <p className="m-0 text-sm font-semibold text-ink-soft tabular-nums">
-            {lesson.answeredCount} of {questions}
+            {lesson.answeredCount} of {counted(lesson.questionCount, "question")}
           </p>
           <ButtonLink to={`${PAGE_PATHS.quiz(lesson.id)}?run=${lesson.sessionId}`} size="medium">
             Continue

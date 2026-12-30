@@ -1,8 +1,5 @@
 import type { VocabEntry, VocabInput } from "../../types";
 
-// "3 words" beside a group's name (S3). Worked out by the frontend, never stored.
-export const wordCount = (n: number) => `${n} ${n === 1 ? "word" : "words"}`;
-
 // The S3 notice for words whose questions are stale or missing (S3-AC10): it names 3 words or
 // fewer, so the owner knows which, and counts more. `total` is how many there are; when some of
 // them have no name to hand (an out-of-date lesson), it counts.

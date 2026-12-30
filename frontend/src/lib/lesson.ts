@@ -1,6 +1,5 @@
-// Lesson helpers shared by several features. Computed by the frontend, never stored
-// (screens.md, "Worked out by the frontend, not stored").
 import type { Level, Media, PartOfSpeech, TranscriptSegment, VocabEntry } from "../types";
+import { escapeRegExp } from "./escapeRegExp";
 
 export const LEVELS: { value: Level; label: string }[] = [
   { value: "EASY", label: "Easy" },
@@ -58,14 +57,12 @@ export function boldTerms(text: string, terms: string[]): TextPart[] {
   return parts;
 }
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 // The term as a whole word or phrase, any case, each word in any of its regular forms.
 function termPattern(term: string): RegExp {
   const words = term
     .trim()
     .split(/\s+/)
-    .map((w) => `(?:${regularForms(w.toLowerCase()).map(escapeRe).join("|")})`);
+    .map((w) => `(?:${regularForms(w.toLowerCase()).map(escapeRegExp).join("|")})`);
   return new RegExp(`(?<![A-Za-z])${words.join("\\s+")}(?![A-Za-z])`, "gi");
 }
 
