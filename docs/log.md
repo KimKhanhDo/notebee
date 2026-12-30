@@ -30,7 +30,7 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Read-through 4. The comments that are not needed are gone from the frontend except Quiz and Review, and from the scripts, the hooks and the settings: about 460 comment lines are left of 1230. A script compared every changed file with the old one without its comments: no code changed.
   - **Decided:** a few words on what a value stands for, such as its unit, may stay ([general.md](standards/general.md), "Comments").
   - **For Screens 1 and Clean-up 9:** `types.ts`, `mocks/handlers.ts` and `scripts/check-mocks.mjs` are long and lost their headings. Screens 1 splits the mock and the types; Clean-up 9 looks at the script.
-- **Next:** finish Read-through 4 on the branch `read-through-4`: everything is committed, but it is not reviewed, pushed or merged yet. One review before the push (step 7 of `build-piece`), fixing only a comment that is wrong or a lost reason in the app code; then delete `plans/read-through-4.md` and this line, push and merge. Then Clean-up 8.
+- **Next:** Clean-up 8.
 
 ## 29/12/2026
 
