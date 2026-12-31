@@ -34,9 +34,10 @@ const PATHS = {
   warning: "M12 3.5 2.5 20h19zM12 10v4.5M12 17.5h.01",
   play: "M7 4.5v15l12-7.5z",
   pause: "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z",
+  more: "M3 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
 } as const;
 
-const FILLED: ReadonlySet<string> = new Set(["play", "pause"]);
+const FILLED: ReadonlySet<string> = new Set(["play", "pause", "more"]);
 
 export type IconName = keyof typeof PATHS;
 

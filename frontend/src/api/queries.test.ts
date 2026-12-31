@@ -41,6 +41,32 @@ describe("refresh.sharingChanged", () => {
   });
 });
 
+describe("refresh.lessonDeleted", () => {
+  const db = createDb();
+  const lesson = toLesson(db, db.lessons[0], KIM);
+
+  it("removes what could still show the lesson, and marks topics and series as old (S3-AC26)", async () => {
+    const qc = new QueryClient();
+    const mayShowIt = [
+      queryKeys.lesson(lesson.id),
+      queryKeys.lessonList({}),
+      queryKeys.lessonList({ q: "garden" }),
+      queryKeys.dashboard,
+      queryKeys.reviewWordCounts,
+    ];
+    const inUseByEditMode = [queryKeys.topicList(), queryKeys.seriesList()];
+    for (const key of [...mayShowIt, ...inUseByEditMode]) qc.setQueryData(key, []);
+    qc.setQueryData(queryKeys.lesson(lesson.id), lesson);
+
+    await refresh.lessonDeleted(qc, lesson.id);
+    for (const key of mayShowIt) expect(qc.getQueryData(key)).toBeUndefined();
+    for (const key of inUseByEditMode) {
+      expect(qc.getQueryData(key)).toEqual([]);
+      expect(qc.getQueryState(key)?.isInvalidated).toBe(true);
+    }
+  });
+});
+
 describe("createQueryClient", () => {
   it("sends a refused request once, and still retries a server error or a lost connection 3 times", async () => {
     const qc = createQueryClient(() => {}, { defaultOptions: { queries: { retryDelay: 0 } } });

@@ -131,6 +131,7 @@
   --color-slate: var(--slate);
   --color-slate-ink: var(--slate-ink);
   --color-red-pen: var(--red-pen);
+  --color-red-pen-hover: var(--red-pen-hover);
   --color-red-tint: var(--red-tint);
   --color-green-tick: var(--green-tick);
   --color-green-tint: var(--green-tint);
@@ -174,6 +175,7 @@
   --slate-ink: #46597a; /* a vocabulary group's name, at least 4.5:1 on paper */
 
   --red-pen: #d2302c;
+  --red-pen-hover: color-mix(in srgb, var(--red-pen) 88%, black);
   --red-tint: #fbe9e8;
   --green-tick: #2f7d52;
   --green-tint: #e4f2ea;
@@ -219,6 +221,7 @@
   --slate-ink: #bdc8dc;
 
   --red-pen: #f2877e;
+  --red-pen-hover: color-mix(in srgb, var(--red-pen) 88%, white);
   --red-tint: #4b2f2f;
   --green-tick: #8ccfa2;
   --green-tint: #2c3c30;

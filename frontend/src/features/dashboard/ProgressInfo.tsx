@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Icon } from "../../components/Icon";
+import { useEscape } from "../../components/useEscape";
 import { useOutside } from "../../components/useOutside";
 
 const MEANINGS: [string, string][] = [
@@ -16,16 +17,10 @@ export function ProgressInfo() {
 
   useOutside(box, open, () => setOpen(false));
 
-  useEffect(() => {
-    if (!open) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
-  }, [open]);
+  useEscape(open, () => {
+    setOpen(false);
+    button.current?.focus();
+  });
 
   return (
     <div ref={box}>

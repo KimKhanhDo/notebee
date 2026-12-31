@@ -12,9 +12,12 @@ const VARIANT = {
   soft: "bg-blue-tint text-blue-ink hover:not-disabled:bg-blue-light",
   // Has just done its job, such as copying.
   done: "bg-green-tint text-green-tick shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--green-tick)_35%,transparent)]",
-  danger: "bg-red-pen text-on-blue hover:not-disabled:brightness-92",
+  danger: "bg-red-pen text-on-blue hover:not-disabled:bg-red-pen-hover",
   // A Delete repeated on every row stays grey, so the list is not a column of red.
   dangerQuiet: `${QUIET} text-ink-soft hover:not-disabled:text-red-pen`,
+  // A Delete that stands alone: grey at rest, red as a whole under the pointer.
+  dangerOnHover:
+    "bg-paper text-ink-soft shadow-[inset_0_0_0_1.5px_var(--rule)] hover:not-disabled:bg-red-tint hover:not-disabled:text-red-pen hover:not-disabled:shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--red-pen)_35%,var(--paper))]",
 };
 
 const SIZE = {
