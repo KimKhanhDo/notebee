@@ -223,6 +223,7 @@ The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow thi
 | Learned words | Right the last 2 times | Right on 2 different days, at least once typed |
 | Length of a lesson quiz | Up to 3 questions for every word, however many words | At most 30 questions, or 1 for each word when there are over 30 words |
 | Picking questions in Mixed | The same mix for every word | More typing for words going well |
+| Order of the questions | Any order in Mixed. With too few words to keep 2 questions on a word 3 apart, they are only kept from standing next to each other | In Mixed, the typed question about a new or missed word comes after its choice questions. With too few words, questions on the same word stand as far apart as possible |
 
 | Date | Change |
 |---|---|
