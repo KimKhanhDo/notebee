@@ -138,11 +138,11 @@ export const refresh = {
   // Removed, not only marked as old: no page may show the deleted lesson while it loads or fails to.
   // The lists go before S3 is left, so that the next page starts without them. The lesson goes after:
   // S3, still on screen, would ask for it again.
-  async lessonDeleted(qc: QueryClient, lessonId: string, leavePage?: () => void | Promise<void>) {
+  async lessonDeleted(qc: QueryClient, lessonId: string, leavePage: () => void | Promise<void>) {
     for (const queryKey of [queryKeys.lessons, queryKeys.dashboard, queryKeys.reviewWordCounts]) {
       qc.removeQueries({ queryKey });
     }
-    await leavePage?.();
+    await leavePage();
     qc.removeQueries({ queryKey: queryKeys.lesson(lessonId) });
     await Promise.all([
       qc.invalidateQueries({ queryKey: queryKeys.topics }),

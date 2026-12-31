@@ -58,7 +58,12 @@ describe("refresh.lessonDeleted", () => {
     for (const key of [...mayShowIt, ...inUseByEditMode]) qc.setQueryData(key, []);
     qc.setQueryData(queryKeys.lesson(lesson.id), lesson);
 
-    await refresh.lessonDeleted(qc, lesson.id);
+    let cachedOnLeaving: unknown[] = [];
+    await refresh.lessonDeleted(qc, lesson.id, () => {
+      cachedOnLeaving = mayShowIt.map((key) => qc.getQueryData(key));
+    });
+    // In the order of mayShowIt: only the lesson is still there.
+    expect(cachedOnLeaving).toEqual([lesson, undefined, undefined, undefined, undefined]);
     for (const key of mayShowIt) expect(qc.getQueryData(key)).toBeUndefined();
     for (const key of inUseByEditMode) {
       expect(qc.getQueryData(key)).toEqual([]);
