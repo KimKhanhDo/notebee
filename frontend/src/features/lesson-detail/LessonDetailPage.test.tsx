@@ -275,6 +275,8 @@ describe("S3 Lesson detail, owner-only controls", () => {
       expect(within(info).getAllByRole("listitem").at(-1)?.textContent).toBe("Shared by Kim");
       expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
       expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Delete lesson" })).toBeNull();
       expect(screen.queryByRole("button", { name: /Create quiz|Creating quiz/ })).toBeNull();
       expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
       expect(screen.queryByText(/not in the quiz yet|Quiz failed/)).toBeNull();

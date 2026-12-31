@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** Screens 6 is done: a friend who opens a shared link signs in and lands on the lesson, or sees that the link no longer works. **Screens 7** is next, once Kim has approved it.
+**Now:** Screens 7 is done: the owner can delete a lesson. **Screens 8** is next, once Kim has approved a mock-up of its messages.
 
 | Status | Meaning |
 |---|---|
@@ -78,8 +78,8 @@ Everything the new plan adds, still on the mock API.
 | Screens 4 | See on Add lesson (S2) how many free lessons are left, and what to do when a text, list or file is too long | Done |
 | Screens 5 | Share a lesson by link and turn sharing off (S3), and tell own lessons from shared ones (S1). Open the page a lesson was made from, also when its source is a name (S3). Every card over the page gets the look agreed in [screens.md](../docs/screens.md), "Look and feel" | Done |
 | Screens 6 | Open a friend's link: sign in, land on the lesson, or see that the link no longer works | Done |
-| Screens 7 | Delete a lesson | Next |
-| Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working | Waiting |
+| Screens 7 | Delete a lesson | Done |
+| Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working | Blocked |
 
 **Kim decides first:** Screens 8 needs a mock-up of its messages.
 

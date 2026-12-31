@@ -6,6 +6,7 @@ import { PAGE_PATHS } from "../../../constants/pagePaths";
 import type { Lesson } from "../../../types";
 import { ShareCard } from "../sharing/ShareCard";
 import { useSharing } from "../sharing/useSharing";
+import { MoreMenu } from "./MoreMenu";
 import type { Generate } from "./QuizNotice";
 
 // "!" where Button's own size says otherwise.
@@ -47,6 +48,7 @@ export function LessonButtons({ lesson, generate, generating, onEdit }: Props) {
               <Icon name="link" />
               Share
             </Button>
+            <MoreMenu lesson={lesson} generating={generating} />
           </>
         )}
         {lesson.status === "READY" ? (

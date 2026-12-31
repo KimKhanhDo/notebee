@@ -13,6 +13,7 @@ import {
   type LessonInfoDraft,
 } from "../../../lib/lessonInfo";
 import type { Lesson } from "../../../types";
+import { DeleteLessonRow } from "../deleting/DeleteLessonRow";
 import { DiscardAsk } from "./DiscardAsk";
 import { EditTabs } from "./EditTabs";
 import { notesChanges, notesDraftFromLesson, type NotesDraft } from "./notes";
@@ -109,7 +110,12 @@ export function EditView({ lesson, onLeave }: Props) {
           {
             key: "info",
             label: "Lesson info",
-            panel: <LessonInfoFields draft={draft} onChange={setDraft} errors={errors} />,
+            panel: (
+              <>
+                <LessonInfoFields draft={draft} onChange={setDraft} errors={errors} />
+                <DeleteLessonRow lesson={lesson} disabled={save.isPending || wordBusy} />
+              </>
+            ),
           },
           {
             key: "notes",

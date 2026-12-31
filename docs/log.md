@@ -4,6 +4,14 @@ How each working session ended, newest first, so the next one can pick up from t
 
 Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when something is.
 
+## 1/1/2027
+
+- **Done:** Screens 7. The owner deletes a lesson from "More" on S3 or from the end of "Lesson info", after a card asks first. Checked in Chrome at 1280 and 390 px, light and dark, against the mock-up; not in Safari or on an iPhone.
+  - **Changed for every page:** under the pointer, a red button gets a deeper ground and its words keep their colour. A card in the middle of the page scrolls in a window too low for it.
+  - **Learned:** pages show the last answer they have while they load a new one. After a delete, `refresh.lessonDeleted` therefore removes the old lists instead of marking them as old.
+- **Next:** Screens 8. Start with a mock-up of its messages for Kim: the daily limit for new questions, the monthly budget, and an own AI key that stops working. The small S2 job decided on 31/12 (keep what was typed) is still open too.
+- **Waiting for Kim:** the mock-up of Screens 8, once it is made.
+
 ## 31/12/2026
 
 - **Done:** Screens 2. A lesson quiz asks about every word in about 30 questions, Mixed asks for more typing on words going well, and "Learned words" counts words right on 2 different days, at least once by typing. The mock now follows the whole contract. Checked by the tests only, not opened in a browser: the look did not change, only the text of the (i) card on the dashboard.
