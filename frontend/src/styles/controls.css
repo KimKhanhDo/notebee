@@ -45,6 +45,11 @@
   }
 }
 
+@utility faint-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink-soft) 35%, transparent) transparent;
+}
+
 /* The see-through ends make the thumb look shorter but keep it easy to grab. */
 @utility thin-scrollbar {
   &::-webkit-scrollbar {

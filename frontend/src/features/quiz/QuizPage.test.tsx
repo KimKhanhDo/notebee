@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { HTTP_STATUS } from "../../constants/http";
@@ -496,6 +496,32 @@ describe("S4 end-of-quiz screen", () => {
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull()); // "Saving answers..." is gone
     expect(screen.queryByRole("alert")).toBeNull();
     expect(db.attempts.length).toBe(before + 1);
+  });
+});
+
+describe("S4 Quiz on a shared lesson", () => {
+  it("can still be finished when sharing is turned off during the run (S3-AC30)", async () => {
+    const db = createDb();
+    shareWith(db, FRIEND, "les_003");
+    const { user } = await start(NO_TRANSCRIPT, { db, kind: "MULTIPLE_CHOICE", as: FRIEND });
+    const total = cards().length;
+    delete db.lessons.find((l) => l.id === "les_003")!.shareToken;
+    onTestFinished(() => server.events.removeAllListeners());
+    const askedAgain = new Promise<number>((resolve) =>
+      server.events.on("response:mocked", ({ request, response }) => {
+        if (request.url === `${origin}/api/lessons/les_003`) resolve(response.status);
+      }),
+    );
+
+    window.dispatchEvent(new Event("visibilitychange")); // the friend comes back to the tab
+    expect(await askedAgain).toBe(HTTP_STATUS.GONE);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100))); // for the page to take the answer in
+
+    expect(cards()).toHaveLength(total);
+    const before = db.attempts.length;
+    for (const card of cards()) await tapOption(user, db, card, true);
+    expect(await screen.findByRole("heading", { name: "Quiz finished" })).toBeTruthy();
+    await waitFor(() => expect(db.attempts).toHaveLength(before + total));
   });
 });
 

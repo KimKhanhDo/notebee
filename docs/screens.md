@@ -145,7 +145,7 @@ Level, topics and series are not on the row. They are used as filters.
 
 **Layout:** a ruled paper sheet with a red margin line, one row per lesson, numbered down the margin. The numbers carry on from page to page, and screen readers do not read them. The sheet is always as tall as a full page of 8 rows; with fewer lessons the lines below stay empty, like a page written halfway.
 - At the top, staying on screen while the list scrolls: the title "Lessons", then the search box over the list and "Add lesson" over the filter column.
-- The filters in a column on the right: "Lessons" (All, Mine, Shared with me), then level, topic and series. The column is as tall as the sheet, or as the window allows. Only the list scrolls; the filter column stays put. Whose lessons and level show every option. Topic and series are each one line showing the chosen option; pressed, it opens a list of every option, which scrolls when they do not fit. The chosen option is a little bolder, with a small blue tick in front. "Clear filters" sits under the groups as a solid blue pill; its place is kept even when there is nothing to clear.
+- The filters in a column on the right: "Lessons" (All, Mine, Shared with me), then level, topic and series. The column is as tall as the sheet, or as the window allows. Only the list scrolls; the filter column stays put. In a low window its options sit closer together, and when they still do not fit, the column scrolls on its own. Whose lessons and level show every option. Topic and series are each one line showing the chosen option; pressed, it opens a list of every option, which scrolls when they do not fit and opens upwards when there is no room below. The chosen option is a little bolder, with a small blue tick in front. "Clear filters" sits under the groups as a solid blue pill; its place is kept even when there is nothing to clear.
 - 8 lessons per page. Under the list: "1-8 of 47 lessons" and the pages: round Previous and Next buttons, the page numbers, the current page circled in blue pen.
 - On a phone: "Add lesson" is a button at the top, and only the search box stays on screen as the list scrolls, with a "Filters" button beside it that opens the filter column. Each row shows the title, the description, and one line with the date (and "Shared by...") and the status.
 
@@ -316,10 +316,11 @@ If making the notes fails on S2, no lesson is made: S2 shows the error and keeps
 
 #### Sharing
 
-"Share" opens the "Share this lesson" card with a "Share by link" switch, off for a new lesson.
+"Share" opens the "Share this lesson" card with a "Share by link" switch, off for a new lesson. Under its name the switch says "Off" or "On: anyone with the link".
 - **Off:** "Only you can see this lesson. Turn on sharing to get a link to send to a friend."
 - **On:** the card grows smoothly to show the link in a field with a "Copy link" button, and three lines: "Your friend signs in with Google, studies this lesson and does its quizzes.", "Only you can change it. Their answers and scores stay private, and so do yours." and "Turn sharing off and this link stops working at once. Turning it on again makes a new link."
-- "Copy link" copies the link and turns green with "Copied" for 2 seconds, then goes back to "Copy link".
+- "Copy link" copies the link and turns green with "Copied" for 2 seconds, then goes back to "Copy link". If the browser does not allow it, the link is selected and a line says "Could not copy the link. Copy it from the box."
+- If sharing cannot be turned on or off, the switch goes back and the card says "Could not turn sharing on: ..." or "Could not turn sharing off: ...", with the reason from the server. If the card was closed in the meantime, it opens again to say so.
 - "Done", Escape or a press outside the card closes it.
 
 A friend who opens the link (signing in first if needed, see S7) lands on the lesson. From then on it is in their lesson list under "Shared with me", and its words can be in their reviews. They see the lesson as above, with "Shared by" and the owner's name, and only "Start quiz".
@@ -604,7 +605,7 @@ The app looks like a school notebook in calm blue. The rules below keep every sc
 - **Highlighters.** Yellow on vocabulary in the transcript and in "Words to study again" (not in the vocabulary tables, where every row is a word; in the summary, vocabulary is bold only, so a short paragraph with many words stays calm). Light blue on grammar patterns. Both cover the whole word. The "Next up" card is paper like the other blocks, with a blue "Review" button.
 - **Type.** Nunito for all text, Itim (handwriting) only for red-pen marks. Both show Vietnamese accents. The AI key in S8 has a fixed-width font, so that similar letters are easy to tell apart. No serif fonts.
 - **Pictures.** Fluent Emoji 3D (MIT licence): S6's choice cards, S7, the end-of-quiz screen, the S4 hint (a honey pot), the "Discard your changes?" card (a pencil) and the card of a broken page (the same pencil, cracked).
-- **Cards over the page** (Share, Discard, Sign out): the page behind darkened by 30% and blurred slightly, no border, a soft two-layer shadow. In dark mode the card also has a thin line around it. The broken-page card has the same shadow and no border.
+- **Cards over the page** (Share, Discard, Sign out): the page behind darkened by 30% and blurred slightly, no border, a soft two-layer shadow. In dark mode the card also has a thin line around it. The broken-page card and the (i) card on the dashboard have the same shadow and line.
 - **Fields.** A focused field shows a thin blue line only.
 - **Touch screens.** Text in a field is at least 16 px, so iPhone Safari does not zoom in when it is tapped. Changes on hover show only with a mouse, so they do not stick after a tap. Small text buttons get a tap area about 44 px tall around them, with the same look. On a phone the S4 / S6 question squares are 40 px.
 - **Light and dark.** Dark mode is the same notebook in warm pencil graphite: dark but never near black (the desk a dark warm grey, paper one step lighter, cream-white text), with the same blue, red pen and highlighters made lighter. In dark mode the highlighter under "bee" in the Notebee name is a full yellow stroke under the letters, not over them.

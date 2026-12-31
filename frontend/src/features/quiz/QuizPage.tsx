@@ -16,7 +16,8 @@ export function QuizPage() {
   const { run, answersSoFar, loading, restarting, kind, error, changeKind, restart } = useQuizRun(id, ready);
 
   if (lesson.isPending) return <Loading />;
-  if (lesson.isError) return <LessonLoadError error={lesson.error} onRetry={() => lesson.refetch()} />;
+  // Not on "isError": a failed refetch, such as after sharing is turned off, leaves an open run alone.
+  if (!lesson.data) return <LessonLoadError error={lesson.error} onRetry={() => lesson.refetch()} />;
 
   const title = (
     <QuizTitle title={lesson.data.title} label={`Quiz: ${lesson.data.title}`}>
