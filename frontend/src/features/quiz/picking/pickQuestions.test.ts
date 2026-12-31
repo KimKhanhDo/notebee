@@ -43,7 +43,6 @@ describe("pickQuestions", () => {
       [50, 50],
     ]) {
       const { vocabIds, questions } = bank(n);
-      // No word gets one more question before every word has as many as it.
       const fewest = Math.floor(total / n);
       const expected = vocabIds.map((_, i) => (i < n - (total % n) ? fewest : fewest + 1));
       for (const seed of SEEDS) {
@@ -68,10 +67,10 @@ describe("pickQuestions", () => {
   it("mixed: a new or missed word gets 2 choice questions and 1 typed, a word going well 2 typed and 1 choice", () => {
     const { vocabIds, questions } = bank(4);
     const attempts = [
-      // w2: the latest answer is wrong, so it is missed. w1 is new.
+      // w1 is new, w2 missed.
       answer("w2", "MCQ_FILL", true),
       answer("w2", "FILL_TYPING", false),
-      // w3: the latest answer is right, so it is going well, though it is still on the mistake list.
+      // w3 and w4 are going well, though w3 is still on the mistake list.
       answer("w3", "FILL_TYPING", false),
       answer("w3", "MCQ_FILL", true),
       answer("w4", "MCQ_FILL", true),
@@ -97,7 +96,7 @@ describe("pickQuestions", () => {
     const goingWell = vocabIds.slice(15);
     const attempts = [
       ...missed.map((v) => answer(v, "MCQ_FILL", false)),
-      // Within the typed group, the type last got wrong still comes first (rule 1).
+      // Rule 1 within the typed group.
       answer("w16", "NATIVE_TO_EN_TYPING", false),
       ...goingWell.map((v) => answer(v, "MCQ_FILL", true)),
     ];
@@ -137,21 +136,25 @@ describe("pickQuestions", () => {
     }
   });
 
-  it("takes what there is when a word has fewer types than the kind asks for", () => {
+  it("takes what there is when a word has fewer types than asked, and replaces no skipped group", () => {
     const questions = [q("w1", "MCQ_FILL"), q("w1", "EN_TO_NATIVE"), q("w2", "MCQ_FILL"), q("w2", "EN_TO_NATIVE")];
     for (const kind of ["MULTIPLE_CHOICE", "MIXED"] as const) {
       const run = pickQuestions({ vocabIds: ["w1", "w2"], questions, attempts: [], kind, random: seeded(4) });
       expect(run.map((x) => x.id).sort()).toEqual(questions.map((x) => x.id).sort());
     }
+    // In Mixed, w2 going well asks for typed, choice, typed: only the choice can be filled.
+    const attempts = [answer("w2", "MCQ_FILL", true)];
+    const run = pickQuestions({ vocabIds: ["w1", "w2"], questions, attempts, kind: "MIXED", random: seeded(4) });
+    expect([countOf(run, "w1"), countOf(run, "w2")]).toEqual([2, 1]);
   });
 
   it("rule 1: a type whose most recent answer was wrong is always picked", () => {
     const { vocabIds, questions } = bank(3);
     const attempts = [
       answer("w1", "CONTEXT_MEANING", true),
-      answer("w1", "CONTEXT_MEANING", false), // latest is wrong
+      answer("w1", "CONTEXT_MEANING", false),
       answer("w2", "MCQ_SITUATION", false),
-      answer("w2", "MCQ_SITUATION", true), // latest is right: no priority
+      answer("w2", "MCQ_SITUATION", true),
     ];
     let w2SituationCount = 0;
     for (const seed of SEEDS) {
@@ -186,7 +189,7 @@ describe("pickQuestions", () => {
     const { vocabIds, questions } = bank(2);
     // w1 was edited and its questions made again: the bank holds only new ids.
     const remade = questions.map((x) => (x.vocabId === "w1" ? { ...x, id: `${x.id}:new` } : x));
-    const attempts = [answer("w1", "MCQ_FILL", false)]; // answered on the old question
+    const attempts = [answer("w1", "MCQ_FILL", false)];
     for (const seed of SEEDS) {
       const run = pickQuestions({
         vocabIds,

@@ -8,7 +8,6 @@ import { shuffled } from "./shuffle";
 // A word's types still to ask, with the questions of each.
 export type TypeBank = Map<QuestionType, Question[]>;
 
-// The group of each of a word's first questions, in order.
 export function groupOrder(kind: QuizMode, goingWell: boolean): QuestionType[][] {
   if (kind === "MULTIPLE_CHOICE") return [CHOICE_TYPES, CHOICE_TYPES, CHOICE_TYPES];
   if (kind === "FILL_IN") return [FILL_IN_TYPES, FILL_IN_TYPES];
@@ -29,7 +28,6 @@ export function bankByWord(vocabIds: string[], questions: Question[], kind: Quiz
   return bank;
 }
 
-// Takes the questions of one run off the words' banks, a type at a time.
 export function questionTaker(rank: Rank, random: () => number) {
   const used = new Map<QuestionType, number>();
   return (vocabId: string, own: TypeBank, group: QuestionType[]): Question | undefined => {
@@ -50,7 +48,7 @@ export function byWord(questions: Question[]) {
   return words;
 }
 
-// About a new or missed word, the typed questions come last. Each word keeps its places in the run.
+// Each word keeps its places in the run.
 export function typedLast(run: Question[], isGoingWell: (vocabId: string) => boolean): Question[] {
   const words = byWord(run);
   for (const [vocabId, own] of words)

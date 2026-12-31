@@ -3,13 +3,11 @@ import type { Question } from "../../../types";
 import { shuffle } from "./shuffle";
 import { byWord } from "./wordTypes";
 
-// How far apart two questions about the same word stand (screens.md, "How questions are picked").
+// Places between two questions about the same word: screens.md, "How questions are picked".
 const GAP = 3;
 
 type Counts = Map<string, number>; // questions still to place, by word
 
-// Random order with questions about the same word GAP apart. When the words are too few for that,
-// never next to each other if that can be avoided, and GAP apart as often as possible.
 export function spreadOut(questions: Question[], random: () => number): Question[] {
   const left = byWord(shuffle([...questions], random));
   const counts: Counts = new Map([...left].map(([word, own]) => [word, own.length]));
@@ -17,8 +15,6 @@ export function spreadOut(questions: Question[], random: () => number): Question
   return words.map((word) => mustExist(left.get(word)?.pop()));
 }
 
-// At each step, a random word not in the last GAP - 1 places, in proportion to how many questions it
-// has left, but only one after which the rest can still be kept apart.
 function randomOrderApart(counts: Counts, random: () => number): string[] {
   const placed: string[] = [];
   for (let left = counts; left.size;) {
@@ -43,7 +39,6 @@ function keepsApart(counts: Counts, placed: string[]): boolean {
   return order.every((w, i) => i < placed.length || !order.slice(Math.max(0, i - GAP + 1), i).includes(w));
 }
 
-// The words to follow `placed`, with nothing left to chance.
 function layOut(counts: Counts, placed: string[]): string[] {
   const order = [...placed];
   for (let left = counts; left.size;) {
@@ -77,7 +72,7 @@ function oneLess(counts: Counts, word: string): Counts {
   return rest;
 }
 
-// A word chosen in proportion to how many questions it has left, so every question is equally likely next.
+// By how many questions each word has left, so that every question is equally likely next.
 function pickWeighted(words: string[], left: Counts, random: () => number): string {
   const count = (w: string) => mustExist(left.get(w));
   const total = words.reduce((n, w) => n + count(w), 0);

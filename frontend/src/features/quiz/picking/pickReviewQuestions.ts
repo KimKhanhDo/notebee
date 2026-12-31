@@ -30,7 +30,7 @@ export function pickReviewQuestions({
   const { rank, lastSeen, isGoingWell } = readHistory(attempts);
   const bank = bankByWord(vocabIds, questions, kind);
   const words = orderWords(vocabIds, bank, mistakeIds, lastSeen, random).slice(0, size);
-  // With a word for every question, each word gets 1, so the typed ones are shared out over the words.
+  // One question for each word.
   const typed = words.length === size ? wordsToType(words, isGoingWell, random) : undefined;
   const groupsOf = (vocabId: string) => {
     if (!typed) return groupOrder(kind, isGoingWell(vocabId));
@@ -39,12 +39,10 @@ export function pickReviewQuestions({
 
   const take = questionTaker(rank, random);
   const picked: Question[] = [];
-  // Each round gives every word one more question, until the run is full.
   for (let round = 0, added = true; added && picked.length < size; round++) {
     added = false;
     for (const { vocabId, own } of words) {
       if (picked.length === size) break;
-      // Any type left, when the word has none of the group.
       const question = take(vocabId, own, groupsOf(vocabId)[round] ?? []) ?? take(vocabId, own, [...own.keys()]);
       if (!question) continue;
       picked.push(question);
@@ -55,7 +53,6 @@ export function pickReviewQuestions({
   return typedLast(spreadOut(picked, random), isGoingWell);
 }
 
-// Mistake list first, then the oldest latest answer (never answered counts as oldest), then random.
 function orderWords(
   vocabIds: string[],
   bank: Map<string, TypeBank>,
@@ -74,7 +71,6 @@ function orderWords(
     .sort((a, b) => a.mistake - b.mistake || a.seen - b.seen || a.tie - b.tie);
 }
 
-// 2 in 3 of the words going well that have a typed question.
 function wordsToType(
   words: { vocabId: string; own: TypeBank }[],
   isGoingWell: (vocabId: string) => boolean,

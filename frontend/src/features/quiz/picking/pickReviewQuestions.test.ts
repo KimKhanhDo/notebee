@@ -194,6 +194,24 @@ describe("pickReviewQuestions", () => {
     expect(firstWordTyped).toEqual(new Set([true, false]));
   });
 
+  it("mixed: words going well with no typed question are left out of the two thirds", () => {
+    const { vocabIds, questions, attempts } = studied(30);
+    const choiceOnly = vocabIds.slice(0, 12);
+    const bankWithout = questions.filter((x) => !(choiceOnly.includes(x.vocabId) && isTypedType(x.type)));
+    for (const seed of SEEDS) {
+      const run = pickReviewQuestions({
+        vocabIds,
+        mistakeIds: [],
+        questions: bankWithout,
+        attempts,
+        kind: "MIXED",
+        random: seeded(seed),
+      });
+      expect(run).toHaveLength(30);
+      expect(typedCount(run)).toBe(12); // two thirds of the other 18
+    }
+  });
+
   it("mixed, fewer than 30 words: a word's groups come in the same order as in a lesson quiz", () => {
     const { vocabIds, questions } = bank(10);
     const goingWell = vocabIds.slice(0, 5);
@@ -211,7 +229,7 @@ describe("pickReviewQuestions", () => {
           random: seeded(seed),
         });
         for (const v of vocabIds) {
-          // New: choice, choice, typed. Going well: typed, choice, typed.
+          // screens.md, "In a lesson quiz (S4)".
           const typed = goingWell.includes(v) ? size / 10 - 1 : size / 10 - 2;
           expect(typesOf(run, v).filter(isTypedType)).toHaveLength(typed);
         }
@@ -306,7 +324,7 @@ describe("pickReviewQuestions", () => {
         expect(new Set(typesOf(run, v)).size).toBe(3);
       }
     }
-    // In Mixed, a word's 4th and 5th questions are of any type it has left.
+    // 7 words: some are asked a 4th and a 5th time.
     const mixed = pickReviewQuestions({ ...bank(7), mistakeIds: [], attempts: [], kind: "MIXED", random: seeded(1) });
     expect(new Set(mixed.map((x) => x.id)).size).toBe(30);
   });

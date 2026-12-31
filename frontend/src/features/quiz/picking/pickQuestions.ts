@@ -30,7 +30,6 @@ export function pickQuestions({ vocabIds, questions, attempts, kind, random = Ma
   return typedLast(spreadOut(picked, random), isGoingWell);
 }
 
-// A group is left out when the word has no type of it left for that place.
 function groupsItCanFill(own: TypeBank, order: QuestionType[][]) {
   return order.filter((group, i) => {
     const before = order.slice(0, i).filter((g) => g === group).length;
@@ -38,7 +37,6 @@ function groupsItCanFill(own: TypeBank, order: QuestionType[][]) {
   });
 }
 
-// Every word 1, then a second and a third while the run is short of RUN_SIZE.
 function questionsPerWord(
   words: { vocabId: string; groups: unknown[] }[],
   isMissed: (vocabId: string) => boolean,

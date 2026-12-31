@@ -1,4 +1,3 @@
-// Made-up question banks and answers for the two picking tests.
 import { CHOICE_TYPES, FILL_IN_TYPES } from "../constants/questionTypes";
 import type { AnswerRecord } from "../features/quiz/picking/history";
 import type { Question, QuestionType } from "../types";
@@ -25,7 +24,6 @@ export const q = (vocabId: string, type: QuestionType, stale = false): Question 
   createdAt: "2026-11-20T00:00:00Z",
 });
 
-// n words, each with one question of every type.
 export function bank(n: number) {
   const vocabIds = Array.from({ length: n }, (_, i) => `w${i + 1}`);
   return { vocabIds, questions: vocabIds.flatMap((v) => ALL_TYPES.map((t) => q(v, t))) };
@@ -45,8 +43,7 @@ export const countOf = (qs: Question[], vocabId: string) => typesOf(qs, vocabId)
 export const isTypedType = (type: QuestionType) => FILL_IN_TYPES.includes(type);
 export const typedCount = (qs: Question[]) => qs.filter((x) => isTypedType(x.type)).length;
 
-// The distances between one question about a word and the next one about it, over the whole run.
-function gaps(qs: Question[]): number[] {
+function sameWordGaps(qs: Question[]): number[] {
   const last = new Map<string, number>();
   return qs.flatMap((x, i) => {
     const before = last.get(x.vocabId);
@@ -56,5 +53,6 @@ function gaps(qs: Question[]): number[] {
 }
 
 // Infinity when no word repeats.
-export const minGap = (qs: Question[]) => Math.min(...gaps(qs));
-export const pairsCloserThan = (qs: Question[], distance: number) => gaps(qs).filter((g) => g < distance).length;
+export const minGap = (qs: Question[]) => Math.min(...sameWordGaps(qs));
+export const pairsCloserThan = (qs: Question[], distance: number) =>
+  sameWordGaps(qs).filter((g) => g < distance).length;

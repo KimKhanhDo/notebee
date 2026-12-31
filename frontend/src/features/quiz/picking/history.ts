@@ -1,6 +1,6 @@
 import type { Attempt, QuestionType } from "../../../types";
 
-// By word and question type, so that history survives a word being edited and its questions made again.
+// By word and type, not by question: screens.md, "How questions are picked".
 export type AnswerRecord = Pick<Attempt, "vocabId" | "questionType" | "correct" | "answeredAt">;
 
 // Lower is asked first.
@@ -39,7 +39,6 @@ export function readHistory(attempts: AnswerRecord[]) {
   };
 }
 
-// Last answer wrong first, then never answered, least used in this run, random.
 export function sortTypes(
   vocabId: string,
   types: QuestionType[],
