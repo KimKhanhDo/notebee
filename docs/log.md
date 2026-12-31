@@ -14,8 +14,13 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **For Screens 8:** the "Works" tag shows for every saved key. The API does not say when a saved key has stopped working.
   - **Learned:** Kim approved mock-ups of several new screens on 27/12 (Settings, the free lessons on S2, sharing, a friend's link). They are in the folder of the old project, `.impeccable/mocks/phase0/`, not in this one.
   - **Learned:** all 4 README pictures show the sidebar or the phone bar, so a change to either means taking them again.
-- **Next:** Screens 4, the free lessons on S2. Explain it to Kim and wait for a yes.
-- **Waiting for Kim:** the words for a PDF over 10 MB (Screens 4).
+- **Done:** Screens 4. Add lesson says how many free lessons are left and stops "Create lesson" when none is; a text, list, page or PDF that is too long, and a PDF over 10 MB, each get a note. Checked in Chrome at 1280 and 390 px, light and dark, against the mock-ups; not in Safari or on an iPhone.
+  - **Decided:** Kim agreed the words for a PDF over 10 MB, and the fixed-width font for the AI key. Both are in screens.md.
+  - **For Screens 8:** the blue note is `KeyNote` in `features/lesson-form/`. While the monthly budget is used up, S2 still counts free lessons and shows a red note after "Create lesson".
+- **Next:** Screens 5, sharing a lesson. Explain it to Kim and wait for a yes.
+- **Waiting for Kim:**
+  - "Add my key" on S2 leaves the page, so what was typed there is lost, also a long text just pasted. Should the form be kept?
+  - The English a learner reads on S3 is in Be Vietnam Pro, but "Type" in screens.md names only Nunito and Itim. Add it there?
 
 ## 30/12/2026
 

@@ -12,11 +12,11 @@
     "jsx-a11y": {
       "components": { "TextInput": "input", "TextArea": "textarea", "SelectBox": "select" }
     },
-    // Classes are also kept in upper-case constants. The four names left out hold other text.
+    // Classes are also kept in upper-case constants. The names left out hold other text.
     "tailwindcss": {
       "entryPoint": "src/styles/index.css",
-      "variablePatterns": ["^(?!(PATHS|MEANINGS|FILTERS_ID|RING)$)[A-Z][A-Z_]*$"],
-      "lookupTablePatterns": ["^(?!(PATHS|MEANINGS|FILTERS_ID|RING)$)[A-Z][A-Z_]*$"]
+      "variablePatterns": ["^(?!(PATHS|MEANINGS|FILTERS_ID|RING|NOTES|WHAT_TO_DO)$)[A-Z][A-Z_]*$"],
+      "lookupTablePatterns": ["^(?!(PATHS|MEANINGS|FILTERS_ID|RING|NOTES|WHAT_TO_DO)$)[A-Z][A-Z_]*$"]
     }
   },
   "options": {

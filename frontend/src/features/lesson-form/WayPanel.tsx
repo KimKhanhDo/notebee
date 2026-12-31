@@ -1,24 +1,26 @@
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { TextArea } from "../../components/TextFields";
+import { MAX_TEXT_LENGTH, MAX_WORD_LIST } from "../../constants/limits";
 import { counted } from "../../lib/format";
 import { mustExist } from "../../lib/mustExist";
 import { countWords, wordList, type TranscriptDraft } from "./create";
 import { RequiredStar } from "../../components/Field";
 import { PdfDrop } from "./PdfDrop";
+import type { TooLong } from "./tooLong";
 import { panelId, tabId, WAYS } from "./ways";
 
 const NAME = "text-[1.05rem] font-black";
-const COUNT = "mt-1 text-right text-[0.8rem] font-semibold text-ink-soft";
 
 interface Props {
   id: string;
   transcript: TranscriptDraft;
+  tooLong?: TooLong;
   onChange: (transcript: TranscriptDraft) => void;
   onUseLink: () => void;
 }
 
-export function WayPanel({ id, transcript, onChange, onUseLink }: Props) {
+export function WayPanel({ id, transcript, tooLong, onChange, onUseLink }: Props) {
   const set = (changes: Partial<TranscriptDraft>) => onChange({ ...transcript, ...changes });
   const way = mustExist(WAYS.find((w) => w.value === transcript.tab));
   const words = wordList(transcript.words).length;
@@ -58,7 +60,11 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: Props) {
           value={transcript.text}
           onChange={(e) => set({ text: e.target.value })}
         />
-        <p className={COUNT}>{counted(countWords(transcript.text), "word")}</p>
+        <Count over={tooLong === "TEXT"}>
+          {tooLong === "TEXT"
+            ? outOf(transcript.text.trim().length, MAX_TEXT_LENGTH, "characters")
+            : counted(countWords(transcript.text), "word")}
+        </Count>
       </div>
 
       <div hidden={transcript.tab !== "PDF"}>
@@ -74,8 +80,19 @@ export function WayPanel({ id, transcript, onChange, onUseLink }: Props) {
           value={transcript.words}
           onChange={(e) => set({ words: e.target.value })}
         />
-        <p className={COUNT}>{counted(words, "word")}</p>
+        <Count over={tooLong === "WORDS"}>
+          {tooLong === "WORDS" ? outOf(words, MAX_WORD_LIST, "words") : counted(words, "word")}
+        </Count>
       </div>
     </div>
   );
+}
+
+function outOf(count: number, limit: number, unit: string): string {
+  return `${count.toLocaleString("en-AU")} of ${limit.toLocaleString("en-AU")} ${unit}`;
+}
+
+function Count({ over, children }: { over: boolean; children: string }) {
+  const look = over ? "font-extrabold text-blue-ink tabular-nums" : "font-semibold text-ink-soft";
+  return <p className={`mt-1 text-right text-[0.8rem] ${look}`}>{children}</p>;
 }

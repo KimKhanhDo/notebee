@@ -11,7 +11,7 @@ interface Props {
   id: string; // shared with WayPanel
   transcript: TranscriptDraft;
   onChoose: (way: OtherWay) => void;
-  nudge: boolean; // after "Could not read this page": outline the two ways it names
+  nudge: OtherWay[]; // the ways a message about the link points to, to outline
 }
 
 export function OtherWayCards({ id, transcript, onChoose, nudge }: Props) {
@@ -45,7 +45,7 @@ export function OtherWayCards({ id, transcript, onChoose, nudge }: Props) {
       >
         {WAYS.map((w, i) => {
           const selected = chosen === w.value;
-          const nudged = nudge && !chosen && w.value !== "NONE";
+          const nudged = !chosen && nudge.includes(w.value);
           const look = selected ? SELECTED : nudged ? NUDGED : PALER;
           return (
             <button
