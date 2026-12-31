@@ -74,7 +74,7 @@ export function dashboard(db: MockDb, userId: string, timeZone: string, nowMs = 
   return {
     streak: streak(finishes(db, userId), timeZone, nowMs),
     studiedLessons: db.lessons.filter((l) => hasFinishedRun(db, l, userId)).length,
-    learnedWords: [...learnedWords(answers)].filter((id) => words.has(id)).length,
+    learnedWords: [...learnedWords(answers, timeZone)].filter((id) => words.has(id)).length,
     mistakeListSize: reviewWordCounts(db, userId).MY_MISTAKES,
     mistakeWords: mistakeWords(db, userId),
     continueLesson: lessonToContinue(db, userId),

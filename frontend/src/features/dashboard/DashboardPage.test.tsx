@@ -102,7 +102,7 @@ describe("S5 Dashboard", () => {
     for (const a of db.attempts)
       if (a.sessionId === "ses_001_01") a.answeredAt = new Date(Date.parse(a.answeredAt) + shift).toISOString();
     await open({ db });
-    // Kim's fixture runs: 1 finished lesson, 3 words wrong, none right twice in a row yet.
+    // Kim's fixture runs: 1 finished lesson, 3 words wrong, none right on 2 different days yet.
     expect(regionText("Streak")).toMatch(/1 day in a row!/);
     expect(stat("Studied lessons")).toBe("1");
     expect(stat("Learned words")).toBe("0");
@@ -159,7 +159,7 @@ describe("S5 Dashboard", () => {
     await user.click(info);
     expect(info.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText(/lessons where you finished at least one quiz/)).toBeTruthy();
-    expect(screen.getByText(/words you got right the last 2 times/)).toBeTruthy();
+    expect(screen.getByText(/words you got right on 2 different days, at least once by typing\./)).toBeTruthy();
     await user.keyboard("{Escape}");
     expect(info.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(info);

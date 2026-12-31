@@ -4,7 +4,7 @@ import { useOutside } from "../../components/useOutside";
 
 const MEANINGS: [string, string][] = [
   ["Studied lessons", "lessons where you finished at least one quiz. Reviews don't count."],
-  ["Learned words", "words you got right the last 2 times."],
+  ["Learned words", "words you got right on 2 different days, at least once by typing."],
   ["Answers, last 7 days", "how many questions you answered each day, today included."],
 ];
 

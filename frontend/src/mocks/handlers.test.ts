@@ -3,8 +3,7 @@ import { api } from "../api/client";
 import { GOOGLE_CODE } from "../api/googleCode";
 import { ApiError } from "../api/http";
 import { HTTP_STATUS } from "../constants/http";
-import type { CreateLessonRequest, QuizMode, QuizRun } from "../types";
-import { CHOICE_TYPES, FILL_IN_TYPES } from "../features/quiz/modes";
+import type { CreateLessonRequest, QuestionType, QuizMode, QuizRun } from "../types";
 import { createDb, FRIEND, KIM, NEWCOMER, type MockDb } from "./db";
 import { fixtures } from "./fixtures";
 import { startMockServer } from "../test/server";
@@ -47,16 +46,6 @@ describe("GET /api/lessons", () => {
 });
 
 describe("quiz", () => {
-  it("Mixed gives each word 1 fill-in and 2 multiple-choice questions", async () => {
-    const lesson = await api.getLesson(DIALOGUE);
-    const qs = await draw(DIALOGUE, "MIXED");
-    for (const v of lesson.vocab) {
-      const types = qs.filter((q) => q.vocabId === v.id).map((q) => q.type);
-      expect(types.filter((t) => FILL_IN_TYPES.includes(t))).toHaveLength(1);
-      expect(types.filter((t) => CHOICE_TYPES.includes(t))).toHaveLength(2);
-    }
-  });
-
   it("a type answered wrong last time comes back in the next run", async () => {
     // The fixture run answered q_001_03_mf (MCQ_FILL for word 3) wrong.
     for (let i = 0; i < 5; i++)
@@ -111,7 +100,8 @@ describe("quiz", () => {
     expect(res.lesson.status).toBe("READY");
     expect(res.generatedVocabIds).toHaveLength(17);
     const qs = await draw(READING, "MULTIPLE_CHOICE");
-    expect(qs).toHaveLength(17 * 3);
+    expect(qs).toHaveLength(30);
+    expect(new Set(qs.map((q) => q.vocabId)).size).toBe(17);
     for (const q of qs) if (q.options) expect(q.options).toContain(q.answer);
   });
 
@@ -960,13 +950,21 @@ describe("dashboard", () => {
   afterEach(() => vi.useRealTimers());
 
   let n = 0;
-  const answerAt = (answeredAt: string, { vocabId = "voc_001_01", correct = true, sessionId = "ses_x" } = {}) =>
+  const answerAt = (
+    answeredAt: string,
+    {
+      vocabId = "voc_001_01",
+      correct = true,
+      sessionId = "ses_x",
+      questionType = "EN_TO_NATIVE",
+    }: { vocabId?: string; correct?: boolean; sessionId?: string; questionType?: QuestionType } = {},
+  ) =>
     db.attempts.push({
       id: `att_x_${n++}`,
       sessionId,
       questionId: "q_x",
       vocabId,
-      questionType: "EN_TO_NATIVE",
+      questionType,
       userAnswer: "",
       correct,
       userId: db.signedInId!,
@@ -1069,13 +1067,11 @@ describe("dashboard", () => {
     expect((await api.dashboard(SYDNEY)).studiedLessons).toBe(1);
   });
 
-  it("learned words need their latest 2 answers right", async () => {
-    // voc_001_01 was answered right once in the fixture run.
-    expect((await api.dashboard(SYDNEY)).learnedWords).toBe(0);
-    answerAt("2026-12-01T01:00:00Z", { vocabId: "voc_001_01" });
+  it("counts a word as learned by the days on the learner's clock (S5-AC4)", async () => {
+    // Kim's fixture run typed voc_001_01 at 20:11 on 21 Nov in Sydney. This choice is the same day in UTC.
+    answerAt("2026-11-21T14:00:00Z"); // 01:00 on 22 Nov in Sydney
     expect((await api.dashboard(SYDNEY)).learnedWords).toBe(1);
-    answerAt("2026-12-02T01:00:00Z", { vocabId: "voc_001_01", correct: false });
-    expect((await api.dashboard(SYDNEY)).learnedWords).toBe(0);
+    expect((await api.dashboard("UTC")).learnedWords).toBe(0);
   });
 
   it("Continue is the lesson with the most recent unfinished quiz run, with its last score", async () => {
@@ -1157,8 +1153,8 @@ describe("dashboard", () => {
     const run = await api.startQuiz(NO_TRANSCRIPT, "MULTIPLE_CHOICE");
     await answerIn(run, run.questions[0].id, false);
     for (const q of run.questions.slice(1)) await answerIn(run, q.id);
-    answerAt("2026-12-02T01:00:00Z", { vocabId: "voc_001_01" });
-    answerAt("2026-12-02T02:00:00Z", { vocabId: "voc_001_01" });
+    answerAt("2026-12-01T01:00:00Z", { questionType: "FILL_TYPING" }); // voc_001_01, learned by the friend
+    answerAt("2026-12-02T01:00:00Z");
     const friend = await api.dashboard(SYDNEY);
     expect(friend).toMatchObject({ streak: 1, studiedLessons: 1, totalAnswers: run.questions.length + 2 });
     expect(friend.learnedWords).toBeGreaterThan(0);

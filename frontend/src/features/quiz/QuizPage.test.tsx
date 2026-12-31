@@ -105,12 +105,13 @@ describe("S4 Quiz", () => {
 });
 
 describe("S4 Quiz, Mixed", () => {
-  it("gives each word 1 typed question and 2 with options", async () => {
+  it("asks for more typing on the words the learner last got right", async () => {
     await start(DIALOGUE);
     expect(cards()).toHaveLength(30);
     expect(progress()).toBe("0 of 30 answered");
     const typed = cards().filter((c) => within(c).queryByRole("textbox", { name: "Your answer" }));
-    expect(typed).toHaveLength(10);
+    // Kim's fixture run: 7 words right (2 typed questions each), 3 wrong (1 each).
+    expect(typed).toHaveLength(17);
     for (const card of cards().filter((c) => !typed.includes(c)))
       expect(within(card).getAllByRole("button", { name: (n) => n !== "Hint" })).toHaveLength(4);
   });

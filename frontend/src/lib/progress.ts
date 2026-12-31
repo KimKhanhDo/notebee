@@ -1,8 +1,9 @@
+import { FILL_IN_TYPES } from "../constants/questionTypes";
 import type { Attempt, DayAnswers } from "../types";
 
 export type WordAnswer = Pick<Attempt, "vocabId" | "correct" | "answeredAt">;
 
-const inTimeOrder = (answers: WordAnswer[]) =>
+const inTimeOrder = <A extends WordAnswer>(answers: A[]) =>
   [...answers].sort((a, b) => Date.parse(a.answeredAt) - Date.parse(b.answeredAt));
 
 // Pass one learner's answers only.
@@ -20,12 +21,17 @@ export function mistakeList(answers: WordAnswer[]): Set<string> {
   return new Set(rightInARow.keys());
 }
 
-// The old rule, not the glossary's: api-contract.md, "Changing the contract".
 // Pass one learner's answers only.
-export function learnedWords(answers: WordAnswer[]): Set<string> {
-  const latest = new Map<string, boolean[]>();
-  for (const a of inTimeOrder(answers)) latest.set(a.vocabId, [...(latest.get(a.vocabId) ?? []), a.correct].slice(-2));
-  return new Set([...latest].filter(([, marks]) => marks.length === 2 && marks.every(Boolean)).map(([id]) => id));
+export function learnedWords(answers: (WordAnswer & Pick<Attempt, "questionType">)[], timeZone: string): Set<string> {
+  const rightSinceWrong = new Map<string, typeof answers>();
+  for (const a of inTimeOrder(answers))
+    rightSinceWrong.set(a.vocabId, a.correct ? [...(rightSinceWrong.get(a.vocabId) ?? []), a] : []);
+  const learned = [...rightSinceWrong].filter(
+    ([, right]) =>
+      right.some((a) => FILL_IN_TYPES.includes(a.questionType)) &&
+      new Set(right.map((a) => dayOf(a.answeredAt, timeZone))).size >= 2,
+  );
+  return new Set(learned.map(([vocabId]) => vocabId));
 }
 
 // "2026-12-03". Built from parts, so no locale's date format is relied on.
