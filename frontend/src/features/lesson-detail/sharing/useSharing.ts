@@ -5,7 +5,7 @@ import type { Lesson } from "../../../types";
 
 export type Sharing = ReturnType<typeof useSharing>;
 
-export function useSharing(lesson: Lesson) {
+export function useSharing(lesson: Lesson, onFailure: () => void) {
   const qc = useQueryClient();
   const change = useMutation({
     mutationFn: async (turnOn: boolean) => {
@@ -25,7 +25,7 @@ export function useSharing(lesson: Lesson) {
       ? `Could not turn sharing ${change.variables ? "on" : "off"}: ${change.error.message}`
       : undefined,
     toggle: () => {
-      if (!change.isPending) change.mutate(!on);
+      if (!change.isPending) change.mutate(!on, { onError: onFailure });
     },
     // Only a failure: "reset()" while saving would drop the request's state too.
     forgetError: () => {

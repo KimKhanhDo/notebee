@@ -306,16 +306,21 @@ describe("S3 Lesson detail, sharing", () => {
   }
 
   // Keeps the request waiting until release() is called, then lets the mock API answer it.
+  // With an answer of its own it takes one request only, so that the next one reaches the mock API.
   function hold(method: "put" | "delete", answer?: () => Response) {
     let release = () => {};
     const gate = new Promise<void>((resolve) => (release = resolve));
     const seen = { requests: 0 };
     server.use(
-      http[method](`${origin}/api/lessons/les_001/share`, async () => {
-        seen.requests += 1;
-        await gate;
-        return answer?.();
-      }),
+      http[method](
+        `${origin}/api/lessons/les_001/share`,
+        async () => {
+          seen.requests += 1;
+          await gate;
+          return answer?.();
+        },
+        { once: !!answer },
+      ),
     );
     return { seen, release: () => release() };
   }
@@ -481,6 +486,27 @@ describe("S3 Lesson detail, sharing", () => {
     await user.click(screen.getByRole("button", { name: "Share" }));
     expect(within(card()).queryByRole("alert")).toBeNull();
     expect(toggle().checked).toBe(true);
+  });
+
+  it("keeps a card that a failure opened through the next try, until the owner closes it", async () => {
+    const { user } = await openCard();
+    const first = hold("put", serverDown);
+    await user.click(toggle());
+    await user.keyboard("{Escape}");
+    first.release();
+    await screen.findByRole("dialog", { name: "Share this lesson" });
+
+    const retry = hold("put");
+    await user.click(toggle());
+    await waitFor(() => expect(retry.seen.requests).toBe(1));
+    expect(toggle().checked).toBe(true); // the card is still there while saving
+
+    retry.release();
+    await waitFor(() => expect(reachable(copyButton())).toBe(true));
+    expect(card()).toBeTruthy();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("still shows a change being saved after closing and opening again, and stays closed when it works", async () => {

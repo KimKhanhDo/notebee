@@ -24,13 +24,12 @@ interface Props {
 export function LessonButtons({ lesson, generate, generating, onEdit }: Props) {
   const owner = lesson.canEdit;
   // Held here, not in the card, so that a request and its failure outlive a closed card.
-  const sharing = useSharing(lesson);
-  const [shareAsked, setShareAsked] = useState(false);
-  const shareOpen = shareAsked || sharing.error !== undefined; // a failure opens the card again
+  const [shareOpen, setShareOpen] = useState(false);
+  const sharing = useSharing(lesson, () => setShareOpen(true)); // a failure opens the card again
   const shareButton = useRef<HTMLButtonElement>(null);
 
   function closeSharing() {
-    setShareAsked(false);
+    setShareOpen(false);
     sharing.forgetError();
     shareButton.current?.focus();
   }
@@ -44,7 +43,7 @@ export function LessonButtons({ lesson, generate, generating, onEdit }: Props) {
               <Icon name="edit" />
               Edit
             </Button>
-            <Button variant="quiet" className={OWNER_BUTTON} onClick={() => setShareAsked(true)} ref={shareButton}>
+            <Button variant="quiet" className={OWNER_BUTTON} onClick={() => setShareOpen(true)} ref={shareButton}>
               <Icon name="link" />
               Share
             </Button>
