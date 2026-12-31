@@ -13,6 +13,7 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **For Screens 4:** the own key and the free lessons left are in `useAiUsage` (`api/queries.ts`). Making a lesson has to refresh it, which nothing does yet. On S2 on a phone no item of the bar is marked.
   - **For Screens 8:** the "Works" tag shows for every saved key. The API does not say when a saved key has stopped working.
   - **Learned:** Kim approved mock-ups of several new screens on 27/12 (Settings, the free lessons on S2, sharing, a friend's link). They are in the folder of the old project, `.impeccable/mocks/phase0/`, not in this one.
+  - **Learned:** all 4 README pictures show the sidebar or the phone bar, so a change to either means taking them again.
 - **Next:** Screens 4, the free lessons on S2. Explain it to Kim and wait for a yes.
 - **Waiting for Kim:** the words for a PDF over 10 MB (Screens 4).
 
