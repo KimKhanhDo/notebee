@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AiUsage } from "../../types";
 import { emptyTranscript, type TranscriptDraft } from "./create";
-import { contentOf, tooLong } from "./tooLong";
+import { contentOf, tooLong, waysInstead } from "./tooLong";
 
 const free: AiUsage = {
   freeLessonsPerDay: 2,
@@ -77,5 +77,14 @@ describe("tooLong", () => {
     expect(tooLong(draft, ownKey, refused)).toBeUndefined();
     // The same name and size, but chosen again: another file.
     expect(tooLong(upload(pdfOf(100)), free, refused)).toBeUndefined();
+  });
+});
+
+describe("waysInstead", () => {
+  it("names Transcript for a long page, and Upload PDF too for a page that cannot be read (S2-AC13)", () => {
+    expect(waysInstead(undefined, "PAGE")).toEqual(["PASTE"]);
+    expect(waysInstead(true, undefined)).toEqual(["PASTE", "PDF"]);
+    expect(waysInstead(undefined, "TEXT")).toEqual([]);
+    expect(waysInstead(undefined, undefined)).toEqual([]);
   });
 });

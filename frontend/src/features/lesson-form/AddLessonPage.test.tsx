@@ -243,9 +243,7 @@ describe("S2 Add lesson, other ways", () => {
     expect(screen.queryByRole("textbox", { name: "Transcript" })).toBeNull();
     expect(createButton().disabled).toBe(true);
 
-    // Node's File, because Node's fetch (used under jsdom) cannot send jsdom's File; a browser sends either.
-    const pdf = new NodeFile(["%PDF-1.4"], "faces.pdf", { type: "application/pdf" }) as unknown as File;
-    await user.upload(screen.getByLabelText("PDF file"), pdf);
+    await user.upload(screen.getByLabelText("PDF file"), pdfFile("faces.pdf"));
     expect(screen.getByText("faces.pdf")).toBeTruthy();
     await user.click(createButton());
     await screen.findByText("Lesson page");
@@ -260,8 +258,7 @@ describe("S2 Add lesson, other ways", () => {
     await fillInfo(user);
     await otherWays(user);
     await user.click(screen.getByRole("tab", { name: "Upload PDF" }));
-    const pdf = new NodeFile(["%PDF-1.4"], "faces.pdf", { type: "application/pdf" }) as unknown as File;
-    await user.upload(screen.getByLabelText("PDF file"), pdf);
+    await user.upload(screen.getByLabelText("PDF file"), pdfFile("faces.pdf"));
     await user.click(createButton());
 
     await screen.findByRole("alert");
@@ -410,6 +407,56 @@ describe("S2 Add lesson, free lessons", () => {
     expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Title" }).value).toBe("Faces everywhere");
     expect(transcriptBox().value).toBe("Some text.");
     expect(db.lessons).toHaveLength(before);
+  });
+});
+
+describe("S2 Add lesson, refused because no free lesson is left", () => {
+  // The last one is used in another tab after the form has loaded the number.
+  async function pressAfterTheLastOneWasUsed(db: MockDb, overrides = [slowCreate]) {
+    freeLessonsUsed(db, 1);
+    const { user } = open(db, overrides);
+    await user.type(await screen.findByRole("textbox", { name: "Link" }), LINK);
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+    await waitToShow("1 of 2 free lessons left today.");
+    db.aiUse.push({ ...db.aiUse[0] });
+    await user.click(createButton());
+  }
+
+  it("shows no error later, once an own key was added in another tab (S2-AC17)", async () => {
+    const db = createDb();
+    await pressAfterTheLastOneWasUsed(db);
+    await findTitle("You have used today's 2 free lessons");
+
+    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234" };
+    fireEvent(window, new Event("visibilitychange")); // the learner comes back to this tab
+    await waitToShow("Uses your own AI key");
+    expect(title("You have used today's 2 free lessons")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(createButton().disabled).toBe(false);
+  });
+
+  it("still says why when the number cannot be loaded again (S2-AC17)", async () => {
+    let fails = false;
+    let failed = 0;
+    const usage = http.get(`${origin}/api/ai-usage`, () => {
+      if (!fails) return undefined; // the mock API answers
+      failed += 1;
+      return HttpResponse.json(
+        { code: "SERVER_ERROR", message: "Something went wrong." },
+        { status: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+      );
+    });
+    const create = http.post(`${origin}/api/lessons`, () => {
+      fails = true;
+    });
+    await pressAfterTheLastOneWasUsed(createDb(), [create, usage]);
+
+    await screen.findByRole("alert");
+    await waitFor(() => expect(failed).toBe(1));
+    await act(() => delay(50)); // the failed answer reaches the form
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Could not create the lesson. You have used today's 2 free lessons. Come back tomorrow to add more.",
+    );
   });
 });
 
