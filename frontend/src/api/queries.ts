@@ -6,7 +6,7 @@ import {
   useQuery,
   type QueryClientConfig,
 } from "@tanstack/react-query";
-import type { Lesson, QuizMode, SignedInPerson, StartReviewRequest, Whose } from "../types";
+import type { AiUsage, Lesson, QuizMode, SavedAiKey, SignedInPerson, StartReviewRequest, Whose } from "../types";
 import { api, type LessonFilters } from "./client";
 import { ApiError } from "./http";
 
@@ -25,6 +25,7 @@ export const queryKeys = {
   resumedRun: (sessionId: string) => ["resumed-run", sessionId] as const,
   reviewWordCounts: ["review-word-counts"] as const,
   dashboard: ["dashboard"] as const,
+  aiUsage: ["ai-usage"] as const,
   reviewRun: (request: StartReviewRequest) => ["review-run", request] as const,
 };
 
@@ -47,6 +48,8 @@ export const useReviewWordCounts = () =>
   useQuery({ queryKey: queryKeys.reviewWordCounts, queryFn: () => api.reviewWordCounts() });
 
 export const useDashboard = () => useQuery({ queryKey: queryKeys.dashboard, queryFn: () => api.dashboard() });
+
+export const useAiUsage = () => useQuery({ queryKey: queryKeys.aiUsage, queryFn: () => api.aiUsage() });
 
 // Not by status: Google refusing a sign-in is a 401 too, and ends no session.
 export const isSignedOut = (error: unknown) => error instanceof ApiError && error.code === "NOT_SIGNED_IN";
@@ -74,6 +77,11 @@ export const useTopics = (whose?: Whose) =>
   useQuery({ queryKey: queryKeys.topicList(whose), queryFn: () => api.topics(whose) });
 export const useSeries = (whose?: Whose) =>
   useQuery({ queryKey: queryKeys.seriesList(whose), queryFn: () => api.series(whose) });
+
+// Written into the cache, not reloaded: a reload that fails would leave the old key on screen.
+function setAiKey(qc: QueryClient, aiKey: SavedAiKey | undefined) {
+  qc.setQueryData<AiUsage>(queryKeys.aiUsage, (usage) => usage && { ...usage, aiKey });
+}
 
 // S1's cards show status, word count, score and topics, so most changes refresh the lists too.
 export const refresh = {
@@ -105,6 +113,12 @@ export const refresh = {
   },
   lessonStatusChanged(qc: QueryClient) {
     return qc.invalidateQueries({ queryKey: queryKeys.lessons });
+  },
+  aiKeySaved(qc: QueryClient, savedKey: SavedAiKey) {
+    setAiKey(qc, savedKey);
+  },
+  aiKeyRemoved(qc: QueryClient) {
+    setAiKey(qc, undefined);
   },
   answerSaved(qc: QueryClient) {
     return Promise.all([

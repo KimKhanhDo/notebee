@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { ButtonLink } from "../../components/Button";
+import { Icon } from "../../components/Icon";
+import { PAGE_PATHS } from "../../constants/pagePaths";
 import { countChosen, filtersFromParams, filtersToParams, hasFilters, type FiltersChange } from "./filters";
 import { LessonFilterColumn } from "./LessonFilterColumn";
 import { LessonsBar } from "./LessonsBar";
@@ -45,7 +48,14 @@ export function LessonsPage() {
         className="sticky top-0 z-5 flex flex-col gap-4 bg-ground pt-8 shadow-[-24px_0_0_var(--ground),24px_0_0_var(--ground)] max-md:contents"
         ref={head}
       >
-        <h1 className="text-xl font-extrabold text-blue-ink max-md:pt-5 max-md:pb-3">Lessons</h1>
+        <div className="flex items-center justify-between gap-3 max-md:pt-5 max-md:pb-3">
+          <h1 className="text-xl font-extrabold text-blue-ink">Lessons</h1>
+          {/* -my-1.5: the button is taller than the heading's line and must not move what is around it. */}
+          <ButtonLink size="small" className="-my-1.5 md:hidden pointer-coarse:min-h-11" to={PAGE_PATHS.addLesson}>
+            <Icon name="add" />
+            Add lesson
+          </ButtonLink>
+        </div>
         <LessonsBar
           text={search.text}
           onText={search.setText}

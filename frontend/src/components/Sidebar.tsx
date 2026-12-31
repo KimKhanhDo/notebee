@@ -2,7 +2,6 @@ import { Link, NavLink, useLocation } from "react-router";
 import { Icon } from "./Icon";
 import { useSignOut } from "./SignOut";
 import { SIDEBAR_ITEM } from "./sidebarItem";
-import { ThemeSwitch } from "./ThemeSwitch";
 import { PAGE_PATHS } from "../constants/pagePaths";
 
 const LINK = `${SIDEBAR_ITEM} text-ink-soft hover:text-ink aria-[current=page]:bg-blue-tint aria-[current=page]:text-blue-ink md:aria-[current=page]:font-extrabold`;
@@ -55,14 +54,17 @@ export function Sidebar({ name }: { name: string }) {
               Review
             </NavLink>
           </li>
-          <li className={`md:flex ${ROW}`}>
+          <li className={`hidden md:flex ${ROW}`}>
             <NavLink to={PAGE_PATHS.addLesson} className={LINK}>
               <Icon name="add" />
               Add lesson
             </NavLink>
           </li>
-          <li className={`hidden md:mt-auto md:flex ${ROW}`}>
-            <ThemeSwitch />
+          <li className={`md:mt-auto md:flex ${ROW}`}>
+            <NavLink to={PAGE_PATHS.settings} className={LINK}>
+              <Icon name="settings" />
+              Settings
+            </NavLink>
           </li>
           <li className={`md:flex ${ROW}`}>{signOut.button}</li>
         </ul>

@@ -268,12 +268,15 @@ describe("S1 Lessons", () => {
     const db = createDb([]);
     renderRoutes(routes, { url: "/lessons", db });
     expect(await screen.findByText(/No lessons yet/)).toBeTruthy();
-    expect(await screen.findAllByRole("link", { name: "Add lesson" })).toHaveLength(2);
+    expect(await screen.findAllByRole("link", { name: "Add lesson" })).toHaveLength(3);
   });
 
-  it("Add lesson opens S2", async () => {
+  // jsdom has no screen width, so the button for a phone and the one for a laptop are both there.
+  it("has an Add lesson button for a phone and one for a laptop, both opening S2 (S1-AC9)", async () => {
     const { user, router } = renderRoutes(routes, { url: "/lessons" });
-    await user.click(await screen.findByRole("link", { name: "Add lesson" }));
+    const links = await screen.findAllByRole("link", { name: "Add lesson" });
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/lessons/new", "/lessons/new"]);
+    await user.click(links[0]);
     expect(router.state.location.pathname).toBe("/lessons/new");
   });
 
@@ -410,7 +413,7 @@ describe("S1 Lessons, as a friend", () => {
   it("offers Add lesson to a learner with no lesson yet", async () => {
     renderRoutes(routes, { url: "/lessons", as: FRIEND });
     expect(await screen.findByText(/No lessons yet/)).toBeTruthy();
-    expect(await screen.findAllByRole("link", { name: "Add lesson" })).toHaveLength(2);
+    expect(await screen.findAllByRole("link", { name: "Add lesson" })).toHaveLength(3);
   });
 
   it("lists in the Topic filter the topics of lessons shared with them, and no private ones", async () => {

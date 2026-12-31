@@ -9,7 +9,12 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Screens 2. A lesson quiz asks about every word in about 30 questions, Mixed asks for more typing on words going well, and "Learned words" counts words right on 2 different days, at least once by typing. The mock now follows the whole contract. Checked by the tests only, not opened in a browser: the look did not change, only the text of the (i) card on the dashboard.
   - **Decided:** in a review in Mixed, 2 in 3 of the words going well get a typed question, counted exactly. Only which words they are changes from run to run.
   - **For Backend 6 and 7:** the picking (`features/quiz/picking/`) and `learnedWords` in `lib/progress.ts` are plain functions with tests, so the server can follow the same cases.
-- **Next:** Screens 3, Settings. Explain it to Kim and wait for a yes. It is a new screen, so check whether Kim has approved a mock-up of it, and tell Kim before starting one.
+- **Done:** Screens 3, the Settings page (S8): an own AI key, the theme and the account. The theme is chosen only there now, and on a phone "Add lesson" is a button on top of S1. Checked in Chrome at 1280 and 390 px, light and dark; not in Safari or on an iPhone.
+  - **For Screens 4:** the own key and the free lessons left are in `useAiUsage` (`api/queries.ts`). Making a lesson has to refresh it, which nothing does yet. On S2 on a phone no item of the bar is marked.
+  - **For Screens 8:** the "Works" tag shows for every saved key. The API does not say when a saved key has stopped working.
+  - **Learned:** Kim approved mock-ups of several new screens on 27/12 (Settings, the free lessons on S2, sharing, a friend's link). They are in the folder of the old project, `.impeccable/mocks/phase0/`, not in this one.
+- **Next:** Screens 4, the free lessons on S2. Explain it to Kim and wait for a yes.
+- **Waiting for Kim:** the words for a PDF over 10 MB (Screens 4).
 
 ## 30/12/2026
 

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useDashboard, useMe } from "../../api/queries";
 import { LoadError } from "../../components/LoadError";
 import { Loading } from "../../components/Loading";
-import { ThemeButton } from "../../components/ThemeButton";
 import type { Dashboard } from "../../types";
 import { ContinueCard } from "./ContinueCard";
 import { greeting } from "./greeting";
@@ -17,10 +16,7 @@ export function DashboardPage() {
 
   return (
     <section data-wide>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="mb-5 text-xl font-extrabold text-blue-ink">{greeting(openedAt, me.data?.firstName)}</h1>
-        <ThemeButton />
-      </div>
+      <h1 className="mb-5 text-xl font-extrabold text-blue-ink">{greeting(openedAt, me.data?.firstName)}</h1>
       {dashboard.isPending && <Loading shape="dashboard" />}
       {dashboard.isError && (
         <LoadError

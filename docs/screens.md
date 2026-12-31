@@ -478,8 +478,9 @@ A learner who has answered nothing yet sees, above the faded choices: "Answer a 
 **The learner sees** three blocks:
 
 **AI key**
-- Without a key: "Without a key you get 2 new lessons a day for free. With your own key there is no daily limit: you pay Anthropic for what you use.", a "Claude API key" field with a "Test key" button, and "Make a key at console.anthropic.com. Test key checks it with Anthropic and saves it."
+- Without a key: "Without a key you get 2 new lessons a day for free. With your own key there is no daily limit: you pay Anthropic for what you use.", a "Claude API key" field (faded in it: "Paste your key, e.g. sk-ant-...") with a "Test key" button, and "Make a key at console.anthropic.com. Test key checks it with Anthropic and saves it."
 - "Test key" checks the key with Anthropic. If it works, the app saves it. If not, the field shows "This key did not work. Check that you copied all of it, then test it again." and nothing is saved.
+- When the key cannot be checked, for example because Anthropic does not answer: "We could not check this key right now. Try again in a moment." Nothing is saved, and the key stays in the field.
 - With a saved key: "You add lessons with your own key, with no daily limit. You pay Anthropic for what you use.", the key shown with only its start and end ("sk-ant-...a1F3"), a green "Works" tag, a "Remove" button, and "Saved encrypted, used only for your own lessons and quizzes. Remove it to go back to the 2 free lessons a day."
 
 **Theme**: three choices, "Light", "Dark" and "Same as device" (the default). The choice is kept on that device and takes effect at once, on every screen, S7 included.

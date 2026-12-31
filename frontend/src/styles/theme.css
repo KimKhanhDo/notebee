@@ -15,6 +15,7 @@
 @theme static {
   --font-hand: "Itim", "Nunito Variable", cursive;
   --font-read: "Be Vietnam Pro", "Nunito Variable", system-ui, sans-serif; /* the English text being learned */
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-md: 1.125rem;

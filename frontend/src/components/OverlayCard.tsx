@@ -4,20 +4,14 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 const CARD =
   "fixed right-4 bottom-[calc(76px+env(safe-area-inset-bottom))] left-4 rounded-(--radius) bg-paper shadow-card";
 
-const BAR_CARD = {
-  card: "px-5 pt-5 pb-4 md:hidden",
-  text: "mb-4 text-ink-soft",
-};
-
 const PLACE = {
   // z 9 and 11: the bottom bar (z 10) stays undimmed and usable.
-  aboveBar: { ...BAR_CARD, scrim: "z-9 bg-scrim/28 md:hidden", layer: "z-11", title: "mb-1 text-lg font-bold" },
-  // Over the bottom bar too, so "Sign out?" cannot open on top of this card.
-  coverBar: {
-    ...BAR_CARD,
-    scrim: "z-11 bg-scrim/28 md:hidden",
-    layer: "z-12",
-    title: "mx-1.5 mb-2 text-lg font-extrabold text-ink",
+  aboveBar: {
+    scrim: "z-9 bg-scrim/28 md:hidden",
+    layer: "z-11",
+    card: "px-5 pt-5 pb-4 md:hidden",
+    title: "mb-1 text-lg font-bold",
+    text: "mb-4 text-ink-soft",
   },
   centred: {
     scrim: "z-20 bg-scrim/30 backdrop-blur-[2.5px]",
@@ -45,8 +39,8 @@ export function OverlayCard({ place, role, title, text, picture, onClose, childr
   const look = PLACE[place];
 
   useEffect(() => {
-    // The checked choice, or else the first button, so put the safe choice first.
-    card.current?.querySelector<HTMLElement>("input:checked, button")?.focus();
+    // Callers put the safe choice first.
+    card.current?.querySelector("button")?.focus();
   }, []);
 
   useEffect(() => {
