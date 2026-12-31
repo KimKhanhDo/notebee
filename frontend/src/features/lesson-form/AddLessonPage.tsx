@@ -1,15 +1,26 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router";
-import { Button } from "../../components/Button";
+import { useAiUsage } from "../../api/queries";
 import { TitleField } from "../../components/Field";
 import { LessonInfoFields } from "../../components/LessonInfoFields";
 import { LevelField } from "../../components/LevelField";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 import { emptyDraft, type LessonInfoDraft } from "../../lib/lessonInfo";
-import { canCreate, emptyTranscript, linkFrom, stillMissing, type OtherWay, type TranscriptDraft } from "./create";
-import { FailureNote } from "./FailureNote";
+import {
+  canCreate,
+  emptyTranscript,
+  linkFrom,
+  noFreeLessonLeft,
+  stillMissing,
+  type OtherWay,
+  type TranscriptDraft,
+} from "./create";
+import { CreateBar } from "./CreateBar";
+import { FormNotes } from "./FormNotes";
 import { LinkField } from "./LinkField";
 import { OtherWayCards } from "./OtherWayCards";
+import { tooLong, waysInstead } from "./tooLong";
+import { TooLongNote } from "./TooLongNote";
 import { useCreateLesson } from "./useCreateLesson";
 import { WaitingCard } from "./WaitingCard";
 import { WayPanel } from "./WayPanel";
@@ -18,9 +29,10 @@ export function AddLessonPage() {
   const id = useId();
   const [info, setInfo] = useState<LessonInfoDraft>(emptyDraft);
   const [transcript, setTranscript] = useState<TranscriptDraft>(emptyTranscript);
-  const { send, cancel, sending, waiting, failure, clearFailure } = useCreateLesson(info, transcript);
-  const ready = canCreate(info, transcript);
-  const missing = stillMissing(info, transcript);
+  const { send, cancel, sending, waiting, failure, refused, clearFailure } = useCreateLesson(info, transcript);
+  const usage = useAiUsage().data;
+  const tooLongCase = tooLong(transcript, usage, refused);
+  const ready = canCreate(info, transcript) && !noFreeLessonLeft(usage) && !tooLongCase;
   const withLink = !transcript.otherWay;
   const linkBox = useRef<HTMLInputElement>(null);
   const createBox = useRef<HTMLButtonElement>(null);
@@ -72,7 +84,7 @@ export function AddLessonPage() {
           }}
         >
           <div className="flex flex-col rounded-(--radius) bg-paper p-(--pad) shadow-paper max-sm:p-4.5">
-            {failure && <FailureNote title={failure.title} text={failure.text} />}
+            <FormNotes usage={usage} failure={failure} />
 
             <LinkField
               id={`${id}-link`}
@@ -86,7 +98,14 @@ export function AddLessonPage() {
               }}
             />
 
-            <WayPanel id={id} transcript={transcript} onChange={setTranscript} onUseLink={useLink} />
+            <WayPanel
+              id={id}
+              transcript={transcript}
+              tooLong={tooLongCase}
+              onChange={setTranscript}
+              onUseLink={useLink}
+            />
+            {tooLongCase && <TooLongNote what={tooLongCase} />}
 
             <div
               className={`mt-5 grid items-start gap-4 max-sm:grid-cols-1 ${withLink ? "grid-cols-[auto]" : "grid-cols-[minmax(0,1fr)_auto]"}`}
@@ -121,17 +140,21 @@ export function AddLessonPage() {
               />
             </section>
 
-            <div className="mt-5.5 flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-5 [border-top:1px_solid_var(--rule)] max-sm:flex-col max-sm:items-stretch max-sm:text-center">
-              <Button type="submit" disabled={!ready} aria-describedby={`${id}-missing`} ref={createBox}>
-                Create lesson
-              </Button>
-              <p id={`${id}-missing`} className="text-[0.88rem] font-semibold text-ink-soft" aria-live="polite">
-                {missing ?? "Takes about a minute."}
-              </p>
-            </div>
+            <CreateBar
+              disabled={!ready}
+              missing={stillMissing(info, transcript)}
+              tooLong={tooLongCase}
+              usage={usage}
+              ref={createBox}
+            />
           </div>
 
-          <OtherWayCards id={id} transcript={transcript} onChoose={chooseWay} nudge={!!failure?.unreadable} />
+          <OtherWayCards
+            id={id}
+            transcript={transcript}
+            onChoose={chooseWay}
+            nudge={waysInstead(failure?.unreadable, tooLongCase)}
+          />
         </form>
       </section>
     </>

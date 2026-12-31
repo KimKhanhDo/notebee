@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** Screens 3 is done: Settings holds the own AI key, the theme and the account. **Screens 4** is next, once Kim has approved it and the words for a PDF over 10 MB.
+**Now:** Screens 4 is done: Add lesson shows the free lessons left and says what to do when something is too long. **Screens 5** is next, once Kim has approved it.
 
 | Status | Meaning |
 |---|---|
@@ -75,13 +75,13 @@ Everything the new plan adds, still on the mock API.
 | Screens 1 | Sign in with any Google account, add lessons as anyone, and see only own and shared lessons. The mock API and the types follow the new contract, ready for the screens below. In two pull requests: the mock and the types split by subject, then the new contract | Done |
 | Screens 2 | Take a quiz that asks about every word in the lesson and gets harder as words go well. "Learned words" follows its new meaning | Done |
 | Screens 3 | Open Settings (S8): choose the theme, see the account, add and remove an own AI key | Done |
-| Screens 4 | See on Add lesson (S2) how many free lessons are left, and what to do when a text, list or file is too long | Next |
-| Screens 5 | Share a lesson by link and turn sharing off (S3), and tell own lessons from shared ones (S1). Open the page a lesson was made from, also when its source is a name (S3). Every card over the page gets the look agreed in [screens.md](../docs/screens.md), "Look and feel" | Waiting |
+| Screens 4 | See on Add lesson (S2) how many free lessons are left, and what to do when a text, list or file is too long | Done |
+| Screens 5 | Share a lesson by link and turn sharing off (S3), and tell own lessons from shared ones (S1). Open the page a lesson was made from, also when its source is a name (S3). Every card over the page gets the look agreed in [screens.md](../docs/screens.md), "Look and feel" | Next |
 | Screens 6 | Open a friend's link: sign in, land on the lesson, or see that the link no longer works | Waiting |
 | Screens 7 | Delete a lesson | Waiting |
 | Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working | Waiting |
 
-**Kim decides first:** Screens 4 needs the words for a PDF over 10 MB. Screens 8 needs a mock-up of its messages.
+**Kim decides first:** Screens 8 needs a mock-up of its messages.
 
 ## 5. Backend
 

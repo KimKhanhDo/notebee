@@ -114,6 +114,9 @@ export const refresh = {
   lessonStatusChanged(qc: QueryClient) {
     return qc.invalidateQueries({ queryKey: queryKeys.lessons });
   },
+  aiUsed(qc: QueryClient) {
+    return qc.invalidateQueries({ queryKey: queryKeys.aiUsage });
+  },
   aiKeySaved(qc: QueryClient, savedKey: SavedAiKey) {
     setAiKey(qc, savedKey);
   },

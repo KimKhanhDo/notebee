@@ -1,4 +1,4 @@
-import type { CreateLessonRequest, TranscriptSource } from "../../types";
+import type { AiUsage, CreateLessonRequest, TranscriptSource } from "../../types";
 import { mediaFromLink, validateInfo, type LessonInfoDraft } from "../../lib/lessonInfo";
 
 export type OtherWay = Exclude<TranscriptSource, "LINK">;
@@ -75,6 +75,10 @@ export function stillMissing(info: LessonInfoDraft, t: TranscriptDraft): string 
   }
   if (!info.level) parts.push("choose a level");
   return parts.length ? sentence(parts) : undefined;
+}
+
+export function noFreeLessonLeft(usage: AiUsage | undefined): boolean {
+  return !!usage && !usage.aiKey && usage.freeLessonsLeft === 0;
 }
 
 export function countWords(text: string): number {

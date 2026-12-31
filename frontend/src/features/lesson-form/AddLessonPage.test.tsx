@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { delay, http, HttpResponse } from "msw";
 import { File as NodeFile } from "node:buffer";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -28,6 +28,27 @@ const linkField = () => screen.getByRole<HTMLInputElement>("textbox", { name: "L
 const LINK = "https://www.bbc.co.uk/learningenglish/english/features/the-reading-room/ep-250101";
 const otherWays = (user: User) => user.click(screen.getByRole("tab", { name: "Transcript" }));
 type User = ReturnType<typeof renderRoutes>["user"];
+const transcriptBox = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Transcript" });
+const title = (name: string) => screen.queryByRole("heading", { name });
+const findTitle = (name: string) => screen.findByRole("heading", { name });
+const linksTo = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
+
+// What can be read on the page: the boxes of the other ways stay mounted while hidden.
+function shown() {
+  const page = document.createElement("div");
+  page.innerHTML = document.body.innerHTML;
+  page.querySelectorAll("[hidden]").forEach((el) => el.remove());
+  return page.textContent.replace(/\s+/g, " ");
+}
+const waitToShow = (text: string) => waitFor(() => expect(shown()).toContain(text));
+
+// The clock is set far from midnight, so that "today" stays the same day.
+function freeLessonsUsed(db: MockDb, times: number) {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-10T01:00:00.000Z"));
+  onTestFinished(() => void vi.useRealTimers());
+  db.aiUse = Array.from({ length: times }, () => ({ userId: KIM, kind: "LESSON", at: new Date().toISOString() }));
+}
 
 describe("S2 Add lesson, for every learner", () => {
   it("shows the form to a friend too, with only their own topics and series to pick from", async () => {
@@ -46,32 +67,6 @@ describe("S2 Add lesson, for every learner", () => {
 });
 
 describe("S2 Add lesson, when it is refused", () => {
-  const fillTranscript = async (user: User) => {
-    await fillInfo(user);
-    await otherWays(user);
-    await user.type(screen.getByRole("textbox", { name: "Transcript" }), "Some text.");
-    await user.click(createButton());
-  };
-
-  it("says the 2 free lessons are used on the 3rd of a day, and keeps the form (S2-AC17)", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-12-10T01:00:00.000Z"));
-    onTestFinished(() => void vi.useRealTimers());
-    const db = createDb();
-    const made = { userId: KIM, kind: "LESSON" as const, at: new Date().toISOString() };
-    db.aiUse = [made, made];
-    const before = db.lessons.length;
-    const { user } = open(db);
-    await fillTranscript(user);
-
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Could not create the lesson. You have used today's 2 free lessons. Come back tomorrow to add more.",
-    );
-    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Title" }).value).toBe("Faces everywhere");
-    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Transcript" }).value).toBe("Some text.");
-    expect(db.lessons).toHaveLength(before);
-  });
-
   it("does not call a link unreadable when it is refused for another reason", async () => {
     const refuse = http.post(`${origin}/api/lessons`, () =>
       HttpResponse.json(
@@ -104,7 +99,8 @@ describe("S2 Add lesson from a link", () => {
     expect(screen.getByText("Choose a level.")).toBeTruthy();
     await user.click(screen.getByRole("radio", { name: "Medium" }));
     expect(createButton().disabled).toBe(false);
-    expect(screen.getByText("Takes about a minute.")).toBeTruthy();
+    await waitToShow("2 of 2 free lessons left today.");
+    expect(screen.queryByText("Takes about a minute.")).toBeNull();
   });
 
   it("shows the waiting screen, then opens the new lesson made from the page", async () => {
@@ -334,6 +330,243 @@ describe("S2 Add lesson, other ways", () => {
     expect(created.vocab.map((v) => v.term)).toEqual(["look forward to", "get along"]);
   });
 });
+
+describe("S2 Add lesson, free lessons", () => {
+  it("says how many are left today, while the form is still incomplete too (S2-AC16)", async () => {
+    const db = createDb();
+    freeLessonsUsed(db, 1);
+    open(db);
+
+    await waitToShow("1 of 2 free lessons left today.");
+    expect(shown()).toContain("Paste a link and choose a level.");
+    expect(linksTo("Use my own key")).toBe("/settings");
+  });
+
+  it("says an own key is used, and stops nothing after 2 free lessons (S2-AC16)", async () => {
+    const db = createDb();
+    freeLessonsUsed(db, 2);
+    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234" };
+    const { user } = open(db);
+    await user.type(await screen.findByRole("textbox", { name: "Link" }), LINK);
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+
+    await waitToShow("Uses your own AI key");
+    expect(shown()).not.toContain("free lesson");
+    expect(createButton().disabled).toBe(false);
+  });
+
+  it("shows the note and does not let Create lesson be pressed when none is left (S2-AC17)", async () => {
+    const db = createDb();
+    freeLessonsUsed(db, 2);
+    const { user } = open(db);
+
+    await findTitle("You have used today's 2 free lessons");
+    expect(shown()).toContain(
+      "Add your own AI key to keep adding lessons now, or come back tomorrow. Your lessons, quizzes and reviews all still work.",
+    );
+    expect(linksTo("Add my key")).toBe("/settings");
+    expect(shown()).toContain("0 of 2 free lessons left today");
+
+    await user.type(linkField(), LINK);
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+    expect(createButton().disabled).toBe(true);
+
+    await otherWays(user);
+    fireEvent.change(transcriptBox(), { target: { value: "a".repeat(62_220) } });
+    expect(shown()).toContain("0 of 2 free lessons left today");
+    expect(shown()).not.toContain("Shorten the text first.");
+  });
+
+  it("shows the new number when S2 is opened again after making a lesson (S2-AC16)", async () => {
+    const db = createDb();
+    freeLessonsUsed(db, 0);
+    const { user, router } = open(db);
+    await waitToShow("2 of 2 free lessons left today.");
+    await user.type(linkField(), LINK);
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+    await user.click(createButton());
+    await screen.findByText("Lesson page");
+
+    await act(() => router.navigate("/lessons/new"));
+    await waitToShow("1 of 2 free lessons left today.");
+    expect(shown()).not.toContain("2 of 2 free lessons left today.");
+  });
+
+  it("shows the note, not an error, when the last one was used in another tab (S2-AC17)", async () => {
+    const db = createDb();
+    freeLessonsUsed(db, 1);
+    const before = db.lessons.length;
+    const { user } = open(db);
+    await fillInfo(user);
+    await otherWays(user);
+    await user.type(transcriptBox(), "Some text.");
+    await waitToShow("1 of 2 free lessons left today.");
+    db.aiUse.push({ ...db.aiUse[0] });
+    await user.click(createButton());
+
+    await findTitle("You have used today's 2 free lessons");
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(createButton().disabled).toBe(true);
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Title" }).value).toBe("Faces everywhere");
+    expect(transcriptBox().value).toBe("Some text.");
+    expect(db.lessons).toHaveLength(before);
+  });
+});
+
+describe("S2 Add lesson, too long for a free lesson", () => {
+  it("says a pasted text is too long straight away, until it is short enough (S2-AC18)", async () => {
+    const { user } = open();
+    await screen.findByRole("heading", { level: 1, name: "Add lesson" });
+    await otherWays(user);
+    fireEvent.change(transcriptBox(), { target: { value: "a".repeat(62_220) } });
+
+    await findTitle("This text is too long for a free lesson");
+    expect(shown()).toContain(
+      "A free lesson can hold 50,000 characters, about 1 hour of speech. Paste a shorter part, or add your own AI key to use all of it.",
+    );
+    expect(linksTo("Add my key")).toBe("/settings");
+    expect(shown()).toContain("62,220 of 50,000 characters");
+    expect(shown()).toContain("Shorten the text first.");
+    await fillInfo(user);
+    expect(createButton().disabled).toBe(true);
+
+    fireEvent.change(transcriptBox(), { target: { value: "Some text." } });
+    expect(title("This text is too long for a free lesson")).toBeNull();
+    expect(shown()).not.toContain("of 50,000 characters");
+    expect(createButton().disabled).toBe(false);
+  });
+
+  it("says a word list is too long straight away, until it is short enough (S2-AC18)", async () => {
+    const { user } = open();
+    await fillInfo(user);
+    await user.click(screen.getByRole("tab", { name: "Word list" }));
+    const box = screen.getByRole("textbox", { name: "Words, one per line" });
+    const list = (count: number) => Array.from({ length: count }, (_, i) => `word ${i}`).join("\n");
+    fireEvent.change(box, { target: { value: list(64) } });
+
+    await findTitle("This list is too long for a free lesson");
+    expect(shown()).toContain(
+      "A free lesson can hold 50 words. Take some out, or add your own AI key to use them all.",
+    );
+    expect(linksTo("Add my key")).toBe("/settings");
+    expect(shown()).toContain("64 of 50 words");
+    expect(shown()).toContain("Shorten the list first.");
+    expect(createButton().disabled).toBe(true);
+
+    fireEvent.change(box, { target: { value: list(50) } });
+    expect(title("This list is too long for a free lesson")).toBeNull();
+    expect(shown()).not.toContain("of 50 words");
+    expect(createButton().disabled).toBe(false);
+  });
+
+  it("says a page is too long after Create lesson, and keeps everything until the link changes (S2-AC18)", async () => {
+    const db = createDb();
+    const before = db.lessons.length;
+    const { user } = open(db);
+    const longPage = "https://www.bbc.co.uk/learningenglish/too-long";
+    await user.type(await screen.findByRole("textbox", { name: "Link" }), longPage);
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+    await user.type(screen.getByRole("textbox", { name: "Description" }), "My sentence.");
+    expect(title("This page is too long for a free lesson")).toBeNull();
+    await user.click(createButton());
+
+    await findTitle("This page is too long for a free lesson");
+    expect(shown()).toContain(
+      "A free lesson can hold 50,000 characters, about 1 hour of speech. Paste just the part you want as a transcript, or add your own AI key to use the whole page.",
+    );
+    expect(linksTo("Add my key")).toBe("/settings");
+    expect(shown()).toContain("Use a shorter page first.");
+    expect(createButton().disabled).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(linkField().value).toBe(longPage);
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "Medium" }).checked).toBe(true);
+    expect(screen.getByDisplayValue("My sentence.")).toBeTruthy();
+    expect(db.lessons).toHaveLength(before);
+
+    await user.type(linkField(), "-part-2");
+    expect(title("This page is too long for a free lesson")).toBeNull();
+    expect(createButton().disabled).toBe(false);
+  });
+
+  it("says a PDF is too long after Create lesson, until another file is chosen (S2-AC18)", async () => {
+    // The mock cannot tell from a PDF's name here: under jsdom it arrives without one.
+    const refuse = http.post(`${origin}/api/lessons`, () =>
+      HttpResponse.json(
+        { code: "TEXT_TOO_LONG", message: "The text is over 50,000 characters." },
+        { status: HTTP_STATUS.CONTENT_TOO_LARGE },
+      ),
+    );
+    const { user } = open(createDb(), [refuse]);
+    await fillInfo(user);
+    await user.click(screen.getByRole("tab", { name: "Upload PDF" }));
+    await user.upload(screen.getByLabelText("PDF file"), pdfFile("long.pdf"));
+    expect(title("This PDF is too long for a free lesson")).toBeNull();
+    await user.click(createButton());
+
+    await findTitle("This PDF is too long for a free lesson");
+    expect(shown()).toContain(
+      "A free lesson can hold 50,000 characters, about 1 hour of speech. Choose a shorter PDF, or add your own AI key to use all of it.",
+    );
+    expect(linksTo("Add my key")).toBe("/settings");
+    expect(shown()).toContain("Choose a shorter PDF first.");
+    expect(shown()).toContain("long.pdf");
+    expect(createButton().disabled).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.upload(screen.getByLabelText("PDF file"), pdfFile("short.pdf"));
+    expect(title("This PDF is too long for a free lesson")).toBeNull();
+    expect(createButton().disabled).toBe(false);
+  });
+
+  it("says a PDF over 10 MB is too big as soon as it is chosen, with no key to add (S2-AC19)", async () => {
+    const { user } = open();
+    await screen.findByRole("heading", { level: 1, name: "Add lesson" });
+    await user.click(screen.getByRole("tab", { name: "Upload PDF" }));
+    await user.upload(screen.getByLabelText("PDF file"), pdfFile("big.pdf", 10 * 1024 * 1024 + 1));
+
+    await findTitle("This PDF is too big");
+    expect(shown()).toContain("A PDF can be 10 MB at most. Choose a smaller file, or paste the text as a transcript.");
+    expect(screen.queryByRole("link", { name: "Add my key" })).toBeNull();
+    expect(shown()).toContain("Choose a smaller PDF first.");
+    expect(shown()).toContain("big.pdf");
+    await fillInfo(user);
+    expect(createButton().disabled).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await user.upload(screen.getByLabelText("PDF file"), pdfFile("small.pdf"));
+    expect(title("This PDF is too big")).toBeNull();
+    expect(createButton().disabled).toBe(false);
+  });
+
+  it("works as before when the free lessons cannot be loaded, and the server refuses a long list", async () => {
+    const noUsage = http.get(`${origin}/api/ai-usage`, () =>
+      HttpResponse.json(
+        { code: "SERVER_ERROR", message: "Something went wrong." },
+        { status: HTTP_STATUS.INTERNAL_SERVER_ERROR },
+      ),
+    );
+    const db = createDb();
+    const before = db.lessons.length;
+    const { user } = open(db, [noUsage]);
+    await fillInfo(user);
+    await user.click(screen.getByRole("tab", { name: "Word list" }));
+    const words = Array.from({ length: 51 }, (_, i) => `word ${i}`).join("\n");
+    fireEvent.change(screen.getByRole("textbox", { name: "Words, one per line" }), { target: { value: words } });
+    expect(shown()).toContain("Takes about a minute.");
+    await user.click(createButton());
+
+    await findTitle("This list is too long for a free lesson");
+    expect(createButton().disabled).toBe(true);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(db.lessons).toHaveLength(before);
+  });
+});
+
+// Node's File, because Node's fetch (used under jsdom) cannot send jsdom's File; a browser sends either.
+function pdfFile(name: string, bytes = 8): File {
+  return new NodeFile([new Uint8Array(bytes)], name, { type: "application/pdf" }) as unknown as File;
+}
 
 async function fillInfo(user: User) {
   await user.type(await screen.findByRole("textbox", { name: "Title" }), "Faces everywhere");
