@@ -15,6 +15,8 @@ export function signInUrl({
     : `${PAGE_PATHS.signIn}?${new URLSearchParams({ next: page })}`;
 }
 
+export const isShareLink = (next: string) => next.startsWith(PAGE_PATHS.sharedLesson(""));
+
 // Only a page of this app: a path starting with one "/" (not "//" or "/\", which browsers read as
 // another site), and not S7 itself.
 export function afterSignIn(next: string | null): string {

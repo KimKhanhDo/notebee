@@ -22,10 +22,13 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **For Screens 6:** a copied link leads to `/shared/<token>` (`PAGE_PATHS.sharedLesson`), which has no page yet. The browser's mock signs in only Kim, who owns every lesson, so a friend's view was checked with a changed copy of the mock data.
   - **For Screens 7:** the S3 buttons are in `LessonButtons.tsx`. The red edge of the broken-page card is already gone.
   - **Learned:** in Playwright, `context.route` stops the mock's service worker from loading. Block other sites with Chrome's `--host-resolver-rules` instead.
-- **Next:** Screens 6, opening a friend's link. Explain it to Kim and wait for a yes.
-- **Waiting for Kim:**
-  - "Add my key" on S2 leaves the page, so what was typed there is lost, also a long text just pasted. Should the form be kept?
-  - The English a learner reads on S3 is in Be Vietnam Pro, but "Type" in screens.md names only Nunito and Itim. Add it there?
+- **Done:** Screens 6. A friend who opens a shared link is told why to sign in, lands on the lesson and has it under "Shared with me". A link or lesson that no longer works shows a card, on S3 and S4 too. On a phone the whole sign-in page is ruled paper. Checked in Chrome at 1280 and 390 px, light and dark, against the mock-ups; not in Safari or on an iPhone.
+  - **Changed for every page:** a request the server refuses (400 to 499) is no longer sent 3 more times, so its message shows at once instead of after about 7 seconds.
+  - **Good to know:** in the browser a copied link always says "This link no longer works", because loading the page starts the mock again. The tests open working links.
+  - **For Screens 7:** a deleted lesson's link and page already show the card to friends. Kim agreed the look of the delete button on 28/12: the mock-up is in `.impeccable/mocks/delete-too-long/`, not in git.
+  - **Noticed:** "Try again" on S7 is 34 px tall, under the 44 px for touch screens.
+- **Decided:** S2 keeps what was typed when "Add my key" leaves the page. Not built yet: a small job of its own, with a line in screens.md.
+- **Next:** Screens 7, deleting a lesson. Explain it to Kim and wait for a yes.
 
 ## 30/12/2026
 

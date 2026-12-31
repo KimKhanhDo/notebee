@@ -1,9 +1,11 @@
 import { QueryClient } from "@tanstack/react-query";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { HTTP_STATUS } from "../constants/http";
 import { createDb, KIM } from "../mocks/db";
 import { toLesson } from "../mocks/lessonViews";
 import type { Lesson } from "../types";
-import { queryKeys, refresh } from "./queries";
+import { ApiError } from "./http";
+import { createQueryClient, queryKeys, refresh } from "./queries";
 
 describe("refresh.sharingChanged", () => {
   const db = createDb();
@@ -36,5 +38,19 @@ describe("refresh.sharingChanged", () => {
     answer(lesson);
     await older;
     expect(qc.getQueryData<Lesson>(key)?.shareToken).toBe("share_new");
+  });
+});
+
+describe("createQueryClient", () => {
+  it("sends a refused request once, and still retries a server error or a lost connection 3 times", async () => {
+    const qc = createQueryClient(() => {}, { defaultOptions: { queries: { retryDelay: 0 } } });
+    const timesSent = async (error: Error) => {
+      const send = vi.fn(() => Promise.reject(error));
+      await qc.query({ queryKey: [error.message], queryFn: send }).catch(() => {});
+      return send.mock.calls.length;
+    };
+    expect(await timesSent(new ApiError(HTTP_STATUS.GONE, "No longer shared", "NO_LONGER_SHARED"))).toBe(1);
+    expect(await timesSent(new ApiError(HTTP_STATUS.INTERNAL_SERVER_ERROR, "Server is down"))).toBe(4);
+    expect(await timesSent(new TypeError("Failed to fetch"))).toBe(4);
   });
 });

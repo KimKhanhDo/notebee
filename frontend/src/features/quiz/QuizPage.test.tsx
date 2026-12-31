@@ -4,6 +4,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { http, HttpResponse } from "msw";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, type MockDb } from "../../mocks/db";
+import { routes as appRoutes } from "../../routes";
 import { origin, renderRoutes, server } from "../../test/render";
 import { shareWith } from "../../test/share";
 import type { QuizMode } from "../../types";
@@ -522,6 +523,26 @@ describe("S4 Quiz on a shared lesson", () => {
     for (const card of cards()) await tapOption(user, db, card, true);
     expect(await screen.findByRole("heading", { name: "Quiz finished" })).toBeTruthy();
     await waitFor(() => expect(db.attempts).toHaveLength(before + total));
+  });
+
+  it("says the link no longer works for a lesson no longer shared (S3-AC22)", async () => {
+    const db = createDb();
+    shareWith(db, FRIEND, "les_003");
+    delete db.lessons.find((l) => l.id === "les_003")!.shareToken;
+    renderRoutes(routes, { url: NO_TRANSCRIPT, db, as: FRIEND });
+    expect(await screen.findByRole("heading", { name: "This link no longer works" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+
+  it("says the same when sharing was turned off after the lesson page was opened (S3-AC22)", async () => {
+    const db = createDb();
+    shareWith(db, FRIEND, "les_003");
+    const { user } = renderRoutes(appRoutes, { url: "/lessons/les_003", db, as: FRIEND });
+    const startQuiz = await screen.findByRole("link", { name: "Start quiz" });
+    delete db.lessons.find((l) => l.id === "les_003")!.shareToken;
+    await user.click(startQuiz);
+    expect(await screen.findByRole("heading", { name: "This link no longer works" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 });
 
