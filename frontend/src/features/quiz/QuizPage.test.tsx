@@ -467,7 +467,8 @@ describe("S4 end-of-quiz screen", () => {
     const db = createDb();
     const { user } = await start(NO_TRANSCRIPT, { db, kind: "MULTIPLE_CHOICE" });
     const heading = await finish(user, db);
-    expect(document.activeElement).toBe(heading);
+    // The heading can be on the page a moment before it takes the focus.
+    await waitFor(() => expect(document.activeElement).toBe(heading));
   });
 
   it("offers to send again an answer that could not be saved, once", async () => {
