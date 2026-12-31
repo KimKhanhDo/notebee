@@ -215,6 +215,14 @@ describe("S3 Lesson detail, read mode", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("This lesson does not exist.");
   });
 
+  it("says the link no longer works for a lesson no longer shared (S3-AC22)", async () => {
+    const db = sharedDb();
+    delete db.lessons.find((l) => l.id === "les_001")!.shareToken;
+    renderRoutes(routes, { url: DIALOGUE, db, as: FRIEND });
+    expect(await screen.findByRole("heading", { name: "This link no longer works" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+
   it("shows an error with Try again when the lesson fails to load", async () => {
     const fail = http.get(
       `${origin}/api/lessons/:id`,

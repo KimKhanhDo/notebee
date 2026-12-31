@@ -34,5 +34,5 @@ export function SignInNote({ failure, onTryAgain }: Props) {
         </div>
       </div>
     );
-  return <p className="text-sm text-ink-soft">New here? Signing in with Google makes your account.</p>;
+  return <p className="text-sm text-blue-ink md:text-ink-soft">New here? Signing in with Google makes your account.</p>;
 }

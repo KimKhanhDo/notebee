@@ -7,7 +7,7 @@ const PICTURE = "absolute drop-shadow-[0_18px_22px_rgb(31_42_68/0.18)]";
 export function SignInArt() {
   return (
     <div
-      className="grid h-75 place-items-center overflow-hidden bg-blue-tint ruled-sign-in md:h-auto"
+      className="grid h-70 place-items-center overflow-hidden max-md:pl-8.25 md:h-auto md:bg-blue-tint md:ruled-sign-in"
       aria-hidden="true"
     >
       <div className="relative h-[250px] w-[300px] md:h-[400px] md:w-[440px]">

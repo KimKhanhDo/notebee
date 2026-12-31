@@ -47,6 +47,7 @@ export function useQuizRun(lessonId: string, ready: boolean) {
     restarting: query.isFetching,
     kind: shownKind,
     error: failure(),
+    runError: query.error,
     changeKind,
     restart: () => (resumeId ? changeKind(shownKind) : started.refetch()),
   };

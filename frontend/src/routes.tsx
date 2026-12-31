@@ -8,6 +8,7 @@ import { LessonsPage } from "./features/lessons/LessonsPage";
 import { QuizPage } from "./features/quiz/QuizPage";
 import { ReviewPage } from "./features/quiz/review/ReviewPage";
 import { SettingsPage } from "./features/settings/SettingsPage";
+import { SharedLessonPage } from "./features/shared-lesson/SharedLessonPage";
 import { SignInPage } from "./features/sign-in/SignInPage";
 import { Layout } from "./Layout";
 
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
           { path: PAGE_PATHS.addLesson, element: <AddLessonPage /> },
           { path: PAGE_PATHS.lesson(":id"), element: <LessonDetailPage /> },
           { path: PAGE_PATHS.quiz(":id"), element: <QuizPage /> },
+          { path: PAGE_PATHS.sharedLesson(":token"), element: <SharedLessonPage /> },
           { path: PAGE_PATHS.review, element: <ReviewPage /> },
           { path: PAGE_PATHS.settings, element: <SettingsPage /> },
         ],
