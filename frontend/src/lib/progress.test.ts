@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { QuestionType } from "../types";
 import { answersPerDay, dayOf, finishingAnswer, learnedWords, mistakeList, streak, type WordAnswer } from "./progress";
 
 let clock = 0;
@@ -43,26 +44,59 @@ describe("mistakeList", () => {
   });
 });
 
-describe("learnedWords", () => {
-  it("a word is learned when its latest 2 answers are right", () => {
-    expect(learnedWords(answers("w1", "++"))).toEqual(new Set(["w1"]));
-    expect(learnedWords(answers("w1", "-++"))).toEqual(new Set(["w1"]));
+describe("learnedWords (S5-AC4)", () => {
+  // Noon UTC on a day of November 2026: the 23rd is a Monday.
+  const on = (day: number, questionType: QuestionType, correct = true, vocabId = "w1") => ({
+    vocabId,
+    questionType,
+    correct,
+    answeredAt: `2026-11-${day}T12:00:00.000Z`,
+  });
+  const chosen = (day: number) => on(day, "EN_TO_NATIVE");
+  const typed = (day: number) => on(day, "FILL_TYPING");
+  const wrong = (day: number) => on(day, "EN_TO_NATIVE", false);
+  const learned = new Set(["w1"]);
+  const none = new Set();
+
+  it("is right on 2 different days, at least once by typing", () => {
+    expect(learnedWords([chosen(23), on(26, "NATIVE_TO_EN_TYPING")], "UTC")).toEqual(learned);
+    expect(learnedWords([typed(23), chosen(26)], "UTC")).toEqual(learned);
   });
 
-  it("one right answer, or a wrong one among the latest 2, is not enough", () => {
-    expect(learnedWords(answers("w1", "+"))).toEqual(new Set());
-    expect(learnedWords(answers("w1", "++-"))).toEqual(new Set());
-    expect(learnedWords(answers("w1", "+-+"))).toEqual(new Set());
+  it("is not learned by right answers on one day only", () => {
+    expect(learnedWords([chosen(23), typed(23)], "UTC")).toEqual(none);
+  });
+
+  it("is not learned by choosing only, on however many days", () => {
+    expect(learnedWords([chosen(23), chosen(24), chosen(25)], "UTC")).toEqual(none);
+  });
+
+  it("starts the count again on a wrong answer, for both the days and the typing", () => {
+    const before = [chosen(23), typed(24), wrong(25)];
+    expect(learnedWords(before, "UTC")).toEqual(none);
+    expect(learnedWords([...before, chosen(26), typed(26)], "UTC")).toEqual(none); // one day since
+    expect(learnedWords([...before, chosen(26), chosen(27)], "UTC")).toEqual(none); // no typing since
+    expect(learnedWords([...before, chosen(26), typed(27)], "UTC")).toEqual(learned);
+  });
+
+  it("counts days by the learner's clock", () => {
+    const list = [
+      { ...chosen(23), answeredAt: "2026-11-23T12:00:00.000Z" }, // 23:00 on the 23rd in Sydney
+      { ...typed(23), answeredAt: "2026-11-23T14:00:00.000Z" }, // 01:00 on the 24th in Sydney
+    ];
+    expect(learnedWords(list, "Australia/Sydney")).toEqual(learned);
+    expect(learnedWords(list, "UTC")).toEqual(none);
   });
 
   it("reads the answers in time order and follows each word on its own", () => {
     const list = [
-      { vocabId: "w1", correct: false, answeredAt: "2026-11-21T12:00:00.000Z" },
-      { vocabId: "w1", correct: true, answeredAt: "2026-11-21T10:00:00.000Z" },
-      { vocabId: "w1", correct: true, answeredAt: "2026-11-21T11:00:00.000Z" },
-      ...answers("w2", "++"),
+      wrong(27), // the latest, though it comes first
+      typed(23),
+      chosen(24),
+      on(23, "FILL_TYPING", true, "w2"),
+      on(24, "EN_TO_NATIVE", true, "w2"),
     ];
-    expect(learnedWords(list)).toEqual(new Set(["w2"]));
+    expect(learnedWords(list, "UTC")).toEqual(new Set(["w2"]));
   });
 });
 

@@ -3,7 +3,7 @@ import type { LessonSummary } from "./lesson";
 export interface Dashboard {
   streak: number;
   studiedLessons: number;
-  learnedWords: number; // words whose latest 2 answers are right
+  learnedWords: number;
   mistakeListSize: number;
   mistakeWords: MistakeWord[];
   continueLesson?: ContinueLesson;

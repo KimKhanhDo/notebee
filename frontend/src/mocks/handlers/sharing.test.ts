@@ -141,6 +141,11 @@ describe("turning sharing off", () => {
   it("keeps what happened and drops what invites studying again, until a new link brings it back (S5-AC11, S3-AC24)", async () => {
     shareWith(db, FRIEND, DIALOGUE, NO_TRANSCRIPT);
     signInAs(FRIEND);
+    // Typed the day before and chosen today, so that one word is learned.
+    vi.setSystemTime(new Date("2026-12-09T01:00:00.000Z"));
+    const typed = await api.startQuiz(NO_TRANSCRIPT, "FILL_IN");
+    await answer(typed, typed.questions[0]);
+    vi.setSystemTime(new Date("2026-12-10T01:00:00.000Z"));
     const finished = await api.startQuiz(NO_TRANSCRIPT, "MULTIPLE_CHOICE");
     for (const q of finished.questions) await answer(finished, q);
     const halfway = await api.startQuiz(DIALOGUE, "MULTIPLE_CHOICE");
@@ -208,8 +213,9 @@ describe("deleting a lesson", () => {
 
   it("changes no streak, chart, studied lessons or learned words (S3-AC27)", async () => {
     vi.setSystemTime(new Date("2026-11-22T01:00:00.000Z")); // the day after Kim's finished fixture run
-    // A second right answer, so that one word is learned.
-    db.attempts.push({ ...db.attempts.find((a) => a.vocabId === "voc_001_01")!, id: "att_again" });
+    // A second right answer to a typed word, on another day, so that one word is learned.
+    const first = db.attempts.find((a) => a.vocabId === "voc_001_01")!;
+    db.attempts.push({ ...first, id: "att_again", answeredAt: "2026-11-22T00:30:00.000Z" });
     const { streak, answersPerDay, totalAnswers, studiedLessons, learnedWords } = await api.dashboard("UTC");
     expect({ streak, studiedLessons, learnedWords }).toEqual({ streak: 1, studiedLessons: 1, learnedWords: 1 });
 

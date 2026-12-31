@@ -1,94 +1,80 @@
 import { mustExist } from "../../../lib/mustExist";
 import type { Question } from "../../../types";
 import { shuffle } from "./shuffle";
+import { byWord } from "./wordTypes";
 
-// Questions about the same word stand at least this far apart when the words allow it, so the
-// answer to one is not in view above the other (screens.md, "How questions are picked").
+// Places between two questions about the same word: screens.md, "How questions are picked".
 const GAP = 3;
 
-// Random order that keeps questions about the same word at least GAP apart; when the words are too
-// few for that, at least not next to each other, when that is possible.
+type Counts = Map<string, number>; // questions still to place, by word
+
 export function spreadOut(questions: Question[], random: () => number): Question[] {
-  return spreadApart(questions, random) ?? spreadNotNextTo(questions, random);
+  const left = byWord(shuffle([...questions], random));
+  const counts: Counts = new Map([...left].map(([word, own]) => [word, own.length]));
+  const words = keepsApart(counts, []) ? randomOrderApart(counts, random) : layOut(counts, []);
+  return words.map((word) => mustExist(left.get(word)?.pop()));
 }
 
-// At each step, a random question among those whose word was not placed in the last GAP - 1 places,
-// in proportion to how many each word has left, but only one after which the rest can still be laid
-// out GAP apart. Laying out the rest greedily (the word with most left first) succeeds whenever any
-// layout does, so it tells which choices keep the rule. Undefined when no layout keeps it.
-function spreadApart(questions: Question[], random: () => number): Question[] | undefined {
-  const left = new Map<string, Question[]>();
-  for (const q of shuffle([...questions], random)) left.set(q.vocabId, [...(left.get(q.vocabId) ?? []), q]);
-  const counts = () => new Map([...left].map(([w, qs]) => [w, qs.length]));
+function randomOrderApart(counts: Counts, random: () => number): string[] {
   const placed: string[] = [];
-  if (!greedyFits(counts(), placed)) return undefined;
-
-  const out: Question[] = [];
-  while (out.length < questions.length) {
+  for (let left = counts; left.size;) {
     const recent = new Set(placed.slice(-(GAP - 1)));
     let options = [...left.keys()].filter((w) => !recent.has(w));
     let found: string | undefined;
     while (options.length && !found) {
       const pick = pickWeighted(options, left, random);
-      const after = counts();
-      after.set(pick, mustExist(after.get(pick)) - 1);
-      if (greedyFits(after, [...placed, pick])) found = pick;
+      if (keepsApart(oneLess(left, pick), [...placed, pick])) found = pick;
       else options = options.filter((w) => w !== pick);
     }
-    const word = mustExist(found); // the greedy choice always fits, so a word is found
-    const list = mustExist(left.get(word));
-    out.push(mustExist(list.pop()));
-    if (list.length === 0) left.delete(word);
+    const word = mustExist(found); // the word layOut would take always fits
     placed.push(word);
+    left = oneLess(left, word);
   }
-  return out;
+  return placed;
 }
 
-// Whether the words still to place (how many each has left) can follow `placed` GAP apart, laid out
-// greedily: at each place, of the words not in the last GAP - 1 places, the one with most left;
-// on a tie, the one placed longest ago.
-function greedyFits(counts: Map<string, number>, placed: string[]): boolean {
-  const left = new Map([...counts].filter(([, n]) => n > 0));
+// layOut keeps the words GAP apart whenever any order can.
+function keepsApart(counts: Counts, placed: string[]): boolean {
+  const order = [...placed, ...layOut(counts, placed)];
+  return order.every((w, i) => i < placed.length || !order.slice(Math.max(0, i - GAP + 1), i).includes(w));
+}
+
+function layOut(counts: Counts, placed: string[]): string[] {
   const order = [...placed];
-  const lastAt = (w: string) => order.lastIndexOf(w);
-  while (left.size) {
-    const recent = new Set(order.slice(-(GAP - 1)));
-    const free = [...left].filter(([w]) => !recent.has(w));
-    if (!free.length) return false;
-    const [word, count] = free.reduce((a, b) =>
-      b[1] > a[1] || (b[1] === a[1] && lastAt(b[0]) < lastAt(a[0])) ? b : a,
-    );
+  for (let left = counts; left.size;) {
+    const word = nextWord(left, order);
     order.push(word);
-    if (count === 1) left.delete(word);
-    else left.set(word, count - 1);
+    left = oneLess(left, word);
   }
-  return true;
+  return order.slice(placed.length);
 }
 
-// Random order with no two questions about the same word next to each other, when that is possible.
-// At each step: if one word holds more than half of what is left, it must go now; otherwise pick a
-// random question whose word differs from the one just placed.
-function spreadNotNextTo(questions: Question[], random: () => number): Question[] {
-  const left = new Map<string, Question[]>();
-  for (const q of shuffle([...questions], random)) left.set(q.vocabId, [...(left.get(q.vocabId) ?? []), q]);
+function nextWord(left: Counts, order: string[]): string {
+  // A word with more than half of what is left must go now, or it ends up next to itself.
+  const total = [...left.values()].reduce((a, b) => a + b, 0);
+  const crowding = [...left].find(([, n]) => n > total / 2)?.[0];
+  if (crowding && crowding !== order.at(-1)) return crowding;
 
-  const out: Question[] = [];
-  let prev: string | undefined;
-  for (let remaining = questions.length; remaining > 0; remaining--) {
-    const forced = [...left].find(([w, qs]) => w !== prev && qs.length > remaining - qs.length)?.[0];
-    const allowed = [...left.keys()].filter((w) => w !== prev);
-    const word = forced ?? (allowed.length ? pickWeighted(allowed, left, random) : mustExist(prev));
-    const list = mustExist(left.get(word));
-    out.push(mustExist(list.pop()));
-    if (list.length === 0) left.delete(word);
-    prev = word;
-  }
-  return out;
+  const lastAt = new Map(order.map((w, i) => [w, i]));
+  const longestAgo = [...left.keys()].sort((a, b) => (lastAt.get(a) ?? -1) - (lastAt.get(b) ?? -1));
+  const recent = new Set(order.slice(-(GAP - 1)));
+  const free = longestAgo.filter((w) => !recent.has(w));
+  const mostLeft = free.sort((a, b) => mustExist(left.get(b)) - mustExist(left.get(a)))[0];
+  // With every word recent, the crowding one has to stand close to itself somewhere anyway.
+  return mostLeft ?? crowding ?? longestAgo[0];
 }
 
-// A word chosen in proportion to how many questions it has left, so every question is equally likely next.
-function pickWeighted(words: string[], left: Map<string, Question[]>, random: () => number): string {
-  const count = (w: string) => mustExist(left.get(w)).length;
+function oneLess(counts: Counts, word: string): Counts {
+  const rest = new Map(counts);
+  const n = mustExist(rest.get(word)) - 1;
+  if (n) rest.set(word, n);
+  else rest.delete(word);
+  return rest;
+}
+
+// By how many questions each word has left, so that every question is equally likely next.
+function pickWeighted(words: string[], left: Counts, random: () => number): string {
+  const count = (w: string) => mustExist(left.get(w));
   const total = words.reduce((n, w) => n + count(w), 0);
   let r = random() * total;
   for (const w of words) {

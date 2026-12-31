@@ -4,6 +4,13 @@ How each working session ended, newest first, so the next one can pick up from t
 
 Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when something is.
 
+## 31/12/2026
+
+- **Done:** Screens 2. A lesson quiz asks about every word in about 30 questions, Mixed asks for more typing on words going well, and "Learned words" counts words right on 2 different days, at least once by typing. The mock now follows the whole contract. Checked by the tests only, not opened in a browser: the look did not change, only the text of the (i) card on the dashboard.
+  - **Decided:** in a review in Mixed, 2 in 3 of the words going well get a typed question, counted exactly. Only which words they are changes from run to run.
+  - **For Backend 6 and 7:** the picking (`features/quiz/picking/`) and `learnedWords` in `lib/progress.ts` are plain functions with tests, so the server can follow the same cases.
+- **Next:** Screens 3, Settings. Explain it to Kim and wait for a yes. It is a new screen, so check whether Kim has approved a mock-up of it, and tell Kim before starting one.
+
 ## 30/12/2026
 
 - **Done:** the second half of Clean-up 7, editing a lesson. All 1026 pictures of the old and the new app are the same. 110 of them are new: more of edit mode's hover, focus and error states.

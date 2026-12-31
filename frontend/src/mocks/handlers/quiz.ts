@@ -2,7 +2,7 @@ import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
 import { HTTP_STATUS } from "../../constants/http";
 import { isQuizMode } from "../../features/quiz/modes";
-import { pickQuestions } from "../../features/quiz/picking/select";
+import { pickQuestions } from "../../features/quiz/picking/pickQuestions";
 import type {
   Attempt,
   CreateAttemptRequest,
