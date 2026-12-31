@@ -7,12 +7,17 @@ import type { Lesson } from "../../../types";
 import { CopyLink } from "./CopyLink";
 import { Reveal } from "./Reveal";
 import { ShareSwitch } from "./ShareSwitch";
-import { useSharing } from "./useSharing";
+import type { Sharing } from "./useSharing";
 
 const FACT = "flex items-start gap-2.5 [&_svg]:mt-0.75 [&_svg]:size-4.5 [&_svg]:flex-none [&_svg]:text-blue";
 
-export function ShareCard({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
-  const sharing = useSharing(lesson);
+interface Props {
+  lesson: Lesson;
+  sharing: Sharing;
+  onClose: () => void;
+}
+
+export function ShareCard({ lesson, sharing, onClose }: Props) {
   const shared = lesson.shareToken !== undefined;
   // Kept after sharing is turned off, so the field is not emptied while its part fades.
   const [token, setToken] = useState(lesson.shareToken);

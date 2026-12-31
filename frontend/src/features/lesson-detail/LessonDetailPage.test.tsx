@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, isInaccessible, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, type MockDb } from "../../mocks/db";
 import { origin, renderRoutes, server } from "../../test/render";
@@ -306,7 +306,7 @@ describe("S3 Lesson detail, sharing", () => {
   }
 
   // Keeps the request waiting until release() is called, then lets the mock API answer it.
-  function hold(method: "put" | "delete") {
+  function hold(method: "put" | "delete", answer?: () => Response) {
     let release = () => {};
     const gate = new Promise<void>((resolve) => (release = resolve));
     const seen = { requests: 0 };
@@ -314,19 +314,16 @@ describe("S3 Lesson detail, sharing", () => {
       http[method](`${origin}/api/lessons/les_001/share`, async () => {
         seen.requests += 1;
         await gate;
+        return answer?.();
       }),
     );
     return { seen, release: () => release() };
   }
 
+  const serverDown = () =>
+    HttpResponse.json({ message: "Server is down" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
   const failOnce = (method: "put" | "delete") =>
-    server.use(
-      http[method](
-        `${origin}/api/lessons/les_001/share`,
-        () => HttpResponse.json({ message: "Server is down" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
-        { once: true },
-      ),
-    );
+    server.use(http[method](`${origin}/api/lessons/les_001/share`, serverDown, { once: true }));
 
   it("opens on a switch that is off, with no link, for a lesson not shared (S3-AC17)", async () => {
     await openCard();
@@ -465,6 +462,54 @@ describe("S3 Lesson detail, sharing", () => {
     expect(toggle().checked).toBe(true);
     expect(reachable(copyButton())).toBe(true);
     expect(linkField()!.value).toBe(linkTo("share_old"));
+  });
+
+  it("opens again by itself when a change fails after the card was closed, and forgets the failure once read", async () => {
+    const { user } = await openCard({ db: sharedAlready() });
+    const { release } = hold("delete", serverDown);
+    await user.click(toggle());
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    release();
+    const reopened = await screen.findByRole("dialog", { name: "Share this lesson" });
+    expect(within(reopened).getByRole("alert").textContent).toBe("Could not turn sharing off: Server is down");
+    expect(toggle().checked).toBe(true);
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Share" }));
+    expect(within(card()).queryByRole("alert")).toBeNull();
+    expect(toggle().checked).toBe(true);
+  });
+
+  it("still shows a change being saved after closing and opening again, and stays closed when it works", async () => {
+    const { user } = await openCard({ db: sharedAlready() });
+    const { seen, release } = hold("delete");
+    const share = screen.getByRole("button", { name: "Share" });
+    await user.click(toggle());
+    await user.keyboard("{Escape}");
+    await user.click(share);
+
+    expect(toggle().checked).toBe(false);
+    await user.click(toggle());
+    expect(toggle().checked).toBe(false);
+    await navigator.clipboard.writeText("something else");
+    await user.click(copyButton()!);
+    expect(await navigator.clipboard.readText()).toBe("something else");
+
+    await user.keyboard("{Escape}");
+    onTestFinished(() => server.events.removeAllListeners());
+    const answered = new Promise<void>((resolve) =>
+      server.events.on("response:mocked", ({ request }) => {
+        if (request.method === "DELETE") resolve();
+      }),
+    );
+    release();
+    await answered;
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100))); // for the page to take the answer in
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(seen.requests).toBe(1);
   });
 
   it("can share a lesson while its quiz is being made (S3-AC29)", async () => {

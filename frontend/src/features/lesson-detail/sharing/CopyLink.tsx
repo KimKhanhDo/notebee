@@ -21,6 +21,7 @@ export function CopyLink({ link, disabled }: { link: string; disabled: boolean }
       await navigator.clipboard.writeText(link);
       setResult("copied");
     } catch {
+      field.current?.focus(); // Safari shows no selection in a field without the focus
       field.current?.select();
       setResult("failed");
     }

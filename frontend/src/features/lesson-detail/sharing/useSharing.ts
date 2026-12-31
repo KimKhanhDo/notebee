@@ -3,6 +3,8 @@ import { api } from "../../../api/client";
 import { refresh } from "../../../api/queries";
 import type { Lesson } from "../../../types";
 
+export type Sharing = ReturnType<typeof useSharing>;
+
 export function useSharing(lesson: Lesson) {
   const qc = useQueryClient();
   const change = useMutation({
@@ -24,6 +26,10 @@ export function useSharing(lesson: Lesson) {
       : undefined,
     toggle: () => {
       if (!change.isPending) change.mutate(!on);
+    },
+    // Only a failure: "reset()" while saving would drop the request's state too.
+    forgetError: () => {
+      if (change.isError) change.reset();
     },
   };
 }

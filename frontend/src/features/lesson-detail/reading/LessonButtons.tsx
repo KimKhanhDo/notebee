@@ -5,6 +5,7 @@ import { Spinner } from "../../../components/Spinner";
 import { PAGE_PATHS } from "../../../constants/pagePaths";
 import type { Lesson } from "../../../types";
 import { ShareCard } from "../sharing/ShareCard";
+import { useSharing } from "../sharing/useSharing";
 import type { Generate } from "./QuizNotice";
 
 // "!" where Button's own size says otherwise.
@@ -22,11 +23,15 @@ interface Props {
 
 export function LessonButtons({ lesson, generate, generating, onEdit }: Props) {
   const owner = lesson.canEdit;
-  const [sharing, setSharing] = useState(false);
+  // Held here, not in the card, so that a request and its failure outlive a closed card.
+  const sharing = useSharing(lesson);
+  const [shareAsked, setShareAsked] = useState(false);
+  const shareOpen = shareAsked || sharing.error !== undefined; // a failure opens the card again
   const shareButton = useRef<HTMLButtonElement>(null);
 
   function closeSharing() {
-    setSharing(false);
+    setShareAsked(false);
+    sharing.forgetError();
     shareButton.current?.focus();
   }
 
@@ -39,7 +44,7 @@ export function LessonButtons({ lesson, generate, generating, onEdit }: Props) {
               <Icon name="edit" />
               Edit
             </Button>
-            <Button variant="quiet" className={OWNER_BUTTON} onClick={() => setSharing(true)} ref={shareButton}>
+            <Button variant="quiet" className={OWNER_BUTTON} onClick={() => setShareAsked(true)} ref={shareButton}>
               <Icon name="link" />
               Share
             </Button>
@@ -58,7 +63,7 @@ export function LessonButtons({ lesson, generate, generating, onEdit }: Props) {
           )
         )}
       </div>
-      {sharing && <ShareCard lesson={lesson} onClose={closeSharing} />}
+      {shareOpen && <ShareCard lesson={lesson} sharing={sharing} onClose={closeSharing} />}
     </>
   );
 }

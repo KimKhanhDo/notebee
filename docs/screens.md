@@ -320,7 +320,7 @@ If making the notes fails on S2, no lesson is made: S2 shows the error and keeps
 - **Off:** "Only you can see this lesson. Turn on sharing to get a link to send to a friend."
 - **On:** the card grows smoothly to show the link in a field with a "Copy link" button, and three lines: "Your friend signs in with Google, studies this lesson and does its quizzes.", "Only you can change it. Their answers and scores stay private, and so do yours." and "Turn sharing off and this link stops working at once. Turning it on again makes a new link."
 - "Copy link" copies the link and turns green with "Copied" for 2 seconds, then goes back to "Copy link". If the browser does not allow it, the link is selected and a line says "Could not copy the link. Copy it from the box."
-- If sharing cannot be turned on or off, the switch goes back and the card says "Could not turn sharing on: ..." or "Could not turn sharing off: ...", with the reason from the server.
+- If sharing cannot be turned on or off, the switch goes back and the card says "Could not turn sharing on: ..." or "Could not turn sharing off: ...", with the reason from the server. If the card was closed in the meantime, it opens again to say so.
 - "Done", Escape or a press outside the card closes it.
 
 A friend who opens the link (signing in first if needed, see S7) lands on the lesson. From then on it is in their lesson list under "Shared with me", and its words can be in their reviews. They see the lesson as above, with "Shared by" and the owner's name, and only "Start quiz".
