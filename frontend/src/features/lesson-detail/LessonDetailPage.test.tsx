@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { screen, within } from "@testing-library/react";
+import { act, fireEvent, isInaccessible, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
-import { FRIEND } from "../../mocks/db";
-import { origin, renderRoutes } from "../../test/render";
+import { createDb, FRIEND, type MockDb } from "../../mocks/db";
+import { origin, renderRoutes, server } from "../../test/render";
 import { sharedDb } from "../../test/share";
 import { LessonDetailPage } from "./LessonDetailPage";
 
@@ -39,6 +39,18 @@ describe("S3 Lesson detail, read mode", () => {
     expect(items).toEqual(["Medium", "Family", "Society", "Two Cups of Tea", "example.com"]);
     expect(within(info).getByRole("link", { name: "example.com" }).getAttribute("href")).toBe(
       "https://example.com/two-cups-of-tea/a-garden-for-all-ages",
+    );
+  });
+
+  it("links a lesson made from a link to that exact page, under the source's name, for a friend too (S3-AC31)", async () => {
+    const db = sharedDb();
+    const lesson = db.lessons.find((l) => l.id === "les_001")!;
+    lesson.source = "BBC Learning English";
+    lesson.link = "https://www.bbclearningenglish.com/features/a-garden";
+    renderRoutes(routes, { url: DIALOGUE, db, as: FRIEND });
+    const info = await screen.findByRole("list", { name: "Lesson info" });
+    expect(within(info).getByRole("link", { name: "BBC Learning English" }).getAttribute("href")).toBe(
+      "https://www.bbclearningenglish.com/features/a-garden",
     );
   });
 
@@ -221,15 +233,18 @@ describe("S3 Lesson detail, read mode", () => {
 describe("S3 Lesson detail, owner-only controls", () => {
   const heading = () => screen.findByRole("heading", { level: 1 });
 
-  it("the owner sees Edit", async () => {
+  it("the owner sees Edit, then Share", async () => {
     renderRoutes(routes, { url: DIALOGUE });
     await heading();
-    expect(screen.getByRole("button", { name: "Edit" })).toBeTruthy();
+    const edit = screen.getByRole("button", { name: "Edit" });
+    const share = screen.getByRole("button", { name: "Share" });
+    expect(edit.compareDocumentPosition(share) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("the owner sees Create quiz after a failed quiz", async () => {
     renderRoutes(routes, { url: READING });
     expect(await screen.findByRole("button", { name: "Create quiz" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Share" })).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("Quiz failed");
   });
 
@@ -245,9 +260,12 @@ describe("S3 Lesson detail, owner-only controls", () => {
     ["a lesson whose quiz failed", READING],
     ["a lesson with words not in the quiz yet", NO_TRANSCRIPT],
   ])
-    it(`someone who is not the owner sees no Edit, Create quiz, Try again or notice on ${name}`, async () => {
+    it(`someone who is not the owner sees who shared it and no owner's controls on ${name} (S3-AC14)`, async () => {
       renderRoutes(routes, { url, db: sharedDb(), as: FRIEND });
       await heading();
+      const info = screen.getByRole("list", { name: "Lesson info" });
+      expect(within(info).getAllByRole("listitem").at(-1)?.textContent).toBe("Shared by Kim");
+      expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
       expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
       expect(screen.queryByRole("button", { name: /Create quiz|Creating quiz/ })).toBeNull();
       expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
@@ -257,6 +275,221 @@ describe("S3 Lesson detail, owner-only controls", () => {
   it("someone who is not the owner can still start the quiz", async () => {
     renderRoutes(routes, { url: DIALOGUE, db: sharedDb(), as: FRIEND });
     expect(await screen.findByRole("link", { name: "Start quiz" })).toBeTruthy();
+  });
+});
+
+describe("S3 Lesson detail, sharing", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  const card = () => screen.getByRole("dialog", { name: "Share this lesson" });
+  const toggle = () => within(card()).getByRole<HTMLInputElement>("switch", { name: "Share by link" });
+  const shareButton = () => screen.findByRole<HTMLButtonElement>("button", { name: "Share" });
+  // The part of the card that is off may stay in the page while it fades, but nothing may reach it.
+  const reachable = (el: Element | null) => !!el && !el.closest("[inert]") && !isInaccessible(el);
+  const copyButton = () => screen.queryByRole("button", { name: "Copy link", hidden: true });
+  const linkField = () => screen.queryByLabelText<HTMLInputElement>("Share link");
+  const linkTo = (token: string | undefined) => `${window.location.origin}/shared/${token}`;
+  const stored = (db: MockDb) => db.lessons.find((l) => l.id === "les_001")!;
+  const sharedAlready = () => {
+    const db = createDb();
+    stored(db).shareToken = "share_old";
+    return db;
+  };
+
+  async function openCard({ db = createDb() } = {}) {
+    const r = renderRoutes(routes, { url: DIALOGUE, db });
+    await r.user.click(await shareButton());
+    return r;
+  }
+
+  // Keeps the request waiting until release() is called, then lets the mock API answer it.
+  function hold(method: "put" | "delete") {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const seen = { requests: 0 };
+    server.use(
+      http[method](`${origin}/api/lessons/les_001/share`, async () => {
+        seen.requests += 1;
+        await gate;
+      }),
+    );
+    return { seen, release: () => release() };
+  }
+
+  const failOnce = (method: "put" | "delete") =>
+    server.use(
+      http[method](
+        `${origin}/api/lessons/les_001/share`,
+        () => HttpResponse.json({ message: "Server is down" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
+        { once: true },
+      ),
+    );
+
+  it("opens on a switch that is off, with no link, for a lesson not shared (S3-AC17)", async () => {
+    await openCard();
+    expect(within(card()).getByRole("switch", { name: "Share by link", description: "Off" })).toBe(toggle());
+    expect(toggle().checked).toBe(false);
+    expect(document.activeElement).toBe(toggle());
+    expect(
+      reachable(
+        within(card()).getByText("Only you can see this lesson. Turn on sharing to get a link to send to a friend."),
+      ),
+    ).toBe(true);
+    expect(reachable(copyButton())).toBe(false);
+    expect(reachable(linkField())).toBe(false);
+  });
+
+  it("shows a link when turned on, removes it when turned off, and makes a new one after (S3-AC19)", async () => {
+    const db = createDb();
+    const { user } = await openCard({ db });
+
+    await user.click(toggle());
+    await waitFor(() => expect(reachable(copyButton())).toBe(true));
+    const first = linkTo(stored(db).shareToken);
+    expect(linkField()!.value).toBe(first);
+    expect(linkField()!.readOnly).toBe(true);
+    expect(toggle().checked).toBe(true);
+    expect(within(card()).getByRole("switch", { description: "On: anyone with the link" })).toBe(toggle());
+    for (const line of [
+      "Your friend signs in with Google, studies this lesson and does its quizzes.",
+      "Only you can change it. Their answers and scores stay private, and so do yours.",
+      "Turn sharing off and this link stops working at once. Turning it on again makes a new link.",
+    ])
+      expect(reachable(within(card()).getByText(line))).toBe(true);
+
+    await user.click(toggle());
+    await waitFor(() => expect(reachable(copyButton())).toBe(false));
+    expect(stored(db).shareToken).toBeUndefined();
+    expect(toggle().checked).toBe(false);
+    expect(linkField()?.value).toBe(first); // not emptied while the part fades
+
+    await user.click(toggle());
+    await waitFor(() => expect(reachable(copyButton())).toBe(true));
+    expect(linkField()!.value).toBe(linkTo(stored(db).shareToken));
+    expect(linkField()!.value).not.toBe(first);
+  });
+
+  it("moves the switch at once, ignores a second press and shows no link until the server answers", async () => {
+    const { user } = await openCard();
+    const { seen, release } = hold("put");
+
+    await user.click(toggle());
+    expect(toggle().checked).toBe(true);
+    await waitFor(() => expect(seen.requests).toBe(1));
+    expect(toggle().matches(":disabled")).toBe(false); // a disabled switch would lose the focus
+    expect(document.activeElement).toBe(toggle());
+    expect(reachable(copyButton())).toBe(false);
+    await user.click(toggle());
+    expect(toggle().checked).toBe(true);
+
+    release();
+    await waitFor(() => expect(reachable(copyButton())).toBe(true));
+    expect(toggle().checked).toBe(true);
+    expect(seen.requests).toBe(1);
+  });
+
+  it("keeps the link while turning off until the server answers, and it cannot be copied meanwhile", async () => {
+    const { user } = await openCard({ db: sharedAlready() });
+    expect(toggle().checked).toBe(true);
+    expect(linkField()!.value).toBe(linkTo("share_old"));
+    await navigator.clipboard.writeText("something else");
+    const { seen, release } = hold("delete");
+
+    await user.click(toggle());
+    expect(toggle().checked).toBe(false);
+    await waitFor(() => expect(seen.requests).toBe(1));
+    expect(reachable(copyButton())).toBe(true);
+    await user.click(copyButton()!);
+    expect(await navigator.clipboard.readText()).toBe("something else");
+
+    release();
+    await waitFor(() => expect(reachable(copyButton())).toBe(false));
+  });
+
+  it("copies the whole link and says Copied for 2 seconds (S3-AC18)", async () => {
+    await openCard({ db: sharedAlready() });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+    fireEvent.click(copyButton()!);
+    await pass(0);
+    expect(within(card()).getByRole("button", { name: "Copied" })).toBeTruthy();
+    expect(screen.getByText("Link copied").closest('[role="status"]')).toBeTruthy();
+    await pass(1900);
+    expect(within(card()).queryByRole("button", { name: "Copied" })).toBeTruthy();
+    await pass(200);
+    expect(within(card()).queryByRole("button", { name: "Copied" })).toBeNull();
+    expect(reachable(copyButton())).toBe(true);
+
+    vi.useRealTimers();
+    expect(await navigator.clipboard.readText()).toBe(linkTo("share_old"));
+  });
+
+  it("selects the link and says so when the browser refuses to copy it", async () => {
+    const { user } = await openCard({ db: sharedAlready() });
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new DOMException("Denied", "NotAllowedError"));
+
+    await user.click(copyButton()!);
+    const alert = await within(card()).findByRole("alert");
+    expect(alert.textContent).toBe("Could not copy the link. Copy it from the box.");
+    const field = linkField()!;
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, field.value.length]);
+    expect(within(card()).queryByRole("button", { name: "Copied" })).toBeNull();
+  });
+
+  it("puts the switch back and says why when turning on fails, and a second try works", async () => {
+    const { user } = await openCard();
+    failOnce("put");
+
+    await user.click(toggle());
+    const alert = await within(card()).findByRole("alert");
+    expect(alert.textContent).toBe("Could not turn sharing on: Server is down");
+    expect(toggle().checked).toBe(false);
+    expect(reachable(copyButton())).toBe(false);
+
+    await user.click(toggle());
+    await waitFor(() => expect(reachable(copyButton())).toBe(true));
+    expect(within(card()).queryByRole("alert")).toBeNull();
+  });
+
+  it("puts the switch back and keeps the link when turning off fails", async () => {
+    const { user } = await openCard({ db: sharedAlready() });
+    failOnce("delete");
+
+    await user.click(toggle());
+    const alert = await within(card()).findByRole("alert");
+    expect(alert.textContent).toBe("Could not turn sharing off: Server is down");
+    expect(toggle().checked).toBe(true);
+    expect(reachable(copyButton())).toBe(true);
+    expect(linkField()!.value).toBe(linkTo("share_old"));
+  });
+
+  it("can share a lesson while its quiz is being made (S3-AC29)", async () => {
+    const db = createDb();
+    stored(db).status = "GENERATING_QUIZ";
+    const { user } = renderRoutes(routes, { url: DIALOGUE, db });
+    const share = await shareButton();
+    expect(share.disabled).toBe(false);
+    await user.click(share);
+    await user.click(toggle());
+    await waitFor(() => expect(linkField()?.value).toBe(linkTo(stored(db).shareToken)));
+    expect(reachable(copyButton())).toBe(true);
+  });
+
+  it("closes on Done and on Escape, and gives the focus back to Share", async () => {
+    const { user } = await openCard();
+    const share = screen.getByRole("button", { name: "Share" });
+    await user.click(within(card()).getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(share);
+
+    await user.click(share);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(share);
   });
 });
 

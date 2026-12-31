@@ -5,6 +5,7 @@ export const PAGE_PATHS = {
   addLesson: "/lessons/new",
   lesson: (id: string) => `/lessons/${id}`,
   quiz: (lessonId: string) => `/lessons/${lessonId}/quiz`,
+  sharedLesson: (shareToken: string) => `/shared/${shareToken}`,
   review: "/review",
   settings: "/settings",
 } as const;

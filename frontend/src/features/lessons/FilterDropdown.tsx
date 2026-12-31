@@ -3,6 +3,8 @@ import { useOutside } from "../../components/useOutside";
 import { FilterGroup } from "./FilterGroup";
 import { FilterOptions, type FilterOptionsProps } from "./FilterOptions";
 
+const LIST_GAP = 6; // px between the button and its list
+
 type Props = Omit<FilterOptionsProps, "onPress"> & { label: string };
 
 export function FilterDropdown({ name, label, allLabel, options, value, onChange }: Props) {
@@ -20,7 +22,12 @@ export function FilterDropdown({ name, label, allLabel, options, value, onChange
 
   useEffect(() => {
     const el = list.current;
-    if (!open || !el) return;
+    const button = toggle.current;
+    if (!open || !el || !button) return;
+    const { top, bottom } = button.getBoundingClientRect();
+    const below = window.innerHeight - bottom;
+    // Set before the focus, which would scroll the page to a list that hangs below the window.
+    el.toggleAttribute("data-upwards", el.offsetHeight + LIST_GAP > below && top > below);
     const input = el.querySelector<HTMLInputElement>("input:checked") ?? el.querySelector("input");
     const option = input?.closest("label");
     if (option) el.scrollTop = option.offsetTop - (el.clientHeight - option.offsetHeight) / 2; // the list is its offset parent
@@ -67,7 +74,7 @@ export function FilterDropdown({ name, label, allLabel, options, value, onChange
       <div
         ref={list}
         id={listId}
-        className="absolute top-[calc(100%+6px)] right-0 left-0 z-20 max-h-[calc(6*2.4rem+16px)] [scrollbar-width:thin] [scrollbar-color:color-mix(in_srgb,var(--ink-soft)_35%,transparent)_transparent] overflow-y-auto overscroll-contain rounded-sm bg-paper p-2 shadow-[0_12px_32px_rgb(20_30_60/0.16),0_0_0_1px_var(--rule)]"
+        className="absolute top-[calc(100%+6px)] right-0 left-0 z-20 max-h-[calc(6*2.4rem+16px)] faint-scrollbar overflow-y-auto overscroll-contain rounded-sm bg-paper p-2 shadow-[0_12px_32px_rgb(20_30_60/0.16),0_0_0_1px_var(--rule)] data-upwards:top-auto data-upwards:bottom-[calc(100%+6px)]"
         hidden={!open}
       >
         <FilterOptions

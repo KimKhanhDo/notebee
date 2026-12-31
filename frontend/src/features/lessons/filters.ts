@@ -2,17 +2,25 @@ import type { LessonFilters } from "../../api/client";
 import { LEVELS } from "../../lib/levels";
 import { sameName } from "../../lib/lessonInfo";
 import { toSearchParams } from "../../lib/searchParams";
-import type { Level } from "../../types";
+import type { Level, Whose } from "../../types";
+
+export const WHOSE_OPTIONS: { value: Whose; label: string }[] = [
+  { value: "MINE", label: "Mine" },
+  { value: "SHARED_WITH_ME", label: "Shared with me" },
+];
 
 const isLevel = (s: string | undefined): s is Level => LEVELS.some((l) => l.value === s);
+const isWhose = (s: string | undefined): s is Whose => WHOSE_OPTIONS.some((o) => o.value === s);
 const clean = (s: string | null | undefined) => s?.trim() || undefined;
 
-type RawFilters = Omit<LessonFilters, "level"> & { level?: string };
+type RawFilters = Omit<LessonFilters, "whose" | "level"> & { whose?: string; level?: string };
 
 export function normaliseFilters(f: RawFilters): LessonFilters {
   const out: LessonFilters = {};
   const q = clean(f.q);
   if (q) out.q = q;
+  const whose = clean(f.whose)?.toUpperCase();
+  if (isWhose(whose)) out.whose = whose;
   const level = clean(f.level)?.toUpperCase(); // ?level=easy works, like topic and series
   if (isLevel(level)) out.level = level;
   const topic = clean(f.topic);
@@ -25,6 +33,7 @@ export function normaliseFilters(f: RawFilters): LessonFilters {
 export function filtersFromParams(p: URLSearchParams): LessonFilters {
   return normaliseFilters({
     q: p.get("q") ?? undefined,
+    whose: p.get("whose") ?? undefined,
     level: p.get("level") ?? undefined,
     topic: p.get("topic") ?? undefined,
     series: p.get("series") ?? undefined,
@@ -37,7 +46,7 @@ export const filtersToParams = (f: LessonFilters) => toSearchParams({ ...normali
 // Expects normalised filters, as filtersFromParams returns.
 export const hasFilters = (f: LessonFilters) => Object.values(f).some(Boolean);
 
-export const countChosen = (f: LessonFilters) => [f.level, f.topic, f.series].filter(Boolean).length;
+export const countChosen = (f: LessonFilters) => [f.whose, f.level, f.topic, f.series].filter(Boolean).length;
 
 export type FiltersChange = (next: LessonFilters, opts?: { replace?: boolean }) => void;
 

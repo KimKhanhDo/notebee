@@ -17,7 +17,12 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Screens 4. Add lesson says how many free lessons are left and stops "Create lesson" when none is; a text, list, page or PDF that is too long, and a PDF over 10 MB, each get a note. Checked in Chrome at 1280 and 390 px, light and dark, against the mock-ups; not in Safari or on an iPhone.
   - **Decided:** Kim agreed the words for a PDF over 10 MB, and the fixed-width font for the AI key. Both are in screens.md.
   - **For Screens 8:** the blue note is `KeyNote` in `features/lesson-form/`. While the monthly budget is used up, S2 still counts free lessons and shows a red note after "Create lesson".
-- **Next:** Screens 5, sharing a lesson. Explain it to Kim and wait for a yes.
+- **Done:** Screens 5. The owner shares a lesson by link and turns sharing off (S3); S1 shows and filters own and shared lessons; a lesson made from a link always leads to its exact page. Cards over the page share one look. Checked in Chrome at 1280 and 390 px, light and dark, against the mock-ups; not in Safari or on an iPhone.
+  - **Decided:** Kim agreed the words for sharing or copying that fails. They are in screens.md.
+  - **For Screens 6:** a copied link leads to `/shared/<token>` (`PAGE_PATHS.sharedLesson`), which has no page yet. The browser's mock signs in only Kim, who owns every lesson, so a friend's view was checked with a changed copy of the mock data.
+  - **For Screens 7:** the S3 buttons are in `LessonButtons.tsx`. The red edge of the broken-page card is already gone.
+  - **Learned:** in Playwright, `context.route` stops the mock's service worker from loading. Block other sites with Chrome's `--host-resolver-rules` instead.
+- **Next:** Screens 6, opening a friend's link. Explain it to Kim and wait for a yes.
 - **Waiting for Kim:**
   - "Add my key" on S2 leaves the page, so what was typed there is lost, also a long text just pasted. Should the form be kept?
   - The English a learner reads on S3 is in Be Vietnam Pro, but "Type" in screens.md names only Nunito and Itim. Add it there?

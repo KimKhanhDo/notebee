@@ -10,7 +10,7 @@ export function PageError({ alone = false }: { alone?: boolean }) {
   return (
     <div className={`grid place-items-center ${alone ? ALONE : IN_LAYOUT}`}>
       <section
-        className="w-[min(23.75rem,100%)] rounded-(--radius) bg-paper px-7 pt-[26px] pb-6 text-center shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--red-pen)_30%,var(--paper)),var(--shadow)]"
+        className="w-[min(23.75rem,100%)] rounded-(--radius) bg-paper px-7 pt-[26px] pb-6 text-center shadow-card"
         role="alert"
         aria-labelledby="page-error-title"
       >

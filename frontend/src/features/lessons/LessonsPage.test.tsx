@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
-import { createDb, FRIEND } from "../../mocks/db";
+import { createDb, FRIEND, KIM } from "../../mocks/db";
 import { routes as appRoutes } from "../../routes";
 import { origin, renderRoutes } from "../../test/render";
 import { sharedDb, shareWith } from "../../test/share";
@@ -169,7 +169,7 @@ describe("S1 Lessons", () => {
     await screen.findByText(/No lessons match/); // Science + Two Cups of Tea: nothing
 
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
-    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "All levels" }));
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "All" }));
     // At once: the old empty result must not read as an empty library.
     expect(screen.queryByText(/No lessons yet/)).toBeNull();
     await waitForTitles([FACES, VERBS, GARDEN]);
@@ -292,6 +292,77 @@ describe("S1 Lessons", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Server is down");
     await user.click(screen.getByRole("button", { name: "Try again" }));
     await waitForTitles([FACES, VERBS, GARDEN]);
+  });
+});
+
+describe("S1 Lessons, own and shared", () => {
+  // Kim sees one lesson of Minh's, one of her own that she shares and one private one.
+  function mixedDb() {
+    const db = createDb();
+    db.lessons.find((l) => l.id === "les_001")!.ownerId = FRIEND;
+    shareWith(db, KIM, "les_001");
+    db.lessons.find((l) => l.id === "les_002")!.shareToken = "share_faces";
+    return db;
+  }
+  const whose = (name: "All" | "Mine" | "Shared with me") =>
+    within(screen.getByRole("group", { name: "Lessons" })).getByRole<HTMLInputElement>("radio", { name });
+
+  it("shows Mine, Shared with me or All, chosen above the levels and kept in the address (S1-AC17)", async () => {
+    const { user, router } = renderRoutes(routes, { url: "/lessons", db: mixedDb() });
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(whose("All").checked).toBe(true);
+    const levels = screen.getByRole("group", { name: "Level" });
+    expect(whose("All").compareDocumentPosition(levels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    await user.click(whose("Mine"));
+    await waitForTitles([FACES, VERBS]);
+    expect(router.state.location.search).toBe("?whose=MINE");
+
+    await user.click(whose("Shared with me"));
+    await waitForTitles([GARDEN]);
+    expect(router.state.location.search).toBe("?whose=SHARED_WITH_ME");
+
+    await user.click(whose("All"));
+    await waitForTitles([FACES, VERBS, GARDEN]);
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("lists only the topics and series of the chosen lessons", async () => {
+    const { user } = renderRoutes(routes, { url: "/lessons?whose=SHARED_WITH_ME", db: mixedDb() });
+    await waitForTitles([GARDEN]);
+    const names = (group: HTMLElement) =>
+      within(group)
+        .getAllByRole<HTMLInputElement>("radio")
+        .map((r) => r.labels?.[0]?.textContent);
+
+    const topic = await openFilter(user, "Topic");
+    await within(topic).findByRole("radio", { name: "Society" });
+    expect(names(topic)).toEqual(["All topics", "Family", "Society"]);
+
+    const series = await openFilter(user, "Series");
+    await within(series).findByRole("radio", { name: "Two Cups of Tea" });
+    expect(names(series)).toEqual(["All series", "Two Cups of Tea"]);
+  });
+
+  it("marks a friend's lesson and an own shared one, and leaves a private one plain (S1-AC11)", async () => {
+    renderRoutes(routes, { url: "/lessons", db: mixedDb() });
+    await waitForTitles([FACES, VERBS, GARDEN]); // each title is still the heading alone
+    expect(within(card(GARDEN)).getByText("Shared by Minh")).toBeTruthy();
+    expect(within(card(GARDEN)).queryByText("shared by link")).toBeNull();
+    expect(within(card(FACES)).getByText("shared by link")).toBeTruthy();
+    expect(within(card(FACES)).queryByText(/Shared by/)).toBeNull();
+    expect(within(card(VERBS)).queryByText(/shared by/i)).toBeNull();
+
+    const described = (title: string) =>
+      screen
+        .getByRole("link", { name: title })
+        .getAttribute("aria-describedby")
+        ?.split(" ")
+        .map((id) => document.getElementById(id)?.textContent);
+    const date = expect.stringMatching(/^\d+ \w+/);
+    const description = expect.any(String);
+    expect(described(GARDEN)).toEqual([date, "Shared by Minh", "Completed", description]);
+    expect(described(FACES)).toEqual([date, "shared by link", "No quiz yet", description]);
   });
 });
 

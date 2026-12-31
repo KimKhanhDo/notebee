@@ -111,6 +111,13 @@ export const refresh = {
       qc.invalidateQueries({ queryKey: queryKeys.lessons }),
     ]);
   },
+  async sharingChanged(qc: QueryClient, lessonId: string, shareToken: string | undefined) {
+    const queryKey = queryKeys.lesson(lessonId);
+    // S3 asks again while a quiz is being made: an answer already on its way would undo the change.
+    await qc.cancelQueries({ queryKey });
+    qc.setQueryData<Lesson>(queryKey, (lesson) => lesson && { ...lesson, shareToken });
+    await qc.invalidateQueries({ queryKey: queryKeys.lessons });
+  },
   lessonStatusChanged(qc: QueryClient) {
     return qc.invalidateQueries({ queryKey: queryKeys.lessons });
   },
