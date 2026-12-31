@@ -1,74 +1,102 @@
 import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
 import { HTTP_STATUS } from "../../constants/http";
-import { MAX_DESCRIPTION, MAX_TOPICS } from "../../constants/limits";
 import type { Lesson, LessonSummary, UpdateLessonRequest } from "../../types";
+import { changeable, readable, visibleLessons } from "../access";
 import { wasCancelled } from "../cancel";
 import { lessonFromRequest } from "../createLesson";
-import { findLesson, now, resolveTopics, toLesson, toSummary } from "../db";
+import { findLesson, now } from "../db";
 import { has } from "../has";
+import { toLesson, toSummary } from "../lessonViews";
+import { aiRefusal, recordAiUse } from "../limits";
 import { makeQuestions } from "../makeQuestions";
-import { badRequest, error, notFound, notOwner, titleRequired, tooManyTopics } from "./answers";
+import { resolveTopics } from "../topics";
+import { titleRequired } from "./answers";
 import type { MockContext } from "./context";
-import { readLessonRequest } from "./lessonRequest";
+import { badInfo, badLevel, readLessonRequest } from "./lessonRequest";
+import { timeZoneIn, whoseIn } from "./query";
 
-export function lessonHandlers({ db, base, options, me, owns }: MockContext) {
+// Never `link`, `ownerId` or `shareToken`. `media` and `topicNames` are handled on their own.
+const PLAIN_FIELDS = ["title", "description", "level", "series", "source", "summary", "grammar", "tips"];
+
+export function lessonHandlers({ db, base, options, me }: MockContext) {
   const { notesDelayMs = 0, linkFails = false } = options;
   return [
     http.get(`${base}${API_PATHS.lessons}`, async ({ request }) => {
       await delay();
+      const whose = whoseIn(request);
+      if (whose instanceof Response) return whose;
       const p = new URL(request.url).searchParams;
       const q = p.get("q")?.trim().toLowerCase();
-      const level = p.get("level");
+      const level = p.get("level") ?? undefined;
+      const refused = badLevel(level);
+      if (refused) return refused;
       const topic = p.get("topic")?.toLowerCase();
       const series = p.get("series")?.toLowerCase();
-      const lessons = db.lessons.filter(
+      const lessons = visibleLessons(db, me().id, whose).filter(
         (l) =>
           (!level || l.level === level) &&
           (!topic || l.topics.some((t) => t.name.toLowerCase() === topic)) &&
           (!series || l.series?.toLowerCase() === series) &&
           (!q || has(l.title, q)),
       );
-      const sorted = [...lessons].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      return HttpResponse.json<LessonSummary[]>(sorted.map((l) => toSummary(db, l, me().id)));
+      lessons.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return HttpResponse.json<LessonSummary[]>(lessons.map((l) => toSummary(db, l, me().id)));
     }),
 
     http.post(`${base}${API_PATHS.lessons}`, async ({ request }) => {
-      if (!me().canAddLessons) return error(HTTP_STATUS.FORBIDDEN, "Only a lesson owner can add lessons.");
       await delay(notesDelayMs);
-      if (wasCancelled(request)) return error(HTTP_STATUS.CLIENT_CLOSED_REQUEST, "Cancelled");
-      const body = await readLessonRequest(request, linkFails);
+      // The contract has no code for this: nobody reads the answer.
+      if (wasCancelled(request)) return new Response(null, { status: HTTP_STATUS.CLIENT_CLOSED_REQUEST });
+      const timeZone = timeZoneIn(request);
+      if (timeZone instanceof Response) return timeZone;
+      const userId = me().id;
+      const body = await readLessonRequest(request, { linkFails, ownKey: !!db.aiKeys[userId] });
       if (body instanceof Response) return body;
-      const lesson = lessonFromRequest(db, body, me().id);
+      const refused = aiRefusal(db, userId, options, { kind: "LESSON", timeZone });
+      if (refused) return refused;
+      const lesson = lessonFromRequest(db, body, userId);
       db.lessons.push(lesson);
-      const created = toLesson(db, lesson, me().id);
+      recordAiUse(db, userId, "LESSON");
+      const created = toLesson(db, lesson, userId);
       void makeQuestions(db, lesson, options);
       return HttpResponse.json<Lesson>(created, { status: HTTP_STATUS.CREATED });
     }),
 
     http.get(`${base}${API_PATHS.lesson(":id")}`, async ({ params }) => {
       await delay();
-      const lesson = findLesson(db, String(params.id));
-      return lesson ? HttpResponse.json<Lesson>(toLesson(db, lesson, me().id)) : notFound("Lesson");
+      const lesson = readable(findLesson(db, String(params.id)), me().id);
+      if (lesson instanceof Response) return lesson;
+      return HttpResponse.json<Lesson>(toLesson(db, lesson, me().id));
     }),
 
     http.patch(`${base}${API_PATHS.lesson(":id")}`, async ({ params, request }) => {
       await delay();
-      const lesson = findLesson(db, String(params.id));
-      if (!lesson) return notFound("Lesson");
-      if (!owns(lesson)) return notOwner();
-      const { topicNames, media, ...rest } = (await request.json()) as UpdateLessonRequest;
-      if (topicNames && topicNames.length > MAX_TOPICS) return tooManyTopics();
-      if (rest.title !== undefined && !rest.title.trim()) return titleRequired();
-      if (rest.description && rest.description.length > MAX_DESCRIPTION)
-        return badRequest(`Description is at most ${MAX_DESCRIPTION} characters`);
-      Object.assign(lesson, rest, { updatedAt: now() });
+      const lesson = changeable(findLesson(db, String(params.id)), me().id);
+      if (lesson instanceof Response) return lesson;
+      const changes = (await request.json()) as UpdateLessonRequest;
+      const { title, topicNames, media } = changes;
+      if (title !== undefined && !title.trim()) return titleRequired();
+      const refused = badInfo(changes);
+      if (refused) return refused;
+      const plain = Object.entries(changes).filter(([key]) => PLAIN_FIELDS.includes(key));
+      Object.assign(lesson, Object.fromEntries(plain), { updatedAt: now() });
       for (const key of ["description", "series", "source", "summary"] as const)
         if (lesson[key] === "") delete lesson[key];
       if (media === null) delete lesson.media;
       else if (media) lesson.media = media;
       if (topicNames) lesson.topics = resolveTopics(db, topicNames, lesson.ownerId);
       return HttpResponse.json<Lesson>(toLesson(db, lesson, me().id));
+    }),
+
+    http.delete(`${base}${API_PATHS.lesson(":id")}`, async ({ params }) => {
+      await delay();
+      const lesson = changeable(findLesson(db, String(params.id)), me().id);
+      if (lesson instanceof Response) return lesson;
+      // Kept: answers on it still count for progress.
+      lesson.deleted = true;
+      delete lesson.shareToken;
+      return new HttpResponse(null, { status: HTTP_STATUS.NO_CONTENT });
     }),
   ];
 }

@@ -5,7 +5,7 @@ import { isQuizMode } from "../../features/quiz/modes";
 import type { ReviewRun, ReviewWordCounts, StartReviewRequest } from "../../types";
 import { drawReview, isReviewChoice, reviewWordCounts } from "../review";
 import { startRun } from "../startRun";
-import { badMode, badRequest } from "./answers";
+import { badMode, badRequest, error } from "./answers";
 import type { MockContext } from "./context";
 
 export function reviewHandlers({ db, base, me }: MockContext) {
@@ -24,7 +24,7 @@ export function reviewHandlers({ db, base, me }: MockContext) {
         return badRequest("lessonIds must be a list of lesson ids");
       if (choice === "PICKED_LESSONS" && !lessonIds?.length) return badRequest("Pick at least one lesson");
       const { questions, vocab } = drawReview(db, me().id, choice, mode, lessonIds);
-      if (questions.length === 0) return badRequest("There is nothing to review here yet");
+      if (questions.length === 0) return error("NO_QUESTIONS", "There is nothing to review here yet");
       const session = startRun(db, { userId: me().id, mode }, questions);
       return HttpResponse.json<ReviewRun>({ sessionId: session.id, questions, vocab }, { status: HTTP_STATUS.CREATED });
     }),

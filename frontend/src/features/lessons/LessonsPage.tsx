@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useMe } from "../../api/queries";
 import { countChosen, filtersFromParams, filtersToParams, hasFilters, type FiltersChange } from "./filters";
 import { LessonFilterColumn } from "./LessonFilterColumn";
 import { LessonsBar } from "./LessonsBar";
@@ -15,7 +14,6 @@ const FILTERS_ID = "lesson-filters";
 
 export function LessonsPage() {
   const [params, setParams] = useSearchParams();
-  const canAddLessons = useMe().data?.canAddLessons ?? false;
   const filters = useMemo(() => filtersFromParams(params), [params]);
   // A new search or filter starts again on page 1: filtersToParams leaves the page out.
   const setFilters = useCallback<FiltersChange>((next, opts) => setParams(filtersToParams(next), opts), [setParams]);
@@ -55,7 +53,6 @@ export function LessonsPage() {
           filtersOpen={filtersOpen}
           onToggleFilters={() => setFiltersOpen((o) => !o)}
           chosen={chosen}
-          canAddLessons={canAddLessons}
         />
         {/* The sheet's rounded top edge, drawn over the real one so it stays while the list scrolls. */}
         <div
@@ -89,7 +86,6 @@ export function LessonsPage() {
           page={pageFromParams(params)}
           onPage={goToPage}
           onClearSearch={search.clearSearch}
-          canAddLessons={canAddLessons}
         />
       </div>
     </section>

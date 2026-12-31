@@ -10,7 +10,7 @@ const LINK = `${SIDEBAR_ITEM} text-ink-soft hover:text-ink aria-[current=page]:b
 // `md:pb-px` keeps an item above its ruling's line.
 const ROW = "md:h-(--ruling) md:items-center md:pb-px";
 
-export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: boolean }) {
+export function Sidebar({ name }: { name: string }) {
   const { pathname } = useLocation();
   const inLessons = pathname.startsWith(PAGE_PATHS.lessons) && pathname !== PAGE_PATHS.addLesson;
   const signOut = useSignOut();
@@ -55,14 +55,12 @@ export function Sidebar({ name, canAddLessons }: { name: string; canAddLessons: 
               Review
             </NavLink>
           </li>
-          {canAddLessons && (
-            <li className={`md:flex ${ROW}`}>
-              <NavLink to={PAGE_PATHS.addLesson} className={LINK}>
-                <Icon name="add" />
-                Add lesson
-              </NavLink>
-            </li>
-          )}
+          <li className={`md:flex ${ROW}`}>
+            <NavLink to={PAGE_PATHS.addLesson} className={LINK}>
+              <Icon name="add" />
+              Add lesson
+            </NavLink>
+          </li>
           <li className={`hidden md:mt-auto md:flex ${ROW}`}>
             <ThemeSwitch />
           </li>

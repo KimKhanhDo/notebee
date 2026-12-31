@@ -6,20 +6,21 @@ import {
   useQuery,
   type QueryClientConfig,
 } from "@tanstack/react-query";
-import type { Lesson, QuizMode, SignedInPerson, StartReviewRequest } from "../types";
-import { HTTP_STATUS } from "../constants/http";
+import type { Lesson, QuizMode, SignedInPerson, StartReviewRequest, Whose } from "../types";
 import { api, type LessonFilters } from "./client";
 import { ApiError } from "./http";
 
 // Never type a key by hand: a mistyped key gives no type error, only stale data on screen.
-// ["lessons"] is the prefix of every lesson list, so invalidating it refreshes them all.
+// "lessons", "topics" and "series" each begin every list of theirs, so invalidating one refreshes them all.
 export const queryKeys = {
   me: ["me"] as const,
   lessons: ["lessons"] as const,
   lessonList: (filters: LessonFilters) => ["lessons", filters] as const,
   lesson: (id: string) => ["lesson", id] as const,
   topics: ["topics"] as const,
+  topicList: (whose?: Whose) => ["topics", whose] as const,
   series: ["series"] as const,
+  seriesList: (whose?: Whose) => ["series", whose] as const,
   quizRun: (lessonId: string, kind: QuizMode) => ["quiz-run", lessonId, kind] as const,
   resumedRun: (sessionId: string) => ["resumed-run", sessionId] as const,
   reviewWordCounts: ["review-word-counts"] as const,
@@ -47,9 +48,8 @@ export const useReviewWordCounts = () =>
 
 export const useDashboard = () => useQuery({ queryKey: queryKeys.dashboard, queryFn: () => api.dashboard() });
 
-// 403 too: an account that is not invited can only go to S7.
-export const isSignedOut = (error: unknown) =>
-  error instanceof ApiError && (error.status === HTTP_STATUS.UNAUTHORIZED || error.status === HTTP_STATUS.FORBIDDEN);
+// Not by status: Google refusing a sign-in is a 401 too, and ends no session.
+export const isSignedOut = (error: unknown) => error instanceof ApiError && error.code === "NOT_SIGNED_IN";
 
 // The person changes only by signing in or out. `retryOnMount: false` lets S7 show a failure
 // the app already waited for, without fetching again.
@@ -58,7 +58,7 @@ export const useMe = ({ retryOnMount = true }: { retryOnMount?: boolean } = {}) 
 
 export function createQueryClient(onSessionEnded: () => void, config: QueryClientConfig = {}): QueryClient {
   const onError = (error: unknown) => {
-    if (error instanceof ApiError && error.status === HTTP_STATUS.UNAUTHORIZED) onSessionEnded();
+    if (isSignedOut(error)) onSessionEnded();
   };
   return new QueryClient({
     ...config,
@@ -70,8 +70,10 @@ export function createQueryClient(onSessionEnded: () => void, config: QueryClien
     },
   });
 }
-export const useTopics = () => useQuery({ queryKey: queryKeys.topics, queryFn: () => api.topics() });
-export const useSeries = () => useQuery({ queryKey: queryKeys.series, queryFn: () => api.series() });
+export const useTopics = (whose?: Whose) =>
+  useQuery({ queryKey: queryKeys.topicList(whose), queryFn: () => api.topics(whose) });
+export const useSeries = (whose?: Whose) =>
+  useQuery({ queryKey: queryKeys.seriesList(whose), queryFn: () => api.series(whose) });
 
 // S1's cards show status, word count, score and topics, so most changes refresh the lists too.
 export const refresh = {

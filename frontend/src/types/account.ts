@@ -1,5 +1,10 @@
 export interface SignedInPerson {
   id: string;
   name: string;
-  canAddLessons: boolean;
+  firstName: string;
+  email: string;
+}
+
+export interface SignInRequest {
+  code: string;
 }

@@ -30,6 +30,19 @@ describe("a request that goes wrong", () => {
     expect(error).toMatchObject({ status: HTTP_STATUS.SERVICE_UNAVAILABLE, message: "Service Unavailable" });
   });
 
+  it("keeps the code of an error it knows, and none for an unknown code or a page without JSON", async () => {
+    const codeOf = async (response: Response) => {
+      server.use(http.get(ME, () => response));
+      const error: unknown = await api.me().catch((e: unknown) => e);
+      if (!(error instanceof ApiError)) throw new Error("expected an ApiError");
+      return error.code;
+    };
+    const refused = { status: HTTP_STATUS.BAD_REQUEST };
+    expect(await codeOf(HttpResponse.json({ code: "NOT_FOUND", message: "Gone" }, refused))).toBe("NOT_FOUND");
+    expect(await codeOf(HttpResponse.json({ code: "SOMETHING_NEW", message: "No" }, refused))).toBeUndefined();
+    expect(await codeOf(new HttpResponse("<h1>Down</h1>", refused))).toBeUndefined();
+  });
+
   it("fails when a successful answer is not JSON, instead of handing back the text", async () => {
     server.use(http.get(ME, () => HttpResponse.html("<!doctype html><title>Notebee</title>")));
     await expect(api.me()).rejects.toBeInstanceOf(Error);

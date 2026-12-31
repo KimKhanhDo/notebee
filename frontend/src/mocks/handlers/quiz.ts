@@ -6,7 +6,6 @@ import { pickQuestions } from "../../features/quiz/picking/select";
 import type {
   Attempt,
   CreateAttemptRequest,
-  GenerateQuizResponse,
   Question,
   QuizMode,
   QuizRun,
@@ -14,10 +13,10 @@ import type {
   RunAnswer,
   StartQuizRequest,
 } from "../../types";
-import { findLesson, type MockDb, newId, now, type StoredLesson, toLesson } from "../db";
-import { makeQuestions } from "../makeQuestions";
+import { readable } from "../access";
+import { findLesson, type MockDb, newId, now, type StoredLesson } from "../db";
 import { startRun } from "../startRun";
-import { badMode, badRequest, error, notFound, notOwner } from "./answers";
+import { badMode, badRequest, error, notFound } from "./answers";
 import type { MockContext } from "./context";
 
 function drawRun(db: MockDb, lesson: StoredLesson, mode: QuizMode, userId: string): Question[] {
@@ -30,27 +29,16 @@ function drawRun(db: MockDb, lesson: StoredLesson, mode: QuizMode, userId: strin
   });
 }
 
-export function quizHandlers({ db, base, options, me, owns }: MockContext) {
+export function quizHandlers({ db, base, me }: MockContext) {
   return [
-    http.post(`${base}${API_PATHS.generateQuiz(":id")}`, async ({ params }) => {
-      const lesson = findLesson(db, String(params.id));
-      if (!lesson) return notFound("Lesson");
-      if (!owns(lesson)) return notOwner();
-      if (lesson.status === "GENERATING_QUIZ")
-        return error(HTTP_STATUS.CONFLICT, "The questions are already being made.");
-      const ids = await makeQuestions(db, lesson, options);
-      if (!ids) return error(HTTP_STATUS.SERVICE_UNAVAILABLE, "Could not make the questions.");
-      return HttpResponse.json<GenerateQuizResponse>({ lesson: toLesson(db, lesson, me().id), generatedVocabIds: ids });
-    }),
-
     http.post(`${base}${API_PATHS.quiz(":id")}`, async ({ params, request }) => {
       await delay();
-      const lesson = findLesson(db, String(params.id));
-      if (!lesson) return notFound("Lesson");
+      const lesson = readable(findLesson(db, String(params.id)), me().id);
+      if (lesson instanceof Response) return lesson;
       const { mode } = (await request.json()) as StartQuizRequest;
       if (!isQuizMode(mode)) return badMode();
       const questions = drawRun(db, lesson, mode, me().id);
-      if (questions.length === 0) return badRequest("This lesson has no questions yet");
+      if (questions.length === 0) return error("NO_QUESTIONS", "This lesson has no questions yet");
       const session = startRun(db, { userId: me().id, lessonId: lesson.id, mode }, questions);
       return HttpResponse.json<QuizRun>({ sessionId: session.id, questions }, { status: HTTP_STATUS.CREATED });
     }),
@@ -59,6 +47,8 @@ export function quizHandlers({ db, base, options, me, owns }: MockContext) {
       await delay();
       const session = db.sessions.find((s) => s.id === String(params.id) && s.userId === me().id);
       if (!session?.lessonId) return notFound("Quiz session");
+      const lesson = readable(findLesson(db, session.lessonId), me().id);
+      if (lesson instanceof Response) return lesson;
       const byId = new Map(db.questions.map((q) => [q.id, q]));
       const questions = session.questionIds.flatMap((id) => byId.get(id) ?? []);
       const latest = new Map<string, RunAnswer>();
@@ -68,7 +58,7 @@ export function quizHandlers({ db, base, options, me, owns }: MockContext) {
         latest.set(a.questionId, { questionId: a.questionId, userAnswer: a.userAnswer, correct: a.correct });
       const cannotAsk =
         questions.length < session.questionIds.length || questions.some((q) => q.stale && !latest.has(q.id));
-      if (cannotAsk) return error(HTTP_STATUS.CONFLICT, "Some words of this quiz run were changed since it started.");
+      if (cannotAsk) return error("RUN_CHANGED", "Some words of this quiz run were changed since it started.");
       return HttpResponse.json<ResumedQuizRun>({
         sessionId: session.id,
         lessonId: session.lessonId,
@@ -81,14 +71,14 @@ export function quizHandlers({ db, base, options, me, owns }: MockContext) {
     http.post(`${base}${API_PATHS.attempts}`, async ({ request }) => {
       await delay();
       const body = (await request.json()) as CreateAttemptRequest;
+      const texts = [body.sessionId, body.questionId, body.userAnswer];
+      if (texts.some((text) => typeof text !== "string") || typeof body.correct !== "boolean")
+        return badRequest("Required: sessionId, questionId, userAnswer, correct");
       const question = db.questions.find((q) => q.id === body.questionId);
       if (!question) return notFound("Question");
       const session = db.sessions.find((s) => s.id === body.sessionId && s.userId === me().id);
       if (!session) return notFound("Quiz session");
-      const inRun = session.lessonId
-        ? findLesson(db, session.lessonId)?.vocab.some((v) => v.id === question.vocabId)
-        : session.questionIds?.includes(question.id);
-      if (!inRun) return badRequest("This question is not in this run");
+      if (!session.questionIds.includes(question.id)) return badRequest("This question is not in this run");
       const attempt: Attempt = {
         ...body,
         vocabId: question.vocabId,

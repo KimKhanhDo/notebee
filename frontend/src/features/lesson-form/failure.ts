@@ -1,6 +1,4 @@
 import { ApiError } from "../../api/http";
-import { HTTP_STATUS } from "../../constants/http";
-import type { TranscriptSource } from "../../types";
 
 export interface Failure {
   title: string;
@@ -14,8 +12,7 @@ const UNREADABLE_PAGE: Failure = {
   unreadable: true,
 };
 
-export function failureOf(error: Error, source: TranscriptSource): Failure {
-  if (source === "LINK" && error instanceof ApiError && error.status === HTTP_STATUS.UNPROCESSABLE_ENTITY)
-    return UNREADABLE_PAGE;
+export function failureOf(error: Error): Failure {
+  if (error instanceof ApiError && error.code === "PAGE_NOT_READABLE") return UNREADABLE_PAGE;
   return { title: "Could not create the lesson.", text: error.message };
 }

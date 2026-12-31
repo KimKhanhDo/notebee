@@ -18,7 +18,7 @@ export function DashboardPage() {
   return (
     <section data-wide>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="mb-5 text-xl font-extrabold text-blue-ink">{greeting(openedAt, me.data?.name)}</h1>
+        <h1 className="mb-5 text-xl font-extrabold text-blue-ink">{greeting(openedAt, me.data?.firstName)}</h1>
         <ThemeButton />
       </div>
       {dashboard.isPending && <Loading shape="dashboard" />}

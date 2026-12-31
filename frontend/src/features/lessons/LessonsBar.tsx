@@ -10,10 +10,9 @@ interface Props {
   filtersOpen: boolean;
   onToggleFilters: () => void;
   chosen: number; // how many filters are set
-  canAddLessons: boolean;
 }
 
-export function LessonsBar({ text, onText, filtersId, filtersOpen, onToggleFilters, chosen, canAddLessons }: Props) {
+export function LessonsBar({ text, onText, filtersId, filtersOpen, onToggleFilters, chosen }: Props) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_var(--filters-w)] items-center gap-(--gap) max-md:sticky max-md:top-0 max-md:z-5 max-md:-mx-4 max-md:mb-3 max-md:flex max-md:gap-2.5 max-md:bg-ground max-md:px-4 max-md:py-2.5">
       <div className={`${BOX} relative flex min-w-0 items-center focus-within:border-blue max-md:flex-1`} role="search">
@@ -52,11 +51,9 @@ export function LessonsBar({ text, onText, filtersId, filtersOpen, onToggleFilte
           </span>
         )}
       </button>
-      {canAddLessons && (
-        <ButtonLink className="justify-self-center max-md:hidden" to={PAGE_PATHS.addLesson}>
-          Add lesson
-        </ButtonLink>
-      )}
+      <ButtonLink className="justify-self-center max-md:hidden" to={PAGE_PATHS.addLesson}>
+        Add lesson
+      </ButtonLink>
     </div>
   );
 }

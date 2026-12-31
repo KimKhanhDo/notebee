@@ -27,7 +27,7 @@ export function LessonInfoFields({
   titleRequired = true,
 }: Props) {
   const id = useId();
-  const series = useSeries();
+  const series = useSeries("MINE");
   const set = <K extends keyof LessonInfoDraft>(key: K, value: LessonInfoDraft[K]) =>
     onChange({ ...draft, [key]: value });
   const describe = (key: string, hasNote: boolean) => (hasNote ? `${id}-${key}-note` : undefined);

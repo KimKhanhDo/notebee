@@ -9,7 +9,7 @@ import { useSignIn } from "./useSignIn";
 export function SignInPage() {
   const [params] = useSearchParams();
   const next = afterSignIn(params.get("next"));
-  const { signedIn, busy, refusal, failure, signIn, tryAgain } = useSignIn(next);
+  const { signedIn, busy, failure, signIn, tryAgain } = useSignIn(next);
 
   if (signedIn) return <Navigate to={next} replace />;
 
@@ -28,7 +28,7 @@ export function SignInPage() {
             Your English notes, quizzes and reviews in one notebook.
           </p>
           <SignInButton busy={busy} onClick={signIn} />
-          <SignInNote refusal={refusal} failure={failure} onTryAgain={tryAgain} />
+          <SignInNote failure={failure} onTryAgain={tryAgain} />
         </div>
       </main>
     </div>

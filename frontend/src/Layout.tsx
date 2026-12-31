@@ -32,7 +32,7 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <Sidebar name={me.data.name} canAddLessons={me.data.canAddLessons} />
+      <Sidebar name={me.data.name} />
       <main id="main" className={MAIN} tabIndex={-1}>
         <Outlet />
       </main>

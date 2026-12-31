@@ -1,19 +1,32 @@
 import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
 import { HTTP_STATUS } from "../../constants/http";
+import { PARTS_OF_SPEECH } from "../../lib/partOfSpeech";
 import type { VocabEntry, VocabInput } from "../../types";
+import { changeable } from "../access";
 import { findLesson, findVocabOwner, newId, now } from "../db";
-import { notFound, notOwner } from "./answers";
+import { badRequest, notFound } from "./answers";
 import type { MockContext } from "./context";
 
-export function vocabHandlers({ db, base, owns }: MockContext) {
+const REQUIRED = ["term", "partOfSpeech", "meaning", "exampleExtra", "groupName"] as const;
+
+// The checks that adding and changing a word share. A field that is left out passes.
+function badWord({ term, partOfSpeech }: Partial<VocabInput>): Response | undefined {
+  if (term === "") return badRequest("The word or phrase is empty");
+  if (partOfSpeech !== undefined && !PARTS_OF_SPEECH.includes(partOfSpeech)) return badRequest("Unknown word type");
+  return undefined;
+}
+
+export function vocabHandlers({ db, base, me }: MockContext) {
   return [
     http.post(`${base}${API_PATHS.lessonVocab(":id")}`, async ({ params, request }) => {
       await delay();
-      const lesson = findLesson(db, String(params.id));
-      if (!lesson) return notFound("Lesson");
-      if (!owns(lesson)) return notOwner();
+      const lesson = changeable(findLesson(db, String(params.id)), me().id);
+      if (lesson instanceof Response) return lesson;
       const input = (await request.json()) as VocabInput;
+      if (REQUIRED.some((key) => typeof input[key] !== "string")) return badRequest(`Required: ${REQUIRED.join(", ")}`);
+      const refused = badWord(input);
+      if (refused) return refused;
       const t = now();
       const entry: VocabEntry = {
         ...input,
@@ -31,11 +44,14 @@ export function vocabHandlers({ db, base, owns }: MockContext) {
     http.patch(`${base}${API_PATHS.vocab(":id")}`, async ({ params, request }) => {
       await delay();
       const id = String(params.id);
-      const lesson = findVocabOwner(db, id);
-      const entry = lesson?.vocab.find((v) => v.id === id);
-      if (!lesson || !entry) return notFound("Word");
-      if (!owns(lesson)) return notOwner();
+      const lesson = changeable(findVocabOwner(db, id), me().id, "Word");
+      if (lesson instanceof Response) return lesson;
+      const entry = lesson.vocab.find((v) => v.id === id);
+      if (!entry) return notFound("Word");
       const input = (await request.json()) as Partial<VocabInput>;
+      if (Object.keys(input).length === 0) return badRequest("There is nothing to change");
+      const refused = badWord(input);
+      if (refused) return refused;
       const t = now();
       Object.assign(entry, input, { updatedAt: t });
       lesson.updatedAt = t;
@@ -46,9 +62,8 @@ export function vocabHandlers({ db, base, owns }: MockContext) {
     http.delete(`${base}${API_PATHS.vocab(":id")}`, async ({ params }) => {
       await delay();
       const id = String(params.id);
-      const lesson = findVocabOwner(db, id);
-      if (!lesson) return notFound("Word");
-      if (!owns(lesson)) return notOwner();
+      const lesson = changeable(findVocabOwner(db, id), me().id, "Word");
+      if (lesson instanceof Response) return lesson;
       lesson.vocab = lesson.vocab.filter((v) => v.id !== id);
       lesson.updatedAt = now();
       db.questions = db.questions.filter((q) => q.vocabId !== id);

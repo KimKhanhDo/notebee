@@ -6,6 +6,7 @@ import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, KIM, type MockDb } from "../../mocks/db";
 import { routes } from "../../routes";
 import { origin, renderRoutes } from "../../test/render";
+import { shareWith } from "../../test/share";
 
 const DIALOGUE = "les_001";
 const NO_TRANSCRIPT = "les_003";
@@ -88,6 +89,12 @@ describe("S5 Dashboard", () => {
     expect(await screen.findByRole("heading", { name: "Good morning, Kim", level: 1 })).toBeTruthy();
   });
 
+  it("greets a learner whose family name comes first by their first name (S5-AC9)", async () => {
+    vi.setSystemTime(new Date(2026, 11, 3, 9, 30));
+    await open({ as: FRIEND }); // Tran Minh
+    expect(await screen.findByRole("heading", { name: "Good morning, Minh", level: 1 })).toBeTruthy();
+  });
+
   it("opens at the app's address with the learner's own numbers", async () => {
     const db = createDb();
     // The date is the last answer of Kim's finished fixture run.
@@ -107,6 +114,7 @@ describe("S5 Dashboard", () => {
 
   it("shows another learner only their own numbers", async () => {
     const db = createDb();
+    shareWith(db, FRIEND, DIALOGUE);
     unfinishedRun(db, DIALOGUE, "2026-12-02T02:00:00.000Z", false, FRIEND);
     await open({ db, as: FRIEND });
     expect(regionText("Streak")).toMatch(/0 days\. Finish a quiz today to start a new streak\./); // a run left unfinished

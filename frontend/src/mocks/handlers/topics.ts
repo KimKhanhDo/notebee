@@ -1,23 +1,21 @@
 import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
-import type { Topic } from "../../types";
-import { allTopics } from "../db";
-import { has } from "../has";
+import { visibleLessons } from "../access";
+import type { StoredLesson } from "../db";
+import { uniqueNames } from "../topics";
 import type { MockContext } from "./context";
+import { whoseIn } from "./query";
 
-export function topicHandlers({ db, base }: MockContext) {
+export function topicHandlers({ db, base, me }: MockContext) {
+  const names = (path: string, namesOf: (lesson: StoredLesson) => string[]) =>
+    http.get(`${base}${path}`, async ({ request }) => {
+      await delay();
+      const whose = whoseIn(request);
+      if (whose instanceof Response) return whose;
+      return HttpResponse.json<string[]>(uniqueNames(visibleLessons(db, me().id, whose).flatMap(namesOf)));
+    });
   return [
-    http.get(`${base}${API_PATHS.topics}`, async ({ request }) => {
-      await delay();
-      const q = new URL(request.url).searchParams.get("q")?.trim().toLowerCase() ?? "";
-      return HttpResponse.json<Topic[]>(allTopics(db).filter((t) => has(t.name, q) || !q));
-    }),
-
-    http.get(`${base}${API_PATHS.series}`, async ({ request }) => {
-      await delay();
-      const q = new URL(request.url).searchParams.get("q")?.trim().toLowerCase() ?? "";
-      const names = [...new Set(db.lessons.map((l) => l.series).filter((s): s is string => !!s))];
-      return HttpResponse.json<string[]>(names.filter((s) => has(s, q) || !q));
-    }),
+    names(API_PATHS.topics, (l) => l.topics.map((t) => t.name)),
+    names(API_PATHS.series, (l) => (l.series ? [l.series] : [])),
   ];
 }

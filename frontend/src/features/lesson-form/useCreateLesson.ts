@@ -5,7 +5,7 @@ import { api } from "../../api/client";
 import { refresh } from "../../api/queries";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 import type { LessonInfoDraft } from "../../lib/lessonInfo";
-import { createRequest, sourceOf, type TranscriptDraft } from "./create";
+import { createRequest, type TranscriptDraft } from "./create";
 import { failureOf, type Failure } from "./failure";
 
 export function useCreateLesson(info: LessonInfoDraft, transcript: TranscriptDraft) {
@@ -26,7 +26,7 @@ export function useCreateLesson(info: LessonInfoDraft, transcript: TranscriptDra
     },
     onError: (err, attempt) => {
       if (attempt.signal.aborted) return; // cancelled: the form is already back
-      setFailure(failureOf(err, sourceOf(transcript)));
+      setFailure(failureOf(err));
     },
   });
 
