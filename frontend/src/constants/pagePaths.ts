@@ -6,4 +6,5 @@ export const PAGE_PATHS = {
   lesson: (id: string) => `/lessons/${id}`,
   quiz: (lessonId: string) => `/lessons/${lessonId}/quiz`,
   review: "/review",
+  settings: "/settings",
 } as const;

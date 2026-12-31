@@ -20,6 +20,8 @@ export function aiHandlers({ db, base, options, me }: MockContext) {
       await delay();
       const { key } = (await request.json()) as SaveAiKeyRequest;
       if (!key) return badRequest("key is required");
+      // Stands for a check that cannot be made, so S8 can be tried.
+      if (key.includes("unreachable")) return error("AI_FAILED", "Could not reach the AI.");
       if (!key.startsWith("sk-ant-")) return error("AI_KEY_NOT_WORKING", "This key does not work.");
       const saved: SavedAiKey = { provider: "ANTHROPIC", maskedKey: `sk-ant-...${key.slice(-4)}` };
       db.aiKeys[me().id] = saved;

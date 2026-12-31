@@ -8,6 +8,8 @@ import { renderRoutes } from "./test/render";
 const GREETING = /^Good (morning|afternoon|evening)/;
 
 const sidebar = () => screen.getByRole("navigation", { name: "Main" });
+const LINKS = ["Dashboard", "Lessons", "Review", "Add lesson", "Settings"];
+
 const sidebarLinks = () =>
   within(sidebar())
     .getAllByRole("link")
@@ -20,14 +22,18 @@ const SCREENS = [
   { url: "/lessons/les_001", heading: "A garden for all ages" },
   { url: "/lessons/les_001/quiz", heading: "Quiz: A garden for all ages" },
   { url: "/review", heading: "Review" },
+  { url: "/settings", heading: "Settings" },
 ];
 
 describe("sidebar", () => {
-  it.each(SCREENS)("shows on $url with Dashboard, Lessons, Review and Add lesson", async ({ url, heading }) => {
-    renderRoutes(routes, { url });
-    await screen.findByRole("heading", { name: heading, level: 1 });
-    await waitFor(() => expect(sidebarLinks()).toEqual(["Dashboard", "Lessons", "Review", "Add lesson"]));
-  });
+  it.each(SCREENS)(
+    "shows on $url with Dashboard, Lessons, Review, Add lesson and Settings",
+    async ({ url, heading }) => {
+      renderRoutes(routes, { url });
+      await screen.findByRole("heading", { name: heading, level: 1 });
+      await waitFor(() => expect(sidebarLinks()).toEqual(LINKS));
+    },
+  );
 
   it("marks the part of the app the learner is in", async () => {
     const current = () =>
@@ -39,6 +45,7 @@ describe("sidebar", () => {
       ["/", GREETING, "Dashboard"],
       ["/lessons/les_001/quiz", "Quiz: A garden for all ages", "Lessons"],
       ["/lessons/new", "Add lesson", "Add lesson"],
+      ["/settings", "Settings", "Settings"],
     ];
     for (const [url, heading, part] of parts) {
       renderRoutes(routes, { url });
@@ -48,10 +55,10 @@ describe("sidebar", () => {
     }
   });
 
-  it("offers Add lesson to every learner", async () => {
+  it("offers Add lesson and Settings to every learner", async () => {
     renderRoutes(routes, { url: "/lessons", as: FRIEND });
     await screen.findByRole("heading", { name: "Lessons", level: 1 });
-    await waitFor(() => expect(sidebarLinks()).toEqual(["Dashboard", "Lessons", "Review", "Add lesson"]));
+    await waitFor(() => expect(sidebarLinks()).toEqual(LINKS));
   });
 
   it("takes the learner to each screen", async () => {
@@ -61,11 +68,19 @@ describe("sidebar", () => {
       ["Lessons", "/lessons"],
       ["Review", "/review"],
       ["Add lesson", "/lessons/new"],
+      ["Settings", "/settings"],
       ["Dashboard", "/"],
     ]) {
       await user.click(within(sidebar()).getByRole("link", { name }));
       expect(router.state.location.pathname).toBe(path);
     }
+  });
+
+  it("leaves the theme choice to Settings: none in the sidebar or on the dashboard", async () => {
+    renderRoutes(routes, { url: "/" });
+    await screen.findByRole("region", { name: "My progress" });
+    expect(screen.queryByRole("radio", { name: "Dark" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Theme/ })).toBeNull();
   });
 });
 

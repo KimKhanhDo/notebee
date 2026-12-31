@@ -1,4 +1,5 @@
-type Shape = "dashboard" | "rows" | "page";
+// "lines" has no paper of its own, for a card that is already on screen.
+type Shape = "dashboard" | "rows" | "page" | "lines";
 
 const LINES = ["h-4 w-[45%]", "h-3 w-[85%]", "h-3 w-[65%]"];
 const LINE = "block animate-loading-breathe rounded-[6px]";
@@ -22,6 +23,11 @@ export function Loading({ shape = "page" }: { shape?: Shape }) {
           <Block lines={2} />
         </div>
       )}
+      {shape === "lines" && (
+        <div aria-hidden="true">
+          <Lines count={3} />
+        </div>
+      )}
       {shape === "page" && (
         <div aria-hidden="true">
           <i className={`${LINE} mb-5 h-7 w-[min(18rem,60%)] bg-blue-tint`} />
@@ -36,9 +42,13 @@ export function Loading({ shape = "page" }: { shape?: Shape }) {
 function Block({ lines, className = "mb-(--gap)" }: { lines: number; className?: string }) {
   return (
     <div className={`rounded-(--radius) bg-paper p-(--pad) shadow-paper ${className}`}>
-      {Array.from({ length: lines }, (_, i) => (
-        <i key={i} className={`${LINE} ${LINES[i % 3]} ${i === lines - 1 ? "mb-0" : "mb-3.5"} bg-rule-soft`} />
-      ))}
+      <Lines count={lines} />
     </div>
   );
+}
+
+function Lines({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, i) => (
+    <i key={i} className={`${LINE} ${LINES[i % 3]} ${i === count - 1 ? "mb-0" : "mb-3.5"} bg-rule-soft`} />
+  ));
 }
