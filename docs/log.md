@@ -9,8 +9,10 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Screens 7. The owner deletes a lesson from "More" on S3 or from the end of "Lesson info", after a card asks first. Checked in Chrome at 1280 and 390 px, light and dark, against the mock-up; not in Safari or on an iPhone.
   - **Changed for every page:** under the pointer, a red button gets a deeper ground and its words keep their colour. A card in the middle of the page scrolls in a window too low for it.
   - **Learned:** pages show the last answer they have while they load a new one. After a delete, `refresh.lessonDeleted` therefore removes the old lists instead of marking them as old.
-- **Next:** Screens 8. Start with a mock-up of its messages for Kim: the daily limit for new questions, the monthly budget, and an own AI key that stops working. The small S2 job decided on 31/12 (keep what was typed) is still open too.
-- **Waiting for Kim:** the mock-up of Screens 8, once it is made.
+- **Half-done:** Screens 8, on the branch `screens-8` (not pushed). Step 1 of `build-piece` is done: Kim approved the piece and the mock-up. The docs already say what to build; no plan, test or code yet. Next is step 2, the plan.
+  - **Mock-up:** `.impeccable/mocks/limits/index.html`, not in git. Its new styling is in `mock.css`, its HTML in `build.py`.
+  - **Decided:** S8 shows when a saved key was refused, with a new field `works` in the contract. A button inside a red message is red. Keeping what was typed on S2, decided on 31/12, is part of this piece.
+  - **For the plan:** `KeyNote` is shared with the "2 free lessons" and "too long" notes, so its smaller text and wider gap change those too.
 
 ## 31/12/2026
 

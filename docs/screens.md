@@ -197,7 +197,11 @@ and presses "Create lesson". The app reads the page and fills in the rest. A wai
 
 **Other ways**, instead of the link: three tabs, Transcript (paste the text), Upload PDF, and Word list (one word or phrase per line, for a lesson with no transcript). With these the title is required. A PDF can be 10 MB at most, with or without an own AI key.
 
-**Free lessons:** under "Create lesson", a line says how many free lessons are left today, for example "1 of 2 free lessons left today.", with a "Use my own key" link to S8. While something is still missing in the form, that is said above this line. A learner with their own AI key sees "Uses your own AI key" instead. When no free lesson is left, a note at the top of the form reads "You have used today's 2 free lessons" and "Add your own AI key to keep adding lessons now, or come back tomorrow. Your lessons, quizzes and reviews all still work.", with an "Add my key" button that opens S8, and "Create lesson" cannot be pressed. The line under it then reads "0 of 2 free lessons left today", without the link. If the app's monthly AI budget runs out, the same note says that free lessons are paused until next month. "Today" follows the learner's own clock, for free lessons and for the daily limit of new questions after edits (S3).
+**Free lessons:** under "Create lesson", a line says how many free lessons are left today, for example "1 of 2 free lessons left today.", with a "Use my own key" link to S8. While something is still missing in the form, that is said above this line. A learner with their own AI key sees "Uses your own AI key" instead. When no free lesson is left, a note at the top of the form reads "You have used today's 2 free lessons" and "Add your own AI key to keep adding lessons now, or come back tomorrow. Your lessons, quizzes and reviews all still work.", with an "Add my key" button that opens S8, and "Create lesson" cannot be pressed. The line under it then reads "0 of 2 free lessons left today", without the link. If the app's monthly AI budget is used up, the note reads "Free lessons are paused until next month" and "Notebee has used up its free AI budget for this month. Add your own AI key to keep adding lessons now. Your lessons, quizzes and reviews all still work.", also with "Add my key". "Create lesson" cannot be pressed, and the line beside it reads "No free lessons until next month". The explanation in these notes is a little smaller than other text, with clear space before the button. "Today" follows the learner's own clock, for free lessons and for the daily limit of new questions after edits (S3).
+
+**When the own AI key stops working:** after "Create lesson", a red note at the top of the form reads "Your AI key does not work any more" and "No lesson was made. Check your key in Settings, then press "Create lesson" again.", with a "Check my key" button that opens S8.
+
+**Going to Settings and back:** what was typed in the form is still there after "Add my key", "Use my own key" or "Check my key".
 
 **Very long lessons:** a free lesson can hold up to 50,000 characters of text (pasted, or read from the link or the PDF) or a list of 50 words. This is rare. Over the limit, no lesson is made and the form keeps everything the owner entered. A note right under the box says what is too long and offers "Add my key", which opens S8. It looks like the "You have used today's 2 free lessons" note. "Create lesson" cannot be pressed until the owner changes the text, list, link or PDF, and the line beside it says what to do. With their own AI key there is no such limit, except the 10 MB for a PDF file.
 
@@ -237,6 +241,8 @@ While a transcript or a word list is too long, the count under the box shows the
 | S2-AC18 | S2-3 | Without an own AI key, a text over 50,000 characters or a list of over 50 words makes no lesson and uses up no free lesson. The form keeps everything the owner entered, says what is too long and offers "Add my key", straight away for a pasted text or a list, and after "Create lesson" for a link or a PDF. With an own key there is no such limit. |
 | S2-AC19 | S2-2 | A PDF over 10 MB makes no lesson and uses up no free lesson, with or without an own AI key. The form keeps everything the owner entered and says that the file is too big, as soon as it is chosen. |
 | S2-AC20 | S2-3 | When the learner's own AI key stops working, "Create lesson" makes no lesson: the form keeps everything the owner entered and says that the key does not work. The app never uses a free lesson instead. |
+| S2-AC21 | S2-3 | While the app's monthly AI budget is used up, a learner without an own AI key sees the "Free lessons are paused until next month" note with "Add my key", and "Create lesson" cannot be pressed. |
+| S2-AC22 | S2-3 | What was typed in the form is still there after going to S8 from one of the form's buttons or links and coming back. |
 
 ### S3 - Lesson
 
@@ -303,6 +309,16 @@ An edit affects everyone who studies the lesson, friends included: the word leav
 In edit mode, a word whose questions are stale or missing is marked "Not in quiz yet", with one line under the word list saying why. A lesson whose first quiz failed (`FAILED`) marks no single word; one line above the word list reads "This lesson has no quiz yet. Press Done, then Create quiz."
 
 Leaving edit mode (with "Done", or with "Cancel" after a word was saved) makes questions for every word whose questions are stale or missing, in one AI call. The lesson stays `READY` the whole time, so the quiz can still be taken without those words. If the call fails, S3 shows "N words are not in the quiz yet." with "Try again", which makes the same call. With 3 words or fewer the line names them: "\"fill a void\" is not in the quiz yet.", "\"retired\" and \"fill a void\" are not in the quiz yet." This call counts towards the owner's daily limit of 10, unless it fails; when the limit is reached, the line says so and offers "Add my key" instead of "Try again".
+
+When new questions cannot be made for one of these reasons, the line goes on after "... not in the quiz yet.":
+
+| Reason | The line goes on | Button |
+|---|---|---|
+| The 10 times today are used | "You have made new questions 10 times today. Come back tomorrow, or add your own AI key to make more now." | "Add my key" |
+| The app's monthly AI budget is used up | "Free new questions are paused until next month. Add your own AI key to make them now." | "Add my key" |
+| The own AI key stopped working | "Your AI key does not work any more. Check it in Settings, then try again." | "Check my key" |
+
+Both buttons open S8. When the own key stops working while the first quiz is made, the red line reads "Quiz failed: could not create the quiz. Your AI key does not work any more. Check it in Settings, then press "Create quiz".", with "Check my key". In all these lines the icon is level with the first line of text.
 
 #### Lesson status
 
@@ -484,6 +500,7 @@ A learner who has answered nothing yet sees, above the faded choices: "Answer a 
 - "Test key" checks the key with Anthropic. If it works, the app saves it. If not, the field shows "This key did not work. Check that you copied all of it, then test it again." and nothing is saved.
 - When the key cannot be checked, for example because Anthropic does not answer: "We could not check this key right now. Try again in a moment." Nothing is saved, and the key stays in the field.
 - With a saved key: "You add lessons with your own key, with no daily limit. You pay Anthropic for what you use.", the key shown with only its start and end ("sk-ant-...a1F3"), a green "Works" tag, a "Remove" button, and "Saved encrypted, used only for your own lessons and quizzes. Remove it to go back to the 2 free lessons a day."
+- With a saved key that has stopped working: a red "Does not work" tag instead of "Works", and "Anthropic refused this key the last time Notebee used it. It may be cancelled or out of credit. Check it at console.anthropic.com, or remove it and add a new one." The tag is "Works" again once the key has worked.
 
 **Theme**: three choices, "Light", "Dark" and "Same as device" (the default). The choice is kept on that device and takes effect at once, on every screen, S7 included.
 
@@ -501,6 +518,7 @@ A learner who has answered nothing yet sees, above the faded choices: "Answer a 
 | S8-AC4 | S8-1 | "Remove" deletes the key. The learner is back on the free daily limit. |
 | S8-AC5 | S8-2 | Choosing a theme changes every screen at once and is remembered on that device. "Same as device" follows the device's light or dark setting. |
 | S8-AC6 | S8-1 | The Account block shows the email of the Google account the learner signed in with. |
+| S8-AC7 | S8-1 | When Anthropic refused the saved key the last time the app used it, S8 says "Does not work" and what to do, until the key works again or is replaced. |
 
 ## 4. Quizzes
 
@@ -601,7 +619,7 @@ The app looks like a school notebook in calm blue. The rules below keep every sc
 
 - **Paper and desk.** The background is a light blue-grey desk; blocks are paper-coloured with rounded corners. The sidebar, the lesson list and the S7 picture are ruled paper with a red margin line.
 - **Blue ballpoint** for buttons, progress bars, the current sidebar item and today in the chart.
-- **Red pen only for marks:** the circled streak number, short handwritten praise, the size of the mistake list and wrong answers. The same red, in plain type rather than handwriting, has three other uses: error messages, the buttons that delete something (with the bin on the "Delete this lesson?" card), and the paragraph numbers beside the transcript's margin line. Nothing else is red.
+- **Red pen only for marks:** the circled streak number, short handwritten praise, the size of the mistake list and wrong answers. The same red, in plain type rather than handwriting, has three other uses: error messages (with the button inside one), the buttons that delete something (with the bin on the "Delete this lesson?" card), and the paragraph numbers beside the transcript's margin line. Nothing else is red.
 - **Highlighters.** Yellow on vocabulary in the transcript and in "Words to study again" (not in the vocabulary tables, where every row is a word; in the summary, vocabulary is bold only, so a short paragraph with many words stays calm). Light blue on grammar patterns. Both cover the whole word. The "Next up" card is paper like the other blocks, with a blue "Review" button.
 - **Type.** Nunito for all text but the English a learner reads on S3, which is in Be Vietnam Pro. Itim (handwriting) only for red-pen marks. All three show Vietnamese accents. The AI key in S8 has a fixed-width font, so that similar letters are easy to tell apart. No serif fonts.
 - **Pictures.** Fluent Emoji 3D (MIT licence): S6's choice cards, S7, the end-of-quiz screen, the S4 hint (a honey pot), the "Discard your changes?" card (a pencil) and the card of a broken page (the same pencil, cracked).

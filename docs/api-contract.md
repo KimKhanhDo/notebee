@@ -129,7 +129,7 @@ A learner without their own key can make 2 lessons a day, and new questions afte
 | A lesson is deleted | It still counts, the free lesson is not given back |
 
 - **The app's monthly budget** is checked before a lesson or new questions are started. A lesson already under way is finished.
-- **With an own key** there are no daily limits and no limit on the length of the text or the word list, and the key pays for every AI call on that learner's lessons. If the key stops working, the request answers `AI_KEY_NOT_WORKING`. The app does not quietly fall back to its own money.
+- **With an own key** there are no daily limits and no limit on the length of the text or the word list, and the key pays for every AI call on that learner's lessons. If the key stops working, the request answers `AI_KEY_NOT_WORKING`. The app does not quietly fall back to its own money. The backend remembers the refusal, so that S8 can show it (`works` in `SavedAiKey`), until a call with the key works again.
 - **The full key** goes to the backend once and never comes back. Only its start and end are shown.
 
 ### Editing
