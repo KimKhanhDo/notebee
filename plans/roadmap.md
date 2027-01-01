@@ -85,21 +85,23 @@ Everything the new plan adds, still on the mock API.
 
 The server, following the contract. A stand-in plays the AI until the next stage, so everything else can be finished and tested first.
 
-**Finished when** the frontend works against the real server without changes.
+**Finished when** the frontend works against the real server without changes, and the app is online.
 
 | Piece | What it gives us | Status |
 |---|---|---|
 | Backend 1 | A server and a database that start with one command, with their own automatic checks | Next |
-| Backend 2 | The server online, updated after every merge | Waiting |
-| Backend 3 | Sign in with Google | Waiting |
-| Backend 4 | Adding, listing and opening lessons. Nobody can see another person's private lesson | Waiting |
-| Backend 5 | Editing and deleting a lesson and its words | Waiting |
-| Backend 6 | Quizzes: picking the questions, saving every answer, going on with an unfinished run | Waiting |
-| Backend 7 | Reviews across lessons, and the dashboard numbers | Waiting |
-| Backend 8 | Sharing by link | Waiting |
-| Backend 9 | The frontend moved from the mock to the real server, with the main paths tested from end to end | Waiting |
+| Backend 2 | Sign in with Google | Waiting |
+| Backend 3 | Adding, listing and opening lessons. Nobody can see another person's private lesson | Waiting |
+| Backend 4 | Editing and deleting a lesson and its words | Waiting |
+| Backend 5 | Quizzes: picking the questions, saving every answer, going on with an unfinished run | Waiting |
+| Backend 6 | Reviews across lessons, and the dashboard numbers | Waiting |
+| Backend 7 | Sharing by link | Waiting |
+| Backend 8 | The frontend moved from the mock to the real server, with the main paths tested from end to end | Waiting |
+| Deploy | The whole app online, updated after every merge. It comes last because nobody needs it online before then, and before the AI stage because two things can only be tried online: whether sites such as the BBC let our server read their pages, and whether the host allows a request as long as making a lesson | Waiting |
 
-**Kim decides first:** Backend 2 needs a choice of where the app is hosted.
+**Kim decides first:** Deploy needs a choice of where the app is hosted.
+
+**After Deploy, before AI 1:** the small interface fixes Kim noticed while trying the app on 1/1/2027. Ask Kim for the list then.
 
 ## 6. AI
 
