@@ -98,8 +98,7 @@ export function EditView({ lesson, onLeave }: Props) {
         </p>
       )}
       {save.isError && (
-        <Notice tone="error">
-          <Icon name="alert" />
+        <Notice tone="error" icon={<Icon name="alert" />}>
           Could not save the lesson: {save.error.message}
         </Notice>
       )}

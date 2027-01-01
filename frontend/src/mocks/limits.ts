@@ -23,6 +23,12 @@ export function aiUsage(db: MockDb, userId: string, timeZone: string, { budgetUs
   };
 }
 
+// For a call that reaches the AI: a saved key keeps whether it worked.
+export function recordKeyUse(db: MockDb, userId: string, { aiKeyStopped }: HandlerOptions): void {
+  const key = db.aiKeys[userId];
+  if (key) key.works = !aiKeyStopped;
+}
+
 // Why the AI may not be called, if so. No `counted`: the work finishes a lesson that was already counted.
 export function aiRefusal(
   db: MockDb,

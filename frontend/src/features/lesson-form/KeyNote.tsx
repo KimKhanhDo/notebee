@@ -7,11 +7,11 @@ interface Props {
   title: string;
   children: ReactNode;
   icon?: IconName;
-  addKey?: boolean; // whether a key of the learner's own would help
+  onAddKey?: () => void; // given when a key of the learner's own would help
   className: string; // the space around the note
 }
 
-export function KeyNote({ title, children, icon = "key", addKey = true, className }: Props) {
+export function KeyNote({ title, children, icon = "key", onAddKey, className }: Props) {
   return (
     <div
       className={`flex items-center gap-4 rounded-sm bg-blue-tint px-4.5 py-4 max-md:flex-wrap ${className}`}
@@ -21,11 +21,11 @@ export function KeyNote({ title, children, icon = "key", addKey = true, classNam
         <Icon name={icon} />
       </span>
       <div className="flex-1">
-        <h2 className="mb-0.5 text-md font-black">{title}</h2>
-        <p className="text-blue-ink">{children}</p>
+        <h2 className="mb-0.5 text-base font-black">{title}</h2>
+        <p className="text-[0.92rem] leading-normal text-pretty text-blue-ink">{children}</p>
       </div>
-      {addKey && (
-        <ButtonLink to={PAGE_PATHS.settings} className="flex-none max-md:w-full">
+      {onAddKey && (
+        <ButtonLink to={PAGE_PATHS.settings} className="flex-none max-md:w-full md:ml-3" onClick={onAddKey}>
           Add my key
         </ButtonLink>
       )}

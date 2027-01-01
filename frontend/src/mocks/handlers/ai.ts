@@ -23,7 +23,7 @@ export function aiHandlers({ db, base, options, me }: MockContext) {
       // Stands for a check that cannot be made, so S8 can be tried.
       if (key.includes("unreachable")) return error("AI_FAILED", "Could not reach the AI.");
       if (!key.startsWith("sk-ant-")) return error("AI_KEY_NOT_WORKING", "This key does not work.");
-      const saved: SavedAiKey = { provider: "ANTHROPIC", maskedKey: `sk-ant-...${key.slice(-4)}` };
+      const saved: SavedAiKey = { provider: "ANTHROPIC", maskedKey: `sk-ant-...${key.slice(-4)}`, works: true };
       db.aiKeys[me().id] = saved;
       return HttpResponse.json<SavedAiKey>(saved);
     }),

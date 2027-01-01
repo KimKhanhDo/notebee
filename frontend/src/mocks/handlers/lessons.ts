@@ -8,7 +8,7 @@ import { lessonFromRequest } from "../createLesson";
 import { findLesson, now } from "../db";
 import { has } from "../has";
 import { toLesson, toSummary } from "../lessonViews";
-import { aiRefusal, recordAiUse } from "../limits";
+import { aiRefusal, recordAiUse, recordKeyUse } from "../limits";
 import { makeQuestions } from "../makeQuestions";
 import { resolveTopics } from "../topics";
 import { titleRequired } from "./answers";
@@ -53,6 +53,7 @@ export function lessonHandlers({ db, base, options, me }: MockContext) {
       const userId = me().id;
       const body = await readLessonRequest(request, { linkFails, ownKey: !!db.aiKeys[userId] });
       if (body instanceof Response) return body;
+      recordKeyUse(db, userId, options);
       const refused = aiRefusal(db, userId, options, { kind: "LESSON", timeZone });
       if (refused) return refused;
       const lesson = lessonFromRequest(db, body, userId);

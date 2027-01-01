@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
-import { ApiError } from "../../api/http";
+import { isKeyRefused } from "../../api/queries";
 import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
 import { Icon } from "../../components/Icon";
 import { TextInput } from "../../components/TextFields";
+import { ConsoleLink } from "./ConsoleLink";
 import { KeyPlan } from "./KeyPlan";
 import { useSaveAiKey } from "./useAiKey";
 
@@ -17,7 +18,7 @@ export function AiKeyForm({ freeLessonsPerDay, focusField, onSaved }: Props) {
   const [key, setKey] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const save = useSaveAiKey(onSaved, () => field.current?.focus());
-  const refused = save.error instanceof ApiError && save.error.code === "AI_KEY_NOT_WORKING";
+  const refused = isKeyRefused(save.error);
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -64,11 +65,7 @@ export function AiKeyForm({ freeLessonsPerDay, focusField, onSaved }: Props) {
         </Field>
       </form>
       <p id={hintId} className="mt-2 text-sm text-ink-soft">
-        Make a key at{" "}
-        <a className="font-bold text-blue-ink" href="https://console.anthropic.com" target="_blank" rel="noreferrer">
-          console.anthropic.com
-        </a>
-        . Test key checks it with Anthropic and saves it.
+        Make a key at <ConsoleLink />. Test key checks it with Anthropic and saves it.
       </p>
       {save.isError && (
         <p

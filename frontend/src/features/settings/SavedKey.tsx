@@ -1,16 +1,18 @@
 import { useEffect, useRef } from "react";
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
+import type { SavedAiKey } from "../../types";
+import { ConsoleLink } from "./ConsoleLink";
 import { KeyPlan } from "./KeyPlan";
 import { useRemoveAiKey } from "./useAiKey";
 
 interface Props {
-  maskedKey: string;
+  aiKey: SavedAiKey;
   freeLessonsPerDay: number;
   onRemoved: () => void;
 }
 
-export function SavedKey({ maskedKey, freeLessonsPerDay, onRemoved }: Props) {
+export function SavedKey({ aiKey, freeLessonsPerDay, onRemoved }: Props) {
   const remove = useRemoveAiKey(onRemoved);
   const removeButton = useRef<HTMLButtonElement>(null);
 
@@ -29,11 +31,8 @@ export function SavedKey({ maskedKey, freeLessonsPerDay, onRemoved }: Props) {
         <span className="flex min-w-0 flex-1 flex-col">
           <b>Claude API key</b>
           <span className="flex flex-wrap items-center gap-x-2.5 text-sm">
-            <span className="font-mono text-ink-soft">{maskedKey}</span>
-            <span className="inline-flex items-center gap-1 font-extrabold text-green-tick [&_svg]:size-[15px]">
-              <Icon name="check" />
-              Works
-            </span>
+            <span className="font-mono text-ink-soft">{aiKey.maskedKey}</span>
+            <KeyState works={aiKey.works} />
           </span>
         </span>
         <Button
@@ -52,10 +51,26 @@ export function SavedKey({ maskedKey, freeLessonsPerDay, onRemoved }: Props) {
           Could not remove your key: {remove.error.message}
         </p>
       )}
+      {!aiKey.works && (
+        <p className="mt-3 max-w-[65ch] text-[0.92rem]">
+          Anthropic refused this key the last time Notebee used it. It may be cancelled or out of credit. Check it at{" "}
+          <ConsoleLink />, or remove it and add a new one.
+        </p>
+      )}
       <p className="mt-2 text-sm text-ink-soft">
         Saved encrypted, used only for your own lessons and quizzes. Remove it to go back to the {freeLessonsPerDay}{" "}
         free lessons a day.
       </p>
     </>
+  );
+}
+
+function KeyState({ works }: { works: boolean }) {
+  const look = works ? "text-green-tick" : "text-red-pen";
+  return (
+    <span className={`inline-flex items-center gap-1 font-extrabold [&_svg]:size-[15px] ${look}`}>
+      <Icon name={works ? "check" : "alert"} />
+      {works ? "Works" : "Does not work"}
+    </span>
   );
 }

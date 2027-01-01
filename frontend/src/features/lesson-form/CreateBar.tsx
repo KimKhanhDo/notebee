@@ -4,7 +4,7 @@ import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { PAGE_PATHS } from "../../constants/pagePaths";
 import type { AiUsage } from "../../types";
-import { noFreeLessonLeft } from "./create";
+import { freeLessonsStopped } from "./create";
 import type { TooLong } from "./tooLong";
 
 const WHAT_TO_DO: Record<TooLong, string> = {
@@ -19,6 +19,7 @@ interface LinesProps {
   missing?: string;
   tooLong?: TooLong;
   usage?: AiUsage;
+  onToSettings: () => void;
 }
 
 interface Props extends LinesProps {
@@ -40,8 +41,10 @@ export function CreateBar({ disabled, ref, ...lines }: Props) {
   );
 }
 
-function Lines({ missing, tooLong, usage }: LinesProps) {
-  if (usage && noFreeLessonLeft(usage))
+function Lines({ missing, tooLong, usage, onToSettings }: LinesProps) {
+  const stopped = freeLessonsStopped(usage);
+  if (stopped === "BUDGET") return <p>No free lessons until next month</p>;
+  if (usage && stopped === "TODAY")
     return (
       <p>
         <b className="text-ink">0 of {usage.freeLessonsPerDay}</b> free lessons left today
@@ -52,12 +55,12 @@ function Lines({ missing, tooLong, usage }: LinesProps) {
   return (
     <>
       {missing && <p>{missing}</p>}
-      <FreeLine usage={usage} />
+      <FreeLine usage={usage} onToSettings={onToSettings} />
     </>
   );
 }
 
-function FreeLine({ usage }: { usage: AiUsage }) {
+function FreeLine({ usage, onToSettings }: { usage: AiUsage; onToSettings: () => void }) {
   return (
     // The icon is part of the text, so it stays beside the words when the lines are centred.
     <p className="[&_svg]:mr-2 [&_svg]:inline [&_svg]:size-4.5 [&_svg]:align-[-4px] [&_svg]:text-blue">
@@ -74,6 +77,7 @@ function FreeLine({ usage }: { usage: AiUsage }) {
           <Link
             className="font-bold whitespace-nowrap text-blue-ink pointer-coarse:-mx-2 pointer-coarse:px-2 pointer-coarse:pt-2.5 pointer-coarse:pb-3.75"
             to={PAGE_PATHS.settings}
+            onClick={onToSettings}
           >
             Use my own key
           </Link>

@@ -1,10 +1,12 @@
+import { isKeyRefused } from "../../api/queries";
 import { ApiError } from "../../api/http";
 
 export interface Failure {
   title: string;
   text: string;
   unreadable?: boolean; // the page could not be read
-  noFreeLesson?: boolean; // the last free lesson of the day was already used
+  noFreeLesson?: boolean; // today's free lessons or the month's budget are used up
+  keyRefused?: boolean; // the learner's own AI key no longer works
 }
 
 const UNREADABLE_PAGE: Failure = {
@@ -13,9 +15,17 @@ const UNREADABLE_PAGE: Failure = {
   unreadable: true,
 };
 
+const REFUSED_KEY: Failure = {
+  title: "Your AI key does not work any more",
+  text: 'No lesson was made. Check your key in Settings, then press "Create lesson" again.',
+  keyRefused: true,
+};
+
 export function failureOf(error: Error): Failure {
   if (error instanceof ApiError && error.code === "PAGE_NOT_READABLE") return UNREADABLE_PAGE;
-  const noFreeLesson = error instanceof ApiError && error.code === "NO_FREE_LESSONS_LEFT";
+  if (isKeyRefused(error)) return REFUSED_KEY;
+  const noFreeLesson =
+    error instanceof ApiError && (error.code === "NO_FREE_LESSONS_LEFT" || error.code === "MONTHLY_BUDGET_USED_UP");
   return { title: "Could not create the lesson.", text: error.message, noFreeLesson };
 }
 

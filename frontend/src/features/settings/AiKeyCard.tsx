@@ -25,7 +25,7 @@ export function AiKeyCard() {
       {usage.data &&
         (usage.data.aiKey ? (
           <SavedKey
-            maskedKey={usage.data.aiKey.maskedKey}
+            aiKey={usage.data.aiKey}
             freeLessonsPerDay={usage.data.freeLessonsPerDay}
             onRemoved={() => setRemoved(true)}
           />

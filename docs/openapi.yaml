@@ -822,10 +822,13 @@ components:
         key: { type: string, writeOnly: true }
     SavedAiKey:
       type: object
-      required: [provider, maskedKey]
+      required: [provider, maskedKey, works]
       properties:
         provider: { $ref: "#/components/schemas/AiProvider" }
         maskedKey: { type: string, description: Only the start and the end of the key, examples: [sk-ant-...a1F3] }
+        works:
+          type: boolean
+          description: False when the AI company refused the key the last time the app used it. True again once a call with it works.
     AiProvider:
       type: string
       enum: [ANTHROPIC]

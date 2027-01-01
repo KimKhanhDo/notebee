@@ -24,10 +24,15 @@ const NOTES: Record<TooLong, { title: string; text: string }> = {
   },
 };
 
-export function TooLongNote({ what }: { what: TooLong }) {
+export function TooLongNote({ what, onToSettings }: { what: TooLong; onToSettings: () => void }) {
   const keyHelps = what !== "PDF_FILE";
   return (
-    <KeyNote className="mt-3.5" title={NOTES[what].title} icon={keyHelps ? "key" : "file"} addKey={keyHelps}>
+    <KeyNote
+      className="mt-3.5"
+      title={NOTES[what].title}
+      icon={keyHelps ? "key" : "file"}
+      onAddKey={keyHelps ? onToSettings : undefined}
+    >
       {NOTES[what].text}
     </KeyNote>
   );

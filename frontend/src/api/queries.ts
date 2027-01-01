@@ -28,6 +28,7 @@ export const queryKeys = {
   reviewWordCounts: ["review-word-counts"] as const,
   dashboard: ["dashboard"] as const,
   aiUsage: ["ai-usage"] as const,
+  lessonDraft: ["lesson-draft"] as const,
   reviewRun: (request: StartReviewRequest) => ["review-run", request] as const,
 };
 
@@ -62,6 +63,8 @@ export const isSignedOut = (error: unknown) => error instanceof ApiError && erro
 
 export const isNoLongerShared = (error: unknown) => error instanceof ApiError && error.code === "NO_LONGER_SHARED";
 
+export const isKeyRefused = (error: unknown) => error instanceof ApiError && error.code === "AI_KEY_NOT_WORKING";
+
 // A request the server refused (400 to 499) would only be refused again.
 function shouldRetry(failures: number, error: unknown): boolean {
   const refused =
@@ -80,7 +83,7 @@ export function createQueryClient(onSessionEnded: () => void, config: QueryClien
   const onError = (error: unknown) => {
     if (isSignedOut(error)) onSessionEnded();
   };
-  return new QueryClient({
+  const client = new QueryClient({
     ...config,
     queryCache: new QueryCache({ onError }),
     mutationCache: new MutationCache({ onError }),
@@ -89,6 +92,9 @@ export function createQueryClient(onSessionEnded: () => void, config: QueryClien
       queries: { retry: shouldRetry, ...config.defaultOptions?.queries },
     },
   });
+  // Typed by the learner, not loaded: it stays while nothing reads it, however long they are on S8.
+  client.setQueryDefaults(queryKeys.lessonDraft, { gcTime: Infinity });
+  return client;
 }
 export const useTopics = (whose?: Whose) =>
   useQuery({ queryKey: queryKeys.topicList(whose), queryFn: () => api.topics(whose) });
@@ -152,8 +158,9 @@ export const refresh = {
   lessonStatusChanged(qc: QueryClient) {
     return qc.invalidateQueries({ queryKey: queryKeys.lessons });
   },
+  // "all": S3 waits for the new numbers while nothing on screen reads them.
   aiUsed(qc: QueryClient) {
-    return qc.invalidateQueries({ queryKey: queryKeys.aiUsage });
+    return qc.invalidateQueries({ queryKey: queryKeys.aiUsage, refetchType: "all" });
   },
   aiKeySaved(qc: QueryClient, savedKey: SavedAiKey) {
     setAiKey(qc, savedKey);

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { canCreate, countWords, createRequest, emptyTranscript, stillMissing, type TranscriptDraft } from "./create";
+import {
+  canCreate,
+  countWords,
+  createRequest,
+  emptyTranscript,
+  freeLessonsStopped,
+  stillMissing,
+  type TranscriptDraft,
+} from "./create";
+import type { AiUsage } from "../../types";
 import { emptyDraft, type LessonInfoDraft } from "../../lib/lessonInfo";
 
 const info: LessonInfoDraft = { ...emptyDraft(), title: "Faces in everyday things", level: "EASY" };
@@ -173,6 +182,26 @@ describe("stillMissing", () => {
   it("is undefined once Create lesson can be pressed", () => {
     expect(stillMissing(level, link)).toBeUndefined();
     expect(stillMissing(info, paste)).toBeUndefined();
+  });
+});
+
+describe("freeLessonsStopped", () => {
+  const usage: AiUsage = {
+    freeLessonsPerDay: 2,
+    freeLessonsLeft: 1,
+    remakesPerDay: 10,
+    remakesLeft: 10,
+    monthlyBudgetUsedUp: false,
+  };
+  const aiKey = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234", works: true } as const;
+
+  it("names the budget before today's limit, and stops nobody with an own key (S2-AC17, S2-AC21)", () => {
+    expect(freeLessonsStopped(usage)).toBeUndefined();
+    expect(freeLessonsStopped({ ...usage, freeLessonsLeft: 0 })).toBe("TODAY");
+    expect(freeLessonsStopped({ ...usage, monthlyBudgetUsedUp: true })).toBe("BUDGET");
+    expect(freeLessonsStopped({ ...usage, freeLessonsLeft: 0, monthlyBudgetUsedUp: true })).toBe("BUDGET");
+    expect(freeLessonsStopped({ ...usage, aiKey, freeLessonsLeft: 0, monthlyBudgetUsedUp: true })).toBeUndefined();
+    expect(freeLessonsStopped(undefined)).toBeUndefined();
   });
 });
 
