@@ -10,7 +10,7 @@ const free: AiUsage = {
   remakesLeft: 10,
   monthlyBudgetUsedUp: false,
 };
-const ownKey: AiUsage = { ...free, aiKey: { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234" } };
+const ownKey: AiUsage = { ...free, aiKey: { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234", works: true } };
 
 const other = { ...emptyTranscript(), otherWay: true };
 const paste = (text: string): TranscriptDraft => ({ ...other, tab: "PASTE", text });

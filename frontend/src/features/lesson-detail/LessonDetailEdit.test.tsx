@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse, type RequestHandler } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
-import { createDb, type MockDb } from "../../mocks/db";
-import { origin, renderRoutes } from "../../test/render";
+import { createDb, KIM, type MockDb } from "../../mocks/db";
+import { createHandlers } from "../../mocks/handlers";
+import { origin, renderRoutes, server } from "../../test/render";
 import { AddLessonPage } from "../lesson-form/AddLessonPage";
 import { LessonDetailPage } from "./LessonDetailPage";
 
@@ -12,6 +13,7 @@ const routes = [
   { path: "/lessons/new", element: <AddLessonPage /> },
   { path: "/lessons/:id", element: <LessonDetailPage /> },
   { path: "/lessons/:id/quiz", element: <p>Quiz page</p> },
+  { path: "/settings", element: <p>Settings page</p> },
 ];
 
 const DIALOGUE = "/lessons/les_001"; // READY, every word has questions
@@ -35,6 +37,14 @@ const readMode = (title: string) => screen.findByRole("heading", { level: 1, nam
 const row = (term: string) => screen.getByRole("rowheader", { name: new RegExp(`^${term}`) }).closest("tr")!;
 const lessonIn = (db: MockDb, id: string) => db.lessons.find((l) => l.id === id)!;
 const freshQuestions = (db: MockDb, vocabId: string) => db.questions.filter((q) => q.vocabId === vocabId && !q.stale);
+const linksTo = async (name: string) => (await screen.findByRole("link", { name })).getAttribute("href");
+const tryAgain = () => screen.queryByRole("button", { name: "Try again" });
+
+function dbWithOwnKey(works: boolean) {
+  const db = createDb();
+  db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234", works };
+  return db;
+}
 
 async function editWord(user: User, term: string, meaning: string) {
   await openTab(user, /^Words/);
@@ -440,6 +450,67 @@ describe("S3: words not in the quiz yet", () => {
     expect(screen.queryByRole("status")).toBeNull();
     expect(lessonIn(db, "les_002").status).toBe("READY");
     expect(lessonIn(db, "les_002").vocab.every((v) => freshQuestions(db, v.id).length > 0)).toBe(true);
+  });
+});
+
+describe("S3: why new questions cannot be made", () => {
+  it("offers Try again on a key that did not work, then says so and offers Check my key (S3-AC23)", async () => {
+    const { user } = renderRoutes(routes, { url: NO_TRANSCRIPT, db: dbWithOwnKey(false), aiKeyStopped: true });
+    const notice = await screen.findByRole("status");
+    await user.click(within(notice).getByRole("button", { name: "Try again" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toContain(
+        '"put off" is not in the quiz yet. Your AI key does not work any more. Check it in Settings, then try again.',
+      ),
+    );
+    expect(await linksTo("Check my key")).toBe("/settings");
+    expect(tryAgain()).toBeNull();
+  });
+
+  it("says as soon as S3 opens that today's 10 times are used, with Add my key (S3-AC23)", async () => {
+    // Far from midnight, so that "today" stays the same day.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T01:00:00.000Z"));
+    onTestFinished(() => void vi.useRealTimers());
+    const db = createDb();
+    db.aiUse = Array.from({ length: 10 }, () => ({ userId: KIM, kind: "REMAKE", at: new Date().toISOString() }));
+    renderRoutes(routes, { url: NO_TRANSCRIPT, db });
+
+    expect(await linksTo("Add my key")).toBe("/settings");
+    expect(screen.getByRole("status").textContent).toContain(
+      '"put off" is not in the quiz yet. You have made new questions 10 times today. Come back tomorrow, or add your own AI key to make more now.',
+    );
+    expect(tryAgain()).toBeNull();
+  });
+
+  it("says the monthly budget is used up when a call is refused for it (S3-AC23)", async () => {
+    const db = createDb();
+    const { user } = renderRoutes(routes, { url: NO_TRANSCRIPT, db });
+    const notice = await screen.findByRole("status");
+    server.use(...createHandlers(db, origin, { budgetUsedUp: true })); // it runs out while S3 is open
+    await user.click(within(notice).getByRole("button", { name: "Try again" }));
+
+    expect(await linksTo("Add my key")).toBe("/settings");
+    expect(screen.getByRole("status").textContent).toContain(
+      '"put off" is not in the quiz yet. Free new questions are paused until next month. Add your own AI key to make them now.',
+    );
+    expect(tryAgain()).toBeNull();
+  });
+
+  it("says the first quiz failed because of the key, after Create quiz and when S3 opens again (S3-AC23)", async () => {
+    const line =
+      'Quiz failed: could not create the quiz. Your AI key does not work any more. Check it in Settings, then press "Create quiz".';
+    const { user, router } = renderRoutes(routes, { url: READING, db: dbWithOwnKey(true), aiKeyStopped: true });
+    await user.click(await screen.findByRole("button", { name: "Create quiz" }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(line));
+    expect(await linksTo("Check my key")).toBe("/settings");
+
+    await act(() => router.navigate("/settings"));
+    await act(() => router.navigate(READING));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(line));
+    expect(await linksTo("Check my key")).toBe("/settings");
+    expect(screen.getByRole("button", { name: "Create quiz" })).toBeTruthy();
   });
 });
 

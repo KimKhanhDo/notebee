@@ -156,7 +156,7 @@ describe("the app's monthly budget", () => {
 describe("an own AI key", () => {
   it("is kept masked, and lifts the daily limits, the budget and the length limits until removed", async () => {
     const saved = await api.saveAiKey(KEY);
-    expect(saved).toEqual({ provider: "ANTHROPIC", maskedKey: "sk-ant-...a1F3" });
+    expect(saved).toEqual({ provider: "ANTHROPIC", maskedKey: "sk-ant-...a1F3", works: true });
     expect(JSON.stringify(db)).not.toContain(KEY);
     db.aiUse = [...used("LESSON", 2), ...used("REMAKE", 10)];
     use({ budgetUsedUp: true });
@@ -180,6 +180,17 @@ describe("an own AI key", () => {
     await expect(api.generateQuiz(NO_TRANSCRIPT)).rejects.toMatchObject(KEY_NOT_WORKING);
     expect(db.lessons).toHaveLength(3);
     expect(db.aiUse).toEqual([]);
+  });
+
+  it("is marked as not working after a refused call, and as working after one that works (S8-AC7)", async () => {
+    await api.saveAiKey(KEY);
+    use({ aiKeyStopped: true });
+    await expect(api.generateQuiz(NO_TRANSCRIPT)).rejects.toMatchObject(KEY_NOT_WORKING);
+    expect((await api.aiUsage()).aiKey?.works).toBe(false);
+
+    use();
+    await api.generateQuiz(NO_TRANSCRIPT);
+    expect((await api.aiUsage()).aiKey?.works).toBe(true);
   });
 });
 

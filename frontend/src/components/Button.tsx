@@ -13,6 +13,9 @@ const VARIANT = {
   // Has just done its job, such as copying.
   done: "bg-green-tint text-green-tick shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--green-tick)_35%,transparent)]",
   danger: "bg-red-pen text-on-blue hover:not-disabled:bg-red-pen-hover",
+  // Inside a red message.
+  onRed:
+    "bg-paper text-red-pen shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--red-pen)_35%,var(--paper))] hover:not-disabled:bg-[color-mix(in_srgb,var(--red-pen)_10%,var(--paper))]",
   // A Delete repeated on every row stays grey, so the list is not a column of red.
   dangerQuiet: `${QUIET} text-ink-soft hover:not-disabled:text-red-pen`,
   // A Delete that stands alone: grey at rest, red as a whole under the pointer.

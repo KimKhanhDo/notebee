@@ -43,6 +43,8 @@ function LessonView({ lesson }: { lesson: Lesson }) {
     onSuccess: (res) => void refresh.lessonSaved(queryClient, res.lesson),
     // The server may have marked the lesson FAILED; show its status.
     onError: () => void refresh.lessonChanged(queryClient, lesson.id),
+    // A call changes what is left today, and whether the own key works.
+    onSettled: () => void refresh.aiUsed(queryClient),
   });
 
   function startEditing() {

@@ -4,24 +4,24 @@ import { useNavigate } from "react-router";
 import { api } from "../../api/client";
 import { refresh, useAiUsage } from "../../api/queries";
 import { PAGE_PATHS } from "../../constants/pagePaths";
-import type { LessonInfoDraft } from "../../lib/lessonInfo";
-import { createRequest, type TranscriptDraft } from "./create";
+import { createRequest } from "./create";
 import { failureOf, isTooLong, type Failure } from "./failure";
 import { contentOf, type Refused } from "./tooLong";
+import type { useLessonDraft } from "./useLessonDraft";
 
 interface Try {
   controller: AbortController;
   content?: Refused;
 }
 
-export function useCreateLesson(info: LessonInfoDraft, transcript: TranscriptDraft) {
+export function useCreateLesson({ info, transcript, keptRefused, drop }: ReturnType<typeof useLessonDraft>) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [failure, setFailure] = useState<Failure>();
-  const [refused, setRefused] = useState<Refused>();
+  const [refused, setRefused] = useState(keptRefused);
   const stop = useRef<AbortController>(undefined);
   const usageLoaded = useAiUsage().isSuccess;
-  // The number of free lessons has loaded since the refusal, so it alone says what is left.
+  // The usage has loaded since the refusal, so it alone says what is left.
   if (failure?.noFreeLesson && usageLoaded) setFailure(undefined);
 
   // Each try has its own controller, so a cancelled try that settles late is not taken for a newer one.
@@ -31,6 +31,7 @@ export function useCreateLesson(info: LessonInfoDraft, transcript: TranscriptDra
       return api.createLesson(body, pdf, controller.signal);
     },
     onSuccess: async (lesson, { controller }) => {
+      drop();
       await refresh.lessonInfoSaved(queryClient, lesson);
       if (!controller.signal.aborted) void navigate(PAGE_PATHS.lesson(lesson.id));
     },

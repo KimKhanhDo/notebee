@@ -7,7 +7,8 @@ import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, KIM, type MockDb } from "../../mocks/db";
 import { createHandlers } from "../../mocks/handlers";
 import { LessonDetailPage } from "../lesson-detail/LessonDetailPage";
-import { origin, renderRoutes } from "../../test/render";
+import { routes as appRoutes } from "../../routes";
+import { origin, renderRoutes, server } from "../../test/render";
 import { shareWith } from "../../test/share";
 import { AddLessonPage } from "./AddLessonPage";
 
@@ -15,6 +16,7 @@ const routes = [
   { path: "/lessons", element: <p>Lessons page</p> },
   { path: "/lessons/new", element: <AddLessonPage /> },
   { path: "/lessons/:id", element: <p>Lesson page</p> },
+  { path: "/settings", element: <p>Settings page</p> },
 ];
 
 const open = (db: MockDb = createDb(), overrides = [slowCreate]) =>
@@ -32,6 +34,13 @@ const transcriptBox = () => screen.getByRole<HTMLTextAreaElement>("textbox", { n
 const title = (name: string) => screen.queryByRole("heading", { name });
 const findTitle = (name: string) => screen.findByRole("heading", { name });
 const linksTo = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
+const field = (name: string) => screen.getByRole<HTMLInputElement>("textbox", { name });
+
+// Follows one of the form's links to S8.
+async function toSettings(user: User, name: string) {
+  await user.click(screen.getByRole("link", { name }));
+  await screen.findByText("Settings page");
+}
 
 // What can be read on the page: the boxes of the other ways stay mounted while hidden.
 function shown() {
@@ -69,19 +78,14 @@ describe("S2 Add lesson, for every learner", () => {
 describe("S2 Add lesson, when it is refused", () => {
   it("does not call a link unreadable when it is refused for another reason", async () => {
     const refuse = http.post(`${origin}/api/lessons`, () =>
-      HttpResponse.json(
-        { code: "AI_KEY_NOT_WORKING", message: "Your AI key does not work." },
-        { status: HTTP_STATUS.UNPROCESSABLE_ENTITY },
-      ),
+      HttpResponse.json({ code: "AI_FAILED", message: "The AI is busy." }, { status: HTTP_STATUS.SERVICE_UNAVAILABLE }),
     );
     const { user } = open(createDb(), [refuse]);
     await user.type(await screen.findByRole("textbox", { name: "Link" }), LINK);
     await user.click(screen.getByRole("radio", { name: "Medium" }));
     await user.click(createButton());
 
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      "Could not create the lesson. Your AI key does not work.",
-    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Could not create the lesson. The AI is busy.");
   });
 });
 
@@ -339,16 +343,17 @@ describe("S2 Add lesson, free lessons", () => {
     expect(linksTo("Use my own key")).toBe("/settings");
   });
 
-  it("says an own key is used, and stops nothing after 2 free lessons (S2-AC16)", async () => {
+  it("says an own key is used, and stops nothing after 2 free lessons or a used up budget (S2-AC16, S2-AC21)", async () => {
     const db = createDb();
     freeLessonsUsed(db, 2);
-    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234" };
-    const { user } = open(db);
+    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234", works: true };
+    const { user } = renderRoutes(routes, { url: "/lessons/new", db, budgetUsedUp: true });
     await user.type(await screen.findByRole("textbox", { name: "Link" }), LINK);
     await user.click(screen.getByRole("radio", { name: "Medium" }));
 
     await waitToShow("Uses your own AI key");
     expect(shown()).not.toContain("free lesson");
+    expect(title("Free lessons are paused until next month")).toBeNull();
     expect(createButton().disabled).toBe(false);
   });
 
@@ -381,11 +386,13 @@ describe("S2 Add lesson, free lessons", () => {
     await waitToShow("2 of 2 free lessons left today.");
     await user.type(linkField(), LINK);
     await user.click(screen.getByRole("radio", { name: "Medium" }));
+    openInNewTab("Use my own key");
     await user.click(createButton());
     await screen.findByText("Lesson page");
 
     await act(() => router.navigate("/lessons/new"));
     await waitToShow("1 of 2 free lessons left today.");
+    expect(linkField().value).toBe("");
     expect(shown()).not.toContain("2 of 2 free lessons left today.");
   });
 
@@ -427,7 +434,7 @@ describe("S2 Add lesson, refused because no free lesson is left", () => {
     await pressAfterTheLastOneWasUsed(db);
     await findTitle("You have used today's 2 free lessons");
 
-    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234" };
+    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234", works: true };
     fireEvent(window, new Event("visibilitychange")); // the learner comes back to this tab
     await waitToShow("Uses your own AI key");
     expect(title("You have used today's 2 free lessons")).toBeNull();
@@ -457,6 +464,152 @@ describe("S2 Add lesson, refused because no free lesson is left", () => {
     expect(screen.getByRole("alert").textContent).toBe(
       "Could not create the lesson. You have used today's 2 free lessons. Come back tomorrow to add more.",
     );
+  });
+});
+
+describe("S2 Add lesson, refused because of the budget or the own key", () => {
+  const PAUSED = "Free lessons are paused until next month";
+
+  it("shows the paused note instead of the count, and keeps the link over a visit to Settings (S2-AC21)", async () => {
+    const db = createDb();
+    freeLessonsUsed(db, 2);
+    const { user, router } = renderRoutes(routes, { url: "/lessons/new", db, budgetUsedUp: true });
+
+    await findTitle(PAUSED);
+    expect(shown()).toContain(
+      "Notebee has used up its free AI budget for this month. Add your own AI key to keep adding lessons now. Your lessons, quizzes and reviews all still work.",
+    );
+    expect(linksTo("Add my key")).toBe("/settings");
+    expect(shown()).toContain("No free lessons until next month");
+    expect(shown()).not.toContain("free lessons left today");
+    expect(shown()).not.toContain("You have used today's");
+    expect(shown()).not.toContain("Paste a link and choose a level.");
+
+    await user.type(linkField(), LINK);
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+    expect(createButton().disabled).toBe(true);
+
+    await toSettings(user, "Add my key");
+    await act(() => router.navigate(-1));
+    expect(linkField().value).toBe(LINK);
+  });
+
+  it("shows the paused note, not an error, when the budget runs out after the form loaded (S2-AC21)", async () => {
+    const db = createDb();
+    const before = db.lessons.length;
+    const { user } = open(db);
+    await fillInfo(user);
+    await otherWays(user);
+    await user.type(transcriptBox(), "Some text.");
+    await waitToShow("2 of 2 free lessons left today.");
+    server.use(...createHandlers(db, origin, { budgetUsedUp: true }));
+    await user.click(createButton());
+
+    await findTitle(PAUSED);
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(createButton().disabled).toBe(true);
+    expect(field("Title").value).toBe("Faces everywhere");
+    expect(transcriptBox().value).toBe("Some text.");
+    expect(db.lessons).toHaveLength(before);
+  });
+
+  it("says the own key stopped working, with Check my key, and keeps everything (S2-AC20)", async () => {
+    const db = createDb();
+    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234", works: true };
+    const before = db.lessons.length;
+    const { user, router } = renderRoutes(routes, { url: "/lessons/new", db, aiKeyStopped: true });
+    await user.type(await screen.findByRole("textbox", { name: "Link" }), LINK);
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+    await user.click(createButton());
+
+    const note = await screen.findByRole("alert");
+    expect(note.textContent).toContain("Your AI key does not work any more");
+    expect(note.textContent).toContain(
+      'No lesson was made. Check your key in Settings, then press "Create lesson" again.',
+    );
+    expect(within(note).getByRole("link", { name: "Check my key" }).getAttribute("href")).toBe("/settings");
+    expect(linkField().value).toBe(LINK);
+    expect(createButton().disabled).toBe(false);
+    expect(db.lessons).toHaveLength(before);
+
+    await toSettings(user, "Check my key");
+    await act(() => router.navigate(-1));
+    expect(linkField().value).toBe(LINK);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("S2 Add lesson, going to Settings and back", () => {
+  it("keeps everything typed, by Back or by opening the form again, until Cancel (S2-AC22)", async () => {
+    const { user, router } = open();
+    fireEvent.change(await screen.findByRole("textbox", { name: "Link" }), { target: { value: LINK } });
+    await fillInfo(user); // title, level and a new topic
+    fireEvent.change(field("Description"), { target: { value: "My sentence." } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Series" }), { target: { value: "My series" } });
+    fireEvent.change(field("Source"), { target: { value: "BBC Learning English" } });
+    fireEvent.change(field("Media link"), { target: { value: "https://example.com/faces.mp3" } });
+    await otherWays(user);
+    fireEvent.change(transcriptBox(), { target: { value: "Some text." } });
+    await user.click(screen.getByRole("tab", { name: "Upload PDF" }));
+    await user.upload(screen.getByLabelText("PDF file"), pdfFile("faces.pdf"));
+    await user.click(screen.getByRole("tab", { name: "Word list" }));
+    fireEvent.change(field("Words, one per line"), { target: { value: "get along" } });
+    await waitToShow("2 of 2 free lessons left today.");
+
+    // A visit to Settings can be long: the learner may go and make a key first.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    onTestFinished(() => void vi.useRealTimers());
+    await toSettings(user, "Use my own key");
+    await act(() => vi.advanceTimersByTimeAsync(30 * 60 * 1000));
+    vi.useRealTimers();
+    await act(() => router.navigate(-1));
+
+    await screen.findByRole("heading", { level: 1, name: "Add lesson" });
+    await user.click(screen.getByRole("tab", { name: "Word list" }));
+    expect(field("Words, one per line").value).toBe("get along");
+    await otherWays(user);
+    expect(transcriptBox().value).toBe("Some text.");
+    await user.click(screen.getByRole("tab", { name: "Upload PDF" }));
+    expect(shown()).toContain("faces.pdf");
+    expect(createButton().disabled).toBe(false);
+    expect(field("Title").value).toBe("Faces everywhere");
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "Easy" }).checked).toBe(true);
+    expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Science" }).checked).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Use a link instead" }));
+    expect(linkField().value).toBe(LINK);
+    expect(field("Description").value).toBe("My sentence.");
+    expect(screen.getByRole<HTMLInputElement>("combobox", { name: "Series" }).value).toBe("My series");
+    expect(field("Source").value).toBe("BBC Learning English");
+    expect(field("Media link").value).toBe("https://example.com/faces.mp3");
+
+    await toSettings(user, "Use my own key");
+    await act(() => router.navigate("/lessons/new"));
+    expect(linkField().value).toBe(LINK);
+
+    openInNewTab("Use my own key"); // the form stays here, so Cancel has something to drop
+    await user.click(screen.getByRole("link", { name: "Cancel" }));
+    await screen.findByText("Lessons page");
+    await act(() => router.navigate("/lessons/new"));
+    expect(linkField().value).toBe("");
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "Easy" }).checked).toBe(false);
+  });
+
+  it("shows none of it to the next person who signs in (S2-AC22)", async () => {
+    const { user, router } = renderRoutes(appRoutes, { url: "/lessons/new", googleAccount: FRIEND });
+    await user.type(await screen.findByRole("textbox", { name: "Link" }), LINK);
+    await user.click(await screen.findByRole("link", { name: "Use my own key" }));
+    await screen.findByRole("heading", { level: 1, name: "Settings" });
+    await act(() => router.navigate(-1));
+    expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Link" })).value).toBe(LINK);
+
+    await user.click(await screen.findByRole("link", { name: "Use my own key" }));
+    await screen.findByRole("heading", { level: 1, name: "Settings" });
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+    await user.click(await screen.findByRole("button", { name: "Sign in with Google" }));
+    await screen.findByRole("navigation", { name: "Main" });
+    await act(() => router.navigate("/lessons/new"));
+
+    expect((await screen.findByRole<HTMLInputElement>("textbox", { name: "Link" })).value).toBe("");
   });
 });
 
@@ -506,10 +659,10 @@ describe("S2 Add lesson, too long for a free lesson", () => {
     expect(createButton().disabled).toBe(false);
   });
 
-  it("says a page is too long after Create lesson, and keeps everything until the link changes (S2-AC18)", async () => {
+  it("keeps a too long page's note over a visit to Settings, until the link changes (S2-AC18, S2-AC22)", async () => {
     const db = createDb();
     const before = db.lessons.length;
-    const { user } = open(db);
+    const { user, router } = open(db);
     const longPage = "https://www.bbc.co.uk/learningenglish/too-long";
     await user.type(await screen.findByRole("textbox", { name: "Link" }), longPage);
     await user.click(screen.getByRole("radio", { name: "Medium" }));
@@ -529,6 +682,12 @@ describe("S2 Add lesson, too long for a free lesson", () => {
     expect(screen.getByRole<HTMLInputElement>("radio", { name: "Medium" }).checked).toBe(true);
     expect(screen.getByDisplayValue("My sentence.")).toBeTruthy();
     expect(db.lessons).toHaveLength(before);
+
+    await toSettings(user, "Add my key");
+    await act(() => router.navigate(-1));
+    await findTitle("This page is too long for a free lesson");
+    expect(linkField().value).toBe(longPage);
+    expect(createButton().disabled).toBe(true);
 
     await user.type(linkField(), "-part-2");
     expect(title("This page is too long for a free lesson")).toBeNull();
@@ -609,6 +768,12 @@ describe("S2 Add lesson, too long for a free lesson", () => {
     expect(db.lessons).toHaveLength(before);
   });
 });
+
+// jsdom cannot open a new tab, so the click is stopped after the app has seen it.
+function openInNewTab(name: string) {
+  document.addEventListener("click", (e) => e.preventDefault(), { once: true });
+  fireEvent.click(screen.getByRole("link", { name }), { ctrlKey: true });
+}
 
 // Node's File, because Node's fetch (used under jsdom) cannot send jsdom's File; a browser sends either.
 function pdfFile(name: string, bytes = 8): File {

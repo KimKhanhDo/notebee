@@ -9,10 +9,11 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Screens 7. The owner deletes a lesson from "More" on S3 or from the end of "Lesson info", after a card asks first. Checked in Chrome at 1280 and 390 px, light and dark, against the mock-up; not in Safari or on an iPhone.
   - **Changed for every page:** under the pointer, a red button gets a deeper ground and its words keep their colour. A card in the middle of the page scrolls in a window too low for it.
   - **Learned:** pages show the last answer they have while they load a new one. After a delete, `refresh.lessonDeleted` therefore removes the old lists instead of marking them as old.
-- **Half-done:** Screens 8, on the branch `screens-8` (not pushed). Step 1 of `build-piece` is done: Kim approved the piece and the mock-up. The docs already say what to build; no plan, test or code yet. Next is step 2, the plan.
-  - **Mock-up:** `.impeccable/mocks/limits/index.html`, not in git. Its new styling is in `mock.css`, its HTML in `build.py`.
-  - **Decided:** S8 shows when a saved key was refused, with a new field `works` in the contract. A button inside a red message is red. Keeping what was typed on S2, decided on 31/12, is part of this piece.
-  - **For the plan:** `KeyNote` is shared with the "2 free lessons" and "too long" notes, so its smaller text and wider gap change those too.
+- **Done:** Screens 8. Add lesson, the lesson page and Settings say what stops the learner (the 10 times a day, the monthly budget, an own AI key that is refused) and lead to Settings. What was typed on Add lesson is still there after that visit. Checked in Chrome at 1280 and 390 px, light and dark, against the mock-up; not in Safari or on an iPhone.
+  - **Changed for every page:** the notes with "Add my key" have smaller words. On a phone, "Try again" in the line about words not in the quiz has its own row.
+  - **For Backend 6 and AI 7:** a key has the new field `works`. A call the AI company refuses sets it to false, and the next call that works sets it to true.
+  - **Good to know:** a topic name typed in "New topic" but not added yet is not kept. In the browser's mock the budget and the key never run out: only the tests turn that on (`budgetUsedUp`, `aiKeyStopped`).
+- **Next:** Backend 1, a server and a database that start with one command. Explain it to Kim and wait for a yes.
 
 ## 31/12/2026
 

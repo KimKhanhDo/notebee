@@ -77,8 +77,11 @@ export function stillMissing(info: LessonInfoDraft, t: TranscriptDraft): string 
   return parts.length ? sentence(parts) : undefined;
 }
 
-export function noFreeLessonLeft(usage: AiUsage | undefined): boolean {
-  return !!usage && !usage.aiKey && usage.freeLessonsLeft === 0;
+// The budget comes first: while it is used up, "come back tomorrow" would be untrue.
+export function freeLessonsStopped(usage: AiUsage | undefined): "BUDGET" | "TODAY" | undefined {
+  if (!usage || usage.aiKey) return undefined;
+  if (usage.monthlyBudgetUsedUp) return "BUDGET";
+  return usage.freeLessonsLeft === 0 ? "TODAY" : undefined;
 }
 
 export function countWords(text: string): number {

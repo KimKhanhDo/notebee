@@ -4,7 +4,7 @@ import type { GenerateQuizResponse } from "../../types";
 import { changeable } from "../access";
 import { findLesson, vocabNeedingQuestions } from "../db";
 import { toLesson } from "../lessonViews";
-import { aiRefusal, recordAiUse } from "../limits";
+import { aiRefusal, recordAiUse, recordKeyUse } from "../limits";
 import { makeQuestions } from "../makeQuestions";
 import { error } from "./answers";
 import type { MockContext } from "./context";
@@ -21,6 +21,7 @@ export function generateQuizHandlers({ db, base, options, me }: MockContext) {
       const needed = vocabNeedingQuestions(db, lesson).length > 0;
       // "Create quiz" on a FAILED lesson is not counted: it finishes a lesson that already was.
       const counted = lesson.status === "READY" ? ({ kind: "REMAKE", timeZone } as const) : undefined;
+      if (needed) recordKeyUse(db, userId, options);
       const refused = needed ? aiRefusal(db, userId, options, counted) : undefined;
       if (refused) return refused;
       const ids = await makeQuestions(db, lesson, options);

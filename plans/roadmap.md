@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** Screens 7 is done: the owner can delete a lesson. **Screens 8** is next: Kim has approved it and the mock-up of its messages.
+**Now:** Screens 8 is done, and with it every new screen on the mock API. **Backend 1** is next: a server and a database that start with one command.
 
 | Status | Meaning |
 |---|---|
@@ -79,7 +79,7 @@ Everything the new plan adds, still on the mock API.
 | Screens 5 | Share a lesson by link and turn sharing off (S3), and tell own lessons from shared ones (S1). Open the page a lesson was made from, also when its source is a name (S3). Every card over the page gets the look agreed in [screens.md](../docs/screens.md), "Look and feel" | Done |
 | Screens 6 | Open a friend's link: sign in, land on the lesson, or see that the link no longer works | Done |
 | Screens 7 | Delete a lesson | Done |
-| Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working. What was typed on Add lesson (S2) is still there after a visit to Settings | Next |
+| Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working. What was typed on Add lesson (S2) is still there after a visit to Settings | Done |
 
 ## 5. Backend
 
@@ -89,7 +89,7 @@ The server, following the contract. A stand-in plays the AI until the next stage
 
 | Piece | What it gives us | Status |
 |---|---|---|
-| Backend 1 | A server and a database that start with one command, with their own automatic checks | Waiting |
+| Backend 1 | A server and a database that start with one command, with their own automatic checks | Next |
 | Backend 2 | The server online, updated after every merge | Waiting |
 | Backend 3 | Sign in with Google | Waiting |
 | Backend 4 | Adding, listing and opening lessons. Nobody can see another person's private lesson | Waiting |

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
@@ -25,7 +25,7 @@ async function open(options: Options = {}) {
 
 function dbWithKey() {
   const db = createDb();
-  db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: MASKED };
+  db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: MASKED, works: true };
   return db;
 }
 
@@ -121,6 +121,26 @@ describe("S8 Settings, AI key", () => {
     expect(field.value).toBe("sk-ant-unreachable");
     await waitFor(() => expect(document.activeElement).toBe(field));
     expect(db.aiKeys[KIM]).toBeUndefined();
+  });
+
+  it("says a key does not work, and what to do, once Create quiz was refused on S3 (S8-AC7)", async () => {
+    const { user, router } = await open({ db: dbWithKey(), aiKeyStopped: true });
+    expect(await screen.findByText("Works")).toBeTruthy();
+
+    await act(() => router.navigate("/lessons/les_002")); // its first quiz failed
+    await user.click(await screen.findByRole("button", { name: "Create quiz" }));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Your AI key does not work any more"));
+    await act(() => router.navigate("/settings"));
+
+    expect(await screen.findByText("Does not work")).toBeTruthy();
+    expect(screen.queryByText("Works")).toBeNull();
+    expect(pageText()).toContain(
+      "Anthropic refused this key the last time Notebee used it. It may be cancelled or out of credit. Check it at console.anthropic.com, or remove it and add a new one.",
+    );
+    expect(screen.getByRole("link", { name: "console.anthropic.com" }).getAttribute("href")).toBe(
+      "https://console.anthropic.com",
+    );
+    expect(button("Remove")).toBeTruthy();
   });
 
   it("removes a saved key at once and shows the empty form again (S8-AC4)", async () => {
