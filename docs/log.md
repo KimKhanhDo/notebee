@@ -11,15 +11,17 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Learned:** pages show the last answer they have while they load a new one. After a delete, `refresh.lessonDeleted` therefore removes the old lists instead of marking them as old.
 - **Done:** Screens 8. Add lesson, the lesson page and Settings say what stops the learner (the 10 times a day, the monthly budget, an own AI key that is refused) and lead to Settings. What was typed on Add lesson is still there after that visit. Checked in Chrome at 1280 and 390 px, light and dark, against the mock-up; not in Safari or on an iPhone.
   - **Changed for every page:** the notes with "Add my key" have smaller words. On a phone, "Try again" in the line about words not in the quiz has its own row.
-  - **For Backend 6 and AI 7:** a key has the new field `works`. A call the AI company refuses sets it to false, and the next call that works sets it to true.
+  - **For Backend 5 and AI 7:** a key has the new field `works`. A call the AI company refuses sets it to false, and the next call that works sets it to true.
   - **Good to know:** in the browser's mock the budget and the key never run out: only the tests turn that on (`budgetUsedUp`, `aiKeyStopped`).
-- **Next:** Backend 1, a server and a database that start with one command. Explain it to Kim and wait for a yes.
+- **Decided:** putting the app online is now the piece "Deploy", the last one of the backend stage. The backend pieces after it moved up one number, here in the log too.
+- **Decided:** Kim tried the app and found small things to fix in the interface. They wait until the backend stage is finished; ask Kim for the list then.
+- **Next:** Backend 1, a server and a database that start with one command. It was explained to Kim on 1/1/2027; wait for a yes.
 
 ## 31/12/2026
 
 - **Done:** Screens 2. A lesson quiz asks about every word in about 30 questions, Mixed asks for more typing on words going well, and "Learned words" counts words right on 2 different days, at least once by typing. The mock now follows the whole contract. Checked by the tests only, not opened in a browser: the look did not change, only the text of the (i) card on the dashboard.
   - **Decided:** in a review in Mixed, 2 in 3 of the words going well get a typed question, counted exactly. Only which words they are changes from run to run.
-  - **For Backend 6 and 7:** the picking (`features/quiz/picking/`) and `learnedWords` in `lib/progress.ts` are plain functions with tests, so the server can follow the same cases.
+  - **For Backend 5 and 6:** the picking (`features/quiz/picking/`) and `learnedWords` in `lib/progress.ts` are plain functions with tests, so the server can follow the same cases.
 - **Done:** Screens 3, the Settings page (S8): an own AI key, the theme and the account. The theme is chosen only there now, and on a phone "Add lesson" is a button on top of S1. Checked in Chrome at 1280 and 390 px, light and dark; not in Safari or on an iPhone.
   - **For Screens 4:** the own key and the free lessons left are in `useAiUsage` (`api/queries.ts`). Making a lesson has to refresh it, which nothing does yet. On S2 on a phone no item of the bar is marked.
   - **For Screens 8:** the "Works" tag shows for every saved key. The API does not say when a saved key has stopped working.
