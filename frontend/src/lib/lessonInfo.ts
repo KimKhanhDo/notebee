@@ -7,6 +7,7 @@ export interface LessonInfoDraft {
   description: string;
   level: Level | ""; // "" until the learner chooses one on S2
   topicNames: string[];
+  newTopic?: string; // typed in "New topic" and not added yet; never sent
   series: string;
   source: string;
   mediaUrl: string;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { act, screen, waitFor, within } from "@testing-library/react";
-import { http, HttpResponse, type RequestHandler } from "msw";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { delay, http, HttpResponse, type RequestHandler } from "msw";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, KIM, type MockDb } from "../../mocks/db";
@@ -58,8 +58,10 @@ async function editWord(user: User, term: string, meaning: string) {
 }
 
 describe("S3 edit mode: lesson info", () => {
-  it("Cancel with nothing changed leaves edit mode straight away (S3-AC16)", async () => {
+  it("Cancel with nothing changed but a half-typed topic leaves edit mode straight away (S3-AC16)", async () => {
     const { user } = await openEdit(DIALOGUE);
+    await user.click(screen.getByRole("button", { name: "New topic" }));
+    await user.type(field("New topic"), "Half typ");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await readMode("A garden for all ages");
     expect(screen.queryByRole("alertdialog")).toBeNull();
@@ -454,8 +456,9 @@ describe("S3: words not in the quiz yet", () => {
 });
 
 describe("S3: why new questions cannot be made", () => {
-  it("offers Try again on a key that did not work, then says so and offers Check my key (S3-AC23)", async () => {
-    const { user } = renderRoutes(routes, { url: NO_TRANSCRIPT, db: dbWithOwnKey(false), aiKeyStopped: true });
+  it("says a refused key, with Check my key, only until the key is replaced (S3-AC23)", async () => {
+    const db = dbWithOwnKey(false);
+    const { user } = renderRoutes(routes, { url: NO_TRANSCRIPT, db, aiKeyStopped: true });
     const notice = await screen.findByRole("status");
     await user.click(within(notice).getByRole("button", { name: "Try again" }));
 
@@ -466,6 +469,13 @@ describe("S3: why new questions cannot be made", () => {
     );
     expect(await linksTo("Check my key")).toBe("/settings");
     expect(tryAgain()).toBeNull();
+
+    db.aiKeys[KIM].works = true; // a new key, saved in another tab
+    fireEvent(window, new Event("visibilitychange")); // the learner comes back to this tab
+    await waitFor(() => expect(tryAgain()).toBeTruthy());
+    expect(screen.queryByRole("link", { name: "Check my key" })).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain('"put off" is not in the quiz yet.');
+    expect(screen.getByRole("status").textContent).not.toMatch(/does not work|Could not make them/);
   });
 
   it("says as soon as S3 opens that today's 10 times are used, with Add my key (S3-AC23)", async () => {
@@ -484,11 +494,15 @@ describe("S3: why new questions cannot be made", () => {
     expect(tryAgain()).toBeNull();
   });
 
-  it("says the monthly budget is used up when a call is refused for it (S3-AC23)", async () => {
+  it("says a call was refused for the budget, even if the usage cannot be loaded again (S3-AC23)", async () => {
     const db = createDb();
     const { user } = renderRoutes(routes, { url: NO_TRANSCRIPT, db });
     const notice = await screen.findByRole("status");
-    server.use(...createHandlers(db, origin, { budgetUsedUp: true })); // it runs out while S3 is open
+    await act(() => delay(50)); // the usage has loaded, with the budget not yet used up
+    const usageDown = http.get(`${origin}/api/ai-usage`, () =>
+      HttpResponse.json({ code: "SERVER_ERROR" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }),
+    );
+    server.use(usageDown, ...createHandlers(db, origin, { budgetUsedUp: true })); // it runs out while S3 is open
     await user.click(within(notice).getByRole("button", { name: "Try again" }));
 
     expect(await linksTo("Add my key")).toBe("/settings");
@@ -498,14 +512,25 @@ describe("S3: why new questions cannot be made", () => {
     expect(tryAgain()).toBeNull();
   });
 
-  it("says the first quiz failed because of the key, after Create quiz and when S3 opens again (S3-AC23)", async () => {
+  it("says the first quiz failed because of the key, while the key does not work (S3-AC23)", async () => {
     const line =
       'Quiz failed: could not create the quiz. Your AI key does not work any more. Check it in Settings, then press "Create quiz".';
-    const { user, router } = renderRoutes(routes, { url: READING, db: dbWithOwnKey(true), aiKeyStopped: true });
+    const db = dbWithOwnKey(true);
+    const { user, router } = renderRoutes(routes, { url: READING, db, aiKeyStopped: true });
     await user.click(await screen.findByRole("button", { name: "Create quiz" }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(line));
     expect(await linksTo("Check my key")).toBe("/settings");
 
+    db.aiKeys[KIM].works = true; // a new key, saved in another tab
+    fireEvent(window, new Event("visibilitychange"));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toContain(
+        'Quiz failed: could not create the quiz. Press "Create quiz" to try again.',
+      ),
+    );
+    expect(screen.queryByRole("link", { name: "Check my key" })).toBeNull();
+
+    db.aiKeys[KIM].works = false; // the new one stops too, and S3 is opened afresh
     await act(() => router.navigate("/settings"));
     await act(() => router.navigate(READING));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(line));

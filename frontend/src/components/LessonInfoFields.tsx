@@ -61,7 +61,12 @@ export function LessonInfoFields({
 
       {showLevel && <LevelField level={draft.level} onChange={(level) => set("level", level)} error={errors.level} />}
 
-      <TopicPicker chosen={draft.topicNames} onChange={(names) => set("topicNames", names)} error={errors.topics} />
+      <TopicPicker
+        chosen={draft.topicNames}
+        newTopic={draft.newTopic ?? ""}
+        onChange={(changes) => onChange({ ...draft, ...changes })}
+        error={errors.topics}
+      />
 
       <Field id={`${id}-series`} label="Series" className={HALF}>
         <TextInput

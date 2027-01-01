@@ -3,7 +3,7 @@ import { useTopics } from "../api/queries";
 import { FieldError, TextInput } from "./TextFields";
 import { FieldNote } from "./Field";
 import { MAX_TOPICS } from "../constants/limits";
-import { addTopic, sameName } from "../lib/lessonInfo";
+import { addTopic, sameName, type LessonInfoDraft } from "../lib/lessonInfo";
 import { Icon } from "./Icon";
 
 // The tick is nudged up 0.5px to look centred.
@@ -12,25 +12,24 @@ const TICK_BOX =
 
 interface Props {
   chosen: string[];
-  onChange: (chosen: string[]) => void;
+  newTopic: string;
+  // One change for both, as adding a topic changes both.
+  onChange: (changes: Partial<Pick<LessonInfoDraft, "topicNames" | "newTopic">>) => void;
   error?: string;
 }
 
-export function TopicPicker({ chosen, onChange, error }: Props) {
+export function TopicPicker({ chosen, newTopic, onChange, error }: Props) {
   const topics = useTopics("MINE"); // an owner picks only from their own
-  const [newTopic, setNewTopic] = useState("");
-  const [addingTopic, setAddingTopic] = useState(false);
+  const [addingTopic, setAddingTopic] = useState(newTopic !== "");
   const newTopicBox = useRef<HTMLInputElement>(null);
 
   const existing = topics.data ?? [];
   const names = [...existing, ...chosen.filter((n) => !existing.some((e) => sameName(e, n)))];
   const isTicked = (n: string) => chosen.some((t) => sameName(t, n));
   const full = chosen.length >= MAX_TOPICS;
-  const toggle = (n: string) => onChange(isTicked(n) ? chosen.filter((t) => !sameName(t, n)) : addTopic(chosen, n));
-  const addNew = () => {
-    onChange(addTopic(chosen, newTopic));
-    setNewTopic("");
-  };
+  const toggle = (n: string) =>
+    onChange({ topicNames: isTicked(n) ? chosen.filter((t) => !sameName(t, n)) : addTopic(chosen, n) });
+  const addNew = () => onChange({ topicNames: addTopic(chosen, newTopic), newTopic: "" });
 
   return (
     <fieldset className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-5 gap-y-0.5">
@@ -75,7 +74,7 @@ export function TopicPicker({ chosen, onChange, error }: Props) {
             placeholder="New topic"
             value={newTopic}
             disabled={full}
-            onChange={(e) => setNewTopic(e.target.value)}
+            onChange={(e) => onChange({ newTopic: e.target.value })}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();

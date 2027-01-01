@@ -1,6 +1,6 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { api } from "../../../api/client";
-import { isKeyRefused, useAiUsage } from "../../../api/queries";
+import { useAiUsage } from "../../../api/queries";
 import { Button, ButtonLink } from "../../../components/Button";
 import { Icon } from "../../../components/Icon";
 import { Spinner } from "../../../components/Spinner";
@@ -10,7 +10,7 @@ import { counted } from "../../../lib/format";
 import type { Lesson } from "../../../types";
 import { Notice } from "../Notice";
 import { notInQuiz } from "../words";
-import { refusalOf, type Refusal } from "./refusal";
+import { firstQuizKeyRefused, otherErrorIn, refusalOf, type Refusal } from "./refusal";
 
 export type Generate = UseMutationResult<Awaited<ReturnType<typeof api.generateQuiz>>, Error, void>;
 
@@ -54,10 +54,15 @@ export function QuizNotice({ lesson, generate, generating }: Props) {
   return <WordsNotInQuiz lesson={lesson} generate={generate} />;
 }
 
+// Unknown while the last load failed: the numbers from before it may be out of date.
+function useLatestUsage() {
+  const usage = useAiUsage();
+  return usage.isSuccess ? usage.data : undefined;
+}
+
 function FirstQuizFailed({ error }: { error: Error | null }) {
-  const usage = useAiUsage().data;
-  // The quiz made right after "Create lesson" fails with no error here: only the saved key says why.
-  const keyRefused = error ? isKeyRefused(error) : usage?.aiKey?.works === false;
+  const keyRefused = firstQuizKeyRefused(error, useLatestUsage());
+  const otherError = otherErrorIn(error);
 
   return (
     <Notice
@@ -78,14 +83,15 @@ function FirstQuizFailed({ error }: { error: Error | null }) {
           Your AI key does not work any more. Check it in Settings, then press &quot;Create quiz&quot;.
         </span>
       ) : (
-        <>{error && `${error.message} `}Press &quot;Create quiz&quot; to try again.</>
+        <>{otherError && `${otherError.message} `}Press &quot;Create quiz&quot; to try again.</>
       )}
     </Notice>
   );
 }
 
 function WordsNotInQuiz({ lesson, generate }: { lesson: Lesson; generate: Generate }) {
-  const refusal = refusalOf(generate.error, useAiUsage().data);
+  const refusal = refusalOf(generate.error, useLatestUsage());
+  const otherError = otherErrorIn(generate.error);
   const terms = lesson.vocab.filter((v) => lesson.staleVocabIds.includes(v.id)).map((v) => v.term);
 
   return (
@@ -109,7 +115,7 @@ function WordsNotInQuiz({ lesson, generate }: { lesson: Lesson; generate: Genera
       {refusal ? (
         <span className="font-semibold">{NOTES[refusal].why}</span>
       ) : (
-        generate.error && `Could not make them: ${generate.error.message}`
+        otherError && `Could not make them: ${otherError.message}`
       )}
     </Notice>
   );

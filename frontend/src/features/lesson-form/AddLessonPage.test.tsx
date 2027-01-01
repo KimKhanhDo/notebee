@@ -544,6 +544,7 @@ describe("S2 Add lesson, going to Settings and back", () => {
     const { user, router } = open();
     fireEvent.change(await screen.findByRole("textbox", { name: "Link" }), { target: { value: LINK } });
     await fillInfo(user); // title, level and a new topic
+    fireEvent.change(field("New topic"), { target: { value: "Half typ" } }); // not added yet
     fireEvent.change(field("Description"), { target: { value: "My sentence." } });
     fireEvent.change(screen.getByRole("combobox", { name: "Series" }), { target: { value: "My series" } });
     fireEvent.change(field("Source"), { target: { value: "BBC Learning English" } });
@@ -575,6 +576,7 @@ describe("S2 Add lesson, going to Settings and back", () => {
     expect(field("Title").value).toBe("Faces everywhere");
     expect(screen.getByRole<HTMLInputElement>("radio", { name: "Easy" }).checked).toBe(true);
     expect(screen.getByRole<HTMLInputElement>("checkbox", { name: "Science" }).checked).toBe(true);
+    expect(field("New topic").value).toBe("Half typ");
     await user.click(screen.getByRole("button", { name: "Use a link instead" }));
     expect(linkField().value).toBe(LINK);
     expect(field("Description").value).toBe("My sentence.");

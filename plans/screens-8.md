@@ -53,3 +53,16 @@
 ## Not in this piece
 
 Keeping the form after leaving S2 another way or after a reload. Counting the 10 times on screen. The real server (Backend, AI 6, AI 7).
+
+## After the first review
+
+These replace what is said above about `refusalOf` and about the error of the last call.
+
+1. **A reason that is no longer true goes away on S3.** The usage decides as soon as it is known; the error's code decides only while it is not.
+   - After a refused `generateQuiz` (one of the three reasons), the usage is loaded again and waited for before the call counts as finished, as S2 does, so the line never shows a reason from before the call. `QuizNotice` passes `undefined` as the usage when its last load failed (`isSuccess` is false).
+   - `refusalOf(error, usage)`: with a usage and an own key, `KEY` when the last call was refused for the key and `works` is false, otherwise undefined. With a usage and no key, `BUDGET`, then `LIMIT`, from the usage alone. Without a usage, from the error's code.
+   - `firstQuizKeyRefused(error, usage)`, a second plain function in `refusal.ts`, for the first-quiz line: with a usage, `works` is false and the last error, if any, is the key's; without one, the error's code.
+   - When the error was one of the three refusals and is no longer true, the line reads as if there had been no call: no "Could not make them: ...", and "Try again" is back. The same for the first-quiz line, which goes back to 'Press "Create quiz" to try again.'
+2. **A topic typed in "New topic" and not added yet is kept over a visit to S8.** `LessonInfoDraft` gets an optional `newTopic`, and `TopicPicker` takes it and its change as props instead of its own state. Its box is open when there is something in it. It is never sent to the server, and on S3 it does not count as a change.
+
+Done when, extra: with S3 left open after a refusal, coming back to the tab (`visibilitychange`) once the limit is over, or the key was replaced in another tab, shows "Try again" and no old reason; on S2 a half-typed new topic is there after S8 and back.

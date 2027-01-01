@@ -9,6 +9,7 @@ import { Loading } from "../../components/Loading";
 import type { Lesson } from "../../types";
 import { EditView } from "./editing/EditView";
 import { ReadView } from "./reading/ReadView";
+import { refusalIn } from "./reading/refusal";
 
 export function LessonDetailPage() {
   const { id = "" } = useParams();
@@ -40,11 +41,19 @@ function LessonView({ lesson }: { lesson: Lesson }) {
 
   const generate = useMutation({
     mutationFn: () => api.generateQuiz(lesson.id),
-    onSuccess: (res) => void refresh.lessonSaved(queryClient, res.lesson),
-    // The server may have marked the lesson FAILED; show its status.
-    onError: () => void refresh.lessonChanged(queryClient, lesson.id),
     // A call changes what is left today, and whether the own key works.
-    onSettled: () => void refresh.aiUsed(queryClient),
+    onSuccess: (res) => {
+      void refresh.lessonSaved(queryClient, res.lesson);
+      void refresh.aiUsed(queryClient);
+    },
+    onError: async (error) => {
+      // The server may have marked the lesson FAILED; show its status.
+      void refresh.lessonChanged(queryClient, lesson.id);
+      const usageReloaded = refresh.aiUsed(queryClient);
+      // Waited for after a refusal, so that the line never gives a reason from before the call. Not
+      // after another error: with the server unreachable, that would hold its message back.
+      if (refusalIn(error)) await usageReloaded;
+    },
   });
 
   function startEditing() {

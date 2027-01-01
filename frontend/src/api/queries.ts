@@ -158,8 +158,9 @@ export const refresh = {
   lessonStatusChanged(qc: QueryClient) {
     return qc.invalidateQueries({ queryKey: queryKeys.lessons });
   },
+  // "all": S3 waits for the new numbers while nothing on screen reads them.
   aiUsed(qc: QueryClient) {
-    return qc.invalidateQueries({ queryKey: queryKeys.aiUsage });
+    return qc.invalidateQueries({ queryKey: queryKeys.aiUsage, refetchType: "all" });
   },
   aiKeySaved(qc: QueryClient, savedKey: SavedAiKey) {
     setAiKey(qc, savedKey);
