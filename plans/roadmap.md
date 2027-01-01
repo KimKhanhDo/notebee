@@ -101,6 +101,8 @@ The server, following the contract. A stand-in plays the AI until the next stage
 
 **Kim decides first:** Deploy needs a choice of where the app is hosted.
 
+**After Deploy, before AI 1:** the small interface fixes Kim noticed while trying the app on 1/1/2027. Ask Kim for the list then.
+
 ## 6. AI
 
 **Finished when** a real BBC Learning English link becomes a lesson with a quiz, and a transcript, a PDF and a word list do too.

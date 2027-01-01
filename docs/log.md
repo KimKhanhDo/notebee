@@ -13,7 +13,7 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Changed for every page:** the notes with "Add my key" have smaller words. On a phone, "Try again" in the line about words not in the quiz has its own row.
   - **For Backend 5 and AI 7:** a key has the new field `works`. A call the AI company refuses sets it to false, and the next call that works sets it to true.
   - **Good to know:** in the browser's mock the budget and the key never run out: only the tests turn that on (`budgetUsedUp`, `aiKeyStopped`).
-- **Decided:** putting the app online is now the piece "Deploy", the last one of the backend stage. The backend pieces after it moved up one number, here in the log too.
+- **Decided:** putting the app online is now the piece "Deploy", the last one of the backend stage. It was Backend 2 before. The old Backend 3 to 9 are now Backend 2 to 8, here in the log too.
 - **Decided:** Kim tried the app and found small things to fix in the interface. They wait until the backend stage is finished; ask Kim for the list then.
 - **Next:** Backend 1, a server and a database that start with one command. It was explained to Kim on 1/1/2027; wait for a yes.
 
