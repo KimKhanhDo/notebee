@@ -324,14 +324,14 @@ When new questions cannot be made for one of these reasons, the line goes on aft
 | The app's monthly AI budget is used up | "Free new questions are paused until next month. Add your own AI key to make them now." | "Add my key" |
 | The own AI key stopped working | "Your AI key does not work any more. Check it in Settings, then try again." | "Check my key" |
 
-Both buttons open S8. When the own key stops working while the first quiz is made, the red line reads "Quiz failed: could not create the quiz. Your AI key does not work any more. Check it in Settings, then press "Create quiz".", with "Check my key". In all these lines the icon is level with the first line of text.
+Both buttons open S8. When the own key stops working while the first quiz is made, the red line reads "Quiz failed: could not create the quiz. Your AI key does not work any more. Check it in Settings, then press "Create quiz".", with "Check my key". When "Create quiz" is pressed after its 10 times today are used, no quiz is made and the line reads "Quiz failed: could not create the quiz. You have tried too many times today. Come back tomorrow, or add your own AI key.", with "Add my key" instead of "Create quiz". In all these lines the icon is level with the first line of text.
 
 #### Lesson status
 
 | Status | When | S3 shows the owner |
 | --- | --- | --- |
 | `GENERATING_QUIZ` | The first question bank is being made, straight after the notes. | A faded "Creating quiz..." button. S3 checks again every few seconds until the status changes. "Edit" and "Delete lesson" wait. "Share" works: a friend can read the notes in the meantime. |
-| `FAILED` | Making the first question bank failed, or took longer than 3 minutes. Notes and words are kept. | "Quiz failed: could not create the quiz." and "Create quiz" to try again, which uses up no free lesson and does not count towards the daily limit of 10. |
+| `FAILED` | Making the first question bank failed, or took longer than 3 minutes. Notes and words are kept. | "Quiz failed: could not create the quiz." and "Create quiz" to try again, which uses up no free lesson and does not count towards the daily limit of 10 for new questions. Without an own AI key it works 10 times a day at most, over all lessons together. |
 | `READY` | The question bank exists. It never goes back: editing words and making their new questions keep it `READY`. | "Start quiz" |
 
 If making the notes fails on S2, no lesson is made: S2 shows the error and keeps the form.
@@ -396,7 +396,7 @@ After that:
 | S3-AC21 | S3-7 | A friend's answers, scores and mistake list on a shared lesson are their own. Neither the owner nor other friends ever see them, and the friend never sees theirs. |
 | S3-AC22 | S3-7 | Opening a link that no longer works, or a lesson that is no longer shared, shows "This link no longer works" with "Go to dashboard". |
 | S3-AC24 | S3-6, S3-7 | When sharing is turned off, a friend's answers on that lesson are kept, not deleted. When the friend opens the lesson again from a new link, their scores, statuses and mistakes on it come back as they were. |
-| S3-AC23 | S3-2 | Making new questions after edits counts towards the owner's daily limit of 10, unless they have their own AI key. A call that fails, and "Create quiz" after the first quiz failed, do not count. At the limit, S3 says so and offers "Add my key". When their own key stops working, S3 says that the key does not work, and the app does not pay instead. |
+| S3-AC23 | S3-2 | Making new questions after edits counts towards the owner's daily limit of 10, unless they have their own AI key. A call that fails, and "Create quiz" after the first quiz failed (S3-AC34), do not count. At the limit, S3 says so and offers "Add my key". When their own key stops working, S3 says that the key does not work, and the app does not pay instead. |
 | S3-AC25 | S3-8 | Only the owner sees "Delete lesson", in the "More" menu and at the end of the "Lesson info" tab. The app asks first and says that it cannot be undone; saying no changes nothing. |
 | S3-AC26 | S3-8 | A deleted lesson is gone from the lists, mistake lists, reviews and "Continue" of the owner and every friend, and its share link no longer works. |
 | S3-AC27 | S3-8 | Deleting a lesson changes nobody's streak, chart, studied lessons or learned words, and does not give a free lesson back. |
@@ -405,6 +405,7 @@ After that:
 | S3-AC30 | S3-7, S3-8 | A quiz or review that is open when sharing is turned off or the lesson is deleted can still be finished, and its answers are saved. A new quiz on that lesson cannot be started. |
 | S3-AC32 | S3-2, S3-7 | A quiz or review that is on screen when the owner edits or deletes one of its words can still be finished, and its answers are saved. |
 | S3-AC33 | S3-2 | A lesson never stays on "Creating quiz..." for more than 3 minutes: it becomes `READY` or `FAILED`. |
+| S3-AC34 | S3-2 | Without an own AI key, "Create quiz" after a failed quiz works 10 times a day at most (by the learner's own clock), over all lessons together, whether it succeeds or fails. Pressing it after that makes no quiz: S3 says that they have tried too many times today and offers "Add my key". |
 | S3-AC31 | S3-3 | A lesson made from a link shows a link that opens the exact page it came from, for the owner and for friends. |
 
 ### S4 - Quiz

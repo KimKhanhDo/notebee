@@ -127,7 +127,7 @@ The owner can delete a lesson they no longer want. The app asks first, because i
 ### Paying for the AI
 
 Making a lesson costs money (the AI call), and the app pays for it at first. Studying costs nothing, because questions are stored. To keep the cost safe:
-- every learner gets **2 free lessons a day**, and can make new questions after editing words up to **10 times a day**. A lesson that fails or is cancelled is not counted, but the AI starts on at most 10 lessons a day for each learner;
+- every learner gets **2 free lessons a day**, and can make new questions after editing words up to **10 times a day**. A lesson that fails or is cancelled is not counted, but the AI starts on at most 10 lessons a day for each learner, and "Create quiz" after a failed quiz works at most 10 times a day;
 - the whole app has a monthly AI budget (about 20 US dollars). If it is used up, free lessons pause for everyone until the next month;
 - a free lesson can hold up to **50,000 characters** of text (about 1 hour of speech) or a list of **50 words**. Very few lessons are longer. For one that is, the learner needs their own AI key;
 - a learner who wants more can paste **their own AI key** in Settings. With it the daily limits and the budget do not apply, a lesson can be 10 times as long, and they pay the AI company directly for what they use.
