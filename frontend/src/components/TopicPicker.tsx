@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useTopics } from "../api/queries";
 import { FieldError, TextInput } from "./TextFields";
 import { FieldNote } from "./Field";
-import { MAX_TOPICS } from "../constants/limits";
+import { MAX_NAME, MAX_TOPICS } from "../constants/limits";
 import { addTopic, sameName, type LessonInfoDraft } from "../lib/lessonInfo";
 import { Icon } from "./Icon";
 
@@ -73,6 +73,7 @@ export function TopicPicker({ chosen, newTopic, onChange, error }: Props) {
             aria-label="New topic"
             placeholder="New topic"
             value={newTopic}
+            maxLength={MAX_NAME}
             disabled={full}
             onChange={(e) => onChange({ newTopic: e.target.value })}
             onKeyDown={(e) => {

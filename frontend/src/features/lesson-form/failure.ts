@@ -6,6 +6,7 @@ export interface Failure {
   text: string;
   unreadable?: boolean; // the page could not be read
   noFreeLesson?: boolean; // today's free lessons or the month's budget are used up
+  noTriesLeft?: boolean; // today's tries are used up
   keyRefused?: boolean; // the learner's own AI key no longer works
 }
 
@@ -21,9 +22,16 @@ const REFUSED_KEY: Failure = {
   keyRefused: true,
 };
 
+const NO_TRIES_LEFT: Failure = {
+  title: "You have tried too many times today",
+  text: "Come back tomorrow, or add your own AI key.",
+  noTriesLeft: true,
+};
+
 export function failureOf(error: Error): Failure {
   if (error instanceof ApiError && error.code === "PAGE_NOT_READABLE") return UNREADABLE_PAGE;
   if (isKeyRefused(error)) return REFUSED_KEY;
+  if (error instanceof ApiError && error.code === "NO_TRIES_LEFT") return NO_TRIES_LEFT;
   const noFreeLesson =
     error instanceof ApiError && (error.code === "NO_FREE_LESSONS_LEFT" || error.code === "MONTHLY_BUDGET_USED_UP");
   return { title: "Could not create the lesson.", text: error.message, noFreeLesson };

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MAX_ANSWER } from "../../../constants/limits";
 import { Cross, Tick } from "./marks";
 import type { AnswerState } from "./run";
 
@@ -40,6 +41,7 @@ export function TypedAnswer({ letterBoxes, answer, onAnswer }: Props) {
             className={`${BOX} ${LOOK[state]}`}
             value={answer ? answer.userAnswer : text}
             placeholder={letterBoxes}
+            maxLength={MAX_ANSWER}
             readOnly={!!answer}
             onChange={(e) => setText(e.target.value)}
             autoComplete="off"

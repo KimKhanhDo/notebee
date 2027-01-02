@@ -6,6 +6,7 @@ import { HTTP_STATUS } from "../../constants/http";
 import { createDb, KIM, type MockDb } from "../../mocks/db";
 import { createHandlers } from "../../mocks/handlers";
 import { origin, renderRoutes, server } from "../../test/render";
+import { addWords } from "../../test/words";
 import { AddLessonPage } from "../lesson-form/AddLessonPage";
 import { LessonDetailPage } from "./LessonDetailPage";
 
@@ -537,6 +538,108 @@ describe("S3: why new questions cannot be made", () => {
     expect(await linksTo("Check my key")).toBe("/settings");
     expect(screen.getByRole("button", { name: "Create quiz" })).toBeTruthy();
   });
+
+  it("says today's tries at Create quiz are used, with Add my key instead of the button (S3-AC34)", async () => {
+    // Far from midnight, so that "today" stays the same day.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T01:00:00.000Z"));
+    onTestFinished(() => void vi.useRealTimers());
+    const db = createDb();
+    db.aiUse = Array.from({ length: 10 }, () => ({ userId: KIM, kind: "CREATE_QUIZ", at: new Date().toISOString() }));
+    const { user } = renderRoutes(routes, { url: READING, db });
+    await user.click(await screen.findByRole("button", { name: "Create quiz" }));
+
+    expect(await linksTo("Add my key")).toBe("/settings");
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Quiz failed: could not create the quiz. You have tried too many times today. Come back tomorrow, or add your own AI key.",
+    );
+    expect(screen.queryByRole("button", { name: "Create quiz" })).toBeNull();
+
+    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234", works: true };
+    fireEvent(window, new Event("visibilitychange")); // the learner comes back to this tab
+    expect(await screen.findByRole("button", { name: "Create quiz" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain(
+      'Quiz failed: could not create the quiz. Press "Create quiz" to try again.',
+    );
+    expect(screen.queryByRole("link", { name: "Add my key" })).toBeNull();
+  });
+});
+
+describe("S3: more than 50 words to make questions for", () => {
+  const status = () => screen.getByRole("status");
+  const sixtyStale = (db: MockDb) => {
+    addWords(db, "les_003", 59); // with "put off", 60 words
+    return renderRoutes(routes, { url: NO_TRANSCRIPT, db, quizDelayMs: 200 });
+  };
+  const tryAgainInLine = () => within(status()).getByRole("button", { name: "Try again" });
+
+  it("makes them 50 at a time: the line names the words left over, with Try again (S3-AC10)", async () => {
+    const { user } = sixtyStale(createDb());
+    await screen.findByRole("status");
+    await act(() => delay(50)); // the usage has loaded, with no own key
+    await user.click(tryAgainInLine());
+    await waitFor(() => expect(status().textContent).toContain("Making new questions"));
+    expect(status().textContent).toContain("Making new questions for 50 words...");
+    await waitFor(() => expect(status().textContent).toContain("10 words are not in the quiz yet."), GENERATING);
+
+    await user.click(tryAgainInLine());
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull(), GENERATING);
+  });
+
+  it("counts every word while the call runs with an own key (S3-AC10)", async () => {
+    const { user } = sixtyStale(dbWithOwnKey(true));
+    await screen.findByRole("status");
+    await user.click(tryAgainInLine());
+    await waitFor(() => expect(status().textContent).toContain("Making new questions for 60 words..."));
+  });
+});
+
+describe("S3: how long a text can be", () => {
+  it("does not let an edit box take more than its limit, and stops at 50 grammar points (S2-AC24)", async () => {
+    const db = createDb();
+    const lesson = lessonIn(db, "les_001");
+    lesson.grammar = Array.from({ length: 49 }, () => ({ ...lesson.grammar[0] }));
+    const { user } = await openEdit(DIALOGUE, db);
+    await user.click(screen.getByRole("button", { name: "New topic" }));
+
+    expect({
+      title: field("Title").maxLength,
+      description: field("Description").maxLength,
+      topic: field("New topic").maxLength,
+      series: screen.getByRole<HTMLInputElement>("combobox", { name: "Series" }).maxLength,
+      source: field(/^Source/).maxLength,
+      media: field(/^Media link/).maxLength,
+    }).toEqual({ title: 200, description: 150, topic: 50, series: 50, source: 2000, media: 2000 });
+
+    await openTab(user, /^Notes/);
+    const point = within(screen.getAllByRole("group", { name: /^Grammar point/ })[0]);
+    const inPoint = (name: string) => point.getByRole<HTMLInputElement>("textbox", { name }).maxLength;
+    expect({
+      summary: field("Summary").maxLength,
+      structure: inPoint("Structure"),
+      usage: inPoint("Usage"),
+      example: inPoint("Example"),
+      tips: field("Study tips, one per line").maxLength,
+    }).toEqual({ summary: 5000, structure: 500, usage: 500, example: 500, tips: -1 }); // -1: none
+
+    const add = screen.getByRole<HTMLButtonElement>("button", { name: "Add grammar point" });
+    expect(add.disabled).toBe(false);
+    await user.click(add);
+    expect(add.disabled).toBe(true);
+
+    await openTab(user, /^Words/);
+    await user.click(screen.getByRole("button", { name: "Edit generation" }));
+    const form = within(screen.getByRole("form", { name: "Edit generation" }));
+    const inForm = (name: string | RegExp, role = "textbox") =>
+      form.getByRole<HTMLInputElement>(role, { name }).maxLength;
+    expect({
+      term: inForm("Word / phrase"),
+      meaning: inForm("Meaning"),
+      fromLesson: inForm(/^Example from the lesson/),
+      extra: inForm("Extra example"),
+      group: inForm("Group", "combobox"),
+    }).toEqual({ term: 100, meaning: 500, fromLesson: 500, extra: 500, group: 100 });
+  }, 10000);
 });
 
 describe("S3: notes and quiz in one step", () => {

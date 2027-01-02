@@ -19,10 +19,11 @@ interface Props {
   lesson: Lesson;
   generate: Generate;
   generating: boolean; // the first quiz or new questions
+  triesUsedUp: boolean; // "Create quiz" would be refused
   onEdit: () => void;
 }
 
-export function LessonButtons({ lesson, generate, generating, onEdit }: Props) {
+export function LessonButtons({ lesson, generate, generating, triesUsedUp, onEdit }: Props) {
   const owner = lesson.canEdit;
   // Held here, not in the card, so that a request and its failure outlive a closed card.
   const [shareOpen, setShareOpen] = useState(false);
@@ -56,7 +57,8 @@ export function LessonButtons({ lesson, generate, generating, onEdit }: Props) {
             Start quiz
           </ButtonLink>
         ) : (
-          owner && (
+          owner &&
+          !triesUsedUp && (
             <Button className={QUIZ_BUTTON} onClick={() => generate.mutate()} disabled={generating}>
               {generating && <Spinner onBlue />}
               {generating ? "Creating quiz..." : "Create quiz"}

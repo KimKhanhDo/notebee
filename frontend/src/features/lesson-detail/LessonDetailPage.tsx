@@ -9,7 +9,7 @@ import { Loading } from "../../components/Loading";
 import type { Lesson } from "../../types";
 import { EditView } from "./editing/EditView";
 import { ReadView } from "./reading/ReadView";
-import { refusalIn } from "./reading/refusal";
+import { isRefusal } from "./reading/refusal";
 
 export function LessonDetailPage() {
   const { id = "" } = useParams();
@@ -52,7 +52,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
       const usageReloaded = refresh.aiUsed(queryClient);
       // Waited for after a refusal, so that the line never gives a reason from before the call. Not
       // after another error: with the server unreachable, that would hold its message back.
-      if (refusalIn(error)) await usageReloaded;
+      if (isRefusal(error)) await usageReloaded;
     },
   });
 

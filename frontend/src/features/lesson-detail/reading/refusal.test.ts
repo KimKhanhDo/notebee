@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "../../../api/http";
 import { HTTP_STATUS } from "../../../constants/http";
 import type { AiUsage, ErrorCode } from "../../../types";
-import { firstQuizKeyRefused, refusalOf } from "./refusal";
+import { firstQuizRefusal, refusalOf } from "./refusal";
 
 const usage: AiUsage = {
   freeLessonsPerDay: 2,
@@ -48,21 +48,30 @@ describe("refusalOf", () => {
   });
 });
 
-describe("firstQuizKeyRefused", () => {
+describe("firstQuizRefusal", () => {
   const keyError = refused("AI_KEY_NOT_WORKING");
+  const triesError = refused("NO_TRIES_LEFT");
 
-  it("goes by the saved key, unless the last call failed for another reason (S3-AC23)", () => {
-    expect(firstQuizKeyRefused(null, ownKey(false))).toBe(true);
-    expect(firstQuizKeyRefused(keyError, ownKey(false))).toBe(true);
-    expect(firstQuizKeyRefused(refused("AI_FAILED"), ownKey(false))).toBe(false);
-    expect(firstQuizKeyRefused(keyError, ownKey(true))).toBe(false);
-    expect(firstQuizKeyRefused(keyError, usage)).toBe(false);
-    expect(firstQuizKeyRefused(null, ownKey(true))).toBe(false);
+  it("names the key by what is saved, unless the last call failed for another reason (S3-AC23)", () => {
+    expect(firstQuizRefusal(null, ownKey(false))).toBe("KEY");
+    expect(firstQuizRefusal(keyError, ownKey(false))).toBe("KEY");
+    expect(firstQuizRefusal(refused("AI_FAILED"), ownKey(false))).toBeUndefined();
+    expect(firstQuizRefusal(keyError, ownKey(true))).toBeUndefined();
+    expect(firstQuizRefusal(keyError, usage)).toBeUndefined();
+    expect(firstQuizRefusal(null, ownKey(true))).toBeUndefined();
   });
 
-  it("goes by the error of the last call while the usage is not known (S3-AC23)", () => {
-    expect(firstQuizKeyRefused(keyError, undefined)).toBe(true);
-    expect(firstQuizKeyRefused(refused("AI_FAILED"), undefined)).toBe(false);
-    expect(firstQuizKeyRefused(null, undefined)).toBe(false);
+  it("names today's tries after a call refused for them, without an own key (S3-AC34)", () => {
+    expect(firstQuizRefusal(triesError, usage)).toBe("TRIES");
+    expect(firstQuizRefusal(triesError, ownKey(true))).toBeUndefined();
+    expect(firstQuizRefusal(triesError, ownKey(false))).toBeUndefined();
+    expect(firstQuizRefusal(null, usage)).toBeUndefined();
+  });
+
+  it("goes by the error of the last call while the usage is not known (S3-AC23, S3-AC34)", () => {
+    expect(firstQuizRefusal(keyError, undefined)).toBe("KEY");
+    expect(firstQuizRefusal(triesError, undefined)).toBe("TRIES");
+    expect(firstQuizRefusal(refused("AI_FAILED"), undefined)).toBeUndefined();
+    expect(firstQuizRefusal(null, undefined)).toBeUndefined();
   });
 });

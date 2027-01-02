@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { FieldError, TextInput } from "./TextFields";
+import { MAX_TITLE } from "../constants/limits";
 
 // Hidden from screen readers, which hear "required" from the box instead.
 export function RequiredStar() {
@@ -57,6 +58,7 @@ export function TitleField({ id, value, required, error, onChange }: TitleProps)
       <TextInput
         id={id}
         value={value}
+        maxLength={MAX_TITLE}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={!!error}
         required={required}

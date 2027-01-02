@@ -1,7 +1,7 @@
 import { Button } from "../../components/Button";
 import { Icon } from "../../components/Icon";
-import { TextArea } from "../../components/TextFields";
-import { MAX_TEXT_LENGTH, MAX_WORD_LIST } from "../../constants/limits";
+import { FieldError, TextArea } from "../../components/TextFields";
+import { MAX_TERM } from "../../constants/limits";
 import { counted } from "../../lib/format";
 import { mustExist } from "../../lib/mustExist";
 import { countWords, wordList, type TranscriptDraft } from "./create";
@@ -16,11 +16,13 @@ interface Props {
   id: string;
   transcript: TranscriptDraft;
   tooLong?: TooLong;
+  limits: { characters: number; words: number };
+  hasLongWord: boolean; // in the word list, while it is the chosen way
   onChange: (transcript: TranscriptDraft) => void;
   onUseLink: () => void;
 }
 
-export function WayPanel({ id, transcript, tooLong, onChange, onUseLink }: Props) {
+export function WayPanel({ id, transcript, tooLong, limits, hasLongWord, onChange, onUseLink }: Props) {
   const set = (changes: Partial<TranscriptDraft>) => onChange({ ...transcript, ...changes });
   const way = mustExist(WAYS.find((w) => w.value === transcript.tab));
   const words = wordList(transcript.words).length;
@@ -62,7 +64,7 @@ export function WayPanel({ id, transcript, tooLong, onChange, onUseLink }: Props
         />
         <Count over={tooLong === "TEXT"}>
           {tooLong === "TEXT"
-            ? outOf(transcript.text.trim().length, MAX_TEXT_LENGTH, "characters")
+            ? outOf(transcript.text.trim().length, limits.characters, "characters")
             : counted(countWords(transcript.text), "word")}
         </Count>
       </div>
@@ -79,9 +81,14 @@ export function WayPanel({ id, transcript, tooLong, onChange, onUseLink }: Props
           rows={8}
           value={transcript.words}
           onChange={(e) => set({ words: e.target.value })}
+          aria-invalid={hasLongWord || undefined}
+          aria-describedby={hasLongWord ? `${id}-long-word` : undefined}
         />
+        {hasLongWord && (
+          <FieldError id={`${id}-long-word`}>Each word or phrase can be {MAX_TERM} characters at most.</FieldError>
+        )}
         <Count over={tooLong === "WORDS"}>
-          {tooLong === "WORDS" ? outOf(words, MAX_WORD_LIST, "words") : counted(words, "word")}
+          {tooLong === "WORDS" ? outOf(words, limits.words, "words") : counted(words, "word")}
         </Count>
       </div>
     </div>

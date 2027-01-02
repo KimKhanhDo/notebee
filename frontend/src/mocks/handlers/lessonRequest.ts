@@ -1,7 +1,23 @@
-import { MAX_DESCRIPTION, MAX_PDF_BYTES, MAX_TEXT_LENGTH, MAX_TOPICS, MAX_WORD_LIST } from "../../constants/limits";
+import {
+  MAX_DESCRIPTION,
+  MAX_DETAIL,
+  MAX_GRAMMAR_POINTS,
+  MAX_LINK,
+  MAX_NAME,
+  MAX_PDF_BYTES,
+  MAX_SUMMARY,
+  MAX_TERM,
+  MAX_TEXT_LENGTH,
+  MAX_TEXT_LENGTH_OWN_KEY,
+  MAX_TIPS,
+  MAX_TITLE,
+  MAX_TOPICS,
+  MAX_WORD_LIST,
+  MAX_WORD_LIST_OWN_KEY,
+} from "../../constants/limits";
 import { LEVELS } from "../../lib/levels";
 import type { CreateLessonRequest, UpdateLessonRequest } from "../../types";
-import { badRequest, error, titleRequired } from "./answers";
+import { badRequest, error, titleRequired, tooLongText } from "./answers";
 
 interface Upload {
   body: CreateLessonRequest;
@@ -26,13 +42,30 @@ export function badLevel(level: string | undefined): Response | undefined {
 }
 
 // The checks that creating and changing a lesson share. A field that is left out passes.
-export function badInfo({ level, topicNames, description }: UpdateLessonRequest): Response | undefined {
+export function badInfo(info: UpdateLessonRequest): Response | undefined {
+  const { level, title, description, topicNames = [], series, source, media, summary, grammar = [], tips = [] } = info;
   const refused = badLevel(level);
   if (refused) return refused;
-  if (topicNames && topicNames.length > MAX_TOPICS) return badRequest(`At most ${MAX_TOPICS} topics`);
-  if (description && description.length > MAX_DESCRIPTION)
-    return badRequest(`Description is at most ${MAX_DESCRIPTION} characters`);
-  return undefined;
+  if (topicNames.length > MAX_TOPICS) return badRequest(`At most ${MAX_TOPICS} topics`);
+  if (grammar.length > MAX_GRAMMAR_POINTS) return badRequest(`At most ${MAX_GRAMMAR_POINTS} grammar points`);
+  if (tips.length > MAX_TIPS) return badRequest(`At most ${MAX_TIPS} study tips`);
+  return tooLongText([
+    ["Title", MAX_TITLE, title],
+    ["Description", MAX_DESCRIPTION, description],
+    ["A topic or series", MAX_NAME, series, ...topicNames],
+    ["A source or media link", MAX_LINK, source, media?.url],
+    ["Summary", MAX_SUMMARY, summary],
+    ["A study tip", MAX_DETAIL, ...tips],
+    ["A field of a grammar point", MAX_DETAIL, ...grammar.flatMap((g) => [g.structure, g.usage, g.example])],
+  ]);
+}
+
+// What only a new lesson has.
+function badSource({ link, terms = [] }: CreateLessonRequest): Response | undefined {
+  return tooLongText([
+    ["Link", MAX_LINK, link],
+    ["A word or phrase", MAX_TERM, ...terms],
+  ]);
 }
 
 function missingField({ body, pdf }: Upload): Response | undefined {
@@ -52,13 +85,17 @@ function unreadable({ body, pdf }: Upload, linkFails: boolean): Response | undef
   return undefined;
 }
 
+// "too-long" in a link or a file name stands for a page or PDF over the free limit, and
+// "too-long-for-a-key" for one over the own key's limit too.
 function tooLarge({ body, pdf }: Upload, ownKey: boolean): Response | undefined {
   if ((pdf?.size ?? 0) > MAX_PDF_BYTES) return error("FILE_TOO_LARGE", "The PDF is over 10 MB.");
-  if (ownKey) return undefined;
-  const longSource = [body.link, pdf?.name].some((name) => name?.includes("too-long"));
-  if (longSource || (body.transcriptText?.length ?? 0) > MAX_TEXT_LENGTH)
-    return error("TEXT_TOO_LONG", "The text is over 50,000 characters.");
-  if ((body.terms?.length ?? 0) > MAX_WORD_LIST) return error("TOO_MANY_WORDS", "The list is over 50 words.");
+  const maxText = ownKey ? MAX_TEXT_LENGTH_OWN_KEY : MAX_TEXT_LENGTH;
+  const maxWords = ownKey ? MAX_WORD_LIST_OWN_KEY : MAX_WORD_LIST;
+  const marker = ownKey ? "too-long-for-a-key" : "too-long";
+  const longSource = [body.link, pdf?.name].some((name) => name?.includes(marker));
+  if (longSource || (body.transcriptText?.length ?? 0) > maxText)
+    return error("TEXT_TOO_LONG", `The text is over ${maxText.toLocaleString("en-AU")} characters.`);
+  if ((body.terms?.length ?? 0) > maxWords) return error("TOO_MANY_WORDS", `The list is over ${maxWords} words.`);
   return undefined;
 }
 
@@ -71,6 +108,7 @@ export async function readLessonRequest(
   return (
     missingField(upload) ??
     badInfo(upload.body) ??
+    badSource(upload.body) ??
     unreadable(upload, linkFails) ??
     tooLarge(upload, ownKey) ??
     upload.body

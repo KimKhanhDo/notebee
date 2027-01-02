@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AiUsage } from "../../types";
 import { emptyTranscript, type TranscriptDraft } from "./create";
-import { contentOf, tooLong, waysInstead } from "./tooLong";
+import { tooLong, waysInstead } from "./tooLong";
 
 const free: AiUsage = {
   freeLessonsPerDay: 2,
@@ -22,6 +22,8 @@ const link: TranscriptDraft = { ...emptyTranscript(), link: "https://www.bbc.co.
 const wordsUpTo = (count: number) => Array.from({ length: count }, (_, i) => `word ${i}`);
 const LONG_TEXT = "a".repeat(50_001);
 const TEN_MB = 10 * 1024 * 1024;
+// What the server called too long, and whether the learner had an own key when it was sent.
+const refusedAs = (content: string | File, withKey = false) => ({ content, ownKey: withKey });
 
 describe("tooLong", () => {
   it("allows 50,000 characters, counted as they are sent, and not one more (S2-AC18)", () => {
@@ -40,14 +42,14 @@ describe("tooLong", () => {
     expect(tooLong(big, free)).toBe("PDF_FILE");
     expect(tooLong(big, ownKey)).toBe("PDF_FILE");
     expect(tooLong(big, undefined)).toBe("PDF_FILE");
-    expect(tooLong(big, free, contentOf(big))).toBe("PDF_FILE");
+    expect(tooLong(big, free, refusedAs(big.file!))).toBe("PDF_FILE");
   });
 
-  it("does not limit a text or a word list with an own key, even one refused earlier (S2-AC18)", () => {
-    for (const draft of [paste(LONG_TEXT), words(wordsUpTo(51))]) {
-      expect(tooLong(draft, ownKey)).toBeUndefined();
-      expect(tooLong(draft, ownKey, contentOf(draft))).toBeUndefined();
-    }
+  it("allows 500,000 characters or 500 words with an own key, and not one more (S2-AC18)", () => {
+    expect(tooLong(paste("a".repeat(500_000)), ownKey)).toBeUndefined();
+    expect(tooLong(paste("a".repeat(500_001)), ownKey)).toBe("TEXT");
+    expect(tooLong(words(wordsUpTo(500)), ownKey)).toBeUndefined();
+    expect(tooLong(words(wordsUpTo(501)), ownKey)).toBe("WORDS");
   });
 
   it("leaves a text or a word list to the server while the usage is unknown, then keeps its answer", () => {
@@ -55,12 +57,12 @@ describe("tooLong", () => {
     const list = words(wordsUpTo(51));
     expect(tooLong(text, undefined)).toBeUndefined();
     expect(tooLong(list, undefined)).toBeUndefined();
-    expect(tooLong(text, undefined, contentOf(text))).toBe("TEXT");
-    expect(tooLong(list, undefined, contentOf(list))).toBe("WORDS");
+    expect(tooLong(text, undefined, refusedAs(text.text))).toBe("TEXT");
+    expect(tooLong(list, undefined, refusedAs(list.words))).toBe("WORDS");
   });
 
   it("keeps a refused link too long until the link changes, also after another way was looked at", () => {
-    const refused = contentOf(link);
+    const refused = refusedAs(link.link);
     expect(tooLong(link, free)).toBeUndefined();
     expect(tooLong(link, free, refused)).toBe("PAGE");
     expect(tooLong(link, undefined, refused)).toBe("PAGE");
@@ -70,9 +72,16 @@ describe("tooLong", () => {
     expect(tooLong({ ...link, link: `${link.link}-part-2` }, free, refused)).toBeUndefined();
   });
 
+  it("keeps what was refused with an own key too long, also once the key is removed", () => {
+    const refused = refusedAs(link.link, true);
+    expect(tooLong(link, ownKey, refused)).toBe("PAGE");
+    expect(tooLong(link, free, refused)).toBe("PAGE");
+    expect(tooLong(link, undefined, refused)).toBe("PAGE");
+  });
+
   it("keeps a refused PDF too long until another file is chosen", () => {
     const draft = upload(pdfOf(100));
-    const refused = contentOf(draft);
+    const refused = refusedAs(draft.file!);
     expect(tooLong(draft, free, refused)).toBe("PDF");
     expect(tooLong(draft, ownKey, refused)).toBeUndefined();
     // The same name and size, but chosen again: another file.

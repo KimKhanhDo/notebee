@@ -1,20 +1,26 @@
 import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
 import { HTTP_STATUS } from "../../constants/http";
+import { MAX_DETAIL, MAX_GROUP_NAME, MAX_TERM } from "../../constants/limits";
 import { PARTS_OF_SPEECH } from "../../lib/partOfSpeech";
 import type { VocabEntry, VocabInput } from "../../types";
 import { changeable } from "../access";
 import { findLesson, findVocabOwner, newId, now } from "../db";
-import { badRequest, notFound } from "./answers";
+import { badRequest, notFound, tooLongText } from "./answers";
 import type { MockContext } from "./context";
 
 const REQUIRED = ["term", "partOfSpeech", "meaning", "exampleExtra", "groupName"] as const;
 
 // The checks that adding and changing a word share. A field that is left out passes.
-function badWord({ term, partOfSpeech }: Partial<VocabInput>): Response | undefined {
+function badWord(word: Partial<VocabInput>): Response | undefined {
+  const { term, partOfSpeech, meaning, exampleFromLesson, exampleExtra, groupName } = word;
   if (term === "") return badRequest("The word or phrase is empty");
   if (partOfSpeech !== undefined && !PARTS_OF_SPEECH.includes(partOfSpeech)) return badRequest("Unknown word type");
-  return undefined;
+  return tooLongText([
+    ["A word or phrase", MAX_TERM, term],
+    ["A meaning or example", MAX_DETAIL, meaning, exampleFromLesson, exampleExtra],
+    ["A group name", MAX_GROUP_NAME, groupName],
+  ]);
 }
 
 export function vocabHandlers({ db, base, me }: MockContext) {

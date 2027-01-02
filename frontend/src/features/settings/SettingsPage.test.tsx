@@ -77,6 +77,7 @@ describe("S8 Settings, AI key", () => {
     });
     const { user } = await open({ overrides: [slow] });
     const field = await findField();
+    expect(field.maxLength).toBe(500);
     expect(button("Test key").disabled).toBe(true);
     await user.type(field, "{Enter}");
 

@@ -1,5 +1,6 @@
 import { useId, useState, type SubmitEvent } from "react";
 import { BOX_LABEL, FieldError, SelectBox, TextInput } from "../../../components/TextFields";
+import { MAX_DETAIL, MAX_GROUP_NAME, MAX_TERM } from "../../../constants/limits";
 import { PARTS_OF_SPEECH, partOfSpeechLabel } from "../../../lib/partOfSpeech";
 import type { VocabEntry, VocabInput } from "../../../types";
 import { Button } from "../../../components/Button";
@@ -37,7 +38,12 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
       </p>
       <label className={BOX_LABEL}>
         Word / phrase
-        <TextInput value={fields.term} onChange={(e) => change({ term: e.target.value })} required />
+        <TextInput
+          value={fields.term}
+          maxLength={MAX_TERM}
+          onChange={(e) => change({ term: e.target.value })}
+          required
+        />
       </label>
       <label className={BOX_LABEL}>
         Word type
@@ -57,22 +63,38 @@ export function WordForm({ word, groups, withLessonExample, ready, saving, error
       </label>
       <label className={BOX_LABEL}>
         Meaning
-        <TextInput value={fields.meaning} lang="vi" onChange={(e) => change({ meaning: e.target.value })} required />
+        <TextInput
+          value={fields.meaning}
+          maxLength={MAX_DETAIL}
+          lang="vi"
+          onChange={(e) => change({ meaning: e.target.value })}
+          required
+        />
       </label>
       {withLessonExample && (
         <label className={BOX_LABEL}>
           Example from the lesson (optional)
-          <TextInput value={fields.exampleFromLesson} onChange={(e) => change({ exampleFromLesson: e.target.value })} />
+          <TextInput
+            value={fields.exampleFromLesson}
+            maxLength={MAX_DETAIL}
+            onChange={(e) => change({ exampleFromLesson: e.target.value })}
+          />
         </label>
       )}
       <label className={BOX_LABEL}>
         Extra example
-        <TextInput value={fields.exampleExtra} onChange={(e) => change({ exampleExtra: e.target.value })} required />
+        <TextInput
+          value={fields.exampleExtra}
+          maxLength={MAX_DETAIL}
+          onChange={(e) => change({ exampleExtra: e.target.value })}
+          required
+        />
       </label>
       <label className={BOX_LABEL}>
         Group
         <TextInput
           value={fields.groupName}
+          maxLength={MAX_GROUP_NAME}
           list={`${id}-groups`}
           onChange={(e) => change({ groupName: e.target.value })}
           required
