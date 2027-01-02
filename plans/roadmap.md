@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the new screens are finished, still on the mock API. **Backend 1** is next: a server and a database that start with one command. Explain it to Kim, settle the two tools, and wait for a yes.
+**Now:** the new screens are finished, still on the mock API. **Backend 1** is next: a server and a database that start with one command. It was explained to Kim on 2/1/2027; wait for a yes, and for the choice of Fastify.
 
 | Status | Meaning |
 |---|---|

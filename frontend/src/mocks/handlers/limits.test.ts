@@ -285,20 +285,21 @@ describe("the size of a lesson", () => {
   });
 
   it("refuses a text over its limit in a new lesson, a change and a word (S2-AC24)", async () => {
-    const refused = { code: "INVALID_REQUEST", status: HTTP_STATUS.BAD_REQUEST };
-    await expect(api.createLesson({ ...WORDS, title: "a".repeat(201) })).rejects.toMatchObject(refused);
-    await expect(api.createLesson({ ...WORDS, terms: ["a".repeat(101)] })).rejects.toMatchObject(refused);
+    await expect(api.createLesson({ ...WORDS, title: "a".repeat(201) })).rejects.toMatchObject(INVALID_REQUEST);
+    await expect(api.createLesson({ ...WORDS, terms: ["a".repeat(101)] })).rejects.toMatchObject(INVALID_REQUEST);
     expect(db.lessons).toHaveLength(3);
 
     const point = { structure: "used to + verb", usage: "a past habit", example: "I used to swim." };
-    await expect(api.updateLesson(DIALOGUE, { tips: ["a".repeat(501)] })).rejects.toMatchObject(refused);
-    await expect(api.updateLesson(DIALOGUE, { tips: Array<string>(51).fill("Tip") })).rejects.toMatchObject(refused);
+    await expect(api.updateLesson(DIALOGUE, { tips: ["a".repeat(501)] })).rejects.toMatchObject(INVALID_REQUEST);
+    await expect(api.updateLesson(DIALOGUE, { tips: Array<string>(51).fill("Tip") })).rejects.toMatchObject(
+      INVALID_REQUEST,
+    );
     await expect(
       api.updateLesson(DIALOGUE, { grammar: Array.from({ length: 51 }, () => point) }),
-    ).rejects.toMatchObject(refused);
-    await expect(api.updateVocab("voc_001_01", { meaning: "a".repeat(501) })).rejects.toMatchObject(refused);
+    ).rejects.toMatchObject(INVALID_REQUEST);
+    await expect(api.updateVocab("voc_001_01", { meaning: "a".repeat(501) })).rejects.toMatchObject(INVALID_REQUEST);
     const word = { partOfSpeech: "NOUN", meaning: "nghĩa", exampleExtra: "An example.", groupName: "Group" } as const;
-    await expect(api.addVocab(DIALOGUE, { ...word, term: "a".repeat(101) })).rejects.toMatchObject(refused);
+    await expect(api.addVocab(DIALOGUE, { ...word, term: "a".repeat(101) })).rejects.toMatchObject(INVALID_REQUEST);
 
     // At the limits.
     await expect(api.updateLesson(DIALOGUE, { tips: Array<string>(50).fill("a".repeat(500)) })).resolves.toBeDefined();
