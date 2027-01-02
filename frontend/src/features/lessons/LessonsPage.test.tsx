@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, KIM } from "../../mocks/db";
 import { routes as appRoutes } from "../../routes";
-import { origin, renderRoutes } from "../../test/render";
+import { origin, renderRoutes, server } from "../../test/render";
 import { sharedDb, shareWith } from "../../test/share";
 import { LessonsPage } from "./LessonsPage";
 
@@ -480,6 +480,29 @@ describe("S1 Lessons, pages and the topic list", () => {
     expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
     await act(() => router.navigate(-1));
     expect(router.state.location.search).toBe("");
+  });
+
+  it("stays on a page once past the last one, after another lesson has filled it (S1-AC15)", async () => {
+    const db = bigDb();
+    const [another] = db.lessons.splice(16); // 16 lessons are left: two full pages
+    const { user, router } = renderRoutes(routes, { url: "/lessons?page=3", db });
+    expect(await screen.findByText("9-16 of 16 lessons")).toBeTruthy();
+    db.lessons.push(another); // as if added in another tab
+    await user.click(screen.getByRole("button", { name: "Page 1" }));
+    expect(await screen.findByText("1-8 of 17 lessons")).toBeTruthy();
+    const before = cardTitles();
+    const third = holdPage(3);
+    server.use(third.held);
+
+    await user.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(router.state.location.search).toBe("?page=3");
+    expect(cardTitles()).toEqual(before);
+    expect(currentPage()).toEqual(["Page 1"]);
+
+    third.release();
+    await waitForTitles(["Extra lesson 1"]);
+    expect(currentPage()).toEqual(["Page 3"]);
+    expect(router.state.location.search).toBe("?page=3");
   });
 
   it('says "No lessons yet" to a learner with no lessons, also on page 2, and leaves the address', async () => {
