@@ -265,14 +265,28 @@ describe("POST /api/auth/sign-in", () => {
     }
   });
 
-  it("answers INVALID_REQUEST without a code", async () => {
+  it.each([
+    ["without a code", {}],
+    ["with an empty code", { code: "" }],
+    ["with a code of 257 characters", { code: "x".repeat(257) }],
+  ])("answers INVALID_REQUEST %s, without asking Google", async (_, payload) => {
     const { app } = newApp();
 
-    const answer = await app.inject({ method: "POST", url: "/api/auth/sign-in", payload: {} });
+    const answer = await app.inject({ method: "POST", url: "/api/auth/sign-in", payload });
 
     expect(answer.statusCode).toBe(400);
     expectToMatchContract(answer, "/api/auth/sign-in", "post");
     expect(answer.json()).toEqual({ code: "INVALID_REQUEST", message: expect.any(String) });
+    expect(sentToGoogle).toEqual([]);
+  });
+
+  it("passes a code of 256 characters on to Google", async () => {
+    const { app } = newApp();
+    const code = "x".repeat(256);
+
+    await signIn(app, code);
+
+    expect(sentToGoogle.map((request) => request.form.code)).toEqual([code]);
   });
 });
 

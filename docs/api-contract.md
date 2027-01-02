@@ -255,4 +255,4 @@ The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow thi
 | 28/12/2026 | `link` added to a lesson, so the original page is never lost |
 | 1/1/2027 | `works` added to a saved AI key, so Settings can say when it has stopped working |
 | 2/1/2027 | Rules for rare cases, after checking the contract against every screen: length limits, 10 tries a day for a lesson and 10 for "Create quiz" (`NO_TRIES_LEFT`), 50 words in one call, one answer for each question in a run, open runs after an edit, deleted words in "Learned words", 3 minutes for making a quiz, 30 days signed in |
-| 2/1/2027 | Names come from Google at the first sign-in only |
+| 2/1/2027 | Names come from Google at the first sign-in only. The one-time code has 1 to 256 characters, the most Google says it uses |

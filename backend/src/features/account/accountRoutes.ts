@@ -8,7 +8,7 @@ import type { GoogleClient } from "./google.ts";
 import { requireUser } from "./requireUser.ts";
 import { clearSessionCookie, readSessionCookie, setSessionCookie } from "./sessionCookie.ts";
 
-const SIGN_IN_REQUEST = z.object({ code: z.string() });
+const SIGN_IN_REQUEST = z.object({ code: z.string().min(1).max(256) });
 const SIGNED_IN_PERSON = z.object({ id: z.string(), name: z.string(), firstName: z.string(), email: z.string() });
 
 export function addAccountRoutes(app: FastifyInstance, database: DataSource, google: GoogleClient): void {
