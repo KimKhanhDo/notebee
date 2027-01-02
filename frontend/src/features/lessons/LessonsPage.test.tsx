@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, KIM } from "../../mocks/db";
 import { routes as appRoutes } from "../../routes";
@@ -401,6 +401,24 @@ describe("S1 Lessons, pages and the topic list", () => {
     expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
     expect(rows()).toHaveLength(4);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(true);
+  });
+
+  it("has the next page ready before it is asked for, so Next shows it at once", async () => {
+    const answered: (string | null)[] = [];
+    onTestFinished(() => server.events.removeAllListeners());
+    server.events.on("response:mocked", ({ request }) => {
+      answered.push(new URL(request.url).searchParams.get("page"));
+    });
+    const { user } = renderRoutes(routes, { url: "/lessons", db: bigDb() });
+    expect(await screen.findByText("1-8 of 20 lessons")).toBeTruthy();
+    await waitFor(() => expect(answered).toContain("2")); // with nothing pressed
+
+    const second = holdPage(2);
+    server.use(second.held); // from here on, page 2 gets no answer
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(await screen.findByText("9-16 of 20 lessons")).toBeTruthy();
+    expect(cardTitles()).toEqual(Array.from({ length: 8 }, (_, i) => `Extra lesson ${12 - i}`));
+    second.release();
   });
 
   it("goes back to page 1 when a filter changes", async () => {
