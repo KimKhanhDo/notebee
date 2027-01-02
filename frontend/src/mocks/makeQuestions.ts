@@ -1,4 +1,5 @@
 import { delay } from "msw";
+import { WORDS_PER_CALL } from "../constants/limits";
 import { type MockDb, now, type StoredLesson, vocabNeedingQuestions } from "./db";
 import { mockQuestionsFor } from "./generate";
 import type { HandlerOptions } from "./handlers/context";
@@ -17,7 +18,8 @@ export async function makeQuestions(
     }
     return undefined;
   }
-  const ids = vocabNeedingQuestions(db, lesson);
+  const needing = vocabNeedingQuestions(db, lesson);
+  const ids = db.aiKeys[lesson.ownerId] ? needing : needing.slice(0, WORDS_PER_CALL);
   const idSet = new Set(ids);
   db.questions = db.questions.filter((q) => !idSet.has(q.vocabId));
   for (const v of lesson.vocab) if (idSet.has(v.id)) db.questions.push(...mockQuestionsFor(v, lesson));

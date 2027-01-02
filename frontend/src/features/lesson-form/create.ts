@@ -1,3 +1,4 @@
+import { MAX_TERM } from "../../constants/limits";
 import type { AiUsage, CreateLessonRequest, TranscriptSource } from "../../types";
 import { mediaFromLink, validateInfo, type LessonInfoDraft } from "../../lib/lessonInfo";
 
@@ -41,6 +42,10 @@ export function wordList(words: string): string[] {
     if (word && !byKey.has(key)) byKey.set(key, word);
   }
   return [...byKey.values()];
+}
+
+export function longWord(words: string): string | undefined {
+  return wordList(words).find((word) => word.length > MAX_TERM);
 }
 
 function hasTranscript(t: TranscriptDraft): boolean {

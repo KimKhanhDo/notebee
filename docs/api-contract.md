@@ -243,7 +243,7 @@ Every error has the same shape: a `code` for the frontend to act on, and a `mess
 
 The contract changes only with Kim's approval. Change `openapi.yaml` first, then this page if a rule changed, and add a line below.
 
-The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow this contract, except for the changes of 2/1/2027, which come with Screens 9 ([roadmap](../plans/roadmap.md)).
+The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow this contract, except for some rules of 2/1/2027 that only the server needs to carry out. They come with the backend ([roadmap](../plans/roadmap.md), Backend 2 to 5): 30 days signed in, links only with `http` or `https`, 3 minutes for making a quiz, questions thrown away when their word changes, one answer for each question in a run, open runs after an edit, and deleted words in "Learned words".
 
 | Date | Change |
 |---|---|

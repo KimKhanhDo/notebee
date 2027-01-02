@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
 import { HTTP_STATUS } from "../../constants/http";
+import { MAX_ANSWER } from "../../constants/limits";
 import { isQuizMode } from "../../features/quiz/modes";
 import { pickQuestions } from "../../features/quiz/picking/pickQuestions";
 import type {
@@ -16,7 +17,7 @@ import type {
 import { readable } from "../access";
 import { findLesson, type MockDb, newId, now, type StoredLesson } from "../db";
 import { startRun } from "../startRun";
-import { badMode, badRequest, error, notFound } from "./answers";
+import { badMode, badRequest, error, notFound, tooLongText } from "./answers";
 import type { MockContext } from "./context";
 
 function drawRun(db: MockDb, lesson: StoredLesson, mode: QuizMode, userId: string): Question[] {
@@ -74,6 +75,8 @@ export function quizHandlers({ db, base, me }: MockContext) {
       const texts = [body.sessionId, body.questionId, body.userAnswer];
       if (texts.some((text) => typeof text !== "string") || typeof body.correct !== "boolean")
         return badRequest("Required: sessionId, questionId, userAnswer, correct");
+      const refused = tooLongText([["An answer", MAX_ANSWER, body.userAnswer]]);
+      if (refused) return refused;
       const question = db.questions.find((q) => q.id === body.questionId);
       if (!question) return notFound("Question");
       const session = db.sessions.find((s) => s.id === body.sessionId && s.userId === me().id);

@@ -1,16 +1,15 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { api } from "../../../api/client";
-import { useAiUsage } from "../../../api/queries";
 import { Button, ButtonLink } from "../../../components/Button";
 import { Icon } from "../../../components/Icon";
 import { Spinner } from "../../../components/Spinner";
-import { REMAKES_PER_DAY } from "../../../constants/limits";
+import { REMAKES_PER_DAY, WORDS_PER_CALL } from "../../../constants/limits";
 import { PAGE_PATHS } from "../../../constants/pagePaths";
 import { counted } from "../../../lib/format";
-import type { Lesson } from "../../../types";
+import type { AiUsage, Lesson } from "../../../types";
 import { Notice } from "../Notice";
 import { notInQuiz } from "../words";
-import { firstQuizKeyRefused, otherErrorIn, refusalOf, type Refusal } from "./refusal";
+import { otherErrorIn, refusalOf, type FirstRefusal, type Refusal } from "./refusal";
 
 export type Generate = UseMutationResult<Awaited<ReturnType<typeof api.generateQuiz>>, Error, void>;
 
@@ -27,41 +26,50 @@ const NOTES: Record<Refusal, { why: string; button: string }> = {
   },
 };
 
+// What the red line says instead of "Press Create quiz", and its button to S8.
+const WHAT_TO_DO: Record<FirstRefusal, { why: string; button: string }> = {
+  KEY: {
+    why: 'Your AI key does not work any more. Check it in Settings, then press "Create quiz".',
+    button: "Check my key",
+  },
+  TRIES: {
+    why: "You have tried too many times today. Come back tomorrow, or add your own AI key.",
+    button: "Add my key",
+  },
+};
+
 interface Props {
   lesson: Lesson;
   generate: Generate;
   generating: boolean; // the first quiz or new questions
+  usage?: AiUsage;
+  firstRefusal?: FirstRefusal;
 }
 
-export function QuizNotice({ lesson, generate, generating }: Props) {
+export function QuizNotice({ lesson, generate, generating, usage, firstRefusal }: Props) {
   if (!lesson.canEdit) return null;
   const hasQuiz = lesson.status === "READY";
   const stale = lesson.staleVocabIds.length;
 
   if (!hasQuiz) {
     if (generating || (!generate.isError && lesson.status !== "FAILED")) return null;
-    return <FirstQuizFailed error={generate.error} />;
+    return <FirstQuizFailed error={generate.error} refusal={firstRefusal} />;
   }
 
-  if (generate.isPending)
+  if (generate.isPending) {
+    const inThisCall = usage && !usage.aiKey ? Math.min(stale, WORDS_PER_CALL) : stale;
     return (
       <Notice tone="wait" small icon={<Spinner />}>
-        Making new questions for {counted(stale, "word")}... The quiz works meanwhile, without them.
+        Making new questions for {counted(inThisCall, "word")}... The quiz works meanwhile, without them.
       </Notice>
     );
+  }
 
   if (stale === 0) return null;
-  return <WordsNotInQuiz lesson={lesson} generate={generate} />;
+  return <WordsNotInQuiz lesson={lesson} generate={generate} usage={usage} />;
 }
 
-// Unknown while the last load failed: the numbers from before it may be out of date.
-function useLatestUsage() {
-  const usage = useAiUsage();
-  return usage.isSuccess ? usage.data : undefined;
-}
-
-function FirstQuizFailed({ error }: { error: Error | null }) {
-  const keyRefused = firstQuizKeyRefused(error, useLatestUsage());
+function FirstQuizFailed({ error, refusal }: { error: Error | null; refusal?: FirstRefusal }) {
   const otherError = otherErrorIn(error);
 
   return (
@@ -70,18 +78,16 @@ function FirstQuizFailed({ error }: { error: Error | null }) {
       small
       icon={<Icon name="alert" />}
       action={
-        keyRefused && (
+        refusal && (
           <ButtonLink variant="onRed" size="small" to={PAGE_PATHS.settings}>
-            Check my key
+            {WHAT_TO_DO[refusal].button}
           </ButtonLink>
         )
       }
     >
       Quiz failed: could not create the quiz.{" "}
-      {keyRefused ? (
-        <span className="font-semibold">
-          Your AI key does not work any more. Check it in Settings, then press &quot;Create quiz&quot;.
-        </span>
+      {refusal ? (
+        <span className="font-semibold">{WHAT_TO_DO[refusal].why}</span>
       ) : (
         <>{otherError && `${otherError.message} `}Press &quot;Create quiz&quot; to try again.</>
       )}
@@ -89,8 +95,8 @@ function FirstQuizFailed({ error }: { error: Error | null }) {
   );
 }
 
-function WordsNotInQuiz({ lesson, generate }: { lesson: Lesson; generate: Generate }) {
-  const refusal = refusalOf(generate.error, useLatestUsage());
+function WordsNotInQuiz({ lesson, generate, usage }: Pick<Props, "lesson" | "generate" | "usage">) {
+  const refusal = refusalOf(generate.error, usage);
   const otherError = otherErrorIn(generate.error);
   const terms = lesson.vocab.filter((v) => lesson.staleVocabIds.includes(v.id)).map((v) => v.term);
 

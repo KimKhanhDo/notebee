@@ -215,6 +215,8 @@ and presses "Create lesson". The app reads the page and fills in the rest. A wai
 | PDF | After "Create lesson", once the app has read the file | "This PDF is too long for a free lesson" and "A free lesson can hold 50,000 characters, about 1 hour of speech. Choose a shorter PDF, or add your own AI key to use all of it." | "Choose a shorter PDF first." |
 | PDF file over 10 MB, with an own AI key too | As soon as it is chosen | "This PDF is too big" and "A PDF can be 10 MB at most. Choose a smaller file, or paste the text as a transcript." There is no "Add my key", because a key does not change this limit. | "Choose a smaller PDF first." |
 
+**A word or phrase over 100 characters** in the word list shows a red line under the box as soon as it is there: "Each word or phrase can be 100 characters at most." "Create lesson" cannot be pressed until it is shorter, and the line beside it says "Shorten the list first."
+
 While a transcript or a word list is too long, the count under the box shows the limit too, for example "62,220 of 50,000 characters" or "64 of 50 words". The note goes away as soon as it is short enough.
 
 **Layout:** two columns. On the left, one card with the link, the level, the lesson info and "Create lesson". On the right, the other ways (Transcript, Upload PDF, Word list) as cards; choosing one puts its fields in place of the link. On a phone the other ways come under the form.
@@ -246,7 +248,7 @@ While a transcript or a word list is too long, the count under the box shows the
 | S2-AC21 | S2-3 | While the app's monthly AI budget is used up, a learner without an own AI key sees the "Free lessons are paused until next month" note with "Add my key", and "Create lesson" cannot be pressed. |
 | S2-AC22 | S2-3 | What was typed in the form is still there after going to S8 from one of the form's buttons or links and coming back. |
 | S2-AC23 | S2-3 | Without an own AI key, after the AI has started on 10 lessons in one day (by the learner's own clock), "Create lesson" makes no lesson: the form keeps everything the owner entered, says that they have tried too many times today and offers "Add my key". Lessons that failed or were cancelled count as tries; a page or PDF that could not be read does not. |
-| S2-AC24 | S2-1 | No text can be longer than its limit in [api-contract.md](api-contract.md), "Editing". S3's edit mode has the same limits. |
+| S2-AC24 | S2-1 | No text can be longer than its limit in [api-contract.md](api-contract.md), "Editing". A box for one text takes no more characters at its limit. A word or phrase over 100 characters in the word list shows a red line and stops "Create lesson". S3's edit mode has the same limits; there a study tip that is too long, or a 51st one, is refused on "Done", with a message. |
 
 ### S3 - Lesson
 

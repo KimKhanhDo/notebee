@@ -4,6 +4,7 @@ import { Button } from "../../components/Button";
 import { Field } from "../../components/Field";
 import { Icon } from "../../components/Icon";
 import { TextInput } from "../../components/TextFields";
+import { MAX_AI_KEY } from "../../constants/limits";
 import { ConsoleLink } from "./ConsoleLink";
 import { KeyPlan } from "./KeyPlan";
 import { useSaveAiKey } from "./useAiKey";
@@ -46,6 +47,7 @@ export function AiKeyForm({ freeLessonsPerDay, focusField, onSaved }: Props) {
               id={id}
               className="font-mono"
               value={key}
+              maxLength={MAX_AI_KEY}
               onChange={(e) => {
                 setKey(e.target.value);
                 save.reset();

@@ -1,15 +1,32 @@
-import { FREE_LESSONS_PER_DAY, REMAKES_PER_DAY } from "../constants/limits";
+import { FREE_LESSONS_PER_DAY, REMAKES_PER_DAY, TRIES_PER_DAY } from "../constants/limits";
 import { dayOf } from "../lib/progress";
-import type { AiUsage } from "../types";
+import type { AiUsage, ErrorCode } from "../types";
 import { type AiUse, type MockDb, now } from "./db";
 import { error } from "./handlers/answers";
 import type { HandlerOptions } from "./handlers/context";
 
+const PER_DAY: Record<AiUse["kind"], number> = {
+  LESSON: FREE_LESSONS_PER_DAY,
+  REMAKE: REMAKES_PER_DAY,
+  LESSON_TRY: TRIES_PER_DAY,
+  CREATE_QUIZ: TRIES_PER_DAY,
+};
+
+const TOO_MANY_TRIES: [ErrorCode, string] = [
+  "NO_TRIES_LEFT",
+  "You have tried too many times today. Come back tomorrow.",
+];
+const NONE_LEFT: Record<AiUse["kind"], [ErrorCode, string]> = {
+  LESSON: ["NO_FREE_LESSONS_LEFT", "You have used today's 2 free lessons. Come back tomorrow to add more."],
+  REMAKE: ["NO_REMAKES_LEFT", "You have made new questions 10 times today. Come back tomorrow to make more."],
+  LESSON_TRY: TOO_MANY_TRIES,
+  CREATE_QUIZ: TOO_MANY_TRIES,
+};
+
 function leftToday(db: MockDb, userId: string, kind: AiUse["kind"], timeZone: string): number {
   const today = dayOf(Date.now(), timeZone);
   const used = db.aiUse.filter((u) => u.userId === userId && u.kind === kind && dayOf(u.at, timeZone) === today);
-  const perDay = kind === "LESSON" ? FREE_LESSONS_PER_DAY : REMAKES_PER_DAY;
-  return Math.max(0, perDay - used.length);
+  return Math.max(0, PER_DAY[kind] - used.length);
 }
 
 export function aiUsage(db: MockDb, userId: string, timeZone: string, { budgetUsedUp }: HandlerOptions): AiUsage {
@@ -29,21 +46,21 @@ export function recordKeyUse(db: MockDb, userId: string, { aiKeyStopped }: Handl
   if (key) key.works = !aiKeyStopped;
 }
 
-// Why the AI may not be called, if so. No `counted`: the work finishes a lesson that was already counted.
+// Why the AI may not be called, if so.
 export function aiRefusal(
   db: MockDb,
   userId: string,
   { budgetUsedUp, aiKeyStopped }: HandlerOptions,
-  counted?: { kind: AiUse["kind"]; timeZone: string },
+  { kind, timeZone }: { kind: "LESSON" | "REMAKE" | "CREATE_QUIZ"; timeZone: string },
 ): Response | undefined {
   if (db.aiKeys[userId])
     return aiKeyStopped ? error("AI_KEY_NOT_WORKING", "Your AI key does not work any more.") : undefined;
-  if (!counted) return undefined;
-  if (budgetUsedUp) return error("MONTHLY_BUDGET_USED_UP", "Free lessons are paused until next month.");
-  if (leftToday(db, userId, counted.kind, counted.timeZone) > 0) return undefined;
-  if (counted.kind === "REMAKE")
-    return error("NO_REMAKES_LEFT", "You have made new questions 10 times today. Come back tomorrow to make more.");
-  return error("NO_FREE_LESSONS_LEFT", "You have used today's 2 free lessons. Come back tomorrow to add more.");
+  // "Create quiz" finishes a lesson already under way, which the budget does not stop.
+  if (budgetUsedUp && kind !== "CREATE_QUIZ")
+    return error("MONTHLY_BUDGET_USED_UP", "Free lessons are paused until next month.");
+  const kinds: AiUse["kind"][] = kind === "LESSON" ? ["LESSON", "LESSON_TRY"] : [kind];
+  const usedUp = kinds.find((k) => leftToday(db, userId, k, timeZone) === 0);
+  return usedUp && error(...NONE_LEFT[usedUp]);
 }
 
 export function recordAiUse(db: MockDb, userId: string, kind: AiUse["kind"]): void {

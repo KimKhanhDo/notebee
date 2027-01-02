@@ -10,7 +10,13 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Decided:** Kim also agreed the limits for grammar, study tips, typed answers, names of word groups, source and links; the S2 words for a text or list over the limit with an own AI key; and Screens 9 as a new piece before Backend 1.
 - **Decided:** no backups of the database for now, because the app is too small to need them. A learner cannot delete their own account in the app: they ask the admin.
 - **Decided:** "Create quiz" after a failed quiz works 10 times a day at most without an own AI key.
-- **Next:** Screens 9, where the app and the mock follow these rules. Explain it to Kim and wait for a yes. Then Backend 1, explained on 2/1/2027 with Fastify (requests) and Drizzle (database) as the suggested tools; Kim has not chosen yet.
+- **Done:** Screens 9, cut down with Kim to what a learner sees: messages after 10 tries a day, length limits, longer lessons with an own AI key, new questions for 50 words at a time. Checked in Chrome at 1280 px (light) and 390 px (dark); not in Safari or on an iPhone.
+  - **Decided:** the rules only the server carries out moved to Backend 2 to 5, so that they are not built twice. api-contract.md, "Changing the contract", lists what the mock does not follow yet.
+  - **Decided:** Kim agreed that a box stops taking characters at its limit, and the words of the red line under the word list. Both are in screens.md.
+- **For Backend 1:** the roadmap gives no backend piece the three AI usage and AI key requests, but S2, S3 and S8 need them by Backend 8. Settle where they go when planning.
+- **Decided:** the backend talks to the database through TypeORM (not Drizzle or Prisma), for easier upkeep. Write it into standards/backend.md with Backend 1.
+- **Next:** Backend 1. Explained on 2/1/2027, with Fastify suggested for the requests. Check first that TypeORM works with the project's TypeScript version.
+- **Waiting for Kim:** a yes to Backend 1, and to Fastify.
 
 ## 1/1/2027
 

@@ -467,6 +467,116 @@ describe("S2 Add lesson, refused because no free lesson is left", () => {
   });
 });
 
+describe("S2 Add lesson, too many tries", () => {
+  it("says so with Add my key and keeps the form, until there is an own key (S2-AC23)", async () => {
+    const db = createDb();
+    freeLessonsUsed(db, 0); // sets the clock
+    db.aiUse = Array.from({ length: 10 }, () => ({ userId: KIM, kind: "LESSON_TRY", at: new Date().toISOString() }));
+    const before = db.lessons.length;
+    const { user } = open(db);
+    await user.type(await screen.findByRole("textbox", { name: "Link" }), LINK);
+    await user.click(screen.getByRole("radio", { name: "Medium" }));
+    await user.type(field("Description"), "My sentence.");
+    await user.click(createButton());
+
+    await findTitle("You have tried too many times today");
+    expect(shown()).toContain("Come back tomorrow, or add your own AI key.");
+    expect(linksTo("Add my key")).toBe("/settings");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(linkField().value).toBe(LINK);
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: "Medium" }).checked).toBe(true);
+    expect(field("Description").value).toBe("My sentence.");
+    expect(createButton().disabled).toBe(false);
+    expect(db.lessons).toHaveLength(before);
+
+    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234", works: true };
+    fireEvent(window, new Event("visibilitychange")); // the learner comes back to this tab
+    await waitToShow("Uses your own AI key");
+    expect(title("You have tried too many times today")).toBeNull();
+  });
+});
+
+describe("S2 Add lesson, how long a text can be", () => {
+  it("does not let a box take more than its limit, except the transcript and the word list (S2-AC24)", async () => {
+    const { user } = open();
+    await user.click(await screen.findByRole("button", { name: "New topic" }));
+    const series = screen.getByRole<HTMLInputElement>("combobox", { name: "Series" });
+
+    expect({
+      link: linkField().maxLength,
+      title: field("Title").maxLength,
+      description: field("Description").maxLength,
+      topic: field("New topic").maxLength,
+      series: series.maxLength,
+      source: field("Source").maxLength,
+      media: field("Media link").maxLength,
+    }).toEqual({ link: 2000, title: 200, description: 150, topic: 50, series: 50, source: 2000, media: 2000 });
+
+    await otherWays(user);
+    expect(transcriptBox().maxLength).toBe(-1); // none
+    await user.click(screen.getByRole("tab", { name: "Word list" }));
+    expect(field("Words, one per line").maxLength).toBe(-1);
+  });
+
+  it("shows a red line for a word over 100 characters and stops Create lesson, but not a link (S2-AC24)", async () => {
+    const LINE = /Each word or phrase can be 100 characters at most\./;
+    const { user } = open();
+    await fillInfo(user);
+    await user.click(screen.getByRole("tab", { name: "Word list" }));
+    const box = field("Words, one per line");
+    fireEvent.change(box, { target: { value: `get by\n${"a".repeat(101)}` } });
+
+    expect(screen.getByRole("textbox", { name: "Words, one per line", description: LINE })).toBe(box);
+    expect(box.getAttribute("aria-invalid")).toBe("true");
+    expect(createButton().disabled).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Use a link instead" }));
+    await user.type(linkField(), LINK);
+    expect(shown()).not.toMatch(LINE);
+    expect(createButton().disabled).toBe(false);
+
+    await user.click(screen.getByRole("tab", { name: "Word list" }));
+    fireEvent.change(box, { target: { value: `get by\n${"a".repeat(100)}` } });
+    expect(shown()).not.toMatch(LINE);
+    expect(box.getAttribute("aria-invalid")).not.toBe("true");
+    expect(createButton().disabled).toBe(false);
+  });
+});
+
+describe("S2 Add lesson, too long with an own key", () => {
+  it("shows the own key's limits, with no key to add (S2-AC18)", async () => {
+    const db = createDb();
+    db.aiKeys[KIM] = { provider: "ANTHROPIC", maskedKey: "sk-ant-...1234", works: true };
+    const { user } = open(db);
+    await fillInfo(user);
+    await user.click(screen.getByRole("tab", { name: "Word list" }));
+    await waitToShow("Uses your own AI key");
+    const words = Array.from({ length: 501 }, (_, i) => `word ${i}`).join("\n");
+    fireEvent.change(field("Words, one per line"), { target: { value: words } });
+
+    await findTitle("This list is too long");
+    expect(shown()).toContain("A lesson can hold 500 words. Take some out.");
+    expect(shown()).toContain("501 of 500 words");
+    expect(screen.queryByRole("link", { name: "Add my key" })).toBeNull();
+    expect(createButton().disabled).toBe(true);
+
+    await otherWays(user);
+    fireEvent.change(transcriptBox(), { target: { value: "a".repeat(500_001) } });
+    await findTitle("This text is too long");
+    expect(shown()).toContain("A lesson can hold 500,000 characters. Use a shorter part.");
+    expect(shown()).toContain("500,001 of 500,000 characters");
+    expect(screen.queryByRole("link", { name: "Add my key" })).toBeNull();
+
+    // A page has the text's note.
+    await user.click(screen.getByRole("button", { name: "Use a link instead" }));
+    await user.type(linkField(), "https://example.com/too-long-for-a-key");
+    await user.click(createButton());
+    await findTitle("This text is too long");
+    expect(screen.queryByRole("link", { name: "Add my key" })).toBeNull();
+    expect(createButton().disabled).toBe(true);
+  });
+});
+
 describe("S2 Add lesson, refused because of the budget or the own key", () => {
   const PAUSED = "Free lessons are paused until next month";
 

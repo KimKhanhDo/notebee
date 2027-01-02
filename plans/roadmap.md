@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the API contract was checked against every screen before the backend starts, and rules for rare cases were added. **Screens 9** is next: the app and the mock follow them. Then Backend 1.
+**Now:** the new screens are finished, still on the mock API. **Backend 1** is next: a server and a database that start with one command. It was explained to Kim on 2/1/2027; wait for a yes, and for the choice of Fastify.
 
 | Status | Meaning |
 |---|---|
@@ -80,7 +80,7 @@ Everything the new plan adds, still on the mock API.
 | Screens 6 | Open a friend's link: sign in, land on the lesson, or see that the link no longer works | Done |
 | Screens 7 | Delete a lesson | Done |
 | Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working. What was typed on Add lesson (S2) is still there after a visit to Settings | Done |
-| Screens 9 | Keep every learned word when its owner deletes it, finish an open quiz after the lesson was edited, and trust that an answer sent twice counts once. The app and the mock follow the rules added to the contract on 2/1/2027: length limits, 10 tries a day for a lesson and 10 for "Create quiz", 50 words in one call | Next |
+| Screens 9 | Read a clear message after 10 tries a day at a lesson or at "Create quiz", and make a lesson 10 times as long with an own AI key. No text can be longer than its limit, and new questions are made for 50 words at a time. The rules of 2/1/2027 that only the server carries out moved to Backend 2 to 5 | Done |
 
 ## 5. Backend
 
@@ -90,11 +90,11 @@ The server, following the contract. A stand-in plays the AI until the next stage
 
 | Piece | What it gives us | Status |
 |---|---|---|
-| Backend 1 | A server and a database that start with one command, with their own automatic checks | Waiting |
-| Backend 2 | Sign in with Google | Waiting |
-| Backend 3 | Adding, listing and opening lessons. Nobody can see another person's private lesson | Waiting |
-| Backend 4 | Editing and deleting a lesson and its words | Waiting |
-| Backend 5 | Quizzes: picking the questions, saving every answer, going on with an unfinished run | Waiting |
+| Backend 1 | A server and a database that start with one command, with their own automatic checks | Next |
+| Backend 2 | Sign in with Google, and stay signed in until 30 days after the last use | Waiting |
+| Backend 3 | Adding, listing and opening lessons. Nobody can see another person's private lesson. Links only with `http` or `https`, and a quiz not ready after 3 minutes fails | Waiting |
+| Backend 4 | Editing and deleting a lesson and its words. A deleted word still counts as learned, and questions being made for a word that changes are thrown away | Waiting |
+| Backend 5 | Quizzes: picking the questions, saving every answer, going on with an unfinished run. An open quiz can be finished after its lesson was edited, and an answer sent twice counts once | Waiting |
 | Backend 6 | Reviews across lessons, and the dashboard numbers | Waiting |
 | Backend 7 | Sharing by link | Waiting |
 | Backend 8 | The frontend moved from the mock to the real server, with the main paths tested from end to end | Waiting |

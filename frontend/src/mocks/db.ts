@@ -23,7 +23,7 @@ export type StoredSession = QuizSession;
 
 export interface AiUse {
   userId: string;
-  kind: "LESSON" | "REMAKE";
+  kind: "LESSON" | "REMAKE" | "LESSON_TRY" | "CREATE_QUIZ";
   at: string;
 }
 

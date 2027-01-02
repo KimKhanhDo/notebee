@@ -1,5 +1,5 @@
 import { ApiError } from "../../../api/http";
-import { isKeyRefused } from "../../../api/queries";
+import { isKeyRefused, isOutOfTries } from "../../../api/queries";
 import type { AiUsage, ErrorCode } from "../../../types";
 
 export type Refusal = "KEY" | "BUDGET" | "LIMIT";
@@ -11,8 +11,7 @@ const REFUSALS: Partial<Record<ErrorCode, Refusal>> = {
 };
 
 // What the call was refused for, if it is one of the three reasons.
-export const refusalIn = (error: Error | null) =>
-  error instanceof ApiError && error.code ? REFUSALS[error.code] : undefined;
+const refusalIn = (error: Error | null) => (error instanceof ApiError && error.code ? REFUSALS[error.code] : undefined);
 
 // Why new questions cannot be made, if "Try again" cannot get past it. The usage decides as soon as
 // it is known, because what the last call was refused for may no longer be true.
@@ -24,12 +23,17 @@ export function refusalOf(error: Error | null, usage: AiUsage | undefined): Refu
   return usage.remakesLeft === 0 ? "LIMIT" : undefined;
 }
 
-// For the first quiz only the key is a reason. The quiz made right after "Create lesson" fails with
-// no error here, so then the saved key alone says it.
-export function firstQuizKeyRefused(error: Error | null, usage: AiUsage | undefined): boolean {
-  if (!usage) return isKeyRefused(error);
-  return usage.aiKey?.works === false && (!error || isKeyRefused(error));
+export type FirstRefusal = "KEY" | "TRIES";
+
+// The first quiz has reasons of its own: the key, and today's tries at "Create quiz". The quiz made
+// right after "Create lesson" fails with no error here, so then the saved key alone says it.
+export function firstQuizRefusal(error: Error | null, usage: AiUsage | undefined): FirstRefusal | undefined {
+  if (usage?.aiKey) return !usage.aiKey.works && (!error || isKeyRefused(error)) ? "KEY" : undefined;
+  if (!usage && isKeyRefused(error)) return "KEY";
+  return isOutOfTries(error) ? "TRIES" : undefined;
 }
 
+export const isRefusal = (error: Error | null) => !!refusalIn(error) || isOutOfTries(error);
+
 // The error to repeat in its own words. A refusal is not one: it is a reason above, or no longer true.
-export const otherErrorIn = (error: Error | null) => (refusalIn(error) ? null : error);
+export const otherErrorIn = (error: Error | null) => (isRefusal(error) ? null : error);

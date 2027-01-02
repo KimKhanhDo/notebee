@@ -30,7 +30,12 @@ export function FormNotes({ usage, failure, onToSettings }: Props) {
           still work.
         </KeyNote>
       )}
-      {failure && (
+      {failure?.noTriesLeft && !usage?.aiKey && (
+        <KeyNote className="mb-5.5" title={failure.title} onAddKey={onToSettings}>
+          {failure.text}
+        </KeyNote>
+      )}
+      {failure && !failure.noTriesLeft && (
         <FailureNote
           title={failure.title}
           text={failure.text}

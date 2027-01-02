@@ -1,16 +1,14 @@
 import { useEffect, useId, useRef } from "react";
 import { Link } from "react-router";
 import { useAiUsage } from "../../api/queries";
-import { TitleField } from "../../components/Field";
-import { LessonInfoFields } from "../../components/LessonInfoFields";
-import { LevelField } from "../../components/LevelField";
 import { PAGE_PATHS } from "../../constants/pagePaths";
-import { canCreate, freeLessonsStopped, linkFrom, stillMissing, type OtherWay } from "./create";
+import { canCreate, freeLessonsStopped, linkFrom, longWord, sourceOf, stillMissing, type OtherWay } from "./create";
 import { CreateBar } from "./CreateBar";
 import { FormNotes } from "./FormNotes";
+import { InfoSection } from "./InfoSection";
 import { LinkField } from "./LinkField";
 import { OtherWayCards } from "./OtherWayCards";
-import { tooLong, waysInstead } from "./tooLong";
+import { limitsFor, tooLong, waysInstead } from "./tooLong";
 import { TooLongNote } from "./TooLongNote";
 import { useCreateLesson } from "./useCreateLesson";
 import { useLessonDraft } from "./useLessonDraft";
@@ -24,7 +22,8 @@ export function AddLessonPage() {
   const { send, cancel, sending, waiting, failure, refused, clearFailure } = useCreateLesson(draft);
   const usage = useAiUsage().data;
   const tooLongCase = tooLong(transcript, usage, refused);
-  const ready = canCreate(info, transcript) && !freeLessonsStopped(usage) && !tooLongCase;
+  const hasLongWord = sourceOf(transcript) === "NONE" && longWord(transcript.words) !== undefined;
+  const ready = canCreate(info, transcript) && !freeLessonsStopped(usage) && !tooLongCase && !hasLongWord;
   const withLink = !transcript.otherWay;
   const linkBox = useRef<HTMLInputElement>(null);
   const createBox = useRef<HTMLButtonElement>(null);
@@ -97,48 +96,19 @@ export function AddLessonPage() {
               id={id}
               transcript={transcript}
               tooLong={tooLongCase}
+              limits={limitsFor(usage)}
+              hasLongWord={hasLongWord}
               onChange={setTranscript}
               onUseLink={useLink}
             />
-            {tooLongCase && <TooLongNote what={tooLongCase} onToSettings={keepDraft} />}
+            {tooLongCase && <TooLongNote what={tooLongCase} ownKey={!!usage?.aiKey} onToSettings={keepDraft} />}
 
-            <div
-              className={`mt-5 grid items-start gap-4 max-sm:grid-cols-1 ${withLink ? "grid-cols-[auto]" : "grid-cols-[minmax(0,1fr)_auto]"}`}
-            >
-              {!withLink && (
-                <TitleField
-                  id={`${id}-title`}
-                  value={info.title}
-                  required
-                  onChange={(title) => setInfo({ ...info, title })}
-                />
-              )}
-              <LevelField level={info.level} onChange={(level) => setInfo({ ...info, level })} />
-            </div>
-
-            <section className="mt-6 pt-5 [border-top:1px_dashed_var(--rule)]" aria-labelledby={`${id}-info`}>
-              <div className="mb-3.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h2 id={`${id}-info`} className="text-base font-black">
-                  Lesson info
-                </h2>
-                <p className="text-[0.85rem] font-semibold text-ink-soft">
-                  {withLink ? "Optional: left empty, it is filled in from the page" : "Optional"}
-                </p>
-              </div>
-              <LessonInfoFields
-                draft={info}
-                onChange={setInfo}
-                errors={{}}
-                showLevel={false}
-                showTitle={withLink}
-                titleRequired={false}
-              />
-            </section>
+            <InfoSection id={id} info={info} withLink={withLink} onChange={setInfo} />
 
             <CreateBar
               disabled={!ready}
               missing={stillMissing(info, transcript)}
-              tooLong={tooLongCase}
+              tooLong={hasLongWord ? "WORDS" : tooLongCase}
               usage={usage}
               onToSettings={keepDraft}
               ref={createBox}

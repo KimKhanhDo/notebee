@@ -2,7 +2,7 @@ import { useId } from "react";
 import { useSeries } from "../api/queries";
 import { FieldError, TextInput } from "./TextFields";
 import { Field, TitleField } from "./Field";
-import { MAX_DESCRIPTION } from "../constants/limits";
+import { MAX_DESCRIPTION, MAX_LINK, MAX_NAME } from "../constants/limits";
 import type { InfoErrors, LessonInfoDraft } from "../lib/lessonInfo";
 import { LevelField } from "./LevelField";
 import { TopicPicker } from "./TopicPicker";
@@ -72,6 +72,7 @@ export function LessonInfoFields({
         <TextInput
           id={`${id}-series`}
           value={draft.series}
+          maxLength={MAX_NAME}
           list={`${id}-series-list`}
           onChange={(e) => set("series", e.target.value)}
         />
@@ -86,6 +87,7 @@ export function LessonInfoFields({
         <TextInput
           id={`${id}-source`}
           value={draft.source}
+          maxLength={MAX_LINK}
           placeholder="e.g. BBC Learning English"
           aria-describedby={describe("source", true)}
           onChange={(e) => set("source", e.target.value)}
@@ -97,6 +99,7 @@ export function LessonInfoFields({
           id={`${id}-media`}
           type="url"
           value={draft.mediaUrl}
+          maxLength={MAX_LINK}
           aria-describedby={describe("media", true)}
           onChange={(e) => set("mediaUrl", e.target.value)}
         />

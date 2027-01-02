@@ -45,9 +45,6 @@ export function lessonHandlers({ db, base, options, me }: MockContext) {
     }),
 
     http.post(`${base}${API_PATHS.lessons}`, async ({ request }) => {
-      await delay(notesDelayMs);
-      // The contract has no code for this: nobody reads the answer.
-      if (wasCancelled(request)) return new Response(null, { status: HTTP_STATUS.CLIENT_CLOSED_REQUEST });
       const timeZone = timeZoneIn(request);
       if (timeZone instanceof Response) return timeZone;
       const userId = me().id;
@@ -56,6 +53,11 @@ export function lessonHandlers({ db, base, options, me }: MockContext) {
       recordKeyUse(db, userId, options);
       const refused = aiRefusal(db, userId, options, { kind: "LESSON", timeZone });
       if (refused) return refused;
+      // A try counts once the AI starts, so also when the lesson is then cancelled.
+      recordAiUse(db, userId, "LESSON_TRY");
+      await delay(notesDelayMs);
+      // The contract has no code for this: nobody reads the answer.
+      if (wasCancelled(request)) return new Response(null, { status: HTTP_STATUS.CLIENT_CLOSED_REQUEST });
       const lesson = lessonFromRequest(db, body, userId);
       db.lessons.push(lesson);
       recordAiUse(db, userId, "LESSON");

@@ -2,6 +2,7 @@ import type { Ref } from "react";
 import { Icon } from "../../components/Icon";
 import { TextInput } from "../../components/TextFields";
 import { RequiredStar } from "../../components/Field";
+import { MAX_LINK } from "../../constants/limits";
 
 interface Props {
   id: string;
@@ -26,6 +27,7 @@ export function LinkField({ id, value, hidden, invalid, onChange, ref }: Props) 
           id={id}
           className="min-h-[54px]! pl-12! text-base!"
           value={value}
+          maxLength={MAX_LINK}
           placeholder="Paste the lesson page, e.g. https://www.bbc.co.uk/learningenglish/..."
           required={!hidden}
           aria-invalid={invalid || undefined}

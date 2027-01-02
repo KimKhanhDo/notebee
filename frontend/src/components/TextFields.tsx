@@ -24,10 +24,11 @@ export function SelectBox(props: Omit<ComponentProps<"select">, "className">) {
   return <select {...props} className={`${BOX} ${PLAIN}`} />;
 }
 
-export function FieldError({ alert = false, children }: { alert?: boolean; children: ReactNode }) {
+export function FieldError({ id, alert = false, children }: { id?: string; alert?: boolean; children: ReactNode }) {
   const Tag = alert ? "p" : "span";
   return (
     <Tag
+      id={id}
       role={alert ? "alert" : undefined}
       className={`text-[0.8125rem] font-bold text-red-pen ${alert ? "my-[1em]" : ""}`}
     >

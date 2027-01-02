@@ -5,6 +5,7 @@ import {
   createRequest,
   emptyTranscript,
   freeLessonsStopped,
+  longWord,
   stillMissing,
   type TranscriptDraft,
 } from "./create";
@@ -202,6 +203,13 @@ describe("freeLessonsStopped", () => {
     expect(freeLessonsStopped({ ...usage, freeLessonsLeft: 0, monthlyBudgetUsedUp: true })).toBe("BUDGET");
     expect(freeLessonsStopped({ ...usage, aiKey, freeLessonsLeft: 0, monthlyBudgetUsedUp: true })).toBeUndefined();
     expect(freeLessonsStopped(undefined)).toBeUndefined();
+  });
+});
+
+describe("longWord", () => {
+  it("names the first word or phrase over 100 characters, not counting the space around it (S2-AC24)", () => {
+    expect(longWord(`get by\n  ${"a".repeat(100)}  \n`)).toBeUndefined();
+    expect(longWord(`get by\n ${"b".repeat(101)}\n${"c".repeat(101)}`)).toBe("b".repeat(101));
   });
 });
 

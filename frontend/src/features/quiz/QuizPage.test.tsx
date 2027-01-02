@@ -127,6 +127,7 @@ describe("S4 Quiz, Fill-in", () => {
     await start(DIALOGUE, { db, kind: "FILL_IN" });
     expect(cards()).toHaveLength(20);
     expect(cards().every((c) => box(c))).toBe(true);
+    expect(box(cards()[0]).maxLength).toBe(500);
     expect(db.sessions.at(-1)).toMatchObject({ mode: "FILL_IN", questionCount: 20 });
   });
 

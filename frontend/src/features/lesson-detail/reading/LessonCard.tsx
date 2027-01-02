@@ -1,10 +1,12 @@
 import type { RefObject } from "react";
+import { useAiUsage } from "../../../api/queries";
 import type { Lesson } from "../../../types";
 import { AudioPlayer } from "../player/AudioPlayer";
 import { JumpRow, type Part } from "./JumpNav";
 import { LessonButtons } from "./LessonButtons";
 import { LessonInfo } from "./LessonInfo";
 import { QuizNotice, type Generate } from "./QuizNotice";
+import { firstQuizRefusal } from "./refusal";
 import type { AudioControl } from "../player/useAudio";
 import { VideoPlayer } from "../player/VideoPlayer";
 
@@ -21,6 +23,10 @@ interface Props {
 
 export function LessonCard({ lesson, generate, onEdit, audio, audioSrc, parts, rowRef, onJump }: Props) {
   const generating = generate.isPending || lesson.status === "GENERATING_QUIZ";
+  const { data, isSuccess } = useAiUsage();
+  // Unknown while the last load failed: the numbers from before it may be out of date.
+  const usage = isSuccess ? data : undefined;
+  const firstRefusal = firstQuizRefusal(generate.error, usage);
 
   return (
     <header className="rounded-(--radius) bg-paper p-(--pad) shadow-paper">
@@ -32,10 +38,22 @@ export function LessonCard({ lesson, generate, onEdit, audio, audioSrc, parts, r
             <h1 className="mt-7 mb-2 text-xl font-black text-blue-ink max-sm:text-[1.55rem]">{lesson.title}</h1>
             {lesson.description && <p className="max-w-[60ch] text-ink-soft">{lesson.description}</p>}
           </div>
-          <LessonButtons lesson={lesson} generate={generate} generating={generating} onEdit={onEdit} />
+          <LessonButtons
+            lesson={lesson}
+            generate={generate}
+            generating={generating}
+            triesUsedUp={firstRefusal === "TRIES"}
+            onEdit={onEdit}
+          />
         </div>
 
-        <QuizNotice lesson={lesson} generate={generate} generating={generating} />
+        <QuizNotice
+          lesson={lesson}
+          generate={generate}
+          generating={generating}
+          usage={usage}
+          firstRefusal={firstRefusal}
+        />
       </div>
 
       {audioSrc !== undefined && (

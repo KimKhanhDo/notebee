@@ -19,14 +19,16 @@ export function generateQuizHandlers({ db, base, options, me }: MockContext) {
       const timeZone = timeZoneIn(request);
       if (timeZone instanceof Response) return timeZone;
       const needed = vocabNeedingQuestions(db, lesson).length > 0;
-      // "Create quiz" on a FAILED lesson is not counted: it finishes a lesson that already was.
-      const counted = lesson.status === "READY" ? ({ kind: "REMAKE", timeZone } as const) : undefined;
+      // A FAILED lesson was already counted, so its "Create quiz" has a limit of its own.
+      const kind = lesson.status === "READY" ? "REMAKE" : "CREATE_QUIZ";
       if (needed) recordKeyUse(db, userId, options);
-      const refused = needed ? aiRefusal(db, userId, options, counted) : undefined;
+      const refused = needed ? aiRefusal(db, userId, options, { kind, timeZone }) : undefined;
       if (refused) return refused;
+      // "Create quiz" counts whether it succeeds or not, new questions only when they are made.
+      if (needed && kind === "CREATE_QUIZ") recordAiUse(db, userId, kind);
       const ids = await makeQuestions(db, lesson, options);
       if (!ids) return error("AI_FAILED", "Could not make the questions.");
-      if (counted && needed) recordAiUse(db, userId, counted.kind);
+      if (needed && kind === "REMAKE") recordAiUse(db, userId, kind);
       return HttpResponse.json<GenerateQuizResponse>({
         lesson: toLesson(db, lesson, userId),
         generatedVocabIds: ids,
