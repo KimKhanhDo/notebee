@@ -44,7 +44,7 @@ Reloading the page starts again from the beginning.
 
 ### The server
 
-The server is being built, and the app does not use it yet. You need [Docker](https://www.docker.com). From the root of the project:
+To run the server and its database, you need [Docker](https://www.docker.com). From the root of the project:
 
 ```sh
 docker compose up --build
