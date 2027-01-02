@@ -74,7 +74,7 @@ This holds for tests, styling, settings and scripts too.
   - A before and after picture when the screen changes.
 - How the code works belongs in the code and the docs, not in the description. Findings and replies have a shape of their own: [review.md](review.md), "How to write a finding".
 - Claude reviews every change before the push, and every pull request again on GitHub, against the same list: [review.md](review.md). Fix each finding, or reply to it with the reason it is not a problem, then push or run the review again.
-- **A new check must be worth the wait.** The ones that take seconds run on every pull request. One that takes more than a minute runs only when the change can affect it.
+- **A new check must be worth the wait.** The checks of a side, quick ones too, run only when the change can affect that side. Only the links in the docs are checked on every pull request.
 - Every check passes before merging. A check is never switched off to get a pull request through.
 - When behaviour changes, the doc that describes it changes in the same pull request. What the docs say was agreed with Kim, so ask before changing a rule.
 
