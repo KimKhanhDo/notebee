@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, KIM } from "../../mocks/db";
 import { routes as appRoutes } from "../../routes";
-import { origin, renderRoutes } from "../../test/render";
+import { dbWithExtraLessons } from "../../test/extraLessons";
+import { origin, renderRoutes, server } from "../../test/render";
 import { sharedDb, shareWith } from "../../test/share";
 import { LessonsPage } from "./LessonsPage";
 
@@ -367,22 +368,23 @@ describe("S1 Lessons, own and shared", () => {
 });
 
 describe("S1 Lessons, pages and the topic list", () => {
-  // 20 lessons, each copy a day older than the one before.
-  function bigDb() {
-    const db = createDb();
-    const base = db.lessons[0];
-    for (let i = 1; i <= 17; i++) {
-      const day = String(i).padStart(2, "0");
-      db.lessons.push({
-        ...base,
-        id: `les_x${i}`,
-        title: `Extra lesson ${i}`,
-        createdAt: `2026-10-${day}T09:00:00+11:00`,
-      });
-    }
-    return db;
-  }
+  const bigDb = () => dbWithExtraLessons(17); // 20 lessons with the fixtures
   const rows = () => screen.getAllByRole("article");
+  const currentPage = () =>
+    within(screen.getByRole("navigation", { name: "Pages" }))
+      .getAllByRole("button", { current: "page" })
+      .map((b) => b.getAttribute("aria-label"));
+  const pageInAddress = (router: ReturnType<typeof renderRoutes>["router"]) =>
+    new URLSearchParams(router.state.location.search).get("page");
+  // Keeps the request for one page waiting until release() is called, then lets the mock API answer it.
+  function holdPage(page: number) {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const held = http.get(`${origin}/api/lessons`, async ({ request }) => {
+      if (new URL(request.url).searchParams.get("page") === String(page)) await gate;
+    });
+    return { held, release: () => release() };
+  }
 
   it("shows 8 lessons a page, numbered on from page to page", async () => {
     const { user, router } = renderRoutes(routes, { url: "/lessons", db: bigDb() });
@@ -392,13 +394,31 @@ describe("S1 Lessons, pages and the topic list", () => {
 
     await user.click(screen.getByRole("button", { name: "Next page" }));
     expect(router.state.location.search).toBe("?page=2");
-    expect(screen.getByText("9-16 of 20 lessons")).toBeTruthy();
+    expect(await screen.findByText("9-16 of 20 lessons")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Page 2" }).getAttribute("aria-current")).toBe("page");
 
     await user.click(screen.getByRole("button", { name: "Page 3" }));
-    expect(screen.getByText("17-20 of 20 lessons")).toBeTruthy();
+    expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
     expect(rows()).toHaveLength(4);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(true);
+  });
+
+  it("has the next page ready before it is asked for, so Next shows it at once", async () => {
+    const answered: (string | null)[] = [];
+    onTestFinished(() => server.events.removeAllListeners());
+    server.events.on("response:mocked", ({ request }) => {
+      answered.push(new URL(request.url).searchParams.get("page"));
+    });
+    const { user } = renderRoutes(routes, { url: "/lessons", db: bigDb() });
+    expect(await screen.findByText("1-8 of 20 lessons")).toBeTruthy();
+    await waitFor(() => expect(answered).toContain("2")); // with nothing pressed
+
+    const second = holdPage(2);
+    server.use(second.held); // from here on, page 2 gets no answer
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(await screen.findByText("9-16 of 20 lessons")).toBeTruthy();
+    expect(cardTitles()).toEqual(Array.from({ length: 8 }, (_, i) => `Extra lesson ${12 - i}`));
+    second.release();
   });
 
   it("goes back to page 1 when a filter changes", async () => {
@@ -408,9 +428,112 @@ describe("S1 Lessons, pages and the topic list", () => {
     await waitFor(() => expect(router.state.location.search).toBe("?level=MEDIUM"));
   });
 
-  it("keeps an out-of-range page inside the list", async () => {
-    renderRoutes(routes, { url: "/lessons?page=9", db: bigDb() });
+  it("keeps the rows, their numbers and the circled page until the next page arrives (S1-AC15)", async () => {
+    const third = holdPage(3);
+    const { user } = renderRoutes(routes, { url: "/lessons", db: bigDb(), overrides: [third.held] });
+    expect(await screen.findByText("1-8 of 20 lessons")).toBeTruthy();
+    const before = cardTitles();
+
+    await user.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(screen.getByText("1-8 of 20 lessons")).toBeTruthy();
+    expect(cardTitles()).toEqual(before);
+    expect(within(rows()[0]).getByText("1")).toBeTruthy();
+    expect(currentPage()).toEqual(["Page 1"]);
+
+    third.release();
     expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
+    expect(rows()).toHaveLength(4);
+    expect(within(rows()[0]).getByText("17")).toBeTruthy();
+    expect(currentPage()).toEqual(["Page 3"]);
+  });
+
+  it("shows a page that fails to load as a message, with no rows of another, and Try again brings it", async () => {
+    let hasFailed = false;
+    const failOnce = http.get(`${origin}/api/lessons`, ({ request }) => {
+      if (hasFailed || new URL(request.url).searchParams.get("page") !== "3") return;
+      hasFailed = true;
+      return HttpResponse.json({ message: "Server is down" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    });
+    const { user } = renderRoutes(routes, { url: "/lessons", db: bigDb(), overrides: [failOnce] });
+    expect(await screen.findByText("1-8 of 20 lessons")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Page 3" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Server is down");
+    expect(screen.queryAllByRole("article")).toEqual([]);
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
+    expect(rows()).toHaveLength(4);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("goes from a page past the last one to the last page, and the address says so (S1-AC13)", async () => {
+    const third = holdPage(3);
+    // 18 of the 20 lessons are Medium.
+    const { router } = renderRoutes(routes, {
+      url: "/lessons?level=MEDIUM&page=9",
+      db: bigDb(),
+      overrides: [third.held],
+    });
+    const wrongNotes: string[] = [];
+    const watch = new MutationObserver(() => {
+      const note = /No lessons (yet|match)/.exec(document.body.textContent ?? "");
+      if (note) wrongNotes.push(note[0]);
+    });
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+
+    await waitFor(() => expect(pageInAddress(router)).toBe("3"));
+    expect(screen.getByText("Loading...")).toBeTruthy();
+    third.release();
+    expect(await screen.findByText("17-18 of 18 lessons")).toBeTruthy();
+    expect(router.state.location.search).toContain("level=MEDIUM");
+    watch.disconnect();
+    expect(wrongNotes).toEqual([]);
+  });
+
+  it("keeps the rows on screen on the way to the last page, and Back skips the page past it", async () => {
+    const third = holdPage(3);
+    const { router } = renderRoutes(routes, { url: "/lessons", db: bigDb(), overrides: [third.held] });
+    expect(await screen.findByText("1-8 of 20 lessons")).toBeTruthy();
+
+    await act(() => router.navigate("/lessons?page=9")); // an old link
+    await waitFor(() => expect(pageInAddress(router)).toBe("3"));
+    expect(screen.getByText("1-8 of 20 lessons")).toBeTruthy();
+    expect(rows()).toHaveLength(8);
+
+    third.release();
+    expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
+    await act(() => router.navigate(-1));
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("stays on a page once past the last one, after another lesson has filled it (S1-AC15)", async () => {
+    const db = bigDb();
+    const [another] = db.lessons.splice(16); // 16 lessons are left: two full pages
+    const { user, router } = renderRoutes(routes, { url: "/lessons?page=3", db });
+    expect(await screen.findByText("9-16 of 16 lessons")).toBeTruthy();
+    db.lessons.push(another); // as if added in another tab
+    await user.click(screen.getByRole("button", { name: "Page 1" }));
+    expect(await screen.findByText("1-8 of 17 lessons")).toBeTruthy();
+    const before = cardTitles();
+    const third = holdPage(3);
+    server.use(third.held);
+
+    await user.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(router.state.location.search).toBe("?page=3");
+    expect(cardTitles()).toEqual(before);
+    expect(currentPage()).toEqual(["Page 1"]);
+
+    third.release();
+    await waitForTitles(["Extra lesson 1"]);
+    expect(currentPage()).toEqual(["Page 3"]);
+    expect(router.state.location.search).toBe("?page=3");
+  });
+
+  it('says "No lessons yet" to a learner with no lessons, also on page 2, and leaves the address', async () => {
+    const { router } = renderRoutes(routes, { url: "/lessons?page=2", db: createDb([]) });
+    expect(await screen.findByText(/No lessons yet/)).toBeTruthy();
+    expect(router.state.location.search).toBe("?page=2");
   });
 
   it("shows no page buttons when everything fits on one page", async () => {

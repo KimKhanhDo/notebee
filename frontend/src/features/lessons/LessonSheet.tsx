@@ -1,41 +1,27 @@
 import { Link } from "react-router";
-import type { LessonFilters } from "../../api/client";
 import { LoadError } from "../../components/LoadError";
 import { Loading } from "../../components/Loading";
 import { PAGE_PATHS } from "../../constants/pagePaths";
-import type { LessonSummary } from "../../types";
+import { hasFilters } from "./filters";
 import { BlankRow, LessonRow } from "./LessonRow";
 import { NoMatch } from "./NoMatch";
 import { PAGE_SIZE, pageOf } from "./pages";
 import { Pager } from "./Pager";
 import { MARGIN_LINE, NOTE } from "./sheet";
+import type { ShownList } from "./useLessonList";
 
 interface Props {
-  lessons?: LessonSummary[];
+  shown?: ShownList;
   error: Error | null;
   isOldList: boolean;
   onRetry: () => unknown;
-  noMatch: boolean;
-  shownFor: LessonFilters; // the search and filters of the list on screen
-  page: number;
   onPage: (page: number) => void;
   onClearSearch: () => void;
 }
 
-export function LessonSheet({
-  lessons,
-  error,
-  isOldList,
-  onRetry,
-  noMatch,
-  shownFor,
-  page,
-  onPage,
-  onClearSearch,
-}: Props) {
-  const list = lessons ?? [];
-  const current = pageOf(list.length, page);
-  const shown = list.slice(current.start, current.end);
+export function LessonSheet({ shown, error, isOldList, onRetry, onPage, onClearSearch }: Props) {
+  const { lessons, total } = shown?.list ?? { lessons: [], total: 0 };
+  const current = pageOf(total, shown?.page ?? 1);
 
   return (
     // 8 rows, as PAGE_SIZE, so the sheet does not jump when the number of rows changes. An old list
@@ -44,7 +30,7 @@ export function LessonSheet({
       className={`relative col-start-1 row-start-1 flex min-h-[calc(8*var(--row-h)-1px+var(--pager-h))] flex-col overflow-clip rounded-(--radius) bg-paper shadow-paper aria-busy:pointer-events-none max-md:min-h-0 max-md:w-full ${MARGIN_LINE} before:pointer-events-none before:z-1`}
       aria-busy={isOldList}
     >
-      {!lessons && !error && <Loading shape="rows" />}
+      {!shown && !error && <Loading shape="rows" />}
 
       {error && (
         <div className={NOTE}>
@@ -52,26 +38,26 @@ export function LessonSheet({
         </div>
       )}
 
-      {lessons?.length === 0 &&
-        (noMatch ? (
-          <NoMatch filters={shownFor} onClearSearch={onClearSearch} />
+      {shown?.list.total === 0 &&
+        (hasFilters(shown.filters) ? (
+          <NoMatch filters={shown.filters} onClearSearch={onClearSearch} />
         ) : (
           <p className={NOTE}>
             No lessons yet. <Link to={PAGE_PATHS.addLesson}>Add lesson</Link>
           </p>
         ))}
 
-      {list.length > 0 && (
+      {total > 0 && (
         <>
           <ol aria-label="Lesson list">
-            {shown.map((l, i) => (
+            {lessons.map((l, i) => (
               <LessonRow key={l.id} lesson={l} number={current.start + i + 1} />
             ))}
-            {Array.from({ length: PAGE_SIZE - shown.length }, (_, i) => (
+            {Array.from({ length: PAGE_SIZE - lessons.length }, (_, i) => (
               <BlankRow key={`blank-${i}`} />
             ))}
           </ol>
-          <Pager total={list.length} current={current} onPage={onPage} />
+          <Pager total={total} current={current} onPage={onPage} />
         </>
       )}
     </div>

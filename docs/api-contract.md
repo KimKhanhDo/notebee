@@ -48,7 +48,7 @@ If the page cannot be read, the answer is `422` instead, and no lesson is made:
 | `PUT /api/ai-key` | Test an own AI key and save it when it works | Learner |
 | `DELETE /api/ai-key` | Remove it | Learner |
 | **Lessons** | | |
-| `GET /api/lessons` | The lesson list, with search and filters | Learner |
+| `GET /api/lessons` | The lesson list, with search, filters and pages | Learner |
 | `POST /api/lessons` | Add a lesson | Learner |
 | `GET /api/lessons/{lessonId}` | One lesson | Owner, friend |
 | `PATCH /api/lessons/{lessonId}` | Change its info or notes | Owner |
@@ -256,3 +256,4 @@ The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow thi
 | 1/1/2027 | `works` added to a saved AI key, so Settings can say when it has stopped working |
 | 2/1/2027 | Rules for rare cases, after checking the contract against every screen: length limits, 10 tries a day for a lesson and 10 for "Create quiz" (`NO_TRIES_LEFT`), 50 words in one call, one answer for each question in a run, open runs after an edit, deleted words in "Learned words", 3 minutes for making a quiz, 30 days signed in |
 | 2/1/2027 | Names come from Google at the first sign-in only. The one-time code has 1 to 256 characters, the most Google says it uses |
+| 2/1/2027 | The lesson list can be asked for one page at a time (`page`, `pageSize`), and its answer holds `lessons` and `total` |

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { ButtonLink } from "../../components/Button";
 import { Icon } from "../../components/Icon";
 import { PAGE_PATHS } from "../../constants/pagePaths";
@@ -26,11 +26,14 @@ export function LessonsPage() {
   const head = useRef<HTMLDivElement>(null);
 
   useHeadHeight(head, top);
-  const { lessons, error, isOldList, retry, shownFor, noMatch } = useLessonList(filters);
-  const goToPage = (page: number) => {
+  const { shown, error, isOldList, lastPage, retry } = useLessonList(filters, pageFromParams(params));
+  const pageParams = (page: number) => {
     const next = filtersToParams(filters);
     if (page > 1) next.set("page", String(page));
-    setParams(next);
+    return next;
+  };
+  const goToPage = (page: number) => {
+    setParams(pageParams(page));
     top.current?.scrollIntoView?.({ block: "start" });
   };
   const chosen = countChosen(filters);
@@ -42,6 +45,7 @@ export function LessonsPage() {
       className="[--filters-w:15rem] [--margin-x:56px] [--pager-h:58px] [--row-h:92px] [--text-x:76px] max-md:[--margin-x:36px] max-md:[--text-x:50px]"
       ref={top}
     >
+      {lastPage && <Navigate to={{ search: pageParams(lastPage).toString() }} replace />}
       {/* The desk colour reaches 24px past each side, or the shadows of the rows show beside the bar
           while they scroll under it. */}
       <div
@@ -87,13 +91,10 @@ export function LessonsPage() {
           open={filtersOpen}
         />
         <LessonSheet
-          lessons={lessons}
+          shown={shown}
           error={error}
           isOldList={isOldList}
           onRetry={retry}
-          noMatch={noMatch}
-          shownFor={shownFor}
-          page={pageFromParams(params)}
           onPage={goToPage}
           onClearSearch={search.clearSearch}
         />

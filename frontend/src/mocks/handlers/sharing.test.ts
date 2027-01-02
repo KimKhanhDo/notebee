@@ -30,7 +30,7 @@ afterEach(() => vi.useRealTimers());
 
 const signInAs = (id: string) => (db.signedInId = id);
 const wordOf = (lessonId: string) => db.lessons.find((l) => l.id === lessonId)!.vocab[0].id;
-const listedIds = async () => (await api.listLessons()).map((l) => l.id);
+const listedIds = async () => (await api.listLessons()).lessons.map((l) => l.id);
 const answer = (run: QuizRun, question: Question, correct = true) =>
   api.createAttempt({ sessionId: run.sessionId, questionId: question.id, userAnswer: "x", correct });
 
@@ -39,7 +39,7 @@ describe("private lessons", () => {
     const word = wordOf(DIALOGUE);
     signInAs(FRIEND);
     const before = JSON.stringify(db);
-    expect(await api.listLessons()).toEqual([]);
+    expect(await api.listLessons()).toEqual({ lessons: [], total: 0 });
     expect(await api.topics()).toEqual([]);
     expect(await api.series()).toEqual([]);
     for (const call of [
@@ -66,11 +66,11 @@ describe("sharing by link", () => {
   it("adds the lesson to a friend who opens the link, with the owner's first name and nothing else of theirs (S3-AC20, S3-AC21)", async () => {
     const { shareToken } = await api.shareLesson(DIALOGUE);
     expect(await api.getLesson(DIALOGUE)).toMatchObject({ shareToken, canEdit: true });
-    expect((await api.listLessons()).filter((l) => l.sharingOn).map((l) => l.id)).toEqual([DIALOGUE]);
+    expect((await api.listLessons()).lessons.filter((l) => l.sharingOn).map((l) => l.id)).toEqual([DIALOGUE]);
 
     signInAs(FRIEND);
     expect(await api.openShareLink(shareToken)).toEqual({ lessonId: DIALOGUE });
-    const list = await api.listLessons();
+    const list = (await api.listLessons()).lessons;
     expect(list.map((l) => l.id)).toEqual([DIALOGUE]);
     expect(list[0]).toMatchObject({ sharedBy: "Kim", sharingOn: false });
     expect(list[0].lastScorePercent).toBeUndefined();
@@ -95,7 +95,7 @@ describe("sharing by link", () => {
     signInAs(FRIEND);
     await expect(api.getLesson(DIALOGUE)).rejects.toMatchObject(NO_LONGER_SHARED);
     await expect(api.openShareLink(first)).rejects.toMatchObject(NO_LONGER_SHARED);
-    expect(await api.listLessons()).toEqual([]);
+    expect(await api.listLessons()).toEqual({ lessons: [], total: 0 });
 
     signInAs(KIM);
     const second = (await api.shareLesson(DIALOGUE)).shareToken;
@@ -111,8 +111,8 @@ describe("sharing by link", () => {
     await expect(api.openShareLink("no-such-token")).rejects.toMatchObject(NO_LONGER_SHARED);
     const { shareToken } = await api.shareLesson(DIALOGUE);
     expect(await api.openShareLink(shareToken)).toEqual({ lessonId: DIALOGUE });
-    expect(await api.listLessons()).toHaveLength(3);
-    expect(await api.listLessons({ whose: "SHARED_WITH_ME" })).toEqual([]);
+    expect((await api.listLessons()).total).toBe(3);
+    expect((await api.listLessons({ whose: "SHARED_WITH_ME" })).lessons).toEqual([]);
   });
 
   it("splits the list into Mine and Shared with me, and names the topics and series the learner can see (S1-AC17)", async () => {
@@ -126,8 +126,8 @@ describe("sharing by link", () => {
       transcriptSource: "NONE",
       terms: ["get by"],
     });
-    expect((await api.listLessons({ whose: "MINE" })).map((l) => l.id)).toEqual([own.id]);
-    expect((await api.listLessons({ whose: "SHARED_WITH_ME" })).map((l) => l.id)).toEqual([DIALOGUE]);
+    expect((await api.listLessons({ whose: "MINE" })).lessons.map((l) => l.id)).toEqual([own.id]);
+    expect((await api.listLessons({ whose: "SHARED_WITH_ME" })).lessons.map((l) => l.id)).toEqual([DIALOGUE]);
     expect(await listedIds()).toHaveLength(2);
 
     const lower = (names: string[]) => names.map((n) => n.toLowerCase());
@@ -205,7 +205,7 @@ describe("deleting a lesson", () => {
     expect((await api.dashboard("UTC")).continueLesson).toBeUndefined();
 
     signInAs(FRIEND);
-    expect(await api.listLessons()).toEqual([]);
+    expect(await api.listLessons()).toEqual({ lessons: [], total: 0 });
     await expect(api.getLesson(DIALOGUE)).rejects.toMatchObject(NO_LONGER_SHARED);
     await expect(api.getLesson(NO_TRANSCRIPT)).rejects.toMatchObject(NOT_FOUND);
     await expect(api.openShareLink(shareToken)).rejects.toMatchObject(NO_LONGER_SHARED);

@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createDb, FRIEND, type MockDb } from "../../../mocks/db";
+import { dbWithExtraLessons } from "../../../test/extraLessons";
 import { renderRoutes } from "../../../test/render";
 import { ReviewPage } from "./ReviewPage";
 
@@ -99,6 +100,15 @@ describe("S6 Review", () => {
     expect(db.sessions.at(-1)!.questionIds.every((id) => ids.has(db.questions.find((q) => q.id === id)!.vocabId))).toBe(
       true,
     );
+  });
+
+  it("Pick lessons lists the lessons past the first 8 too (S6-AC7)", async () => {
+    // Older than the fixtures, so these 8 would be on the second page of S1.
+    const { user } = await open({ db: dbWithExtraLessons(8) });
+    await user.click(choice(/^Pick lessons/));
+    const lessons = screen.getByRole("group", { name: "Tick the lessons to review" });
+    expect(within(lessons).getAllByRole("checkbox")).toHaveLength(10); // 2 READY fixtures and the 8
+    expect(within(lessons).getByRole("checkbox", { name: /^Extra lesson 1/ })).toBeTruthy();
   });
 
   it("Restart in a review starts the next run", async () => {

@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "../api/client";
+import { api, type LessonFilters } from "../api/client";
 import { GOOGLE_CODE } from "../api/googleCode";
 import { ApiError } from "../api/http";
 import { HTTP_STATUS } from "../constants/http";
 import type { CreateLessonRequest, QuestionType, QuizMode, QuizRun } from "../types";
 import { createDb, FRIEND, KIM, NEWCOMER, type MockDb } from "./db";
 import { fixtures } from "./fixtures";
+import { dbWithExtraLessons } from "../test/extraLessons";
 import { startMockServer } from "../test/server";
 import { shareWith } from "../test/share";
 import { createHandlers } from "./handlers";
@@ -18,17 +19,50 @@ const READING = "les_002"; // FAILED, no questions
 const NO_TRANSCRIPT = "les_003"; // READY, some stale questions
 
 const draw = async (lessonId: string, mode: QuizMode) => (await api.startQuiz(lessonId, mode)).questions;
+const listed = async (filters?: LessonFilters) => (await api.listLessons(filters)).lessons;
 
 describe("GET /api/lessons", () => {
   it("lists all mock lessons, newest first", async () => {
-    const lessons = await api.listLessons();
+    const lessons = await listed();
     expect(lessons.map((l) => l.id).sort()).toEqual([DIALOGUE, READING, NO_TRANSCRIPT]);
     const dates = lessons.map((l) => l.createdAt);
     expect(dates).toEqual([...dates].sort().reverse());
   });
 
+  it("gives one page, newest first, with the total of the search and filters, and every lesson without one", async () => {
+    // 20 lessons: the three fixtures are the newest, then "Extra lesson 17" down to 1.
+    const db = dbWithExtraLessons(17);
+    server.resetHandlers(...createHandlers(db, "http://localhost"));
+
+    const all = await api.listLessons();
+    expect(all.total).toBe(20);
+    expect(all.lessons).toHaveLength(20);
+    const second = await api.listLessons({}, { page: 2, pageSize: 8 });
+    expect(second.total).toBe(20);
+    expect(second.lessons.map((l) => l.title)).toEqual(Array.from({ length: 8 }, (_, i) => `Extra lesson ${12 - i}`));
+    const last = await api.listLessons({ q: "extra" }, { page: 3, pageSize: 8 });
+    expect(last.total).toBe(17);
+    expect(last.lessons.map((l) => l.title)).toEqual(["Extra lesson 1"]);
+    expect(await api.listLessons({ q: "extra" }, { page: 4, pageSize: 8 })).toEqual({ lessons: [], total: 17 });
+  });
+
+  it("refuses a page without a size, a size without a page, and what is not a whole number from 1", async () => {
+    for (const pages of [
+      { page: 1 },
+      { pageSize: 8 },
+      { page: 0, pageSize: 8 },
+      { page: 1, pageSize: 0 },
+      { page: 1.5, pageSize: 8 },
+      { page: "two" as never, pageSize: 8 },
+    ])
+      await expect(api.listLessons({}, pages)).rejects.toMatchObject({
+        code: "INVALID_REQUEST",
+        status: HTTP_STATUS.BAD_REQUEST,
+      });
+  });
+
   it("computes vocab count, last score and words needing questions", async () => {
-    const byId = Object.fromEntries((await api.listLessons()).map((l) => [l.id, l]));
+    const byId = Object.fromEntries((await listed()).map((l) => [l.id, l]));
     expect(byId[DIALOGUE].vocabCount).toBe(10);
     expect(byId[DIALOGUE].lastScorePercent).toEqual(expect.any(Number));
     expect(byId[READING].lastScorePercent).toBeUndefined();
@@ -37,11 +71,11 @@ describe("GET /api/lessons", () => {
   });
 
   it("searches the title only (not topics or vocabulary), and filters", async () => {
-    expect((await api.listLessons({ q: "faces" })).map((l) => l.id)).toEqual([READING]);
-    expect(await api.listLessons({ q: "society" })).toEqual([]); // a topic of les_001
-    expect((await api.listLessons({ topic: "daily life" })).map((l) => l.id)).toEqual([NO_TRANSCRIPT]);
-    expect((await api.listLessons({ series: "Two Cups of Tea" })).map((l) => l.id)).toEqual([DIALOGUE]);
-    expect(await api.listLessons({ q: "put off" })).toEqual([]); // a word in les_003
+    expect((await listed({ q: "faces" })).map((l) => l.id)).toEqual([READING]);
+    expect(await listed({ q: "society" })).toEqual([]); // a topic of les_001
+    expect((await listed({ topic: "daily life" })).map((l) => l.id)).toEqual([NO_TRANSCRIPT]);
+    expect((await listed({ series: "Two Cups of Tea" })).map((l) => l.id)).toEqual([DIALOGUE]);
+    expect(await listed({ q: "put off" })).toEqual([]); // a word in les_003
   });
 });
 
@@ -69,7 +103,7 @@ describe("quiz", () => {
 
     const during = await draw(DIALOGUE, "MULTIPLE_CHOICE");
     expect(during.some((q) => q.vocabId === word.id)).toBe(false);
-    const summary = (await api.listLessons()).find((l) => l.id === DIALOGUE)!;
+    const summary = (await listed()).find((l) => l.id === DIALOGUE)!;
     expect(summary.staleVocabCount).toBe(1);
 
     const res = await api.generateQuiz(DIALOGUE);
@@ -106,9 +140,9 @@ describe("quiz", () => {
   });
 
   it("the fixture run is fully answered, so the lesson is finished", async () => {
-    const summary = (await api.listLessons()).find((l) => l.id === DIALOGUE)!;
+    const summary = (await listed()).find((l) => l.id === DIALOGUE)!;
     expect(summary.lastSessionFinished).toBe(true);
-    const reading = (await api.listLessons()).find((l) => l.id === READING)!;
+    const reading = (await listed()).find((l) => l.id === READING)!;
     expect(reading.lastSessionFinished).toBeUndefined();
   });
 
@@ -116,7 +150,7 @@ describe("quiz", () => {
     const run = await api.startQuiz(DIALOGUE, "MULTIPLE_CHOICE");
     const [q] = run.questions;
     await api.createAttempt({ sessionId: run.sessionId, questionId: q.id, userAnswer: "x", correct: false });
-    const summary = (await api.listLessons()).find((l) => l.id === DIALOGUE)!;
+    const summary = (await listed()).find((l) => l.id === DIALOGUE)!;
     expect(summary.lastScorePercent).toBe(0);
     expect(summary.lastSessionFinished).toBe(false);
   });
@@ -125,7 +159,7 @@ describe("quiz", () => {
     const run = await api.startQuiz(DIALOGUE, "MULTIPLE_CHOICE");
     for (const q of run.questions)
       await api.createAttempt({ sessionId: run.sessionId, questionId: q.id, userAnswer: q.answer, correct: true });
-    const summary = (await api.listLessons()).find((l) => l.id === DIALOGUE)!;
+    const summary = (await listed()).find((l) => l.id === DIALOGUE)!;
     expect(summary.lastSessionFinished).toBe(true);
     expect(summary.lastScorePercent).toBe(100);
   });
@@ -196,7 +230,7 @@ describe("lessons and words", () => {
     expect(lesson.vocab.map((v) => v.term)).toEqual(["get by", "run out of"]);
     expect(lesson.topics.map((t) => t.name)).toEqual(["Daily life", "Travel"]);
     expect(lesson.topics[0].id).toBe("top_daily");
-    expect((await api.listLessons()).map((l) => l.id)).toContain(lesson.id);
+    expect((await listed()).map((l) => l.id)).toContain(lesson.id);
   });
 
   it("makes simple notes from a pasted transcript (mock AI call 1)", async () => {
@@ -469,20 +503,20 @@ describe("a lesson from its link", () => {
 
   it("answers an error for a page that cannot be read, and creates no lesson", async () => {
     server.resetHandlers(...createHandlers(createDb(), "http://localhost", { linkFails: true }));
-    const before = (await api.listLessons()).length;
+    const before = (await listed()).length;
     await expect(api.createLesson(fromLink())).rejects.toMatchObject({
       code: "PAGE_NOT_READABLE",
       status: HTTP_STATUS.UNPROCESSABLE_ENTITY,
     });
-    expect((await api.listLessons()).length).toBe(before);
+    expect((await listed()).length).toBe(before);
   });
 
   it('cannot read a link with "unreadable" in it, so the case can be tried in the browser', async () => {
-    const before = (await api.listLessons()).length;
+    const before = (await listed()).length;
     await expect(api.createLesson(fromLink({ link: "https://example.com/unreadable" }))).rejects.toMatchObject({
       status: HTTP_STATUS.UNPROCESSABLE_ENTITY,
     });
-    expect((await api.listLessons()).length).toBe(before);
+    expect((await listed()).length).toBe(before);
   });
 
   it("accepts a link without a title, but refuses paste, PDF and word list without one", async () => {
@@ -553,7 +587,7 @@ describe("signing in and out (mock Google)", () => {
     const person = { id: NEWCOMER, name: "Le An", firstName: "An", email: "an@example.com" };
     expect(await api.signIn(GOOGLE_CODE)).toEqual(person);
     expect(await api.me()).toEqual(person);
-    expect(await api.listLessons()).toEqual([]);
+    expect(await listed()).toEqual([]);
     expect((await api.dashboard("UTC")).totalAnswers).toBe(0);
     await api.signOut();
     await api.signIn(GOOGLE_CODE);
@@ -633,7 +667,7 @@ describe("results are private", () => {
     shareWith(db, FRIEND, DIALOGUE, NO_TRANSCRIPT);
     server.resetHandlers(...createHandlers(db, "http://localhost", { quizDelayMs: 0 }));
   });
-  const summaryOf = async (id: string) => (await api.listLessons()).find((l) => l.id === id)!;
+  const summaryOf = async (id: string) => (await listed()).find((l) => l.id === id)!;
 
   it("a second person sees no score or finished run from Kim's runs", async () => {
     expect((await summaryOf(DIALOGUE)).lastScorePercent).toEqual(expect.any(Number)); // Kim's fixture run
@@ -806,7 +840,7 @@ describe("review", () => {
     db = createDb();
     server.resetHandlers(...createHandlers(db, "http://localhost", { quizDelayMs: 0 }));
   });
-  const summaryOf = async (id: string) => (await api.listLessons()).find((l) => l.id === id)!;
+  const summaryOf = async (id: string) => (await listed()).find((l) => l.id === id)!;
   const answerIn = (run: QuizRun, questionId: string, correct: boolean) =>
     api.createAttempt({ sessionId: run.sessionId, questionId, userAnswer: correct ? "right" : "wrong", correct });
   const ofWord = (run: QuizRun, vocabId: string) => run.questions.find((q) => q.vocabId === vocabId)!.id;

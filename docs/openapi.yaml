@@ -148,7 +148,10 @@ paths:
       summary: Every lesson the learner can see, newest first
       description: |
         Their own lessons, and the shared lessons they have opened that are still shared. Search and
-        filters work together. The whole list is returned; S1 cuts it into pages of 8.
+        filters work together. S1 asks for one page of 8 at a time. Without `page` and `pageSize` the
+        whole list is returned, which S6 needs for "Pick lessons".
+
+        Lessons made at the same moment always come in the same order, so no page repeats or skips one.
       parameters:
         - name: q
           in: query
@@ -166,14 +169,20 @@ paths:
           in: query
           description: A series name, ignoring capitals
           schema: { type: string }
+        - name: page
+          in: query
+          description: "Which page, from 1. Sent together with `pageSize`: one without the other is refused."
+          schema: { type: integer, minimum: 1 }
+        - name: pageSize
+          in: query
+          description: How many lessons a page holds
+          schema: { type: integer, minimum: 1 }
       responses:
         "200":
-          description: The lessons; an empty list when none match
+          description: The lessons; an empty list when none match, or when the page is past the last one
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: "#/components/schemas/LessonSummary" }
+              schema: { $ref: "#/components/schemas/LessonList" }
         "400": { $ref: "#/components/responses/InvalidRequest" }
         "401": { $ref: "#/components/responses/NotSignedIn" }
         default: { $ref: "#/components/responses/ServerError" }
@@ -1040,6 +1049,14 @@ components:
           type: string
           description: The owner's `firstName`. Only on someone else's lesson.
         createdAt: { type: string, format: date-time }
+    LessonList:
+      type: object
+      required: [lessons, total]
+      properties:
+        lessons:
+          type: array
+          items: { $ref: "#/components/schemas/LessonSummary" }
+        total: { type: integer, minimum: 0, description: "Every lesson that matches the search and filters, on all pages together" }
     CreateLessonRequest:
       type: object
       required: [level, topicNames, transcriptSource]

@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from "msw";
 import { API_PATHS } from "../../constants/apiPaths";
 import { HTTP_STATUS } from "../../constants/http";
-import type { Lesson, LessonSummary, UpdateLessonRequest } from "../../types";
+import type { Lesson, LessonList, UpdateLessonRequest } from "../../types";
 import { changeable, readable, visibleLessons } from "../access";
 import { wasCancelled } from "../cancel";
 import { lessonFromRequest } from "../createLesson";
@@ -14,7 +14,7 @@ import { resolveTopics } from "../topics";
 import { titleRequired } from "./answers";
 import type { MockContext } from "./context";
 import { badInfo, badLevel, readLessonRequest } from "./lessonRequest";
-import { timeZoneIn, whoseIn } from "./query";
+import { pageIn, timeZoneIn, whoseIn } from "./query";
 
 // Never `link`, `ownerId` or `shareToken`. `media` and `topicNames` are handled on their own.
 const PLAIN_FIELDS = ["title", "description", "level", "series", "source", "summary", "grammar", "tips"];
@@ -26,6 +26,8 @@ export function lessonHandlers({ db, base, options, me }: MockContext) {
       await delay();
       const whose = whoseIn(request);
       if (whose instanceof Response) return whose;
+      const pages = pageIn(request);
+      if (pages instanceof Response) return pages;
       const p = new URL(request.url).searchParams;
       const q = p.get("q")?.trim().toLowerCase();
       const level = p.get("level") ?? undefined;
@@ -41,7 +43,11 @@ export function lessonHandlers({ db, base, options, me }: MockContext) {
           (!q || has(l.title, q)),
       );
       lessons.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      return HttpResponse.json<LessonSummary[]>(lessons.map((l) => toSummary(db, l, me().id)));
+      const answered = pages ? lessons.slice((pages.page - 1) * pages.pageSize, pages.page * pages.pageSize) : lessons;
+      return HttpResponse.json<LessonList>({
+        lessons: answered.map((l) => toSummary(db, l, me().id)),
+        total: lessons.length,
+      });
     }),
 
     http.post(`${base}${API_PATHS.lessons}`, async ({ request }) => {
