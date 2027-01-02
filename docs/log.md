@@ -22,7 +22,11 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Decided:** sessions in the database, no JWT. Tables and server code say `user`, the docs keep "learner". Names come from Google at the first sign-in only, for a later "change your name" in Settings (product.md, "Later"). `updated_at` comes with that feature.
   - **For Backend 3:** a route for learners takes the `requireUser` hook. The check of answers against `openapi.yaml` is a function in `account.test.ts`: move it out on its second use, and let the role hook give `backend/src/test/` to the test writer. One test there counts all rows of `users` and `sessions`, and must change once another test file signs people in.
   - **For Backend 8:** the session cookie is `Secure`. Safari does not keep it on `http://`, so an iPhone on the Wi-Fi address cannot sign in to the real server without HTTPS.
-- **Next:** Backend 3, adding, listing and opening lessons. Explain it to Kim and wait for a yes.
+- **Done:** Backend 3, first half. `GET /api/lessons` gives one page at a time (`page`, `pageSize`, `total`), and Lessons (S1) uses it. Review (S6) still asks for every lesson. Checked by the tests only, not opened in a browser: the look did not change.
+  - **Decided:** pages by number (offset), not by cursor, because S1 has page buttons. Kim wanted them in the contract before the server is written.
+  - **Decided, for the second half:** 5 tables: `lessons`, `topics`, `lesson_topics`, `vocab_entries`, `questions`. `created_at` and `updated_at` on lessons and words, `created_at` only on questions.
+  - **Decided, for the second half:** a lesson is never made twice. The app sends a `requestId` with a new lesson, unique for each owner in `lessons`, and the same id always gives the same lesson, also while the first request is still at work. So the app can send it again by itself when the connection was lost.
+- **Next:** Backend 3, second half: the server. Kim has approved it.
 
 ## 1/1/2027
 

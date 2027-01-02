@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-query";
 import type { AiUsage, Lesson, QuizMode, SavedAiKey, SignedInPerson, StartReviewRequest, Whose } from "../types";
 import { HTTP_STATUS } from "../constants/http";
-import { api, type LessonFilters } from "./client";
+import { api, type LessonFilters, type PageRequest } from "./client";
 import { ApiError } from "./http";
 
 // Never type a key by hand: a mistyped key gives no type error, only stale data on screen.
@@ -16,7 +16,7 @@ import { ApiError } from "./http";
 export const queryKeys = {
   me: ["me"] as const,
   lessons: ["lessons"] as const,
-  lessonList: (filters: LessonFilters) => ["lessons", filters] as const,
+  lessonList: (filters: LessonFilters, pages: PageRequest = {}) => ["lessons", filters, pages] as const,
   lesson: (id: string) => ["lesson", id] as const,
   topics: ["topics"] as const,
   topicList: (whose?: Whose) => ["topics", whose] as const,
@@ -32,8 +32,11 @@ export const queryKeys = {
   reviewRun: (request: StartReviewRequest) => ["review-run", request] as const,
 };
 
-export const lessonListQuery = (filters: LessonFilters) =>
-  queryOptions({ queryKey: queryKeys.lessonList(filters), queryFn: () => api.listLessons(filters) });
+export const lessonListQuery = (filters: LessonFilters, pages: PageRequest = {}) =>
+  queryOptions({
+    queryKey: queryKeys.lessonList(filters, pages),
+    queryFn: () => api.listLessons(filters, pages),
+  });
 
 export const lessonQuery = (id: string) =>
   queryOptions({ queryKey: queryKeys.lesson(id), queryFn: () => api.getLesson(id) });

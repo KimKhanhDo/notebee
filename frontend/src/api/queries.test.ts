@@ -15,7 +15,7 @@ describe("refresh.sharingChanged", () => {
   it("writes the new token into the cached lesson and has the lesson lists loaded again", async () => {
     const qc = new QueryClient();
     qc.setQueryData(key, lesson);
-    qc.setQueryData(queryKeys.lessonList({}), []);
+    qc.setQueryData(queryKeys.lessonList({}), { lessons: [], total: 0 });
 
     await refresh.sharingChanged(qc, lesson.id, "share_new");
     expect(qc.getQueryData<Lesson>(key)?.shareToken).toBe("share_new");
@@ -47,15 +47,11 @@ describe("refresh.lessonDeleted", () => {
 
   it("removes what could still show the lesson, and marks topics and series as old (S3-AC26)", async () => {
     const qc = new QueryClient();
-    const mayShowIt = [
-      queryKeys.lesson(lesson.id),
-      queryKeys.lessonList({}),
-      queryKeys.lessonList({ q: "garden" }),
-      queryKeys.dashboard,
-      queryKeys.reviewWordCounts,
-    ];
+    const lists = [queryKeys.lessonList({}), queryKeys.lessonList({ q: "garden" })];
+    const mayShowIt = [queryKeys.lesson(lesson.id), ...lists, queryKeys.dashboard, queryKeys.reviewWordCounts];
     const inUseByEditMode = [queryKeys.topicList(), queryKeys.seriesList()];
     for (const key of [...mayShowIt, ...inUseByEditMode]) qc.setQueryData(key, []);
+    for (const key of lists) qc.setQueryData(key, { lessons: [], total: 0 });
     qc.setQueryData(queryKeys.lesson(lesson.id), lesson);
 
     let cachedOnLeaving: unknown[] = [];

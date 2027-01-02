@@ -6,7 +6,7 @@ import type {
   Dashboard,
   GenerateQuizResponse,
   Lesson,
-  LessonSummary,
+  LessonList,
   Level,
   OpenedLesson,
   OpenShareLinkRequest,
@@ -40,6 +40,11 @@ export interface LessonFilters {
   series?: string;
 }
 
+export interface PageRequest {
+  page?: number;
+  pageSize?: number;
+}
+
 const inZone = (timeZone = deviceTimeZone()) => toSearchParams({ timeZone });
 
 export const api = {
@@ -49,7 +54,11 @@ export const api = {
   aiUsage: (timeZone?: string) => http.get<AiUsage>(API_PATHS.aiUsage, inZone(timeZone)),
   saveAiKey: (key: string) => http.put<SavedAiKey>(API_PATHS.aiKey, { key } satisfies SaveAiKeyRequest),
   removeAiKey: () => http.delete<void>(API_PATHS.aiKey),
-  listLessons: (f: LessonFilters = {}) => http.get<LessonSummary[]>(API_PATHS.lessons, toSearchParams({ ...f })),
+  listLessons: (filters: LessonFilters = {}, { page, pageSize }: PageRequest = {}) =>
+    http.get<LessonList>(
+      API_PATHS.lessons,
+      toSearchParams({ ...filters, page: page?.toString(), pageSize: pageSize?.toString() }),
+    ),
   createLesson: (body: CreateLessonRequest, pdf?: File, signal?: AbortSignal, timeZone?: string) => {
     let data: CreateLessonRequest | FormData = body;
     if (pdf) {

@@ -101,6 +101,24 @@ describe("S6 Review", () => {
     );
   });
 
+  it("Pick lessons lists the lessons past the first 8 too (S6-AC7)", async () => {
+    const db = createDb();
+    const base = db.lessons.find((l) => l.id === "les_001")!;
+    // Older than the fixtures, so these would be on the second page of S1.
+    for (let i = 1; i <= 8; i++)
+      db.lessons.push({
+        ...base,
+        id: `les_x${i}`,
+        title: `Extra lesson ${i}`,
+        createdAt: `2026-10-0${i}T09:00:00+11:00`,
+      });
+    const { user } = await open({ db });
+    await user.click(choice(/^Pick lessons/));
+    const lessons = screen.getByRole("group", { name: "Tick the lessons to review" });
+    expect(within(lessons).getAllByRole("checkbox")).toHaveLength(10); // 2 READY fixtures and the 8
+    expect(within(lessons).getByRole("checkbox", { name: /^Extra lesson 1/ })).toBeTruthy();
+  });
+
   it("Restart in a review starts the next run", async () => {
     const db = createDb();
     const { user } = await open({ db });

@@ -86,6 +86,11 @@ export interface LessonSummary {
   createdAt: string;
 }
 
+export interface LessonList {
+  lessons: LessonSummary[];
+  total: number; // on all pages together
+}
+
 export interface CreateLessonRequest {
   title?: string;
   description?: string;

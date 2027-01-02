@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
@@ -383,6 +383,21 @@ describe("S1 Lessons, pages and the topic list", () => {
     return db;
   }
   const rows = () => screen.getAllByRole("article");
+  const currentPage = () =>
+    within(screen.getByRole("navigation", { name: "Pages" }))
+      .getAllByRole("button", { current: "page" })
+      .map((b) => b.getAttribute("aria-label"));
+  const pageInAddress = (router: ReturnType<typeof renderRoutes>["router"]) =>
+    new URLSearchParams(router.state.location.search).get("page");
+  // Keeps the request for one page waiting until release() is called, then lets the mock API answer it.
+  function holdPage(page: number) {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const held = http.get(`${origin}/api/lessons`, async ({ request }) => {
+      if (new URL(request.url).searchParams.get("page") === String(page)) await gate;
+    });
+    return { held, release: () => release() };
+  }
 
   it("shows 8 lessons a page, numbered on from page to page", async () => {
     const { user, router } = renderRoutes(routes, { url: "/lessons", db: bigDb() });
@@ -392,11 +407,11 @@ describe("S1 Lessons, pages and the topic list", () => {
 
     await user.click(screen.getByRole("button", { name: "Next page" }));
     expect(router.state.location.search).toBe("?page=2");
-    expect(screen.getByText("9-16 of 20 lessons")).toBeTruthy();
+    expect(await screen.findByText("9-16 of 20 lessons")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Page 2" }).getAttribute("aria-current")).toBe("page");
 
     await user.click(screen.getByRole("button", { name: "Page 3" }));
-    expect(screen.getByText("17-20 of 20 lessons")).toBeTruthy();
+    expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
     expect(rows()).toHaveLength(4);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Next page" }).disabled).toBe(true);
   });
@@ -408,9 +423,69 @@ describe("S1 Lessons, pages and the topic list", () => {
     await waitFor(() => expect(router.state.location.search).toBe("?level=MEDIUM"));
   });
 
-  it("keeps an out-of-range page inside the list", async () => {
-    renderRoutes(routes, { url: "/lessons?page=9", db: bigDb() });
+  it("keeps the rows, their numbers and the circled page until the next page arrives (S1-AC15)", async () => {
+    const third = holdPage(3);
+    const { user } = renderRoutes(routes, { url: "/lessons", db: bigDb(), overrides: [third.held] });
+    expect(await screen.findByText("1-8 of 20 lessons")).toBeTruthy();
+    const before = cardTitles();
+
+    await user.click(screen.getByRole("button", { name: "Page 3" }));
+    expect(screen.getByText("1-8 of 20 lessons")).toBeTruthy();
+    expect(cardTitles()).toEqual(before);
+    expect(within(rows()[0]).getByText("1")).toBeTruthy();
+    expect(currentPage()).toEqual(["Page 1"]);
+
+    third.release();
     expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
+    expect(rows()).toHaveLength(4);
+    expect(within(rows()[0]).getByText("17")).toBeTruthy();
+    expect(currentPage()).toEqual(["Page 3"]);
+  });
+
+  it("goes from a page past the last one to the last page, and the address says so (S1-AC13)", async () => {
+    const third = holdPage(3);
+    // 18 of the 20 lessons are Medium.
+    const { router } = renderRoutes(routes, {
+      url: "/lessons?level=MEDIUM&page=9",
+      db: bigDb(),
+      overrides: [third.held],
+    });
+    const wrongNotes: string[] = [];
+    const watch = new MutationObserver(() => {
+      const note = /No lessons (yet|match)/.exec(document.body.textContent ?? "");
+      if (note) wrongNotes.push(note[0]);
+    });
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+
+    await waitFor(() => expect(pageInAddress(router)).toBe("3"));
+    expect(screen.getByText("Loading...")).toBeTruthy();
+    third.release();
+    expect(await screen.findByText("17-18 of 18 lessons")).toBeTruthy();
+    expect(router.state.location.search).toContain("level=MEDIUM");
+    watch.disconnect();
+    expect(wrongNotes).toEqual([]);
+  });
+
+  it("keeps the rows on screen on the way to the last page, and Back skips the page past it", async () => {
+    const third = holdPage(3);
+    const { router } = renderRoutes(routes, { url: "/lessons", db: bigDb(), overrides: [third.held] });
+    expect(await screen.findByText("1-8 of 20 lessons")).toBeTruthy();
+
+    await act(() => router.navigate("/lessons?page=9")); // an old link
+    await waitFor(() => expect(pageInAddress(router)).toBe("3"));
+    expect(screen.getByText("1-8 of 20 lessons")).toBeTruthy();
+    expect(rows()).toHaveLength(8);
+
+    third.release();
+    expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
+    await act(() => router.navigate(-1));
+    expect(router.state.location.search).toBe("");
+  });
+
+  it('says "No lessons yet" to a learner with no lessons, also on page 2, and leaves the address', async () => {
+    const { router } = renderRoutes(routes, { url: "/lessons?page=2", db: createDb([]) });
+    expect(await screen.findByText(/No lessons yet/)).toBeTruthy();
+    expect(router.state.location.search).toBe("?page=2");
   });
 
   it("shows no page buttons when everything fits on one page", async () => {

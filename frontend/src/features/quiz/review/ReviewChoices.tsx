@@ -49,7 +49,7 @@ export function ReviewChoices({ initial, onStart }: Props) {
     <ReviewForm
       heading={title}
       counts={counts.data}
-      lessons={readyLessons(lessons.data)}
+      lessons={readyLessons(lessons.data.lessons)}
       choice={picked ?? openingChoice(counts.data)}
       onPick={setPicked}
       tickedIds={lessonIds}
