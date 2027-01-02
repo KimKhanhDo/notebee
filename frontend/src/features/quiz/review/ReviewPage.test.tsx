@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createDb, FRIEND, type MockDb } from "../../../mocks/db";
+import { dbWithExtraLessons } from "../../../test/extraLessons";
 import { renderRoutes } from "../../../test/render";
 import { ReviewPage } from "./ReviewPage";
 
@@ -102,17 +103,8 @@ describe("S6 Review", () => {
   });
 
   it("Pick lessons lists the lessons past the first 8 too (S6-AC7)", async () => {
-    const db = createDb();
-    const base = db.lessons.find((l) => l.id === "les_001")!;
-    // Older than the fixtures, so these would be on the second page of S1.
-    for (let i = 1; i <= 8; i++)
-      db.lessons.push({
-        ...base,
-        id: `les_x${i}`,
-        title: `Extra lesson ${i}`,
-        createdAt: `2026-10-0${i}T09:00:00+11:00`,
-      });
-    const { user } = await open({ db });
+    // Older than the fixtures, so these 8 would be on the second page of S1.
+    const { user } = await open({ db: dbWithExtraLessons(8) });
     await user.click(choice(/^Pick lessons/));
     const lessons = screen.getByRole("group", { name: "Tick the lessons to review" });
     expect(within(lessons).getAllByRole("checkbox")).toHaveLength(10); // 2 READY fixtures and the 8

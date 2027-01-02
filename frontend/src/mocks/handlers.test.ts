@@ -6,6 +6,7 @@ import { HTTP_STATUS } from "../constants/http";
 import type { CreateLessonRequest, QuestionType, QuizMode, QuizRun } from "../types";
 import { createDb, FRIEND, KIM, NEWCOMER, type MockDb } from "./db";
 import { fixtures } from "./fixtures";
+import { dbWithExtraLessons } from "../test/extraLessons";
 import { startMockServer } from "../test/server";
 import { shareWith } from "../test/share";
 import { createHandlers } from "./handlers";
@@ -29,13 +30,8 @@ describe("GET /api/lessons", () => {
   });
 
   it("gives one page, newest first, with the total of the search and filters, and every lesson without one", async () => {
-    const db = createDb();
-    const base = db.lessons.find((l) => l.id === DIALOGUE)!;
     // 20 lessons: the three fixtures are the newest, then "Extra lesson 17" down to 1.
-    for (let i = 1; i <= 17; i++) {
-      const createdAt = `2026-10-${String(i).padStart(2, "0")}T09:00:00+11:00`;
-      db.lessons.push({ ...base, id: `les_x${i}`, title: `Extra lesson ${i}`, createdAt });
-    }
+    const db = dbWithExtraLessons(17);
     server.resetHandlers(...createHandlers(db, "http://localhost"));
 
     const all = await api.listLessons();

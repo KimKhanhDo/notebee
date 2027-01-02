@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { HTTP_STATUS } from "../../constants/http";
 import { createDb, FRIEND, KIM } from "../../mocks/db";
 import { routes as appRoutes } from "../../routes";
+import { dbWithExtraLessons } from "../../test/extraLessons";
 import { origin, renderRoutes, server } from "../../test/render";
 import { sharedDb, shareWith } from "../../test/share";
 import { LessonsPage } from "./LessonsPage";
@@ -367,21 +368,7 @@ describe("S1 Lessons, own and shared", () => {
 });
 
 describe("S1 Lessons, pages and the topic list", () => {
-  // 20 lessons, each copy a day older than the one before.
-  function bigDb() {
-    const db = createDb();
-    const base = db.lessons[0];
-    for (let i = 1; i <= 17; i++) {
-      const day = String(i).padStart(2, "0");
-      db.lessons.push({
-        ...base,
-        id: `les_x${i}`,
-        title: `Extra lesson ${i}`,
-        createdAt: `2026-10-${day}T09:00:00+11:00`,
-      });
-    }
-    return db;
-  }
+  const bigDb = () => dbWithExtraLessons(17); // 20 lessons with the fixtures
   const rows = () => screen.getAllByRole("article");
   const currentPage = () =>
     within(screen.getByRole("navigation", { name: "Pages" }))
@@ -440,6 +427,26 @@ describe("S1 Lessons, pages and the topic list", () => {
     expect(rows()).toHaveLength(4);
     expect(within(rows()[0]).getByText("17")).toBeTruthy();
     expect(currentPage()).toEqual(["Page 3"]);
+  });
+
+  it("shows a page that fails to load as a message, with no rows of another, and Try again brings it", async () => {
+    let hasFailed = false;
+    const failOnce = http.get(`${origin}/api/lessons`, ({ request }) => {
+      if (hasFailed || new URL(request.url).searchParams.get("page") !== "3") return;
+      hasFailed = true;
+      return HttpResponse.json({ message: "Server is down" }, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR });
+    });
+    const { user } = renderRoutes(routes, { url: "/lessons", db: bigDb(), overrides: [failOnce] });
+    expect(await screen.findByText("1-8 of 20 lessons")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Page 3" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Server is down");
+    expect(screen.queryAllByRole("article")).toEqual([]);
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("17-20 of 20 lessons")).toBeTruthy();
+    expect(rows()).toHaveLength(4);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("goes from a page past the last one to the last page, and the address says so (S1-AC13)", async () => {
