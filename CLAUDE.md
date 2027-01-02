@@ -24,7 +24,7 @@ Read the doc for the task before building. What a doc says is agreed: build it a
 | [docs/standards/general.md](docs/standards/general.md) | Code, comments, tests, secrets, pull requests, commits. Read before any code change or commit |
 | [docs/standards/review.md](docs/standards/review.md) | What a code review reports and leaves out |
 | [docs/standards/frontend.md](docs/standards/frontend.md), [frontend/CLAUDE.md](frontend/CLAUDE.md) | Before changing `frontend/` |
-| [docs/standards/backend.md](docs/standards/backend.md) | Before changing `backend/` (not there yet) |
+| [docs/standards/backend.md](docs/standards/backend.md) | Before changing `backend/` |
 
 `docs/decisions.md` is local only (git-ignored): the board where Kim and Claude discuss what is still open. Once a decision is agreed, write it into the right doc (and an ADR if it is hard to reverse), then remove it from the board. Docs, code and commits never link to decisions.md or cite its numbers.
 

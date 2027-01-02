@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the new screens are finished, still on the mock API. **Backend 1** is next: a server and a database that start with one command. It was explained to Kim on 2/1/2027; wait for a yes, and for the choice of Fastify.
+**Now:** the new screens are finished, still on the mock API, and the server starts with one command but has no data yet. **Backend 2** is next: signing in with Google. Explain it to Kim and wait for a yes.
 
 | Status | Meaning |
 |---|---|
@@ -90,14 +90,14 @@ The server, following the contract. A stand-in plays the AI until the next stage
 
 | Piece | What it gives us | Status |
 |---|---|---|
-| Backend 1 | A server and a database that start with one command, with their own automatic checks | Next |
-| Backend 2 | Sign in with Google, and stay signed in until 30 days after the last use | Waiting |
-| Backend 3 | Adding, listing and opening lessons. Nobody can see another person's private lesson. Links only with `http` or `https`, and a quiz not ready after 3 minutes fails | Waiting |
+| Backend 1 | A server and a database that start with one command, with their own automatic checks | Done |
+| Backend 2 | Sign in with Google, and stay signed in until 30 days after the last use | Next |
+| Backend 3 | Adding, listing and opening lessons. Nobody can see another person's private lesson. Links only with `http` or `https`, and a quiz not ready after 3 minutes fails. The number of free lessons left today | Waiting |
 | Backend 4 | Editing and deleting a lesson and its words. A deleted word still counts as learned, and questions being made for a word that changes are thrown away | Waiting |
 | Backend 5 | Quizzes: picking the questions, saving every answer, going on with an unfinished run. An open quiz can be finished after its lesson was edited, and an answer sent twice counts once | Waiting |
 | Backend 6 | Reviews across lessons, and the dashboard numbers | Waiting |
 | Backend 7 | Sharing by link | Waiting |
-| Backend 8 | The frontend moved from the mock to the real server, with the main paths tested from end to end | Waiting |
+| Backend 8 | The frontend moved from the mock to the real server, with the main paths tested from end to end. Saving and removing an own AI key, which the stand-in for the AI accepts until AI 7 | Waiting |
 | Deploy | The whole app online, updated after every merge. It comes last because nobody needs it online before then, and before the AI stage because two things can only be tried online: whether sites such as the BBC let our server read their pages, and whether the host allows a request as long as making a lesson | Waiting |
 
 **Kim decides first:** Deploy needs a choice of where the app is hosted.

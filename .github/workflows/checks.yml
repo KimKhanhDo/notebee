@@ -56,3 +56,67 @@ jobs:
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
+
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.files.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # The merge commit that is tested, and the two commits it joins.
+          fetch-depth: 2
+      - id: files
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- backend compose.yaml docs/openapi.yaml .github/workflows/checks.yml
+          then echo "backend=false" >> "$GITHUB_OUTPUT"
+          else echo "backend=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  backend:
+    # The rule that protects main asks for this name: change both together.
+    name: Backend
+    needs: changes
+    # A skipped job counts as passed, so only a clear "false" skips it: not a push, and not a failed "changes".
+    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - id: install
+        name: Install packages
+        run: npm ci
+
+      # Each check runs even when an earlier one failed, so one run shows every problem.
+      - name: Formatting
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run format:check
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+      - name: Types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+      - name: Start the server and the database
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: docker compose up --build --detach --wait
+      - name: Tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+      - name: The running server answers
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: curl --fail http://127.0.0.1:3000/health
