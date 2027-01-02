@@ -807,11 +807,11 @@ components:
       required: [id, name, firstName, email]
       properties:
         id: { type: string }
-        name: { type: string, description: The full name on the Google account }
+        name: { type: string, description: The full name on the Google account at the first sign-in }
         firstName:
           type: string
           description: |
-            The given name on the Google account, for the greeting and "Shared by". Not worked out from
+            The given name on the Google account at the first sign-in, for the greeting and "Shared by". Not worked out from
             `name`, because Vietnamese names put the family name first. The full name when the account has
             no given name.
         email: { type: string, format: email, description: "Shown only to this person, on S8" }
