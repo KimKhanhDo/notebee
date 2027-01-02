@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** Screens 8 is done, and with it every new screen on the mock API. **Backend 1** is next: a server and a database that start with one command.
+**Now:** the API contract was checked against every screen before the backend starts, and rules for rare cases were added. **Screens 9** is next: the app and the mock follow them. Then Backend 1.
 
 | Status | Meaning |
 |---|---|
@@ -80,6 +80,7 @@ Everything the new plan adds, still on the mock API.
 | Screens 6 | Open a friend's link: sign in, land on the lesson, or see that the link no longer works | Done |
 | Screens 7 | Delete a lesson | Done |
 | Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working. What was typed on Add lesson (S2) is still there after a visit to Settings | Done |
+| Screens 9 | Keep every learned word when its owner deletes it, finish an open quiz after the lesson was edited, and trust that an answer sent twice counts once. The app and the mock follow the rules added to the contract on 2/1/2027: length limits, 10 tries a day, 50 words in one call | Next |
 
 ## 5. Backend
 
@@ -89,7 +90,7 @@ The server, following the contract. A stand-in plays the AI until the next stage
 
 | Piece | What it gives us | Status |
 |---|---|---|
-| Backend 1 | A server and a database that start with one command, with their own automatic checks | Next |
+| Backend 1 | A server and a database that start with one command, with their own automatic checks | Waiting |
 | Backend 2 | Sign in with Google | Waiting |
 | Backend 3 | Adding, listing and opening lessons. Nobody can see another person's private lesson | Waiting |
 | Backend 4 | Editing and deleting a lesson and its words | Waiting |
@@ -117,7 +118,7 @@ The server, following the contract. A stand-in plays the AI until the next stage
 | AI 6 | The limits: 2 free lessons and 10 rounds of new questions a day, and the monthly budget | Waiting |
 | AI 7 | Own AI keys, stored encrypted | Waiting |
 
-After AI 2, Kim reads the questions of a few real lessons, and we measure how long a lesson takes to make and what it costs. If wrong options are often poor, a second AI check is considered then.
+After AI 2, Kim reads the questions of a few real lessons, and we measure how long a lesson takes to make and what it costs. The 3 minutes after which making a quiz counts as failed are checked then too. If wrong options are often poor, a second AI check is considered then.
 
 ## 7. Real use
 

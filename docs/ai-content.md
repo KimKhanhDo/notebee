@@ -28,7 +28,7 @@ Later a third use comes: the AI helper on the lesson page ([product.md](product.
 **Which words (AI call 1):** every word or phrase in the text at intermediate level (B1) or above, so the learner meets as many new words as possible.
 - Phrasal verbs, idioms and set phrases count as one word, for example "fill a void".
 - Names of people, places and organisations are left out, and so are easy words such as "garden".
-- Without an own AI key, a lesson gets at most 50 words. When the text has more, the words the source itself lists come first, then the most useful ones. With an own key there is no limit.
+- Without an own AI key, a lesson gets at most 50 words. When the text has more, the words the source itself lists come first, then the most useful ones. With an own key the limit is 500.
 - A word list the owner typed is used as it is, easy words included.
 - The AI's idea of "intermediate" is not always right. The owner deletes a word they already know in edit mode.
 
@@ -79,7 +79,8 @@ Run on everything the AI returns. Prototype: `frontend/scripts/check-mocks.mjs` 
 - Each transcript segment's text (whitespace normalised) must appear in the source text (the page, the PDF or the pasted text). The AI must not edit the speech.
 - Every word in the source Vocabulary section must be in the word list with `fromSource: true`.
 - Every word has a meaning and an extra example; with a transcript it also has a lesson example that appears (approximately) in the transcript.
-- Without an own AI key, the word list has at most 50 words.
+- The word list has at most 50 words, or 500 with an own AI key.
+- No text is longer than its limit in [api-contract.md](api-contract.md), "Editing", so the owner can always save the lesson again.
 - The description, when present, is at most 150 characters, in English, with no Vietnamese, American spelling or em dash.
 
 **Questions**
