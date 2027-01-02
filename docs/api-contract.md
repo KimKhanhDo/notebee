@@ -84,7 +84,7 @@ The server checks this on every request. Hiding a button in the frontend is not 
 
 **Results are private.** Quiz runs, answers, scores, the mistake list and the dashboard come only from the learner's own answers. No request returns anyone else's, not even to the owner of a shared lesson.
 
-**What a friend learns about the owner** is their first name (`sharedBy`), nothing else. An email address is sent only to the person it belongs to.
+**What a friend learns about the owner** is their first name (`sharedBy`), nothing else. Only when their Google account has no given name is it the full name, because there is nothing shorter to show. An email address is sent only to the person it belongs to.
 
 For the backend, these rules are tests: a second learner cannot see a private lesson, cannot change a shared one, and never sees the owner's answers or scores.
 

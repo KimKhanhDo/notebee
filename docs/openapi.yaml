@@ -740,7 +740,7 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ApiError" }
     QuizBeingMade:
-      description: "`QUIZ_BEING_MADE`: the lesson's questions are being made right now, so it cannot be changed yet"
+      description: "`QUIZ_BEING_MADE`: the lesson's first questions are being made (`GENERATING_QUIZ`), so this is not possible yet"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ApiError" }
@@ -1004,7 +1004,7 @@ components:
           description: The secret part of the share link. Only for the owner, and only while sharing is on.
         sharedBy:
           type: string
-          description: The owner's first name. Only on someone else's lesson.
+          description: The owner's `firstName`. Only on someone else's lesson.
     LessonSummary:
       type: object
       required: [id, title, level, topics, status, vocabCount, staleVocabCount, sharingOn, createdAt]
@@ -1035,7 +1035,7 @@ components:
           description: The learner's own lesson, with sharing on (the link icon). Always false on someone else's.
         sharedBy:
           type: string
-          description: The owner's first name. Only on someone else's lesson.
+          description: The owner's `firstName`. Only on someone else's lesson.
         createdAt: { type: string, format: date-time }
     CreateLessonRequest:
       type: object

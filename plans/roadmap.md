@@ -115,7 +115,7 @@ The server, following the contract. A stand-in plays the AI until the next stage
 | AI 3 | Lessons from a word list | Waiting |
 | AI 4 | Lessons from a link, starting with BBC Learning English | Waiting |
 | AI 5 | Lessons from a PDF | Waiting |
-| AI 6 | The limits: 2 free lessons and 10 rounds of new questions a day, and the monthly budget | Waiting |
+| AI 6 | The limits: 2 free lessons, 10 tries and 10 rounds of new questions a day, 50 words in one call, and the monthly budget | Waiting |
 | AI 7 | Own AI keys, stored encrypted | Waiting |
 
 After AI 2, Kim reads the questions of a few real lessons, and we measure how long a lesson takes to make and what it costs. The 3 minutes after which making a quiz counts as failed are checked then too. If wrong options are often poor, a second AI check is considered then.
@@ -126,7 +126,7 @@ After AI 2, Kim reads the questions of a few real lessons, and we measure how lo
 
 | Piece | What it gives us | Status |
 |---|---|---|
-| Use 1 | A privacy policy, linked from the sign-in page, and sign-up open to everyone. Only after AI 6, because the spending limits must work first | Waiting |
+| Use 1 | A privacy policy, linked from the sign-in page, that says how to ask the admin to delete an account, and sign-up open to everyone. Only after AI 6, because the spending limits must work first | Waiting |
 | Use 2 | A few weeks of daily use by Kim and friends, with the bugs they find fixed | Waiting |
 
 What may come after that is in [product.md](../docs/product.md), "Later".

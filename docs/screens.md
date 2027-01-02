@@ -378,7 +378,7 @@ After that:
 | S3-AC3 | S3-1 | Vocabulary words are bold in the summary and highlighted in the transcript. After a word is added, edited or deleted, this follows the new word list straight away. `fromSource` is not shown. |
 | S3-AC4 | S3-1 | A dialogue transcript shows the speaker of each part. A reading transcript shows paragraph numbers. |
 | S3-AC5 | S3-2 | When some words need new questions, a notice tells the owner how many. |
-| S3-AC6 | S3-2 | After a word is edited, its old questions no longer appear in quizzes. |
+| S3-AC6 | S3-2 | After a word is edited, no new quiz or review asks its old questions. |
 | S3-AC7 | S3-2 | A new word does not appear in quizzes until it has questions. |
 | S3-AC8 | S3-2 | After a word is deleted, no new quiz or review asks about it. Its past answers are still stored, and nobody's streak, chart or learned words change. |
 | S3-AC9 | S3-2 | Leaving edit mode makes questions only for edited and new words. The quiz can be started straight away, without those words. |
@@ -446,7 +446,7 @@ After that:
 | S4-AC7 | S4-1 | The progress bar shows how many questions have been answered. |
 | S4-AC8 | S4-1 | "Show mistakes" shows only the questions of this run answered wrong. |
 | S4-AC9 | S4-1 | "Restart" starts a new run in the same kind: the questions are picked again by the same rules, and the questions and their options are shuffled. |
-| S4-AC10 | S4-1 | Stale questions never appear. |
+| S4-AC10 | S4-1 | A new run never has stale questions. |
 | S4-AC15 | S4-1 | Every run asks about every word of the lesson that has a question of the chosen kind that is not stale. A run has 30 questions, fewer when the words are too few to fill it, and more only when the lesson has over 30 words (then 1 for each word). |
 | S4-AC11 | S4-2 | After the last answer of a run, the end-of-quiz screen shows the score as a percentage and as right answers out of the total. |
 | S4-AC12 | S4-2 | It lists every word answered wrong in the run, once each, with its meaning. A run with no wrong answer shows no list. |

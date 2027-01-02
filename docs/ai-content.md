@@ -80,7 +80,7 @@ Run on everything the AI returns. Prototype: `frontend/scripts/check-mocks.mjs` 
 - Every word in the source Vocabulary section must be in the word list with `fromSource: true`.
 - Every word has a meaning and an extra example; with a transcript it also has a lesson example that appears (approximately) in the transcript.
 - The word list has at most 50 words, or 500 with an own AI key.
-- No text is longer than its limit in [api-contract.md](api-contract.md), "Editing", so the owner can always save the lesson again.
+- No text is longer than its limit in [api-contract.md](api-contract.md), "Editing", and there are at most 50 grammar points and 50 study tips, so the owner can always save the lesson again.
 - The description, when present, is at most 150 characters, in English, with no Vietnamese, American spelling or em dash.
 
 **Questions**
