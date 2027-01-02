@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = join(import.meta.dirname, "..", "..");
-const frontend = join(root, "frontend");
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const file = input.tool_input?.file_path ?? input.tool_response?.filePath;
@@ -22,23 +21,24 @@ try {
   // file deleted or unreadable: nothing to check
 }
 
+// Each folder has its own tools.
+const project = ["frontend", "backend"].find((name) => rel.startsWith(`${name}/`));
+
 function run(args, label) {
   try {
-    execFileSync("npx", ["--no-install", ...args], { cwd: frontend, stdio: "pipe", encoding: "utf8" });
+    execFileSync("npx", ["--no-install", ...args], { cwd: join(root, project), stdio: "pipe", encoding: "utf8" });
   } catch (e) {
     const out = `${e.stdout ?? ""}${e.stderr ?? ""}`.trim().split("\n").slice(0, 30).join("\n");
     problems.push(`${label} failed:\n${out}`);
   }
 }
 
-const inFrontend = rel.startsWith("frontend/");
+if (project) run(["prettier", "--write", "--ignore-unknown", "--log-level", "warn", file], "Prettier");
 
-if (inFrontend) run(["prettier", "--write", "--ignore-unknown", "--log-level", "warn", file], "Prettier");
-
-if (inFrontend && /\.(tsx?|mjs|js)$/.test(rel)) run(["oxlint", "--deny-warnings", file], "Lint (oxlint)");
+if (project && /\.(tsx?|mjs|js)$/.test(rel)) run(["oxlint", "--deny-warnings", file], "Lint (oxlint)");
 
 // JSON too: fixtures.ts imports the mock data.
-if (inFrontend && /\.(tsx?|json)$/.test(rel)) run(["tsc"], "Typecheck (tsc)");
+if (project && /\.(tsx?|json)$/.test(rel)) run(["tsc"], "Typecheck (tsc)");
 
 if (/^frontend\/src\/mocks\/(data|raw)\//.test(rel)) run(["node", "scripts/check-mocks.mjs"], "check-mocks");
 

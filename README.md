@@ -42,6 +42,16 @@ Open http://localhost:5173 and press "Sign in with Google". This runs the app on
 
 Reloading the page starts again from the beginning.
 
+### The server
+
+To run the server and its database, you need [Docker](https://www.docker.com). From the root of the project:
+
+```sh
+docker compose up --build
+```
+
+Open http://localhost:3000/health: `{"status":"ok"}` means that the server runs and reaches its database. Ctrl+C stops both, and the data stays.
+
 ## How it works
 
 ![The frontend in the browser and the backend on the server both follow the API contract and exchange JSON. A mock API stands in for the backend while building and testing. The backend uses a PostgreSQL database, the AI service, lesson pages and PDFs, and Google sign-in.](docs/images/how-the-parts-fit.drawio.svg)
@@ -54,12 +64,12 @@ The AI only writes content: notes, words and questions. Questions are made once,
 |---|---|
 | Frontend | React, TypeScript, Vite, React Router, TanStack Query |
 | Frontend tests | Vitest, Testing Library, MSW |
-| Backend | Node.js, TypeScript, PostgreSQL, Docker |
+| Backend | Node.js, TypeScript, Fastify, Zod, TypeORM, PostgreSQL, Docker |
 | AI | Claude, by Anthropic |
 
 ## Checks
 
-From `frontend/`:
+For the frontend, from `frontend/`:
 
 ```sh
 npm run lint
@@ -67,6 +77,8 @@ npm run format:check
 npm test
 npm run build
 ```
+
+For the server, see [Backend standards](docs/standards/backend.md#before-a-pull-request).
 
 ## Read more
 

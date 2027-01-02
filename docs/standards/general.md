@@ -53,7 +53,7 @@ This holds for tests, styling, settings and scripts too.
 ## Tests
 
 - **A change in behaviour comes with a test**, written first. See it fail for the right reason, then write the code. A bug fix starts with a test that shows the bug.
-- **Only tests that earn their place.** Every test runs again on every pull request. Before writing one, name the mistake it would catch that no other test catches; if there is none, leave it out. One clear example of a rule is enough, plus the edges where it usually breaks.
+- **Only tests that earn their place.** Every test of a side runs again on every pull request that can affect that side. Before writing one, name the mistake it would catch that no other test catches; if there is none, leave it out. One clear example of a rule is enough, plus the edges where it usually breaks.
 - **Test what a person or a caller can see**, not how the code does it. A test should survive a tidy-up of the code inside.
 - **The name tells the story:** "keeps the typed answer when sharing is turned off", not "test submit 2". When a test covers an acceptance criterion in [screens.md](../screens.md), its name ends with the number: "(S3-AC20)".
 - **Same result every time:** no real network, no real AI, no real clock, no unseeded randomness.
@@ -74,7 +74,7 @@ This holds for tests, styling, settings and scripts too.
   - A before and after picture when the screen changes.
 - How the code works belongs in the code and the docs, not in the description. Findings and replies have a shape of their own: [review.md](review.md), "How to write a finding".
 - Claude reviews every change before the push, and every pull request again on GitHub, against the same list: [review.md](review.md). Fix each finding, or reply to it with the reason it is not a problem, then push or run the review again.
-- **A new check must be worth the wait.** The ones that take seconds run on every pull request. One that takes more than a minute runs only when the change can affect it.
+- **A new check must be worth the wait.** The checks of a side, quick ones too, run only when the change can affect that side. Only the links in the docs are checked on every pull request.
 - Every check passes before merging. A check is never switched off to get a pull request through.
 - When behaviour changes, the doc that describes it changes in the same pull request. What the docs say was agreed with Kim, so ask before changing a rule.
 

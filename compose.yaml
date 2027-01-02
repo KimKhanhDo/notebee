@@ -1,0 +1,40 @@
+name: notebee
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: notebee
+      # Only for this database on your own computer, which nothing outside it can reach.
+      POSTGRES_PASSWORD: notebee
+      POSTGRES_DB: notebee
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: on a first start, a temporary PostgreSQL answers on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "notebee", "-d", "notebee"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  server:
+    build: backend
+    environment:
+      DATABASE_URL: postgres://notebee:notebee@db:5432/notebee
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3000/health"]
+      # Often while starting, so that `--wait` is quick, then rarely, so that the log stays short.
+      start_period: 30s
+      start_interval: 1s
+      interval: 30s
+      timeout: 3s
+
+volumes:
+  db-data:

@@ -13,10 +13,12 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** Screens 9, cut down with Kim to what a learner sees: messages after 10 tries a day, length limits, longer lessons with an own AI key, new questions for 50 words at a time. Checked in Chrome at 1280 px (light) and 390 px (dark); not in Safari or on an iPhone.
   - **Decided:** the rules only the server carries out moved to Backend 2 to 5, so that they are not built twice. api-contract.md, "Changing the contract", lists what the mock does not follow yet.
   - **Decided:** Kim agreed that a box stops taking characters at its limit, and the words of the red line under the word list. Both are in screens.md.
-- **For Backend 1:** the roadmap gives no backend piece the three AI usage and AI key requests, but S2, S3 and S8 need them by Backend 8. Settle where they go when planning.
-- **Decided:** the backend talks to the database through TypeORM (not Drizzle or Prisma), for easier upkeep. Write it into standards/backend.md with Backend 1.
-- **Next:** Backend 1. Explained on 2/1/2027, with Fastify suggested for the requests. Check first that TypeORM works with the project's TypeScript version.
-- **Waiting for Kim:** a yes to Backend 1, and to Fastify.
+- **Done:** Backend 1. `docker compose up --build` starts the server and PostgreSQL, and `/health` says whether they reach each other. Every failure answers in the contract's shape, and the log has one line per request. Tried from nothing on a Mac: 31 seconds the first time, 6 after that, and the server recovers by itself when the database restarts.
+  - **Changed for every pull request:** GitHub runs the checks of the frontend only when the change can affect the frontend, and the same for the backend. The links in the docs are always checked. Look at the first pull request that changes one side only: the skipping has not been seen on GitHub yet.
+  - **Decided:** Fastify, Zod and TypeORM (ADR 0012). The requests about AI use and the own AI key had no piece: the free lessons left are in Backend 3, saving and removing a key in Backend 8.
+  - **For Backend 2:** there are no tables yet. It brings the first one, with migrations, a database of its own for the tests, the decorator settings of TypeScript (tried: they work with TypeORM and Vitest), names for tables and columns, and a check of real answers against `openapi.yaml`. The role hook lets the test writer change `frontend/src/test/` only: add `backend/src/test/` if tests need helpers.
+  - **For Backend 3:** when a request breaks a rule, the message is Zod's own, such as "body/title Too big: ...". The contract says a message can be shown to the learner, so give the rules friendlier words.
+- **Next:** Backend 2, signing in with Google. Explain it to Kim and wait for a yes. It needs a Google sign-in client, which only Kim can make in Kim's Google account.
 
 ## 1/1/2027
 
