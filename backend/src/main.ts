@@ -2,11 +2,12 @@ import { buildApp } from "./app.ts";
 import { readConfig } from "./config.ts";
 import { createDatabase } from "./database.ts";
 
-const { databaseUrl, port } = readConfig(process.env);
+const { databaseUrl, port, google, apiDocs } = readConfig(process.env);
 const database = createDatabase(databaseUrl);
 await database.initialize();
+await database.runMigrations();
 
-const app = buildApp({ database });
+const app = buildApp({ database, google, apiDocs });
 await app.listen({ host: "0.0.0.0", port });
 
 async function stop(): Promise<void> {

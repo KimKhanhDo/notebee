@@ -8,7 +8,8 @@ const NO_DATABASE = "postgres://notebee:db-password@127.0.0.1:1/notebee"; // not
 
 function appWith(database = createDatabase(NO_DATABASE)) {
   const lines: string[] = [];
-  const app = buildApp({ database, logStream: { write: (line: string) => void lines.push(line) } });
+  const google = { clientId: "", clientSecret: "" };
+  const app = buildApp({ database, google, logStream: { write: (line: string) => void lines.push(line) } });
   return { app, lines };
 }
 

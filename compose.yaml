@@ -23,6 +23,11 @@ services:
     build: backend
     environment:
       DATABASE_URL: postgres://notebee:notebee@db:5432/notebee
+      # From the .env beside this file. Empty without one: the server starts, but nobody can sign in.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # The page at /docs, for this computer only.
+      API_DOCS: "true"
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

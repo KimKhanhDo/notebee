@@ -18,7 +18,11 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Decided:** Fastify, Zod and TypeORM (ADR 0012). The requests about AI use and the own AI key had no piece: the free lessons left are in Backend 3, saving and removing a key in Backend 8.
   - **For Backend 2:** there are no tables yet. It brings the first one, with migrations, a database of its own for the tests, the decorator settings of TypeScript (tried: they work with TypeORM and Vitest), names for tables and columns, and a check of real answers against `openapi.yaml`. The role hook lets the test writer change `frontend/src/test/` only: add `backend/src/test/` if tests need helpers.
   - **For Backend 3:** when a request breaks a rule, the message is Zod's own, such as "body/title Too big: ...". The contract says a message can be shown to the learner, so give the rules friendlier words.
-- **Next:** Backend 2, signing in with Google. Explain it to Kim and wait for a yes. It needs a Google sign-in client, which only Kim can make in Kim's Google account.
+- **Done:** Backend 2. The server signs people in with Google and remembers them for 30 days after the last use. `/docs` lists the finished endpoints, with a button to sign in.
+  - **Decided:** sessions in the database, no JWT. Tables and server code say `user`, the docs keep "learner". Names come from Google at the first sign-in only, for a later "change your name" in Settings (product.md, "Later"). `updated_at` comes with that feature.
+  - **For Backend 3:** a route for learners takes the `requireUser` hook. The check of answers against `openapi.yaml` is a function in `account.test.ts`: move it out on its second use, and let the role hook give `backend/src/test/` to the test writer. One test there counts all rows of `users` and `sessions`, and must change once another test file signs people in.
+  - **For Backend 8:** the session cookie is `Secure`. Safari does not keep it on `http://`, so an iPhone on the Wi-Fi address cannot sign in to the real server without HTTPS.
+- **Next:** Backend 3, adding, listing and opening lessons. Explain it to Kim and wait for a yes.
 
 ## 1/1/2027
 

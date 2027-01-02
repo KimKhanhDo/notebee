@@ -9,7 +9,7 @@ How to use it:
 
 ## People
 
-**Learner**:
+**Learner** (`User` on the server, table `users`):
 Anyone who is signed in. A learner reads lessons, listens, takes quizzes and reviews. Every person in the app is a learner.
 _Avoid_: student, user (in user stories)
 

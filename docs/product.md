@@ -183,6 +183,7 @@ Agreed in principle, and described in detail when their turn comes:
 - **Tap a word** in the summary or transcript to see its meaning.
 - **A personal word notebook** (it may become another review choice).
 - **Bigger charts** on the dashboard.
+- **Change your own name** in Settings: the one in the greeting and in "Shared by".
 
 ## 7. Not planned
 

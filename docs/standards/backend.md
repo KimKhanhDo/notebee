@@ -6,7 +6,7 @@ Rules for the code in `backend/`, on top of the [general ones](general.md). What
 
 ## Where code goes
 
-Like the frontend, code is grouped by **feature**: lessons, sharing, quizzes, reviews, progress, account. Inside a feature, each request passes through three layers:
+Like the frontend, code is grouped by **feature**, in `src/features/`: lessons, sharing, quizzes, reviews, progress, account. Inside a feature, each request passes through three layers:
 
 | Layer | Its job | Must not |
 |---|---|---|
@@ -17,6 +17,8 @@ Like the frontend, code is grouped by **feature**: lessons, sharing, quizzes, re
 For example, when Minh asks to delete Kim's lesson, the route reads the lesson id, the service sees that Minh is not the owner and refuses, and the route turns that into `403 NOT_OWNER`. The repository is never asked to delete anything.
 
 What belongs to no feature, such as the error answers and the log, sits directly in `src/`. So does `GET /health`, which says whether the server reaches its database. It is for people and the host, not for the frontend, so it is not in the contract and needs no layers.
+
+The page at `/docs` lists the finished endpoints, made from the schemas of their routes, to try them by hand. It is there only when `API_DOCS` is `true`, which `compose.yaml` sets for your own computer. Never turn it on where the app is online.
 
 A feature uses another feature through its service, never through its tables. All AI calls go through the AI gateway.
 
@@ -31,14 +33,15 @@ A feature uses another feature through its service, never through its tables. Al
 
 This is the rule that matters most, because lessons and results are private.
 
-- Who is asking comes from the session, never from the request.
+- Who is asking comes from the session, never from the request. Every route of a learner has the `requireUser` hook, which sets `request.user`.
 - Every read and change of a lesson, a quiz run or an answer says whose it is, in the query itself. Looking it up by id and trusting the frontend to have asked correctly is a bug.
 - A lesson the person may not see answers `404`, the same as one that does not exist.
 - Every request that touches someone's data has a test with a second learner who must be refused.
 
 ## Database
 
-- **The database changes only through migrations**, small files kept in git and run in order. A migration that has reached the main branch is never edited; a new one corrects it.
+- **The database changes only through migrations**, small files kept in git and run in order. A migration that has reached the main branch is never edited; a new one corrects it. They are in `src/migrations/`, are listed in `database.ts`, and run when the server starts.
+- **Names** of tables and columns are in snake case, and tables are plural: `users`, `first_name`. In the code the same field is `firstName`.
 - **Let the database protect the data:** foreign keys, `NOT NULL` and unique rules, not just checks in code.
 - **Changes that belong together happen together**, in one transaction. A lesson is never saved without its words.
 - **Never build SQL by joining text.** Values are passed as parameters.
@@ -68,7 +71,7 @@ The route is logged as its pattern (`/api/lessons/:lessonId`), never the address
 | Requests | A real request in, the answer and what was saved | A real PostgreSQL in Docker |
 | AI checks | Good and bad AI answers, saved as files | A stand-in for the AI |
 
-- Use a real database, not a fake one: most mistakes are in the queries.
+- Use a real database, not a fake one: most mistakes are in the queries. The tests have their own, `notebee_test`, emptied at the start of every run, so they never touch your lessons.
 - Each test makes the data it needs and does not depend on another test.
 - No test calls the real AI. Trying real lessons is a separate step, run by hand, because it costs money.
 

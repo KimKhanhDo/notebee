@@ -2,7 +2,7 @@
 
 What gets built, in what order, and how far it is. [product.md](../docs/product.md) explains why Notebee exists and gives the big picture; this page cuts that plan into small pieces. Each piece is one pull request that leaves the app working.
 
-**Now:** the new screens are finished, still on the mock API, and the server starts with one command but has no data yet. **Backend 2** is next: signing in with Google. Explain it to Kim and wait for a yes.
+**Now:** the new screens are finished, still on the mock API, and the server can sign people in with Google. **Backend 3** is next: adding, listing and opening lessons. Explain it to Kim and wait for a yes.
 
 | Status | Meaning |
 |---|---|
@@ -91,8 +91,8 @@ The server, following the contract. A stand-in plays the AI until the next stage
 | Piece | What it gives us | Status |
 |---|---|---|
 | Backend 1 | A server and a database that start with one command, with their own automatic checks | Done |
-| Backend 2 | Sign in with Google, and stay signed in until 30 days after the last use | Next |
-| Backend 3 | Adding, listing and opening lessons. Nobody can see another person's private lesson. Links only with `http` or `https`, and a quiz not ready after 3 minutes fails. The number of free lessons left today | Waiting |
+| Backend 2 | Sign in with Google, and stay signed in until 30 days after the last use. A page that lists the finished endpoints, to try them by hand | Done |
+| Backend 3 | Adding, listing and opening lessons. Nobody can see another person's private lesson. Links only with `http` or `https`, and a quiz not ready after 3 minutes fails. The number of free lessons left today | Next |
 | Backend 4 | Editing and deleting a lesson and its words. A deleted word still counts as learned, and questions being made for a word that changes are thrown away | Waiting |
 | Backend 5 | Quizzes: picking the questions, saving every answer, going on with an unfinished run. An open quiz can be finished after its lesson was edited, and an answer sent twice counts once | Waiting |
 | Backend 6 | Reviews across lessons, and the dashboard numbers | Waiting |

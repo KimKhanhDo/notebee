@@ -96,6 +96,10 @@ The browser opens Google's sign-in window and gets a one-time code. The frontend
 
 The first name comes from Google's own "given name" field. Taking the first word of the full name would greet "Do Kim Khanh" as "Do". An account without a given name uses its full name.
 
+Both names are taken from Google at the first sign-in only. Notebee keeps them from then on, so that a name changed in the app later is never overwritten. The email address follows the Google account at every sign-in.
+
+The server keeps no password and no token from Google: only the account's id, the names and the email address. Of the session it keeps a hash, so reading the database is not enough to sign in as someone.
+
 ### Adding a lesson
 
 - **From a link**, only the level is required. Whatever the owner left empty (title, description, series, source, media link) is filled in from the page. Whatever they typed is kept as typed. When no topic is sent, the ones that fit are picked from the owner's existing topics; new ones are never made up.
@@ -243,7 +247,7 @@ Every error has the same shape: a `code` for the frontend to act on, and a `mess
 
 The contract changes only with Kim's approval. Change `openapi.yaml` first, then this page if a rule changed, and add a line below.
 
-The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow this contract, except for some rules of 2/1/2027 that only the server needs to carry out. They come with the backend ([roadmap](../plans/roadmap.md), Backend 2 to 5): 30 days signed in, links only with `http` or `https`, 3 minutes for making a quiz, questions thrown away when their word changes, one answer for each question in a run, open runs after an edit, and deleted words in "Learned words".
+The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow this contract, except for some rules of 2/1/2027 that only the server needs to carry out. The server already ends a session after 30 days without use. The others come with the backend ([roadmap](../plans/roadmap.md), Backend 3 to 5): links only with `http` or `https`, 3 minutes for making a quiz, questions thrown away when their word changes, one answer for each question in a run, open runs after an edit, and deleted words in "Learned words".
 
 | Date | Change |
 |---|---|
@@ -251,3 +255,4 @@ The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow thi
 | 28/12/2026 | `link` added to a lesson, so the original page is never lost |
 | 1/1/2027 | `works` added to a saved AI key, so Settings can say when it has stopped working |
 | 2/1/2027 | Rules for rare cases, after checking the contract against every screen: length limits, 10 tries a day for a lesson and 10 for "Create quiz" (`NO_TRIES_LEFT`), 50 words in one call, one answer for each question in a run, open runs after an edit, deleted words in "Learned words", 3 minutes for making a quiz, 30 days signed in |
+| 2/1/2027 | Names come from Google at the first sign-in only. The one-time code has 1 to 256 characters, the most Google says it uses |

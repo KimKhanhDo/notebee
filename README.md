@@ -52,6 +52,12 @@ docker compose up --build
 
 Open http://localhost:3000/health: `{"status":"ok"}` means that the server runs and reaches its database. Ctrl+C stops both, and the data stays.
 
+http://localhost:3000/docs lists the finished endpoints: "Try it out", then "Execute", sends a real request. Most of them need you to sign in first, and that needs a Google client of your own:
+
+1. In the [Google Cloud console](https://console.cloud.google.com), open "Google Auth Platform" and create a client of the type "Web application". Add `http://localhost` and `http://localhost:3000` to its authorised JavaScript origins. While the app is in testing, add your own address under "Audience", "Test users".
+2. Copy `.env.example` to `.env` and fill in the client's id and secret.
+3. Start the server again, and press "Sign in with Google" at the top of the page. Use Chrome or another browser built on it: Safari does not keep the sign-in cookie on `http://localhost`.
+
 ## How it works
 
 ![The frontend in the browser and the backend on the server both follow the API contract and exchange JSON. A mock API stands in for the backend while building and testing. The backend uses a PostgreSQL database, the AI service, lesson pages and PDFs, and Google sign-in.](docs/images/how-the-parts-fit.drawio.svg)
