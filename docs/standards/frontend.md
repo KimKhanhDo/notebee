@@ -89,6 +89,6 @@ npm test
 npm run build
 ```
 
-GitHub runs them again on every pull request, together with `npm run check-mocks` and `npm run check-doc-links` ([checks.yml](../../.github/workflows/checks.yml)). A pull request that fails cannot be merged.
+GitHub runs them again, together with `npm run check-mocks`, on every pull request that can affect the frontend, and `npm run check-doc-links` on every pull request ([checks.yml](../../.github/workflows/checks.yml)). A pull request that fails cannot be merged.
 
 Lint is Oxlint and formatting is Prettier. ESLint is the more common choice, but its TypeScript plugin does not support TypeScript 7 yet. Oxlint covers the same ground here: TypeScript, React hooks, accessibility and imports. It reads the types too (`oxlint-tsgolint`), so it finds a promise nobody waits for, or an `as` that silences an error. Prettier puts Tailwind classes in one order.

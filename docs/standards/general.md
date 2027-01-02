@@ -53,7 +53,7 @@ This holds for tests, styling, settings and scripts too.
 ## Tests
 
 - **A change in behaviour comes with a test**, written first. See it fail for the right reason, then write the code. A bug fix starts with a test that shows the bug.
-- **Only tests that earn their place.** Every test runs again on every pull request. Before writing one, name the mistake it would catch that no other test catches; if there is none, leave it out. One clear example of a rule is enough, plus the edges where it usually breaks.
+- **Only tests that earn their place.** Every test of a side runs again on every pull request that can affect that side. Before writing one, name the mistake it would catch that no other test catches; if there is none, leave it out. One clear example of a rule is enough, plus the edges where it usually breaks.
 - **Test what a person or a caller can see**, not how the code does it. A test should survive a tidy-up of the code inside.
 - **The name tells the story:** "keeps the typed answer when sharing is turned off", not "test submit 2". When a test covers an acceptance criterion in [screens.md](../screens.md), its name ends with the number: "(S3-AC20)".
 - **Same result every time:** no real network, no real AI, no real clock, no unseeded randomness.

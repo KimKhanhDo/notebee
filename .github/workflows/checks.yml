@@ -13,9 +13,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.files.outputs.backend }}
+      frontend: ${{ steps.files.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # The merge commit that is tested, and the two commits it joins.
+          fetch-depth: 2
+      - id: files
+        if: github.event_name == 'pull_request'
+        run: |
+          # Says "false" when none of the paths changed, nor any that both sides read.
+          affected() {
+            if git diff --quiet HEAD^1 HEAD -- "$@" docs/openapi.yaml .github/workflows/checks.yml .gitignore
+            then echo false
+            else echo true
+            fi
+          }
+          echo "backend=$(affected backend compose.yaml)" >> "$GITHUB_OUTPUT"
+          # The tests of the hooks run with the frontend's.
+          echo "frontend=$(affected frontend .claude/hooks)" >> "$GITHUB_OUTPUT"
+
   frontend:
     # The rule that protects main asks for this name: change both together.
     name: Frontend
+    needs: changes
+    # Never skipped as a whole: the links in the docs are checked on every pull request.
+    if: ${{ !cancelled() }}
+    env:
+      # Only a clear "false" leaves steps out: not a push, and not a failed "changes".
+      AFFECTED: ${{ needs.changes.outputs.frontend != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -26,12 +59,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
+        if: env.AFFECTED == 'true'
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - id: install
         name: Install packages
+        if: env.AFFECTED == 'true'
         run: npm ci
 
       # Each check runs even when an earlier one failed, so one run shows every problem.
@@ -47,8 +82,9 @@ jobs:
       - name: Mock data
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run check-mocks
+      # Needs no packages, so it does not wait for the install.
       - name: Links in the docs
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() }}
         run: npm run check-doc-links
       - name: Tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -56,26 +92,6 @@ jobs:
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
-
-  changes:
-    name: What changed
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      backend: ${{ steps.files.outputs.backend }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-          # The merge commit that is tested, and the two commits it joins.
-          fetch-depth: 2
-      - id: files
-        if: github.event_name == 'pull_request'
-        run: |
-          if git diff --quiet HEAD^1 HEAD -- backend compose.yaml docs/openapi.yaml .github/workflows/checks.yml
-          then echo "backend=false" >> "$GITHUB_OUTPUT"
-          else echo "backend=true" >> "$GITHUB_OUTPUT"
-          fi
 
   backend:
     # The rule that protects main asks for this name: change both together.
