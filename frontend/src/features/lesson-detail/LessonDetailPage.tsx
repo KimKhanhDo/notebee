@@ -2,12 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { api } from "../../api/client";
+import { deviceTimeZone } from "../../api/deviceTimeZone";
 import { QUIZ_CHECK_MS } from "../../constants/time";
-import { lessonQuery, refresh } from "../../api/queries";
+import { isOutOfTries, lessonQuery, refresh } from "../../api/queries";
 import { LessonLoadError } from "../../components/LessonLoadError";
 import { Loading } from "../../components/Loading";
+import { dayOf } from "../../lib/progress";
 import type { Lesson } from "../../types";
 import { EditView } from "./editing/EditView";
+import type { Generate } from "./reading/QuizNotice";
 import { ReadView } from "./reading/ReadView";
 import { isRefusal } from "./reading/refusal";
 
@@ -35,6 +38,23 @@ function useListRefreshOnStatusChange(status: Lesson["status"] | undefined) {
   }, [status, queryClient]);
 }
 
+// Tries are counted by the learner's day, so on a later one a refusal for them no longer holds.
+function useForgetTriesNextDay({ error, submittedAt, reset }: Generate) {
+  useEffect(() => {
+    if (!isOutOfTries(error)) return;
+    const comeBack = () => {
+      const timeZone = deviceTimeZone();
+      if (dayOf(Date.now(), timeZone) > dayOf(submittedAt, timeZone)) reset();
+    };
+    // "visibilitychange" is fired on the document and reaches the window.
+    const events = ["focus", "visibilitychange"];
+    for (const event of events) window.addEventListener(event, comeBack);
+    return () => {
+      for (const event of events) window.removeEventListener(event, comeBack);
+    };
+  }, [error, submittedAt, reset]);
+}
+
 function LessonView({ lesson }: { lesson: Lesson }) {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
@@ -55,6 +75,8 @@ function LessonView({ lesson }: { lesson: Lesson }) {
       if (isRefusal(error)) await usageReloaded;
     },
   });
+
+  useForgetTriesNextDay(generate);
 
   function startEditing() {
     generate.reset();

@@ -65,6 +65,8 @@ export const isNoLongerShared = (error: unknown) => error instanceof ApiError &&
 
 export const isKeyRefused = (error: unknown) => error instanceof ApiError && error.code === "AI_KEY_NOT_WORKING";
 
+export const isOutOfTries = (error: unknown) => error instanceof ApiError && error.code === "NO_TRIES_LEFT";
+
 // A request the server refused (400 to 499) would only be refused again.
 function shouldRetry(failures: number, error: unknown): boolean {
   const refused =
@@ -158,7 +160,7 @@ export const refresh = {
   lessonStatusChanged(qc: QueryClient) {
     return qc.invalidateQueries({ queryKey: queryKeys.lessons });
   },
-  // "all": S3 waits for the new numbers while nothing on screen reads them.
+  // "all": a call can end after its page was left, and the next page must not start from the old numbers.
   aiUsed(qc: QueryClient) {
     return qc.invalidateQueries({ queryKey: queryKeys.aiUsage, refetchType: "all" });
   },

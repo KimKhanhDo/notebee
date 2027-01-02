@@ -1,5 +1,5 @@
 import { ApiError } from "../../../api/http";
-import { isKeyRefused } from "../../../api/queries";
+import { isKeyRefused, isOutOfTries } from "../../../api/queries";
 import type { AiUsage, ErrorCode } from "../../../types";
 
 export type Refusal = "KEY" | "BUDGET" | "LIMIT";
@@ -23,8 +23,6 @@ export function refusalOf(error: Error | null, usage: AiUsage | undefined): Refu
   return usage.remakesLeft === 0 ? "LIMIT" : undefined;
 }
 
-const noTriesLeft = (error: Error | null) => error instanceof ApiError && error.code === "NO_TRIES_LEFT";
-
 export type FirstRefusal = "KEY" | "TRIES";
 
 // The first quiz has reasons of its own: the key, and today's tries at "Create quiz". The quiz made
@@ -32,10 +30,10 @@ export type FirstRefusal = "KEY" | "TRIES";
 export function firstQuizRefusal(error: Error | null, usage: AiUsage | undefined): FirstRefusal | undefined {
   if (usage?.aiKey) return !usage.aiKey.works && (!error || isKeyRefused(error)) ? "KEY" : undefined;
   if (!usage && isKeyRefused(error)) return "KEY";
-  return noTriesLeft(error) ? "TRIES" : undefined;
+  return isOutOfTries(error) ? "TRIES" : undefined;
 }
 
-export const isRefusal = (error: Error | null) => !!refusalIn(error) || noTriesLeft(error);
+export const isRefusal = (error: Error | null) => !!refusalIn(error) || isOutOfTries(error);
 
 // The error to repeat in its own words. A refusal is not one: it is a reason above, or no longer true.
 export const otherErrorIn = (error: Error | null) => (isRefusal(error) ? null : error);

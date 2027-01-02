@@ -539,15 +539,20 @@ describe("S3: why new questions cannot be made", () => {
     expect(screen.getByRole("button", { name: "Create quiz" })).toBeTruthy();
   });
 
-  it("says today's tries at Create quiz are used, with Add my key instead of the button (S3-AC34)", async () => {
-    // Far from midnight, so that "today" stays the same day.
+  // Noon by the device's clock, which is the learner's.
+  async function pressCreateQuizWithNoTriesLeft() {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-12-10T01:00:00.000Z"));
+    vi.setSystemTime(new Date(2026, 11, 10, 12, 0));
     onTestFinished(() => void vi.useRealTimers());
     const db = createDb();
     db.aiUse = Array.from({ length: 10 }, () => ({ userId: KIM, kind: "CREATE_QUIZ", at: new Date().toISOString() }));
     const { user } = renderRoutes(routes, { url: READING, db });
     await user.click(await screen.findByRole("button", { name: "Create quiz" }));
+    return db;
+  }
+
+  it("says today's tries at Create quiz are used, with Add my key instead of the button (S3-AC34)", async () => {
+    const db = await pressCreateQuizWithNoTriesLeft();
 
     expect(await linksTo("Add my key")).toBe("/settings");
     expect(screen.getByRole("alert").textContent).toContain(
@@ -562,6 +567,26 @@ describe("S3: why new questions cannot be made", () => {
       'Quiz failed: could not create the quiz. Press "Create quiz" to try again.',
     );
     expect(screen.queryByRole("link", { name: "Add my key" })).toBeNull();
+  });
+
+  it.each([
+    ["the page becomes visible", () => fireEvent(document, new Event("visibilitychange", { bubbles: true }))],
+    ["the window gets the focus", () => fireEvent.focus(window)],
+  ])("offers Create quiz again when %s on a later day, not the same day (S3-AC34)", async (_, comeBack) => {
+    await pressCreateQuizWithNoTriesLeft();
+    await linksTo("Add my key");
+
+    vi.setSystemTime(new Date(2026, 11, 10, 23, 50));
+    comeBack();
+    await act(() => delay(50)); // anything asked again has been answered
+    expect(screen.getByRole("alert").textContent).toContain("You have tried too many times today.");
+    expect(screen.queryByRole("button", { name: "Create quiz" })).toBeNull();
+
+    vi.setSystemTime(new Date(2026, 11, 11, 0, 10));
+    comeBack();
+    const again = await screen.findByRole<HTMLButtonElement>("button", { name: "Create quiz" });
+    expect(again.disabled).toBe(false);
+    expect(screen.getByRole("alert").textContent).not.toContain("too many times");
   });
 });
 
@@ -640,6 +665,18 @@ describe("S3: how long a text can be", () => {
       group: inForm("Group", "combobox"),
     }).toEqual({ term: 100, meaning: 500, fromLesson: 500, extra: 500, group: 100 });
   }, 10000);
+
+  it("says why a study tip over 500 characters is not saved, and keeps edit mode and the tips (S2-AC24)", async () => {
+    const { user } = await openEdit(DIALOGUE);
+    await openTab(user, /^Notes/);
+    const tips = "a".repeat(501);
+    fireEvent.change(field("Study tips, one per line"), { target: { value: tips } });
+    await done(user);
+
+    expect((await screen.findByRole("alert")).textContent).toMatch(/^Could not save the lesson: ./);
+    expect(screen.getByRole("heading", { level: 1, name: "Edit lesson" })).toBeTruthy();
+    expect(field("Study tips, one per line").value).toBe(tips);
+  });
 });
 
 describe("S3: notes and quiz in one step", () => {

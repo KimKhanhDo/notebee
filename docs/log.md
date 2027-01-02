@@ -14,8 +14,8 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
   - **Decided:** the rules only the server carries out moved to Backend 2 to 5, so that they are not built twice. api-contract.md, "Changing the contract", lists what the mock does not follow yet.
   - **Decided:** Kim agreed that a box stops taking characters at its limit, and the words of the red line under the word list. Both are in screens.md.
 - **For Backend 1:** the roadmap gives no backend piece the three AI usage and AI key requests, but S2, S3 and S8 need them by Backend 8. Settle where they go when planning.
-- **Next:** Backend 1. Explained on 2/1/2027, with Fastify (requests) and Drizzle (database) as the suggested tools.
-- **Waiting for Kim:** a yes to Backend 1, and to Fastify and Drizzle.
+- **Next:** Backend 1. Explained on 2/1/2027, with Fastify for the requests. For the database Kim does not want a tool that reads like SQL (Drizzle) and asked to consider Prisma or TypeORM; Prisma is suggested. Check first that it works with the project's TypeScript version.
+- **Waiting for Kim:** a yes to Backend 1, and to Fastify and Prisma.
 
 ## 1/1/2027
 
