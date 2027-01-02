@@ -539,6 +539,27 @@ describe("S3: why new questions cannot be made", () => {
     expect(screen.getByRole("button", { name: "Create quiz" })).toBeTruthy();
   });
 
+  it("says the key does not work when it stops while an open page waits for the quiz (S3-AC23)", async () => {
+    const db = dbWithOwnKey(true);
+    const lesson = lessonIn(db, "les_002");
+    lesson.status = "GENERATING_QUIZ";
+    renderRoutes(routes, { url: READING, db });
+    await screen.findByRole("button", { name: "Creating quiz..." });
+    await act(() => delay(50)); // the usage has loaded, with the key still working
+
+    db.aiKeys[KIM].works = false;
+    lesson.status = "FAILED";
+
+    await waitFor(
+      () =>
+        expect(screen.getByRole("alert").textContent).toContain(
+          'Quiz failed: could not create the quiz. Your AI key does not work any more. Check it in Settings, then press "Create quiz".',
+        ),
+      { timeout: 4000 },
+    );
+    expect(await linksTo("Check my key")).toBe("/settings");
+  }, 10000);
+
   // Noon by the device's clock, which is the learner's.
   async function pressCreateQuizWithNoTriesLeft() {
     vi.useFakeTimers({ toFake: ["Date"] });

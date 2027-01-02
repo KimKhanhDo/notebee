@@ -157,8 +157,9 @@ export const refresh = {
       qc.invalidateQueries({ queryKey: queryKeys.series }),
     ]);
   },
+  // The usage too: a quiz that has just failed may be the first sign that the own key stopped working.
   lessonStatusChanged(qc: QueryClient) {
-    return qc.invalidateQueries({ queryKey: queryKeys.lessons });
+    return Promise.all([qc.invalidateQueries({ queryKey: queryKeys.lessons }), refresh.aiUsed(qc)]);
   },
   // "all": a call can end after its page was left, and the next page must not start from the old numbers.
   aiUsed(qc: QueryClient) {

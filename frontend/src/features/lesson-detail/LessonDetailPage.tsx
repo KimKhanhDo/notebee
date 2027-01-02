@@ -20,7 +20,7 @@ export function LessonDetailPage() {
     ...lessonQuery(id),
     refetchInterval: (q) => (q.state.data?.status === "GENERATING_QUIZ" ? QUIZ_CHECK_MS : false),
   });
-  useListRefreshOnStatusChange(lesson.data?.status);
+  useRefreshOnStatusChange(lesson.data?.status);
 
   if (lesson.isPending) return <Loading />;
 
@@ -29,7 +29,7 @@ export function LessonDetailPage() {
   return <LessonView lesson={lesson.data} />;
 }
 
-function useListRefreshOnStatusChange(status: Lesson["status"] | undefined) {
+function useRefreshOnStatusChange(status: Lesson["status"] | undefined) {
   const queryClient = useQueryClient();
   const previous = useRef(status);
   useEffect(() => {
