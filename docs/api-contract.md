@@ -128,10 +128,11 @@ A learner without their own key can make 2 lessons a day, and new questions afte
 | The notes fail, or the owner cancels in time | No |
 | New questions after edits | Yes, 1 of the 10 |
 | New questions after edits, but the AI fails | No |
-| "Create quiz" on a `FAILED` lesson | No, it finishes a lesson already counted |
+| "Create quiz" on a `FAILED` lesson | No, it finishes a lesson already counted. It has its own limit, see below |
 | A lesson is deleted | It still counts, the free lesson is not given back |
 
 - **Tries:** a lesson that fails or is cancelled uses up no free lesson, but the AI may already have cost money. So a learner without their own key can have the AI start on 10 lessons a day at most, whether they succeed, fail or are cancelled (`NO_TRIES_LEFT`). A page or PDF that cannot be read does not count, because the AI has not started. For example, a learner who cancels once and then makes a lesson has used 1 free lesson and 2 tries.
+- **"Create quiz" on a `FAILED` lesson** works 10 times a day at most without an own key, over all the learner's lessons together, whether the quiz succeeds or fails (`NO_TRIES_LEFT`). These 10 are counted apart from the 10 lessons above. The app's own first attempt, straight after the notes, is not one of them.
 - **Words in one call:** without an own key, one call makes questions for 50 words at most. The others stay "not in the quiz yet" until the next call.
 
 - **The app's monthly budget** is checked before a lesson or new questions are started. A lesson already under way is finished, and so "Create quiz" on a `FAILED` lesson still works.
@@ -249,4 +250,4 @@ The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow thi
 | 28/12/2026 | First version of this contract, for the new plan |
 | 28/12/2026 | `link` added to a lesson, so the original page is never lost |
 | 1/1/2027 | `works` added to a saved AI key, so Settings can say when it has stopped working |
-| 2/1/2027 | Rules for rare cases, after checking the contract against every screen: length limits, 10 tries a day (`NO_TRIES_LEFT`), 50 words in one call, one answer for each question in a run, open runs after an edit, deleted words in "Learned words", 3 minutes for making a quiz, 30 days signed in |
+| 2/1/2027 | Rules for rare cases, after checking the contract against every screen: length limits, 10 tries a day for a lesson and 10 for "Create quiz" (`NO_TRIES_LEFT`), 50 words in one call, one answer for each question in a run, open runs after an edit, deleted words in "Learned words", 3 minutes for making a quiz, 30 days signed in |

@@ -9,6 +9,7 @@ Each entry is a few lines: **Done**, **Next**, and **Waiting for Kim** when some
 - **Done:** the API contract checked against every screen, the AI rules and the mock, before the backend starts. Every screen has the requests it needs. What was missing were rules for rare cases; Kim agreed them, and they are in [api-contract.md](api-contract.md), last line of "Changing the contract".
 - **Decided:** Kim also agreed the limits for grammar, study tips, typed answers, names of word groups, source and links; the S2 words for a text or list over the limit with an own AI key; and Screens 9 as a new piece before Backend 1.
 - **Decided:** no backups of the database for now, because the app is too small to need them. A learner cannot delete their own account in the app: they ask the admin.
+- **Decided:** until sign-up opens (Use 1), only the emails Kim lists can sign in, and the Claude account has a monthly spending limit. "Create quiz" after a failed quiz works 10 times a day at most without an own AI key.
 - **Next:** Screens 9, where the app and the mock follow these rules. Explain it to Kim and wait for a yes. Then Backend 1, explained on 2/1/2027 with Fastify (requests) and Drizzle (database) as the suggested tools; Kim has not chosen yet.
 
 ## 1/1/2027

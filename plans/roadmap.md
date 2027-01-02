@@ -80,7 +80,7 @@ Everything the new plan adds, still on the mock API.
 | Screens 6 | Open a friend's link: sign in, land on the lesson, or see that the link no longer works | Done |
 | Screens 7 | Delete a lesson | Done |
 | Screens 8 | Read a clear message when the daily limit for new questions or the monthly budget is used up, or an own AI key stops working. What was typed on Add lesson (S2) is still there after a visit to Settings | Done |
-| Screens 9 | Keep every learned word when its owner deletes it, finish an open quiz after the lesson was edited, and trust that an answer sent twice counts once. The app and the mock follow the rules added to the contract on 2/1/2027: length limits, 10 tries a day, 50 words in one call | Next |
+| Screens 9 | Keep every learned word when its owner deletes it, finish an open quiz after the lesson was edited, and trust that an answer sent twice counts once. The app and the mock follow the rules added to the contract on 2/1/2027: length limits, 10 tries a day for a lesson and 10 for "Create quiz", 50 words in one call | Next |
 
 ## 5. Backend
 
@@ -98,9 +98,9 @@ The server, following the contract. A stand-in plays the AI until the next stage
 | Backend 6 | Reviews across lessons, and the dashboard numbers | Waiting |
 | Backend 7 | Sharing by link | Waiting |
 | Backend 8 | The frontend moved from the mock to the real server, with the main paths tested from end to end | Waiting |
-| Deploy | The whole app online, updated after every merge. It comes last because nobody needs it online before then, and before the AI stage because two things can only be tried online: whether sites such as the BBC let our server read their pages, and whether the host allows a request as long as making a lesson | Waiting |
+| Deploy | The whole app online, updated after every merge. Until Use 1, only the emails Kim lists can sign in, so that no stranger spends the app's AI money before the limits exist. It comes last because nobody needs it online before then, and before the AI stage because two things can only be tried online: whether sites such as the BBC let our server read their pages, and whether the host allows a request as long as making a lesson | Waiting |
 
-**Kim decides first:** Deploy needs a choice of where the app is hosted.
+**Kim decides first:** Deploy needs a choice of where the app is hosted, and what someone who is not on the list of emails sees.
 
 **After Deploy, before AI 1:** the small interface fixes Kim noticed while trying the app on 1/1/2027. Ask Kim for the list then.
 
@@ -110,12 +110,12 @@ The server, following the contract. A stand-in plays the AI until the next stage
 
 | Piece | What it gives us | Status |
 |---|---|---|
-| AI 1 | Notes from a pasted transcript, with the automatic checks. Every AI call goes through one gateway that also records what it cost | Waiting |
+| AI 1 | Notes from a pasted transcript, with the automatic checks. Before the first real call, Kim sets the most that can be spent in a month in the Claude account. Every AI call goes through one gateway that also records what it cost | Waiting |
 | AI 2 | Questions for each word, with their checks | Waiting |
 | AI 3 | Lessons from a word list | Waiting |
 | AI 4 | Lessons from a link, starting with BBC Learning English | Waiting |
 | AI 5 | Lessons from a PDF | Waiting |
-| AI 6 | The limits: 2 free lessons, 10 tries and 10 rounds of new questions a day, 50 words in one call, and the monthly budget | Waiting |
+| AI 6 | The limits: 2 free lessons, 10 tries for a lesson, 10 for "Create quiz" and 10 rounds of new questions a day, 50 words in one call, and the monthly budget | Waiting |
 | AI 7 | Own AI keys, stored encrypted | Waiting |
 
 After AI 2, Kim reads the questions of a few real lessons, and we measure how long a lesson takes to make and what it costs. The 3 minutes after which making a quiz counts as failed are checked then too. If wrong options are often poor, a second AI check is considered then.

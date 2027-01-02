@@ -99,7 +99,7 @@ The new lessons a learner can add each day on the app's own AI account, at no co
 _Avoid_: credits, tokens
 
 **Daily limit**:
-The most free AI work one learner can use in a day: 2 new lessons, and new questions after editing words up to 10 times. A lesson that fails or is cancelled is not counted as one of the 2, but the AI starts on 10 lessons a day at most. A learner who reaches a limit can add their own AI key or come back the next day. Studying never has a limit.
+The most free AI work one learner can use in a day: 2 new lessons, and new questions after editing words up to 10 times. A lesson that fails or is cancelled is not counted as one of the 2, but the AI starts on 10 lessons a day at most. "Create quiz" after a failed quiz works 10 times a day at most. A learner who reaches a limit can add their own AI key or come back the next day. Studying never has a limit.
 
 **Own AI key**:
 A learner's own key for an AI service (Claude for now), pasted in Settings. With it they have no daily limit, can make lessons up to 10 times as long, and pay the AI company for what they use. The app keeps it encrypted and uses it only for that learner's own lessons.

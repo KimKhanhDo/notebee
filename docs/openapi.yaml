@@ -506,7 +506,9 @@ paths:
         order of the word list; the rest stay in `staleVocabIds` for the next call.
 
         On a `READY` lesson it counts towards the 10 a day, unless it fails. On a `FAILED` lesson it is
-        not counted and the monthly budget does not stop it, because it finishes a lesson already counted.
+        not one of those 10 and the monthly budget does not stop it, because it finishes a lesson already
+        counted. It has its own limit: 10 calls a day over all the learner's lessons, and every call
+        counts, whether the quiz succeeds or fails.
       parameters:
         - $ref: "#/components/parameters/TimeZone"
       responses:
@@ -528,9 +530,10 @@ paths:
               schema: { $ref: "#/components/schemas/ApiError" }
         "429":
           description: |
-            Only on a `READY` lesson, for a learner without an own AI key. One of:
-            - `NO_REMAKES_LEFT`: today's 10 are used.
-            - `MONTHLY_BUDGET_USED_UP`: the app's AI budget for this month is used up.
+            Only for a learner without an own AI key. One of:
+            - `NO_REMAKES_LEFT`: today's 10 are used. Only on a `READY` lesson.
+            - `MONTHLY_BUDGET_USED_UP`: the app's AI budget for this month is used up. Only on a `READY` lesson.
+            - `NO_TRIES_LEFT`: "Create quiz" was used 10 times today. Only on a `FAILED` lesson.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ApiError" }
