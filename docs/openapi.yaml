@@ -35,7 +35,7 @@ paths:
       summary: Sign in with Google
       description: |
         Takes the one-time code Google gives the browser. The first sign-in makes the account.
-        The answer sets the session cookie.
+        The answer sets the session cookie, which lasts until 30 days after the learner last used the app.
       security: []
       requestBody:
         required: true
@@ -187,6 +187,7 @@ paths:
 
         When anything fails before the lesson is saved, no lesson is made and no free lesson is used.
         The same goes for a client that closes the request ("Cancel" on S2) before the lesson is saved.
+        Once AI call 1 has started, all of these count as one of the learner's 10 tries a day.
       parameters:
         - $ref: "#/components/parameters/TimeZone"
       requestBody:
@@ -237,8 +238,8 @@ paths:
             One of:
             - `FILE_TOO_LARGE`: the PDF is over 10 MB.
             - `TEXT_TOO_LONG`: the text (pasted, or read from the link or the PDF) is over 50,000 characters.
-              Only for a learner without an own AI key.
-            - `TOO_MANY_WORDS`: the word list is over 50 words. Only for a learner without an own AI key.
+              With an own AI key the limit is 500,000.
+            - `TOO_MANY_WORDS`: the word list is over 50 words. With an own AI key the limit is 500.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ApiError" }
@@ -255,6 +256,7 @@ paths:
           description: |
             Only for a learner without an own AI key. One of:
             - `NO_FREE_LESSONS_LEFT`: today's 2 free lessons are used.
+            - `NO_TRIES_LEFT`: the AI has started on 10 lessons today, counting the ones that failed or were cancelled.
             - `MONTHLY_BUDGET_USED_UP`: the app's AI budget for this month is used up.
           content:
             application/json:
@@ -356,7 +358,9 @@ paths:
       tags: [Lessons]
       operationId: updateVocab
       summary: Edit a word
-      description: Owner only. Changes only the fields sent, and marks the word's questions stale.
+      description: |
+        Owner only. Changes only the fields sent, and marks the word's questions stale. Questions being
+        made for the word at that moment are thrown away, so the word still needs new ones.
       requestBody:
         required: true
         content:
@@ -378,8 +382,11 @@ paths:
     delete:
       tags: [Lessons]
       operationId: deleteVocab
-      summary: Delete a word and its questions
-      description: Owner only. Every learner's past answers on the word are kept.
+      summary: Delete a word
+      description: |
+        Owner only. No new run asks about the word. A run that is already open can still be finished, so
+        its questions are kept for that. Every learner's past answers on the word are kept and still count
+        for their streak, chart and learned words.
       responses:
         "204": { description: Deleted }
         "401": { $ref: "#/components/responses/NotSignedIn" }
@@ -495,10 +502,11 @@ paths:
       description: |
         Owner only (AI call 2). Used by "Create quiz" on a `FAILED` lesson, and after edits on a `READY`
         one. Answers when the questions are made. When no word needs questions, nothing is made and
-        nothing is counted.
+        nothing is counted. Without an own AI key, one call makes questions for 50 words at most, in the
+        order of the word list; the rest stay in `staleVocabIds` for the next call.
 
         On a `READY` lesson it counts towards the 10 a day, unless it fails. On a `FAILED` lesson it is
-        not counted, because it finishes a lesson already paid for.
+        not counted and the monthly budget does not stop it, because it finishes a lesson already counted.
       parameters:
         - $ref: "#/components/parameters/TimeZone"
       responses:
@@ -520,7 +528,7 @@ paths:
               schema: { $ref: "#/components/schemas/ApiError" }
         "429":
           description: |
-            Only for a learner without an own AI key. One of:
+            Only on a `READY` lesson, for a learner without an own AI key. One of:
             - `NO_REMAKES_LEFT`: today's 10 are used.
             - `MONTHLY_BUDGET_USED_UP`: the app's AI budget for this month is used up.
           content:
@@ -591,7 +599,11 @@ paths:
       summary: Save one answer
       description: |
         The question must be one of the run's questions, and the run must be the learner's own. An
-        answer is still saved when sharing was turned off after the run started.
+        answer is still saved when, after the run started, sharing was turned off, the lesson was deleted,
+        or the question's word was edited or deleted.
+
+        Each question is answered once in a run. Sending a second answer to it saves nothing and answers
+        with the first one, so an answer sent again after a lost connection never counts twice.
       requestBody:
         required: true
         content:
@@ -599,7 +611,7 @@ paths:
             schema: { $ref: "#/components/schemas/CreateAttemptRequest" }
       responses:
         "201":
-          description: The saved answer
+          description: The saved answer, or the first one when this question was already answered in this run
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Attempt" }
@@ -630,7 +642,9 @@ paths:
       tags: [Quizzes]
       operationId: startReview
       summary: Start a review across lessons
-      description: Up to 30 questions, or up to 10 for `MY_MISTAKES`.
+      description: |
+        Up to 30 questions, or up to 10 for `MY_MISTAKES`. Ticked lessons that the learner can no longer
+        see are left out; when none is left, the answer is `NO_QUESTIONS`.
       requestBody:
         required: true
         content:
@@ -726,7 +740,7 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ApiError" }
     QuizBeingMade:
-      description: "`QUIZ_BEING_MADE`: the lesson's questions are being made right now, so it cannot be changed yet"
+      description: "`QUIZ_BEING_MADE`: the lesson's first questions are being made (`GENERATING_QUIZ`), so this is not possible yet"
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ApiError" }
@@ -773,6 +787,7 @@ components:
         - PDF_NOT_READABLE
         - AI_KEY_NOT_WORKING
         - NO_FREE_LESSONS_LEFT
+        - NO_TRIES_LEFT
         - NO_REMAKES_LEFT
         - MONTHLY_BUDGET_USED_UP
         - AI_FAILED
@@ -794,7 +809,8 @@ components:
           type: string
           description: |
             The given name on the Google account, for the greeting and "Shared by". Not worked out from
-            `name`, because Vietnamese names put the family name first.
+            `name`, because Vietnamese names put the family name first. The full name when the account has
+            no given name.
         email: { type: string, format: email, description: "Shown only to this person, on S8" }
 
     # ---------- Paying for the AI ----------
@@ -819,7 +835,7 @@ components:
       type: object
       required: [key]
       properties:
-        key: { type: string, writeOnly: true }
+        key: { type: string, maxLength: 500, writeOnly: true }
     SavedAiKey:
       type: object
       required: [provider, maskedKey, works]
@@ -858,12 +874,18 @@ components:
     Names:
       type: array
       items: { type: string }
+    WebAddress:
+      type: string
+      format: uri
+      pattern: "^[Hh][Tt][Tt][Pp][Ss]?://"
+      maxLength: 2000
+      description: Only `http` and `https`
     Media:
       type: object
       required: [type, url]
       properties:
         type: { type: string, enum: [YOUTUBE, AUDIO] }
-        url: { type: string, format: uri }
+        url: { $ref: "#/components/schemas/WebAddress" }
     Topic:
       type: object
       required: [id, name]
@@ -881,31 +903,31 @@ components:
       type: object
       required: [structure, usage, example]
       properties:
-        structure: { type: string }
-        usage: { type: string, description: In the learner's native language }
-        example: { type: string }
+        structure: { type: string, maxLength: 500 }
+        usage: { type: string, maxLength: 500, description: In the learner's native language }
+        example: { type: string, maxLength: 500 }
     VocabInput:
       type: object
       description: What the owner writes about a new word
       required: [term, partOfSpeech, meaning, exampleExtra, groupName]
       properties:
-        term: { type: string, minLength: 1 }
+        term: { type: string, minLength: 1, maxLength: 100 }
         partOfSpeech: { $ref: "#/components/schemas/PartOfSpeech" }
-        meaning: { type: string, description: In the learner's native language }
-        exampleFromLesson: { type: string, description: Absent when the lesson has no transcript }
-        exampleExtra: { type: string }
-        groupName: { type: string }
+        meaning: { type: string, maxLength: 500, description: In the learner's native language }
+        exampleFromLesson: { type: string, maxLength: 500, description: Absent when the lesson has no transcript }
+        exampleExtra: { type: string, maxLength: 500 }
+        groupName: { type: string, maxLength: 100 }
     VocabChanges:
       type: object
       description: The same fields as `VocabInput`, but only the ones that change
       minProperties: 1
       properties:
-        term: { type: string, minLength: 1 }
+        term: { type: string, minLength: 1, maxLength: 100 }
         partOfSpeech: { $ref: "#/components/schemas/PartOfSpeech" }
-        meaning: { type: string, description: In the learner's native language }
-        exampleFromLesson: { type: string, description: Absent when the lesson has no transcript }
-        exampleExtra: { type: string }
-        groupName: { type: string }
+        meaning: { type: string, maxLength: 500, description: In the learner's native language }
+        exampleFromLesson: { type: string, maxLength: 500, description: Absent when the lesson has no transcript }
+        exampleExtra: { type: string, maxLength: 500 }
+        groupName: { type: string, maxLength: 100 }
     VocabEntry:
       allOf:
         - $ref: "#/components/schemas/VocabInput"
@@ -945,10 +967,9 @@ components:
           maxItems: 5
           items: { $ref: "#/components/schemas/Topic" }
         series: { type: string }
-        source: { type: string, description: A name or a web address }
+        source: { type: string, maxLength: 2000, description: A name or a web address }
         link:
-          type: string
-          format: uri
+          $ref: "#/components/schemas/WebAddress"
           description: |
             The exact page the lesson was made from. Set by the server when `transcriptSource` is `LINK`,
             and never changed afterwards. Absent for every other lesson.
@@ -983,7 +1004,7 @@ components:
           description: The secret part of the share link. Only for the owner, and only while sharing is on.
         sharedBy:
           type: string
-          description: The owner's first name. Only on someone else's lesson.
+          description: The owner's `firstName`. Only on someone else's lesson.
     LessonSummary:
       type: object
       required: [id, title, level, topics, status, vocabCount, staleVocabCount, sharingOn, createdAt]
@@ -1003,7 +1024,9 @@ components:
           type: integer
           minimum: 0
           maximum: 100
-          description: Right answers in the learner's latest quiz run with an answer. Absent without one.
+          description: |
+            The share of right answers among the questions answered so far, in the learner's latest quiz run
+            with an answer. Absent without one.
         lastSessionFinished:
           type: boolean
           description: Every question of that run is answered ("Completed"). Absent without one.
@@ -1012,29 +1035,35 @@ components:
           description: The learner's own lesson, with sharing on (the link icon). Always false on someone else's.
         sharedBy:
           type: string
-          description: The owner's first name. Only on someone else's lesson.
+          description: The owner's `firstName`. Only on someone else's lesson.
         createdAt: { type: string, format: date-time }
     CreateLessonRequest:
       type: object
       required: [level, topicNames, transcriptSource]
       properties:
         transcriptSource: { $ref: "#/components/schemas/TranscriptSource" }
-        link: { type: string, format: uri, description: "Required when `LINK`" }
-        transcriptText: { type: string, description: "Required when `PASTE`. 50,000 characters at most without an own AI key" }
+        link:
+          $ref: "#/components/schemas/WebAddress"
+          description: "Required when `LINK`"
+        transcriptText:
+          type: string
+          description: "Required when `PASTE`. 50,000 characters at most, or 500,000 with an own AI key. Over it: `TEXT_TOO_LONG`"
         terms:
           type: array
           minItems: 1
-          items: { type: string }
-          description: "Required when `NONE`: the learner's own word list. 50 words at most without an own AI key"
-        title: { type: string, description: "Required unless `LINK`" }
+          items: { type: string, minLength: 1, maxLength: 100 }
+          description: |
+            Required when `NONE`: the learner's own word list. 50 words at most, or 500 with an own AI key.
+            Over it: `TOO_MANY_WORDS`
+        title: { type: string, maxLength: 200, description: "Required unless `LINK`" }
         description: { type: string, maxLength: 150 }
         level: { $ref: "#/components/schemas/Level" }
         topicNames:
           type: array
           maxItems: 5
-          items: { type: string }
-        series: { type: string }
-        source: { type: string }
+          items: { type: string, maxLength: 50 }
+        series: { type: string, maxLength: 50 }
+        source: { type: string, maxLength: 2000 }
         media: { $ref: "#/components/schemas/Media" }
     UpdateLessonRequest:
       type: object
@@ -1042,26 +1071,28 @@ components:
         An empty string clears `description`, `series`, `source` or `summary`. `media: null` removes the
         media. `topicNames`, `grammar` and `tips` replace the whole list.
       properties:
-        title: { type: string, minLength: 1 }
+        title: { type: string, minLength: 1, maxLength: 200 }
         description: { type: string, maxLength: 150 }
         level: { $ref: "#/components/schemas/Level" }
         topicNames:
           type: array
           maxItems: 5
-          items: { type: string }
-        series: { type: string }
-        source: { type: string }
+          items: { type: string, maxLength: 50 }
+        series: { type: string, maxLength: 50 }
+        source: { type: string, maxLength: 2000 }
         media:
           oneOf:
             - $ref: "#/components/schemas/Media"
             - type: "null"
-        summary: { type: string }
+        summary: { type: string, maxLength: 5000 }
         grammar:
           type: array
+          maxItems: 50
           items: { $ref: "#/components/schemas/GrammarPoint" }
         tips:
           type: array
-          items: { type: string }
+          maxItems: 50
+          items: { type: string, maxLength: 500 }
 
     # ---------- Sharing ----------
     ShareLink:
@@ -1149,7 +1180,7 @@ components:
             mode: { $ref: "#/components/schemas/QuizMode" }
             answers:
               type: array
-              description: The latest answer to each question answered so far
+              description: The answer to each question answered so far
               items: { $ref: "#/components/schemas/RunAnswer" }
     GenerateQuizResponse:
       type: object
@@ -1165,7 +1196,7 @@ components:
       properties:
         sessionId: { type: string }
         questionId: { type: string }
-        userAnswer: { type: string }
+        userAnswer: { type: string, maxLength: 500 }
         correct: { type: boolean, description: Checked by the frontend }
     Attempt:
       allOf:

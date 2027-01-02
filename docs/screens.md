@@ -74,7 +74,7 @@ When S7 opens from a share link, it adds one line above the button: "Sign in to 
 | --- | --- | --- |
 | S7-AC1 | S7-2 | A person who is not signed in sees S7, whatever page they opened. After signing in they land on the page they opened, or S5 when they opened the app's home. |
 | S7-AC2 | S7-1 | Any Google account can sign in. The first sign-in makes the account and opens S5 as a new learner. |
-| S7-AC3 | S7-2 | A signed-in person can sign out from every screen and goes back to S7. |
+| S7-AC3 | S7-2 | A signed-in person can sign out from every screen and goes back to S7. Otherwise they stay signed in until they have not used the app for 30 days. |
 | S7-AC4 | S7-2 | When the app cannot be reached, S7 says "Could not reach the app. Check your internet connection, then try again." with a "Try again" button that tries the same step again. When the app answers with an error instead, S7 says "Could not sign in." and the app's message, with "Try again". |
 | S7-AC5 | S7-1 | "Privacy policy" opens the privacy policy. |
 | S7-AC6 | S7-3 | Opened from a share link, S7 shows "Sign in to see the lesson your friend shared with you.", and after signing in the friend lands on that lesson (S3). |
@@ -112,7 +112,7 @@ When S7 opens from a share link, it adds one line above the button: "Sign in to 
 | S5-AC1 | S5-1 | S5 is the home page: it opens after signing in and when the app's address is opened. |
 | S5-AC2 | S5-1 | The streak counts study days in a row by the learner's own clock, ending today, or yesterday while today has no finished quiz run yet. A study day has at least one finished quiz run: a lesson quiz or a review with every question answered, right or wrong, counted on the day of its last answer. Answering only part of a run does not make a study day. A day without one sets the streak back to 0. At 0 the block reads "0 days. Finish a quiz today to start your streak.", or "...to start a new streak." for a learner who has answered before. |
 | S5-AC3 | S5-1 | Studied lessons counts the lessons in which the learner has finished at least one quiz run. A review does not count. |
-| S5-AC4 | S5-1 | Learned words counts the words the learner has got right on at least 2 different days, by the learner's own clock, with at least 1 typed answer among them, and no wrong answer since. |
+| S5-AC4 | S5-1 | Learned words counts the words the learner has got right on at least 2 different days, by the learner's own clock, with at least 1 typed answer among them, and no wrong answer since. A word its owner deletes later still counts. |
 | S5-AC5 | S5-1 | The dashboard shows the size of the learner's mistake list and up to 5 of its words, the most recently missed first. "Review" opens S6 with "My mistakes" chosen, or "Everything I've studied" when the mistake list is empty. |
 | S5-AC6 | S5-1 | "Continue" shows the lesson with the learner's most recent unfinished quiz run, and how many of that run's questions are answered out of its total. It opens that same run in S4, in its kind of questions: answered questions show their answers, and the page scrolls to the first question not answered yet. When a word of that run was edited or deleted since it started, the run cannot go on: S4 says so and offers "Start a new quiz". When there is no unfinished run, a learner who has answered before sees "Welcome back", whose "Lessons" button opens S1. |
 | S5-AC7 | S5-1 | The chart shows the learner's number of answers on each of the last 7 days, today included. |
@@ -199,11 +199,13 @@ and presses "Create lesson". The app reads the page and fills in the rest. A wai
 
 **Free lessons:** under "Create lesson", a line says how many free lessons are left today, for example "1 of 2 free lessons left today.", with a "Use my own key" link to S8. While something is still missing in the form, that is said above this line. A learner with their own AI key sees "Uses your own AI key" instead. When no free lesson is left, a note at the top of the form reads "You have used today's 2 free lessons" and "Add your own AI key to keep adding lessons now, or come back tomorrow. Your lessons, quizzes and reviews all still work.", with an "Add my key" button that opens S8, and "Create lesson" cannot be pressed. The line under it then reads "0 of 2 free lessons left today", without the link. If the app's monthly AI budget is used up, the note reads "Free lessons are paused until next month" and "Notebee has used up its free AI budget for this month. Add your own AI key to keep adding lessons now. Your lessons, quizzes and reviews all still work.", also with "Add my key". "Create lesson" cannot be pressed, and the line beside it reads "No free lessons until next month". The title and the explanation in these notes are small enough for the title to stay on one line on a laptop, with clear space before the button. "Today" follows the learner's own clock, for free lessons and for the daily limit of new questions after edits (S3).
 
+**Too many tries:** a lesson that fails or is cancelled uses up no free lesson, but a learner without an own AI key can have the AI start on 10 lessons a day at most. After that, "Create lesson" makes no lesson and the form comes back with a note: "You have tried too many times today. Come back tomorrow, or add your own AI key.", with "Add my key".
+
 **When the own AI key stops working:** after "Create lesson", a red note at the top of the form reads "Your AI key does not work any more" and "No lesson was made. Check your key in Settings, then press "Create lesson" again.", with a "Check my key" button that opens S8.
 
 **Going to Settings and back:** what was typed in the form is still there after "Add my key", "Use my own key" or "Check my key".
 
-**Very long lessons:** a free lesson can hold up to 50,000 characters of text (pasted, or read from the link or the PDF) or a list of 50 words. This is rare. Over the limit, no lesson is made and the form keeps everything the owner entered. A note right under the box says what is too long and offers "Add my key", which opens S8. It looks like the "You have used today's 2 free lessons" note. "Create lesson" cannot be pressed until the owner changes the text, list, link or PDF, and the line beside it says what to do. With their own AI key there is no such limit, except the 10 MB for a PDF file.
+**Very long lessons:** a free lesson can hold up to 50,000 characters of text (pasted, or read from the link or the PDF) or a list of 50 words. This is rare. Over the limit, no lesson is made and the form keeps everything the owner entered. A note right under the box says what is too long and offers "Add my key", which opens S8. It looks like the "You have used today's 2 free lessons" note. "Create lesson" cannot be pressed until the owner changes the text, list, link or PDF, and the line beside it says what to do. With their own AI key a lesson can hold 500,000 characters or 500 words, and a PDF file still 10 MB. Over those limits the note has no "Add my key": it reads "This text is too long" and "A lesson can hold 500,000 characters. Use a shorter part.", or "This list is too long" and "A lesson can hold 500 words. Take some out."
 
 | What is too long | When the note shows | The note says | Beside "Create lesson" |
 | --- | --- | --- | --- |
@@ -238,11 +240,13 @@ While a transcript or a word list is too long, the count under the box shows the
 | S2-AC15 | S2-1 | "Cancel" on the waiting screen goes back to the form with everything the owner entered, and no lesson is made. |
 | S2-AC16 | S2-3 | Without an own AI key, the form says how many of the 2 free lessons are left today, with "Use my own key". With an own key it says "Uses your own AI key". |
 | S2-AC17 | S2-3 | With no free lesson left, the form shows the "You have used today's 2 free lessons" note with "Add my key", and "Create lesson" cannot be pressed. A lesson whose notes could not be made does not use up a free lesson. The 2 free lessons are counted by day on the learner's own clock. |
-| S2-AC18 | S2-3 | Without an own AI key, a text over 50,000 characters or a list of over 50 words makes no lesson and uses up no free lesson. The form keeps everything the owner entered, says what is too long and offers "Add my key", straight away for a pasted text or a list, and after "Create lesson" for a link or a PDF. With an own key there is no such limit. |
+| S2-AC18 | S2-3 | Without an own AI key, a text over 50,000 characters or a list of over 50 words makes no lesson and uses up no free lesson. The form keeps everything the owner entered, says what is too long and offers "Add my key", straight away for a pasted text or a list, and after "Create lesson" for a link or a PDF. With an own key the limits are 500,000 characters and 500 words. |
 | S2-AC19 | S2-2 | A PDF over 10 MB makes no lesson and uses up no free lesson, with or without an own AI key. The form keeps everything the owner entered and says that the file is too big, as soon as it is chosen. |
 | S2-AC20 | S2-3 | When the learner's own AI key stops working, "Create lesson" makes no lesson: the form keeps everything the owner entered and says that the key does not work. The app never uses a free lesson instead. |
 | S2-AC21 | S2-3 | While the app's monthly AI budget is used up, a learner without an own AI key sees the "Free lessons are paused until next month" note with "Add my key", and "Create lesson" cannot be pressed. |
 | S2-AC22 | S2-3 | What was typed in the form is still there after going to S8 from one of the form's buttons or links and coming back. |
+| S2-AC23 | S2-3 | Without an own AI key, after the AI has started on 10 lessons in one day (by the learner's own clock), "Create lesson" makes no lesson: the form keeps everything the owner entered, says that they have tried too many times today and offers "Add my key". Lessons that failed or were cancelled count as tries; a page or PDF that could not be read does not. |
+| S2-AC24 | S2-1 | No text can be longer than its limit in [api-contract.md](api-contract.md), "Editing". S3's edit mode has the same limits. |
 
 ### S3 - Lesson
 
@@ -302,13 +306,15 @@ In edit mode the title becomes "Edit lesson", with "Cancel" and "Done" beside it
 Words are saved one at a time, as soon as the owner saves each word, so "Cancel" does not undo them. What happens to a word's questions:
 - **Edit a word:** its questions become stale and are hidden from quizzes.
 - **Add a word:** it has no questions yet, so quizzes leave it out.
-- **Delete a word:** its questions are deleted. Every learner's past answers on it are kept as history, but no longer used to pick questions.
+- **Delete a word:** no new quiz or review asks about it, and it leaves every mistake list. Every learner's past answers on it are kept and still count for their streak, chart and learned words.
+
+A learner who has a quiz or review on screen at that moment can still finish it, edited and deleted words included, and the answers are saved.
 
 An edit affects everyone who studies the lesson, friends included: the word leaves everyone's quizzes until its new questions exist, and each learner's history stays with the word.
 
 In edit mode, a word whose questions are stale or missing is marked "Not in quiz yet", with one line under the word list saying why. A lesson whose first quiz failed (`FAILED`) marks no single word; one line above the word list reads "This lesson has no quiz yet. Press Done, then Create quiz."
 
-Leaving edit mode (with "Done", or with "Cancel" after a word was saved) makes questions for every word whose questions are stale or missing, in one AI call. The lesson stays `READY` the whole time, so the quiz can still be taken without those words. If the call fails, S3 shows "N words are not in the quiz yet." with "Try again", which makes the same call. With 3 words or fewer the line names them: "\"fill a void\" is not in the quiz yet.", "\"retired\" and \"fill a void\" are not in the quiz yet." This call counts towards the owner's daily limit of 10, unless it fails; when the limit is reached, the line says so and offers "Add my key" instead of "Try again".
+Leaving edit mode (with "Done", or with "Cancel" after a word was saved) makes questions for every word whose questions are stale or missing, in one AI call. The lesson stays `READY` the whole time, so the quiz can still be taken without those words. If the call fails, S3 shows "N words are not in the quiz yet." with "Try again", which makes the same call. With 3 words or fewer the line names them: "\"fill a void\" is not in the quiz yet.", "\"retired\" and \"fill a void\" are not in the quiz yet." Without an own AI key one call makes questions for 50 words at most; when more need them, the same line and "Try again" show for the rest. This call counts towards the owner's daily limit of 10, unless it fails; when the limit is reached, the line says so and offers "Add my key" instead of "Try again".
 
 When new questions cannot be made for one of these reasons, the line goes on after "... not in the quiz yet.":
 
@@ -325,7 +331,7 @@ Both buttons open S8. When the own key stops working while the first quiz is mad
 | Status | When | S3 shows the owner |
 | --- | --- | --- |
 | `GENERATING_QUIZ` | The first question bank is being made, straight after the notes. | A faded "Creating quiz..." button. S3 checks again every few seconds until the status changes. "Edit" and "Delete lesson" wait. "Share" works: a friend can read the notes in the meantime. |
-| `FAILED` | Making the first question bank failed. Notes and words are kept. | "Quiz failed: could not create the quiz." and "Create quiz" to try again, which uses up no free lesson and does not count towards the daily limit of 10. |
+| `FAILED` | Making the first question bank failed, or took longer than 3 minutes. Notes and words are kept. | "Quiz failed: could not create the quiz." and "Create quiz" to try again, which uses up no free lesson and does not count towards the daily limit of 10. |
 | `READY` | The question bank exists. It never goes back: editing words and making their new questions keep it `READY`. | "Start quiz" |
 
 If making the notes fails on S2, no lesson is made: S2 shows the error and keeps the form.
@@ -372,11 +378,11 @@ After that:
 | S3-AC3 | S3-1 | Vocabulary words are bold in the summary and highlighted in the transcript. After a word is added, edited or deleted, this follows the new word list straight away. `fromSource` is not shown. |
 | S3-AC4 | S3-1 | A dialogue transcript shows the speaker of each part. A reading transcript shows paragraph numbers. |
 | S3-AC5 | S3-2 | When some words need new questions, a notice tells the owner how many. |
-| S3-AC6 | S3-2 | After a word is edited, its old questions no longer appear in quizzes. |
+| S3-AC6 | S3-2 | After a word is edited, no new quiz or review asks its old questions. |
 | S3-AC7 | S3-2 | A new word does not appear in quizzes until it has questions. |
-| S3-AC8 | S3-2 | After a word is deleted, its questions are gone, and its past answers are still stored. |
+| S3-AC8 | S3-2 | After a word is deleted, no new quiz or review asks about it. Its past answers are still stored, and nobody's streak, chart or learned words change. |
 | S3-AC9 | S3-2 | Leaving edit mode makes questions only for edited and new words. The quiz can be started straight away, without those words. |
-| S3-AC10 | S3-2 | If that call fails, S3 shows "N words are not in the quiz yet." and "Try again". With 3 words or fewer it names them. |
+| S3-AC10 | S3-2 | If that call fails, S3 shows "N words are not in the quiz yet." and "Try again". With 3 words or fewer it names them. The same shows for the words left over when more than 50 need questions and the owner has no own AI key. |
 | S3-AC11 | S3-3 | Under the title, S3 shows the level, topics, series and source. A source that is a web address is a link. Missing items are left out. |
 | S3-AC12 | S3-3 | In edit mode the owner can change the title, description, level, topics, series, source and media link, with the same rules as on S2. "Done" saves them. |
 | S3-AC13 | S3-4 | In edit mode the owner can change the summary, edit, add or delete grammar points, and change the study tips. "Done" saves them. No question becomes stale. The transcript cannot be edited. |
@@ -397,6 +403,8 @@ After that:
 | S3-AC28 | S3-8 | A lesson cannot be deleted while its first questions are being made. |
 | S3-AC29 | S3-6, S3-7 | A lesson can be shared before its quiz is ready; a friend can read its notes meanwhile. |
 | S3-AC30 | S3-7, S3-8 | A quiz or review that is open when sharing is turned off or the lesson is deleted can still be finished, and its answers are saved. A new quiz on that lesson cannot be started. |
+| S3-AC32 | S3-2, S3-7 | A quiz or review that is on screen when the owner edits or deletes one of its words can still be finished, and its answers are saved. |
+| S3-AC33 | S3-2 | A lesson never stays on "Creating quiz..." for more than 3 minutes: it becomes `READY` or `FAILED`. |
 | S3-AC31 | S3-3 | A lesson made from a link shows a link that opens the exact page it came from, for the owner and for friends. |
 
 ### S4 - Quiz
@@ -434,11 +442,11 @@ After that:
 | S4-AC3 | S4-1 | Multiple choice: tapping an option marks it straight away. Fill-in: the empty answer box shows letter boxes; the learner types the answer and presses Enter. |
 | S4-AC4 | S4-1 | After an answer, the page scrolls to the next question by itself. |
 | S4-AC5 | S4-1 | A wrong answer shows the correct answer and the example from the lesson. |
-| S4-AC6 | S4-1 | Every answer is saved as an attempt, with its word and question type. |
+| S4-AC6 | S4-1 | Every answer is saved as an attempt, with its word and question type. Each question of a run counts once, even when its answer is sent again. |
 | S4-AC7 | S4-1 | The progress bar shows how many questions have been answered. |
 | S4-AC8 | S4-1 | "Show mistakes" shows only the questions of this run answered wrong. |
 | S4-AC9 | S4-1 | "Restart" starts a new run in the same kind: the questions are picked again by the same rules, and the questions and their options are shuffled. |
-| S4-AC10 | S4-1 | Stale questions never appear. |
+| S4-AC10 | S4-1 | A new run never has stale questions. |
 | S4-AC15 | S4-1 | Every run asks about every word of the lesson that has a question of the chosen kind that is not stale. A run has 30 questions, fewer when the words are too few to fill it, and more only when the lesson has over 30 words (then 1 for each word). |
 | S4-AC11 | S4-2 | After the last answer of a run, the end-of-quiz screen shows the score as a percentage and as right answers out of the total. |
 | S4-AC12 | S4-2 | It lists every word answered wrong in the run, once each, with its meaning. A run with no wrong answer shows no list. |

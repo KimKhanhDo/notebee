@@ -84,7 +84,7 @@ The server checks this on every request. Hiding a button in the frontend is not 
 
 **Results are private.** Quiz runs, answers, scores, the mistake list and the dashboard come only from the learner's own answers. No request returns anyone else's, not even to the owner of a shared lesson.
 
-**What a friend learns about the owner** is their first name (`sharedBy`), nothing else. An email address is sent only to the person it belongs to.
+**What a friend learns about the owner** is their first name (`sharedBy`), nothing else. Only when their Google account has no given name is it the full name, because there is nothing shorter to show. An email address is sent only to the person it belongs to.
 
 For the backend, these rules are tests: a second learner cannot see a private lesson, cannot change a shared one, and never sees the owner's answers or scores.
 
@@ -92,16 +92,17 @@ For the backend, these rules are tests: a second learner cannot see a private le
 
 ### Signing in
 
-The browser opens Google's sign-in window and gets a one-time code. The frontend sends the code to the backend, which checks it with Google, makes the account the first time, and sets the session cookie. The cookie is `HttpOnly`: code running on the page cannot read it.
+The browser opens Google's sign-in window and gets a one-time code. The frontend sends the code to the backend, which checks it with Google, makes the account the first time, and sets the session cookie. The cookie is `HttpOnly`: code running on the page cannot read it. It lasts until 30 days after the learner last used the app, so someone who studies regularly stays signed in.
 
-The first name comes from Google's own "given name" field. Taking the first word of the full name would greet "Do Kim Khanh" as "Do".
+The first name comes from Google's own "given name" field. Taking the first word of the full name would greet "Do Kim Khanh" as "Do". An account without a given name uses its full name.
 
 ### Adding a lesson
 
 - **From a link**, only the level is required. Whatever the owner left empty (title, description, series, source, media link) is filled in from the page. Whatever they typed is kept as typed. When no topic is sent, the ones that fit are picked from the owner's existing topics; new ones are never made up.
 - **The lesson keeps its link** (`link`), apart from the source. The owner can change or clear the source, but not the link, so a lesson made from a link always leads back to the original page. For example, with the source "BBC Learning English", that name is shown and opens the episode's own page.
 - **From a transcript, a PDF or a word list**, the title is required too. A PDF is sent as a form with two parts: `data` (the JSON above) and `file`.
-- **Size limits** keep one lesson from using up the AI budget. Without an own AI key, a lesson can have 50,000 characters of text (`TEXT_TOO_LONG`), whether pasted or read from the link or the PDF, or 50 words in a word list (`TOO_MANY_WORDS`). The backend checks this before it calls the AI, so no free lesson is used. A PDF file can be 10 MB at most, for everyone (`FILE_TOO_LARGE`).
+- **Size limits** keep one lesson from using up the AI budget. Without an own AI key, a lesson can have 50,000 characters of text (`TEXT_TOO_LONG`), whether pasted or read from the link or the PDF, or 50 words in a word list (`TOO_MANY_WORDS`). With an own key the limits are 500,000 characters and 500 words, so that one lesson cannot overload the server. The backend checks this before it calls the AI, so no free lesson and no try is used. A PDF file can be 10 MB at most, for everyone (`FILE_TOO_LARGE`).
+- **Links** (the lesson's and the media's) start with `http` or `https`. Anything else is refused.
 - **Topics** are sent as names. The backend uses the owner's topic with that name, whatever the capitals, or makes a new one. Two owners can each have a topic called "Health".
 
 What happens to the lesson's `status`:
@@ -112,6 +113,8 @@ What happens to the lesson's `status`:
 | The notes are saved, the questions are being made | `GENERATING_QUIZ` |
 | The questions are saved | `READY`, for good |
 | The questions fail | `FAILED`; the notes are kept, and "Create quiz" tries again |
+
+**A quiz never stays "being made" for good.** When the questions are not ready after 3 minutes, the lesson becomes `FAILED`, and questions that arrive later are thrown away. When the server restarts, the lessons it was working on become `FAILED` straight away. The 3 minutes are a guess until real lessons are timed (roadmap, after AI 2).
 
 "Cancel" closes the request. The backend checks that the browser is still connected right before it saves. A cancel that arrives after that is too late, and the lesson stays.
 
@@ -128,8 +131,11 @@ A learner without their own key can make 2 lessons a day, and new questions afte
 | "Create quiz" on a `FAILED` lesson | No, it finishes a lesson already counted |
 | A lesson is deleted | It still counts, the free lesson is not given back |
 
-- **The app's monthly budget** is checked before a lesson or new questions are started. A lesson already under way is finished.
-- **With an own key** there are no daily limits and no limit on the length of the text or the word list, and the key pays for every AI call on that learner's lessons. If the key stops working, the request answers `AI_KEY_NOT_WORKING`. The app does not quietly fall back to its own money. The backend remembers the refusal, so that S8 can show it (`works` in `SavedAiKey`), until a call with the key works again.
+- **Tries:** a lesson that fails or is cancelled uses up no free lesson, but the AI may already have cost money. So a learner without their own key can have the AI start on 10 lessons a day at most, whether they succeed, fail or are cancelled (`NO_TRIES_LEFT`). A page or PDF that cannot be read does not count, because the AI has not started. For example, a learner who cancels once and then makes a lesson has used 1 free lesson and 2 tries.
+- **Words in one call:** without an own key, one call makes questions for 50 words at most. The others stay "not in the quiz yet" until the next call.
+
+- **The app's monthly budget** is checked before a lesson or new questions are started. A lesson already under way is finished, and so "Create quiz" on a `FAILED` lesson still works.
+- **With an own key** there are no daily limits, a lesson can be 10 times as long (see "Adding a lesson"), and the key pays for every AI call on that learner's lessons. If the key stops working, the request answers `AI_KEY_NOT_WORKING`. The app does not quietly fall back to its own money. The backend remembers the refusal, so that S8 can show it (`works` in `SavedAiKey`), until a call with the key works again.
 - **The full key** goes to the backend once and never comes back. Only its start and end are shown.
 
 ### Editing
@@ -138,7 +144,24 @@ A learner without their own key can make 2 lessons a day, and new questions afte
 - `POST .../quiz/generate` then makes questions for exactly those words. The lesson stays `READY` the whole time.
 - Changing the lesson info, summary, grammar or tips never touches the questions.
 - While the first questions are being made (`GENERATING_QUIZ`), changes are refused with `QUIZ_BEING_MADE`, so that no question is made for a word that has just changed.
+- On a `READY` lesson a word can change while its new questions are being made. Those questions are thrown away, and the word stays in `staleVocabIds`.
 - When a lesson's details are changed, only the fields sent change. An empty string clears an optional text, and `"media": null` removes the media.
+
+**How long a text can be.** Longer is refused with `INVALID_REQUEST`. The limits are far above normal use. They stop someone from pasting a whole book as one "word" that the app then pays the AI for.
+
+| Text | Characters at most |
+|---|---|
+| Word or phrase, also in a word list | 100 |
+| Meaning, each example, each field of a grammar point, each study tip | 500 |
+| Title | 200 |
+| Description | 150 |
+| Topic, series | 50 |
+| Name of a word group | 100 |
+| Summary | 5,000 |
+| Source, link, media link | 2,000 |
+| A typed answer | 500 |
+
+A lesson has at most 50 grammar points and 50 study tips.
 
 ### Sharing
 
@@ -168,7 +191,10 @@ A run that is already open can still be finished: its answers are saved even if 
 
 - Starting a quiz picks the questions ([screens.md](screens.md), "How questions are picked") and saves the run with them, in order. That is how "Continue" can open the same run later.
 - An answer is saved with the word and the question type, copied from the question by the server. A learner's history therefore follows the **word**: it survives when the word is edited and its questions are made again.
-- The answers of a deleted word are kept, but no longer used.
+- **One answer for each question in a run.** When the same answer arrives twice, for example because the connection dropped and the learner sent it again, the first one counts and is sent back. Otherwise one right answer could count as two and take a word off the mistake list too early.
+- **A run that is open stays open.** When the owner edits or deletes a word while a friend has a quiz on screen, the friend can still answer every question, and the answers are saved. The backend therefore keeps the old questions. Only going on with the run later ("Continue") answers `RUN_CHANGED`.
+- **A deleted word** follows the rule of a deleted lesson: it leaves the quizzes, the mistake list and the reviews, but its answers still count for the streak, the chart and learned words.
+- **The last score** is the share of right answers among the questions answered so far, not among all questions of the run.
 - The frontend decides whether an answer is right, because it must mark it at once. A learner could cheat this way, but only with their own score.
 
 ### Reviews
@@ -179,8 +205,8 @@ Only words a review can really ask about are counted: from `READY` lessons the l
 |---|---|
 | `MY_MISTAKES` | On the learner's mistake list |
 | `EVERYTHING_STUDIED` | Answered at least once |
-| `THIS_WEEK` | Every word of the lessons with an answer in the last 7 days |
-| `PICKED_LESSONS` | Every word of the ticked lessons |
+| `THIS_WEEK` | Every word of the lessons with an answer in the last 7 days (7 times 24 hours, so no `timeZone` is needed) |
+| `PICKED_LESSONS` | Every word of the ticked lessons. One the learner can no longer see is left out |
 
 A review belongs to no lesson. Its answers count for the words, but never change a lesson's last score or make a lesson studied.
 
@@ -202,7 +228,7 @@ Every error has the same shape: a `code` for the frontend to act on, and a `mess
 | 410 | It was shared, and no longer is | `NO_LONGER_SHARED` |
 | 413 | The lesson is too big | `FILE_TOO_LARGE`, `TEXT_TOO_LONG`, `TOO_MANY_WORDS` |
 | 422 | The request is fine, but what it points to does not work | `PAGE_NOT_READABLE`, `PDF_NOT_READABLE`, `AI_KEY_NOT_WORKING` |
-| 429 | A limit is reached | `NO_FREE_LESSONS_LEFT`, `NO_REMAKES_LEFT`, `MONTHLY_BUDGET_USED_UP` |
+| 429 | A limit is reached | `NO_FREE_LESSONS_LEFT`, `NO_TRIES_LEFT`, `NO_REMAKES_LEFT`, `MONTHLY_BUDGET_USED_UP` |
 | 500 | Something broke on the server | `SERVER_ERROR` |
 | 503 | The AI did not answer, or its answer could not be used | `AI_FAILED` |
 
@@ -216,9 +242,11 @@ Every error has the same shape: a `code` for the frontend to act on, and a `mess
 
 The contract changes only with Kim's approval. Change `openapi.yaml` first, then this page if a rule changed, and add a line below.
 
-The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow this contract.
+The mock (`frontend/src/mocks`) and the types (`frontend/src/types/`) follow this contract, except for the changes of 2/1/2027, which come with Screens 9 ([roadmap](../plans/roadmap.md)).
 
 | Date | Change |
 |---|---|
 | 28/12/2026 | First version of this contract, for the new plan |
 | 28/12/2026 | `link` added to a lesson, so the original page is never lost |
+| 1/1/2027 | `works` added to a saved AI key, so Settings can say when it has stopped working |
+| 2/1/2027 | Rules for rare cases, after checking the contract against every screen: length limits, 10 tries a day (`NO_TRIES_LEFT`), 50 words in one call, one answer for each question in a run, open runs after an edit, deleted words in "Learned words", 3 minutes for making a quiz, 30 days signed in |
