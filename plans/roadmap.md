@@ -98,9 +98,9 @@ The server, following the contract. A stand-in plays the AI until the next stage
 | Backend 6 | Reviews across lessons, and the dashboard numbers | Waiting |
 | Backend 7 | Sharing by link | Waiting |
 | Backend 8 | The frontend moved from the mock to the real server, with the main paths tested from end to end | Waiting |
-| Deploy | The whole app online, updated after every merge. Until Use 1, only the emails Kim lists can sign in, so that no stranger spends the app's AI money before the limits exist. It comes last because nobody needs it online before then, and before the AI stage because two things can only be tried online: whether sites such as the BBC let our server read their pages, and whether the host allows a request as long as making a lesson | Waiting |
+| Deploy | The whole app online, updated after every merge. It comes last because nobody needs it online before then, and before the AI stage because two things can only be tried online: whether sites such as the BBC let our server read their pages, and whether the host allows a request as long as making a lesson | Waiting |
 
-**Kim decides first:** Deploy needs a choice of where the app is hosted, and what someone who is not on the list of emails sees.
+**Kim decides first:** Deploy needs a choice of where the app is hosted.
 
 **After Deploy, before AI 1:** the small interface fixes Kim noticed while trying the app on 1/1/2027. Ask Kim for the list then.
 
@@ -110,7 +110,7 @@ The server, following the contract. A stand-in plays the AI until the next stage
 
 | Piece | What it gives us | Status |
 |---|---|---|
-| AI 1 | Notes from a pasted transcript, with the automatic checks. Before the first real call, Kim sets the most that can be spent in a month in the Claude account. Every AI call goes through one gateway that also records what it cost | Waiting |
+| AI 1 | Notes from a pasted transcript, with the automatic checks. Every AI call goes through one gateway that also records what it cost | Waiting |
 | AI 2 | Questions for each word, with their checks | Waiting |
 | AI 3 | Lessons from a word list | Waiting |
 | AI 4 | Lessons from a link, starting with BBC Learning English | Waiting |
